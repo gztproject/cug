@@ -35,7 +35,7 @@
         </section>
     {% endif %}
 
-    <section id="performances">
+    <section id="performances" class="half">
         <div class="title-row">
             <h2>{{ 'performance.plural'|trans }}</h2>
             {% if can_edit and can_add %}<a class="button button-secondary" href="{{ path('app_performance_new', {id: show.id}) }}">{{ 'performance.add'|trans }}</a>{% endif %}

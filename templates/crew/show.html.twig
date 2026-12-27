@@ -2,7 +2,6 @@
 {% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ crew.name }}{% endblock %}
-{% block main_class %}narrow{% endblock %}
 
 {% block body %}
     {% set can_manage = is_granted('MANAGE', crew) %}

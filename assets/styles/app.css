@@ -19,6 +19,7 @@
     --cue: #5aa9e6;
     --fault: #e5484d;
     --reading: 44rem;
+    --frame: clamp(72rem, 80vw, 104rem);
     --font: 'Inter Variable', system-ui, sans-serif;
 }
 
@@ -66,7 +67,7 @@ address { font-style: normal; }
 
 /* Frame */
 
-.site-header, main, .site-footer { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: max(1rem, env(safe-area-inset-left)); }
+.site-header, main, .site-footer { width: 100%; max-width: var(--frame); margin-inline: auto; padding-inline: max(1rem, env(safe-area-inset-left)); }
 .site-header { display: flex; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; padding-block: .75rem; }
 /* The letters hang from the top edge of the page. */
 .brand { align-self: flex-start; margin-top: -.75rem; color: var(--text); }
@@ -89,10 +90,24 @@ address { font-style: normal; }
 
 main { flex: 1; padding-block: 1.5rem 4rem; }
 main > * + * { margin-top: 1.25rem; }
-main > section, main > .venue-head + *, .record-foot { margin-top: 2.75rem; }
+main > section, div.half > section, main > .venue-head + *, .record-foot { margin-top: 2.75rem; }
 main > .venue-head + .current-check, main > .venue-head + .notice { margin-top: 1.5rem; }
 section > * + * { margin-top: 1rem; }
-.narrow > * { max-width: var(--reading); }
+section > :is(p, form) { max-width: var(--reading); }
+div.half { margin-top: 0; }
+div.half > :not(section) { margin-top: 1.25rem; }
+/* Forms and short messages: one column in the middle. The sign-in page's header lines up with it. */
+main.narrow, .fly { max-width: calc(var(--reading) + 2rem); }
+
+/* From here on the width is used. Two halves that follow each other stand side by side. One without a neighbour takes the whole width. */
+@media (min-width: 64rem) {
+    .site-nav { margin-left: auto; }
+    main:has(> .half) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; align-content: start; }
+    main:has(> .half) > * { grid-column: 1 / -1; }
+    main > .half { grid-column: auto; }
+    div.half > :first-child { margin-top: 2.75rem; }
+    main > .half:not(.half + .half):not(:has(+ .half)) { grid-column: 1 / -1; }
+}
 
 .site-footer { padding-block: 1.5rem; color: var(--quiet); font-size: .9375rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; }
 .preferences { display: flex; flex-wrap: wrap; gap: 0 1rem; }
@@ -109,7 +124,7 @@ section > * + * { margin-top: 1rem; }
 }
 
 /* On every page while an administrator sees more than others do. */
-.admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .375rem max(1rem, calc((100% - 70rem) / 2)); background: var(--raised); border-bottom: 3px solid var(--cue); }
+.admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .375rem max(1rem, calc((100% - var(--frame)) / 2 + 1rem)); background: var(--raised); border-bottom: 3px solid var(--cue); }
 .admin-bar a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .admin-bar .button { min-height: 2.75rem; }
 .admin-bar .inline-form { margin-left: auto; }
@@ -151,7 +166,7 @@ section > .title-row { margin-bottom: .75rem; }
 
 /* Lists */
 
-.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rows { container-type: inline-size; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .rows > li { border-bottom: 1px solid var(--line); }
 .row-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; min-height: 3.5rem; padding-block: .625rem; color: inherit; text-decoration: none; }
 a.row-link:hover .row-title { text-decoration: underline; text-underline-offset: .2em; }
@@ -175,6 +190,19 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .equipment .row-link > .row-title, .equipment .row-link > .row-detail { grid-column: 2; }
 .equipment .row-link > .row-note { grid-column: 2 / -1; }
 .equipment .row-side { grid-column: 3; }
+
+/* A wide list reads like a table: name, details and the rest each in a column of their own. */
+@container (min-width: 56rem) {
+    .row-link { grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr); column-gap: 2rem; }
+    .row-link > .row-detail { grid-column: 2; grid-row: 1; }
+    .row-side { grid-column: 3; grid-row: 1; }
+    .equipment .row-link { grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 5fr) minmax(0, 3fr); }
+    .equipment .quantity { grid-row: 1; }
+    .equipment .row-link > .row-detail { grid-column: 3; }
+    .equipment .row-side { grid-column: 4; }
+    .contact-row > :first-child { flex-basis: 60%; display: grid; grid-template-columns: calc((100cqi - 4rem) * 5 / 13) minmax(0, 1fr); column-gap: 2rem; align-items: center; }
+    .contact-row .row-note { grid-column: 1 / -1; }
+}
 
 /* A range of dates is long. On a phone it goes under the name instead of squeezing it. */
 @media (max-width: 30rem) {
@@ -230,6 +258,10 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .facts { margin: 0; display: grid; gap: 1.125rem 2rem; max-width: var(--reading); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .facts > div { grid-column: 1 / -1; }
 .facts > .fact-short { grid-column: auto; }
+@media (min-width: 110rem) {
+    .space .facts { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .space .facts > :not(.fact-short) { grid-column: span 2; }
+}
 .facts dt { color: var(--quiet); }
 .facts dd { margin: 0; }
 .fact-short dd { font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -254,6 +286,7 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .photos a { display: block; color: var(--text); text-decoration: none; }
 .photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: var(--raised); }
 .photos span { display: block; margin-top: .375rem; font-size: .9375rem; }
+.photo-large { display: block; width: fit-content; }
 .photo-large img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
 
 .record-foot { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--quiet); }
@@ -276,6 +309,15 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .map .leaflet-control-attribution { padding: .125rem .5rem; background: var(--ground); color: var(--quiet); font-size: .8125rem; }
 .map .leaflet-control-attribution a { color: var(--cue); }
 .nearby > * + * { margin-top: 1.25rem; }
+/* With room beside it, the list stands next to the map. */
+@media (min-width: 64rem) {
+    :is(.nearby, #location):has(> .map:not([hidden])) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: repeat(3, auto) 1fr; column-gap: 3rem; }
+    .nearby > *, #location > * { grid-column: 1 / -1; }
+    :is(.nearby, #location):has(> .map:not([hidden])) > .map { grid-column: 1; }
+    :is(.nearby, #location) > .map:not([hidden]) ~ * { grid-column: 2; }
+    .nearby > .map { grid-row: 3 / span 2; height: min(70vh, 44rem); }
+    #location > .map { grid-row: 2 / span 3; height: 24rem; }
+}
 .location-tools { margin-top: 1.25rem; }
 .location-tools > * + * { margin-top: .75rem; }
 

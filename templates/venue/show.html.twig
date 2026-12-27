@@ -84,7 +84,7 @@
         {% endif %}
     </section>
 
-    <section id="patches">
+    <section id="patches" class="half">
         <div class="title-row">
             <h2>{{ 'patch.plural'|trans }}</h2>
             {% if can_add %}<a class="button button-secondary" href="{{ path('app_patch_new', {id: venue.id}) }}">{{ 'patch.add'|trans }}</a>{% endif %}

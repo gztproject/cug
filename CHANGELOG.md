@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- Wide screens are used: lists read like tables, related parts of a page stand side by side, and forms are in the middle instead of at the left edge.
 - Adding a user in Administration sends an invitation. Administrators no longer choose a password for somebody new.
 - Site administrators see the site like anybody else until they switch on the administrator view on their account page.
 - **For existing installations:** somebody who is in no crew can't use the site any more. Put them in one in Administration. Site administrators who were editors in a crew now lead it.

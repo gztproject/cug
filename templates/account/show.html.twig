@@ -2,7 +2,6 @@
 {% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ 'nav.account'|trans }}{% endblock %}
-{% block main_class %}narrow{% endblock %}
 
 {% block body %}
     <h1>{{ app.user.name }}</h1>
@@ -11,7 +10,7 @@
         <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
     </div>
 
-    <section>
+    <section class="half">
         <h2>{{ 'account.crews'|trans }}</h2>
         {% if app.user.memberships is empty %}
             <p class="empty">{{ 'crew.none_help'|trans }}</p>
@@ -27,7 +26,7 @@
     </section>
 
     {% if app.user.admin %}
-        <section id="admin-view">
+        <section id="admin-view" class="half">
             <h2>{{ 'admin_view.title'|trans }}</h2>
             <p>{{ 'admin_view.help'|trans }}</p>
             {% if waiting_claims > 0 %}<p>{{ 'claim.waiting'|trans({count: waiting_claims}) }}</p>{% endif %}
@@ -37,7 +36,7 @@
     {% endif %}
 
     {% if app.user.hasCrew %}
-        <section id="my-contacts">
+        <section id="my-contacts" class="half">
             <h2>{{ 'account.contacts'|trans }}</h2>
             <p>{{ 'account.contacts_help'|trans }}</p>
             {% if contacts is not empty %}
@@ -53,7 +52,7 @@
         </section>
     {% endif %}
 
-    <section id="devices">
+    <section id="devices" class="half">
         <h2>{{ 'account.devices'|trans }}</h2>
         {% if devices is empty %}
             <p class="empty">{{ 'account.no_device'|trans }}</p>
@@ -75,7 +74,7 @@
 
     {% if oidc.enabled %}
         {% set provider = oidc.label ?: 'login.single_sign_on'|trans %}
-        <section>
+        <section class="half">
             <h2>{{ 'account.oidc_title'|trans({provider: provider}) }}</h2>
             {% if app.user.linkedToOidc %}
                 <p>{{ 'account.oidc_is_linked'|trans({provider: provider}) }}</p>
@@ -88,7 +87,7 @@
     {% endif %}
 
     {% if form %}
-        <section>
+        <section class="half">
             <h2>{{ 'account.password_title'|trans }}</h2>
             {% if not local_login %}<p>{{ 'account.password_unused'|trans }}</p>{% endif %}
             {{ form_start(form) }}

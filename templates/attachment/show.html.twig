@@ -2,7 +2,6 @@
 {% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ attachment.title }}{% endblock %}
-{% block main_class %}narrow{% endblock %}
 
 {% block body %}
     {% set latest = attachment.latestRevision %}
@@ -18,7 +17,9 @@
         </div>
     {% endif %}
 
+    {# A photo stands beside its versions. Without one, the versions stand beside the form. #}
     {% if latest.image %}
+        <div class="half">
         <a class="photo-large" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'view'}) }}" data-turbo="false" target="_blank">
             <img src="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'thumbnail'}) }}" alt="{{ attachment.title }}">
         </a>
@@ -29,7 +30,8 @@
         <a class="button {{ latest.canBeShownInline ? 'button-secondary' : 'button-primary' }}" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'download'}) }}" data-turbo="false">{{ 'attachment.download'|trans({size: latest.size|file_size}) }}</a>
     </div>
 
-    <section>
+    {% if latest.image %}</div><div class="half">{% endif %}
+    <section class="half">
         <h2>{{ 'attachment.revisions'|trans }}</h2>
         <ol class="rows" reversed>
             {% for revision in attachment.revisions %}
@@ -47,7 +49,7 @@
     </section>
 
     {% if form and not attachment.archived %}
-        <section>
+        <section class="half">
             <h2>{{ 'attachment.upload_revision'|trans }}</h2>
             <p>{{ 'attachment.upload_revision_help'|trans }}</p>
             {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans}}) }}
@@ -57,6 +59,8 @@
             {{ form_end(form) }}
         </section>
     {% endif %}
+
+    {% if latest.image %}</div>{% endif %}
 
     <footer class="record-foot">
         <p>{{ ui.scope(attachment) }}</p>

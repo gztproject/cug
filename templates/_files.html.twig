@@ -1,7 +1,7 @@
 {# The files and photos of a venue, show or performance. Needs: type, place, attachments, can_add. #}
 {% set photos = attachments|filter(a => a.kind.value == 'photo' and a.latestRevision.image) %}
 {% set files = attachments|filter(a => not (a.kind.value == 'photo' and a.latestRevision.image)) %}
-<section id="files">
+<section id="files" class="half">
     <div class="title-row">
         <h2>{{ (type == 'venue' ? 'attachment.files_title' : 'attachment.show_files_title')|trans }}</h2>
         {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_attachment_new', {id: place.id}) }}">{{ 'attachment.add'|trans }}</a>{% endif %}
@@ -25,7 +25,7 @@
     {% endif %}
 </section>
 
-<section id="photos">
+<section id="photos" class="half">
     <div class="title-row">
         <h2>{{ 'attachment.photos_title'|trans }}</h2>
         {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'}) }}">{{ 'attachment.add_photos'|trans }}</a>{% endif %}

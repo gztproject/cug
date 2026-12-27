@@ -2,7 +2,6 @@
 {% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ contact.name }}{% endblock %}
-{% block main_class %}narrow{% endblock %}
 
 {% block body %}
     <div class="title-row">
@@ -21,7 +20,7 @@
     {% endif %}
     {% if contact.remarks %}<section><h2>{{ 'contact.remarks'|trans }}</h2><div class="prose">{{ contact.remarks|remarks }}</div></section>{% endif %}
     {% if venues is not empty %}
-        <section>
+        <section class="half">
             <h2>{{ 'nav.venues'|trans }}</h2>
             <ul class="rows">
                 {% for link in venues %}
@@ -33,7 +32,7 @@
         </section>
     {% endif %}
     {% if shows is not empty %}
-        <section>
+        <section class="half">
             <h2>{{ 'nav.shows'|trans }}</h2>
             <ul class="rows">
                 {% for link in shows %}

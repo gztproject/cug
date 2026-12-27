@@ -1,5 +1,5 @@
 {# The contacts of a venue or show. Needs: type, place, contacts (the links), can_add. #}
-<section id="contacts">
+<section id="contacts" class="half">
     <div class="title-row">
         <h2>{{ 'nav.contacts'|trans }}</h2>
         {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_contact_new', {id: place.id}) }}">{{ 'contact.add'|trans }}</a>{% endif %}

@@ -11,6 +11,8 @@ The project is called **CUG**, with `cug` as the technical name: the word Sloven
 
 The letters hang from a fly bar, the U lower and lit. Colours have one job each: amber for the main action, blue for links and information, red only for faults and mistakes. So a button that deletes for good isn't red; the page around it explains and asks. Amber is too pale for letters and lines on the light theme, so those are `#8a5a00`. Links and mistakes are darker there too. All text has a contrast of at least 4.5 to 1.
 
+On a wide screen, pages that are read use the width and pages that are filled in don't. Forms and short messages are one column in the middle (`narrow`). Elsewhere, sections marked `half` stand in pairs, in the order they have on a phone, and one without a neighbour takes the whole width. A list turns into columns when it is wide enough itself, whatever the screen.
+
 ## Who may do what
 
 A record is a venue, a show, a patch, a contact or a file. Each has an owner, who made it, and belongs either to a crew or to its owner alone. Whoever it belongs to is its *keeper*. Separately, it is either shared with everyone who is signed in, or not. That gives the three choices in the forms: everyone, one crew, or only me.
