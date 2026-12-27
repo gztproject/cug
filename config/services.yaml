@@ -34,7 +34,8 @@ services:
 
 when@test:
     parameters:
-        app.data_dir: '%kernel.project_dir%/var/test-data'
+        # TEST_TOKEN is the number of the part, see scripts/check.sh. The database has it in its name too.
+        app.data_dir: '%kernel.project_dir%/var/test-data%env(default::TEST_TOKEN)%'
 
     services:
         # Answers in place of the network. Everything after that is the real thing.

@@ -44,7 +44,7 @@ final class SampleFiles
 
     public static function upload(string $name, string $contents): UploadedFile
     {
-        $path = \dirname(__DIR__, 2).'/var/test-data/uploads/'.bin2hex(random_bytes(8));
+        $path = \dirname(__DIR__, 2).'/var/test-data'.getenv('TEST_TOKEN').'/uploads/'.bin2hex(random_bytes(8));
         file_put_contents($path, $contents);
 
         return new UploadedFile($path, $name, test: true);

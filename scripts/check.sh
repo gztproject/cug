@@ -18,10 +18,7 @@ echo "Preparing..."
         && app php bin/console importmap:install \
         && app php bin/console assets:install public \
         && app php bin/console cache:clear \
-        && app php bin/console cache:clear --env=test --no-debug \
-        && app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration \
-        && app php bin/console doctrine:database:create --env=test --if-not-exists \
-        && app php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration
+        && app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 } > "$logs/prepare" 2>&1 || { cat "$logs/prepare"; exit 1; }
 
 # These don't depend on each other, so they run together.
@@ -37,9 +34,21 @@ check() {
 
 spdx() {
     local without
-    without="$(git ls-files --cached --others --exclude-standard '*.php' '*.sh' '*.js' '*.css' '*.yaml' '*.neon' bin/console docker Dockerfile \
+    without="$(git ls-files --cached --others --exclude-standard '*.php' '*.sh' '*.py' '*.js' '*.css' '*.yaml' '*.neon' bin/console docker Dockerfile \
         | grep -vE '^(config/|importmap\.php|translations/)' | xargs grep -L 'SPDX-License-Identifier: AGPL-3.0-or-later')"
     [ -z "$without" ] || { echo "No SPDX line in:"; echo "$without"; return 1; }
+}
+# The functional tests take the longest, so they run in parts. Each has a database, files and a cache of its own.
+parts=4
+functional() {
+    local files
+    # By size, so that the parts take about equally long.
+    mapfile -t files < <(ls -S tests/Functional/*Test.php | awk -v part="$1" -v parts="$parts" 'NR % parts == part')
+    app env TEST_TOKEN="$1" APP_CACHE_DIR="var/cache/part$1" sh -ec '
+        php bin/console cache:clear --env=test --no-debug
+        php bin/console doctrine:database:create --env=test --if-not-exists
+        php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration
+        vendor/bin/phpunit --do-not-record-test-run-history --log-junit "var/junit$TEST_TOKEN.xml" "$@"' sh "${files[@]}"
 }
 licences() { app composer licenses --format=json | app php scripts/check-licences.php; }
 image_tags() {
@@ -63,8 +72,10 @@ check translations app php bin/console lint:translations
 check schema app php bin/console doctrine:schema:validate
 check style app vendor/bin/php-cs-fixer fix --dry-run --diff
 check phpstan app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-check tests-unit app vendor/bin/phpunit --testsuite unit --do-not-record-test-run-history
-check tests-functional app vendor/bin/phpunit --testsuite functional
+check tests-unit app env TEST_TOKEN=unit vendor/bin/phpunit --testsuite unit --do-not-record-test-run-history
+for ((part = 0; part < parts; part++)); do
+    check "tests-functional-$part" functional "$part"
+done
 
 failed=0
 for i in "${!pids[@]}"; do
