@@ -41,7 +41,9 @@ USER app
 COPY --chown=app:app composer.json composer.lock symfony.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
 COPY --chown=app:app . .
-RUN composer dump-autoload --no-dev --classmap-authoritative \
+# Preparing the cache asks for these two, but only their real values at run time are used.
+RUN export APP_SECRET=build DATABASE_URL='postgresql://build@build/build?serverVersion=18'; \
+    composer dump-autoload --no-dev --classmap-authoritative \
     && php bin/console importmap:install \
     && php bin/console assets:install public \
     && php bin/console asset-map:compile \
