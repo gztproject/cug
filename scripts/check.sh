@@ -21,6 +21,9 @@ echo "Preparing..."
         && app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 } > "$logs/prepare" 2>&1 || { cat "$logs/prepare"; exit 1; }
 
+# Asks GitHub, which soon refuses a shared machine that doesn't sign in. So CI passes its token, to this check only.
+audit_js() { docker compose -f compose.dev.yaml exec -T -e GITHUB_TOKEN app php bin/console importmap:audit; }
+
 # These don't depend on each other, so they run together.
 names=()
 pids=()
@@ -61,7 +64,7 @@ image_tags() {
 
 check composer app composer validate --strict
 check audit app composer audit
-check audit-js app php bin/console importmap:audit
+check audit-js audit_js
 check licences licences
 check spdx spdx
 check image-tags image_tags

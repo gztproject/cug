@@ -43,6 +43,13 @@ services:
             - '../src/Enum/'
             - '../src/Kernel.php'
 
+when@dev:
+    services:
+        # The same as the framework's own, with the client that can sign in at GitHub.
+        asset_mapper.importmap.auditor:
+            class: Symfony\Component\AssetMapper\ImportMap\ImportMapAuditor
+            arguments: ['@asset_mapper.importmap.config_reader', '@github.client']
+
 when@test:
     parameters:
         # TEST_TOKEN is the number of the part, see scripts/check.sh. The database has it in its name too.

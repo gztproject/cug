@@ -32,6 +32,8 @@ scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/gztproject/cug
 
 3. The *Publish* workflow runs all the checks and builds the image only if they pass.
 
+   If it fails for a reason outside the code, such as a server that didn't answer, run its failed jobs again on GitHub. The tag can stay.
+
 **Channels follow the last tag you push, not the highest version.** A fix for an older version (`v1.0.1` after `v1.1.0`), or a candidate for 1.0 after a beta of 1.1, moves its channels back to the older version. A server on that channel would then run an older version on newer tables. In that case, change the servers to a fixed version first.
 
 ## Run a published image

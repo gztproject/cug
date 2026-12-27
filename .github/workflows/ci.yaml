@@ -26,7 +26,10 @@ jobs:
         run: sudo docker compose -f compose.dev.yaml up --build --detach --wait
 
       - name: Check
-        run: sudo scripts/check.sh
+        env:
+          # Can only read this repository. One of the checks asks GitHub about known vulnerabilities.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sudo --preserve-env=GITHUB_TOKEN scripts/check.sh
 
   image:
     name: Production image

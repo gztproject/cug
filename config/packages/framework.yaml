@@ -21,6 +21,15 @@ framework:
     exceptions:
         App\Api\Problem: { log_level: info }
 
+when@dev:
+    framework:
+        http_client:
+            scoped_clients:
+                # GitHub answers more often when it knows who asks. CI has a token, other machines don't need one.
+                github.client:
+                    scope: 'https://api\.github\.com/'
+                    auth_bearer: '%env(default::GITHUB_TOKEN)%'
+
 when@test:
     framework:
         test: true
