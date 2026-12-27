@@ -120,7 +120,7 @@ final class PermissionTest extends AppTestCase
         $this->submit('venue_contact', ['contact' => $contact->getId()->toRfc4122(), 'role' => 'Forged']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(0, (int) $this->db()->fetchOne("SELECT count(*) FROM venue_contact WHERE role = 'Forged'"));
+        self::assertSame(0, $this->rows('venue_contact', "role = 'Forged'"));
     }
 
     public function testAnEditorCannotHandARecordToAnotherCrew(): void

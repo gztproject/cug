@@ -38,15 +38,15 @@ final class TranslationsTest extends TestCase
             self::assertNotSame('', $translated[$key], $key);
             self::assertSame(self::placeholders($text), self::placeholders($translated[$key]), $key);
             if (str_contains($domain, 'intl-icu')) {
-                self::assertNotNull(\MessageFormatter::create($locale, $translated[$key]), $key.': '.intl_get_error_message());
+                self::assertNotFalse(\MessageFormatter::formatMessage($locale, $translated[$key], []), $key.': '.intl_get_error_message());
             }
         }
     }
 
     public function testEveryEnabledLanguageHasItsFiles(): void
     {
+        /** @var array{framework: array{enabled_locales: list<string>}} $config */
         $config = Yaml::parseFile(__DIR__.'/../../config/packages/framework.yaml');
-        \assert(\is_array($config));
         foreach ($config['framework']['enabled_locales'] as $locale) {
             self::assertFileExists(self::DIRECTORY.'messages+intl-icu.'.$locale.'.yaml');
             self::assertFileExists(self::DIRECTORY.'validators.'.$locale.'.yaml');
@@ -56,18 +56,20 @@ final class TranslationsTest extends TestCase
     /** @return array<string, string> */
     private static function texts(string $domain, string $locale): array
     {
-        $flatten = static function (array $tree, string $prefix = '') use (&$flatten): array {
-            $texts = [];
-            foreach ($tree as $key => $value) {
-                $texts += \is_array($value) ? $flatten($value, $prefix.$key.'.') : [$prefix.$key => (string) $value];
-            }
-
-            return $texts;
-        };
+        $texts = [];
         $tree = Yaml::parseFile(self::DIRECTORY.$domain.'.'.$locale.'.yaml');
         \assert(\is_array($tree));
+        $leaves = new \RecursiveIteratorIterator(new \RecursiveArrayIterator($tree));
+        foreach ($leaves as $text) {
+            $keys = [];
+            for ($depth = 0; $depth <= $leaves->getDepth(); ++$depth) {
+                $key = $leaves->getSubIterator($depth)->key();
+                $keys[] = \is_scalar($key) ? (string) $key : '';
+            }
+            $texts[implode('.', $keys)] = \is_scalar($text) ? (string) $text : '';
+        }
 
-        return $flatten($tree);
+        return $texts;
     }
 
     /** @return list<string> */

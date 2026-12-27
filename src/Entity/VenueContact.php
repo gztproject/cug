@@ -34,7 +34,7 @@ class VenueContact implements Tracked
     #[ORM\ManyToOne(inversedBy: 'venueLinks')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull]
-    private ?Contact $contact = null;
+    private ?Contact $contact = null; // @phpstan-ignore doctrine.associationType (only null while the form is open)
 
     #[ORM\Column(length: 120, nullable: true)]
     #[Assert\Length(max: 120)]

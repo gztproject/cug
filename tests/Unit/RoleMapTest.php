@@ -61,7 +61,7 @@ final class RoleMapTest extends TestCase
     #[TestWith(['north=editor@'])]
     #[TestWith(['north=editor@North'])]
     #[TestWith(['north=admin@north'])]
-    #[TestWith(["admins=admin\n"."x"])]
+    #[TestWith(["admins=admin\n".'x'])]
     public function testMistakesAreNotGuessedAt(string $map): void
     {
         $this->expectException(\InvalidArgumentException::class);

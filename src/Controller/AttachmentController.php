@@ -17,7 +17,6 @@ use App\Security\Permission;
 use App\Service\AttachmentManager;
 use App\Storage\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -52,7 +51,7 @@ final class AttachmentController extends AppController
             $files = $form->get('files')->getData();
             $title = $form->get('title')->getData();
             $note = $form->get('note')->getData();
-            foreach (array_values($files) as $index => $file) {
+            foreach ($files as $index => $file) {
                 $attachment = new Attachment($draft->getTarget(), $this->currentUser(), $draft->getScope());
                 $attachment->setKind($draft->getKind());
                 $attachment->setTitle($this->title(\is_string($title) ? $title : '', $file, $index, \count($files)));
@@ -149,14 +148,16 @@ final class AttachmentController extends AppController
         return $this->redirect($url, Response::HTTP_SEE_OTHER);
     }
 
-    /** @param FormInterface<mixed> $form */
+    /**
+     * @template T
+     *
+     * @param FormInterface<T> $form
+     */
     private function refused(FormInterface $form): Response
     {
         $messages = [];
         foreach ($form->getErrors(deep: true) as $error) {
-            if ($error instanceof FormError) {
-                $messages[] = $error->getMessage();
-            }
+            $messages[] = $error->getMessage();
         }
 
         return $this->json(['error' => implode(' ', array_unique($messages))], Response::HTTP_UNPROCESSABLE_ENTITY);

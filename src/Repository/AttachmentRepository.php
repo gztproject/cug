@@ -7,11 +7,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Attachment;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Security\ScopePolicy;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Attachment> */
 class AttachmentRepository extends ServiceEntityRepository
@@ -25,18 +25,18 @@ class AttachmentRepository extends ServiceEntityRepository
     public function findAtVenue(Venue $venue, User $user, bool $archived = false): array
     {
         $query = $this->createQueryBuilder('a')
-            ->addSelect("r", "s", "crew")
-            ->join("a.revisions", "r")
-            ->leftJoin("a.space", "s")
-            ->leftJoin("a.crew", "crew")
-            ->where("a.venue = :venue OR s.venue = :venue")
-            ->andWhere($archived ? "a.archivedAt IS NOT NULL" : "a.archivedAt IS NULL")
-            ->setParameter("venue", $venue)
-            ->orderBy("a.title", "ASC")
-            ->addOrderBy("r.number", "DESC");
+            ->addSelect('r', 's', 'crew')
+            ->join('a.revisions', 'r')
+            ->leftJoin('a.space', 's')
+            ->leftJoin('a.crew', 'crew')
+            ->where('a.venue = :venue OR s.venue = :venue')
+            ->andWhere($archived ? 'a.archivedAt IS NOT NULL' : 'a.archivedAt IS NULL')
+            ->setParameter('venue', $venue)
+            ->orderBy('a.title', 'ASC')
+            ->addOrderBy('r.number', 'DESC');
 
         /** @var list<Attachment> $attachments */
-        $attachments = $this->policy->restrict($query, "a", $user)->getQuery()->getResult();
+        $attachments = $this->policy->restrict($query, 'a', $user)->getQuery()->getResult();
 
         return $attachments;
     }
@@ -46,9 +46,9 @@ class AttachmentRepository extends ServiceEntityRepository
     {
         /** @var list<Attachment> $attachments */
         $attachments = $this->createQueryBuilder('a')
-            ->leftJoin("a.space", "s")
-            ->where("a.venue = :venue OR s.venue = :venue")
-            ->setParameter("venue", $venue)
+            ->leftJoin('a.space', 's')
+            ->where('a.venue = :venue OR s.venue = :venue')
+            ->setParameter('venue', $venue)
             ->getQuery()
             ->getResult();
 

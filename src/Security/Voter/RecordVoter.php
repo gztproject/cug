@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace App\Security\Voter;
 
-use App\Entity\Contract\Archivable;
 use App\Entity\Contract\Scoped;
 use App\Entity\EquipmentItem;
 use App\Entity\Space;
@@ -65,7 +64,7 @@ final class RecordVoter extends Voter
             Permission::DELETE => $this->policy->canDelete($record, $user),
             Permission::CONTRIBUTE => $record instanceof Venue
                 && $this->policy->canView($record, $user)
-                && !($record instanceof Archivable && $record->isArchived()),
+                && !$record->isArchived(),
             default => false,
         };
     }

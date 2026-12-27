@@ -17,5 +17,4 @@ class CrewRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Crew::class);
     }
-
 }

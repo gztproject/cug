@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Publish runs the same checks before it builds an image.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Tests, analysis and style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The app in the container has user 1000, the checkout belongs to somebody else.
+      - name: Let the container write to the checkout
+        run: sudo chown -R 1000:1000 .
+
+      - name: Start the development containers
+        run: sudo docker compose -f compose.dev.yaml up --build --detach --wait
+
+      - name: Check
+        run: sudo scripts/check.sh
+
+  image:
+    name: Production image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build, start and look at it
+        run: |
+          printf 'APP_SECRET=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+          docker compose build
+          docker compose up --detach --wait
+          docker compose exec -T app php bin/console doctrine:migrations:migrate --no-interaction
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/login

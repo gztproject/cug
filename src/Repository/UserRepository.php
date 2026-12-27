@@ -21,17 +21,19 @@ class UserRepository extends ServiceEntityRepository
     /** An account with a local password. Others can have the same address, see User. */
     public function findLocalByEmail(string $email): ?User
     {
-        return $this->createQueryBuilder('u')
-            ->where("u.email = :email")
-            ->andWhere("u.passwordHash IS NOT NULL")
-            ->setParameter("email", mb_strtolower(trim($email)))
+        $user = $this->createQueryBuilder('u')
+            ->where('u.email = :email')
+            ->andWhere('u.passwordHash IS NOT NULL')
+            ->setParameter('email', mb_strtolower(trim($email)))
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $user instanceof User ? $user : null;
     }
 
     public function findByOidcIdentity(string $issuer, string $subject): ?User
     {
-        return $this->findOneBy(["oidcIssuer" => $issuer, "oidcSubject" => $subject]);
+        return $this->findOneBy(['oidcIssuer' => $issuer, 'oidcSubject' => $subject]);
     }
 
     /** Somebody has to be left who can look after users. */

@@ -39,7 +39,7 @@ abstract class AppTestCase extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->originalEnv = $_ENV;
+        $this->originalEnv = array_filter($_ENV, is_string(...), \ARRAY_FILTER_USE_KEY);
         self::setBrowserKitAssertionsAsVerbose(false);
         FakeIdentityProvider::reset();
         $this->client = static::createClient();
@@ -198,11 +198,34 @@ abstract class AppTestCase extends WebTestCase
         return (string) $page->filter('form[action$="/still-current"] input[name="_token"]')->attr('value');
     }
 
+    /** Sends the form again with one box unticked, which browsers do by leaving it out. */
+    protected function submitWithout(string $form, string ...$path): void
+    {
+        $filled = $this->client->getCrawler()->filter(\sprintf('form[name="%s"]', $form))->form();
+        unset($filled[$form.'['.implode('][', $path).']']);
+        $this->client->request('POST', $filled->getUri(), $filled->getPhpValues());
+    }
+
+    /** @param array<string, string> $parameters */
+    protected function rows(string $table, string $where = 'TRUE', array $parameters = []): int
+    {
+        $count = $this->db()->fetchOne(\sprintf('SELECT count(*) FROM %s t WHERE %s', $table, $where), $parameters);
+        self::assertIsNumeric($count);
+
+        return (int) $count;
+    }
+
+    /** @return list<string> */
+    protected function column(string $sql): array
+    {
+        return array_values(array_filter($this->db()->fetchFirstColumn($sql), is_string(...)));
+    }
+
     /** Changes when anything is created, changed or deleted, because every such thing is logged. */
     protected function fingerprint(): string
     {
         return implode(',', array_map(
-            fn (string $table): string => $table.':'.$this->db()->fetchOne('SELECT count(*) FROM '.$table),
+            fn (string $table): string => $table.':'.$this->rows($table),
             ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'venue_feedback', 'app_user', 'crew', 'crew_membership'],
         ));
     }

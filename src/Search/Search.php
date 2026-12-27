@@ -34,7 +34,7 @@ final readonly class Search
             $this->select(
                 'v.id, v.name, v.city, v.country',
                 'venue v',
-                "v.archived_at IS NULL",
+                'v.archived_at IS NULL',
                 "concat_ws(' ', v.name, v.address, v.city, v.website, v.access, v.remarks, (
                     SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ')
                     FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL))",

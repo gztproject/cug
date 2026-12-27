@@ -44,7 +44,7 @@ final readonly class RoleMap
                 'group' => $group,
                 'admin' => 'admin' === $grant,
                 'crew' => $match[4] ?? null,
-                'role' => isset($match[3]) && '' !== $match[3] ? CrewRole::from($match[3]) : null,
+                'role' => isset($match[3]) ? CrewRole::from($match[3]) : null,
             ];
         }
 

@@ -17,6 +17,7 @@ use Symfony\Component\Form\DataMapperInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -65,6 +66,7 @@ final class ScopeType extends AbstractType implements DataMapperInterface
         $builder->setDataMapper($this);
     }
 
+    /** @param \Traversable<string, FormInterface<mixed>> $forms */
     public function mapDataToForms(mixed $viewData, \Traversable $forms): void
     {
         $fields = iterator_to_array($forms);
@@ -75,6 +77,7 @@ final class ScopeType extends AbstractType implements DataMapperInterface
         }
     }
 
+    /** @param \Traversable<string, FormInterface<mixed>> $forms */
     public function mapFormsToData(\Traversable $forms, mixed &$viewData): void
     {
         $fields = iterator_to_array($forms);

@@ -17,5 +17,4 @@ class ActivityEntryRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, ActivityEntry::class);
     }
-
 }

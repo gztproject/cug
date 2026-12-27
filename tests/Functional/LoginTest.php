@@ -100,7 +100,7 @@ final class LoginTest extends AppTestCase
         $command = new CommandTester(new Application(self::bootedKernel())->find('app:user:login-link'));
         self::assertSame(0, $command->execute(['email' => 'nina@example.org', '--make-admin' => true]));
         self::assertSame(1, preg_match('#https?://\S+#', $command->getDisplay(), $match));
-        $link = (string) preg_replace('#^https?://[^/]+#', '', $match[0]);
+        $link = (string) preg_replace('#^https?://[^/]+#', '', $match[0] ?? '');
 
         $this->get($link);
         self::assertResponseRedirects('http://localhost/');

@@ -113,7 +113,7 @@ final class SiteTest extends AppTestCase
 
         if (str_starts_with($sql, 'INSERT INTO attachment_revision')) {
             // The same number twice, with every other column copied as it is.
-            $columns = $this->db()->fetchFirstColumn("SELECT column_name FROM information_schema.columns WHERE table_name = 'attachment_revision' AND column_name NOT IN ('id', 'storage_key')");
+            $columns = $this->column("SELECT column_name FROM information_schema.columns WHERE table_name = 'attachment_revision' AND column_name NOT IN ('id', 'storage_key')");
             $list = implode(', ', $columns);
             $sql = "INSERT INTO attachment_revision (id, storage_key, {$list}) SELECT gen_random_uuid(), 'ff/'||repeat('0', 30), {$list} FROM attachment_revision";
         }

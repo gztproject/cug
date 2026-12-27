@@ -6,11 +6,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Venue;
 use App\Entity\VenueFeedback;
+use App\Enum\FeedbackStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use App\Entity\Venue;
-use App\Enum\FeedbackStatus;
 
 /** @extends ServiceEntityRepository<VenueFeedback> */
 class VenueFeedbackRepository extends ServiceEntityRepository
@@ -23,6 +23,6 @@ class VenueFeedbackRepository extends ServiceEntityRepository
     /** @return list<VenueFeedback> oldest first */
     public function findOpen(Venue $venue): array
     {
-        return $this->findBy(["venue" => $venue, "status" => FeedbackStatus::Open], ["createdAt" => "ASC"]);
+        return $this->findBy(['venue' => $venue, 'status' => FeedbackStatus::Open], ['createdAt' => 'ASC']);
     }
 }

@@ -81,7 +81,7 @@ final readonly class Thumbnailer
     private function upright(\GdImage $image, string $source): \GdImage
     {
         $exif = @exif_read_data($source, 'IFD0');
-        $orientation = \is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+        $orientation = \is_array($exif) ? $exif['Orientation'] ?? 1 : 1;
 
         $degrees = match ($orientation) {
             3, 4 => 180,

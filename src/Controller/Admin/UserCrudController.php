@@ -99,11 +99,13 @@ final class UserCrudController extends AbstractCrudController
         return $result;
     }
 
+    /** @return FormBuilderInterface<mixed> */
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
         return $this->withAccountRules(parent::createNewFormBuilder($entityDto, $formOptions, $context));
     }
 
+    /** @return FormBuilderInterface<mixed> */
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
         return $this->withAccountRules(parent::createEditFormBuilder($entityDto, $formOptions, $context));

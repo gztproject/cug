@@ -6,11 +6,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\User;
 use App\Entity\Venue;
+use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use App\Entity\User;
-use App\Security\ScopePolicy;
 
 /** @extends ServiceEntityRepository<Venue> */
 class VenueRepository extends ServiceEntityRepository
@@ -26,17 +26,17 @@ class VenueRepository extends ServiceEntityRepository
     public function findPage(User $user, bool $archived, int $page): array
     {
         $query = $this->createQueryBuilder('v')
-            ->addSelect("crew", "s")
-            ->leftJoin("v.crew", "crew")
-            ->leftJoin("v.spaces", "s")
-            ->where($archived ? "v.archivedAt IS NOT NULL" : "v.archivedAt IS NULL")
-            ->orderBy("v.name", "ASC")
-            ->addOrderBy("v.id", "ASC");
-        $this->policy->restrict($query, "v", $user);
+            ->addSelect('crew', 's')
+            ->leftJoin('v.crew', 'crew')
+            ->leftJoin('v.spaces', 's')
+            ->where($archived ? 'v.archivedAt IS NOT NULL' : 'v.archivedAt IS NULL')
+            ->orderBy('v.name', 'ASC')
+            ->addOrderBy('v.id', 'ASC');
+        $this->policy->restrict($query, 'v', $user);
 
         $ids = (clone $query)
-            ->resetDQLPart("join")
-            ->select("v.id", "v.name")
+            ->resetDQLPart('join')
+            ->select('v.id', 'v.name')
             ->setFirstResult(($page - 1) * self::PAGE_SIZE)
             ->setMaxResults(self::PAGE_SIZE + 1)
             ->getQuery()
@@ -44,8 +44,8 @@ class VenueRepository extends ServiceEntityRepository
 
         /** @var list<Venue> $venues */
         $venues = [] === $ids ? [] : $query
-            ->andWhere("v.id IN (:ids)")
-            ->setParameter("ids", $ids)
+            ->andWhere('v.id IN (:ids)')
+            ->setParameter('ids', $ids)
             ->getQuery()
             ->getResult();
 

@@ -30,14 +30,14 @@ final class DeletionTest extends AppTestCase
         self::assertResponseRedirects('/contacts', 303);
 
         self::assertSame(0, $this->em()->getRepository(Contact::class)->count());
-        $tables = $this->db()->fetchFirstColumn("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
+        $tables = $this->column("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
         self::assertContains('activity_entry', $tables);
         foreach ($tables as $table) {
             foreach (['Nadležna', '000 111'] as $trace) {
-                self::assertSame(0, (int) $this->db()->fetchOne(\sprintf('SELECT count(*) FROM %s t WHERE t::text LIKE ?', $table), ['%'.$trace.'%']), $table);
+                self::assertSame(0, $this->rows($table, 't::text LIKE :trace', ['trace' => '%'.$trace.'%']), $table);
             }
         }
-        self::assertSame(1, (int) $this->db()->fetchOne("SELECT count(*) FROM activity_entry WHERE action = 'deleted' AND subject_type = 'Contact'"));
+        self::assertSame(1, $this->rows('activity_entry', "action = 'deleted' AND subject_type = 'Contact'"));
     }
 
     public function testAnEditorDeletesOnlyWhatNobodyElseSees(): void
@@ -95,7 +95,7 @@ final class DeletionTest extends AppTestCase
         $this->attachment($secret, $editor, 'north', true, 'Secret plan');
         $this->equipment($secret, 'Secret lamp');
 
-        $log = implode("\n", array_filter($this->db()->fetchFirstColumn('SELECT subject_label FROM activity_entry')));
+        $log = implode("\n", $this->column('SELECT subject_label FROM activity_entry'));
 
         self::assertStringContainsString('Shared Hall', $log);
         self::assertStringNotContainsString('Secret', $log);

@@ -103,10 +103,7 @@ final class VisibilityTest extends AppTestCase
 
         $close = function () use ($venue): void {
             $this->get('/venues/'.$venue->getId().'/edit');
-            $form = $this->client->getCrawler()->filter('form[name="venue"]')->form();
-            $data = $form->getPhpValues();
-            unset($data['venue']['scope']['everyone']);
-            $this->client->request('POST', $form->getUri(), $data);
+            $this->submitWithout('venue', 'scope', 'everyone');
         };
         $close();
         self::assertResponseStatusCodeSame(422);

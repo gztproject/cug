@@ -7,13 +7,13 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Contact;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueContact;
 use App\Security\ScopePolicy;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Contact> */
 class ContactRepository extends ServiceEntityRepository
@@ -26,12 +26,12 @@ class ContactRepository extends ServiceEntityRepository
     public function visibleTo(User $user): QueryBuilder
     {
         $query = $this->createQueryBuilder('c')
-            ->addSelect("crew")
-            ->leftJoin("c.crew", "crew")
-            ->orderBy("c.name", "ASC")
-            ->addOrderBy("c.id", "ASC");
+            ->addSelect('crew')
+            ->leftJoin('c.crew', 'crew')
+            ->orderBy('c.name', 'ASC')
+            ->addOrderBy('c.id', 'ASC');
 
-        return $this->policy->restrict($query, "c", $user);
+        return $this->policy->restrict($query, 'c', $user);
     }
 
     /** @return list<Contact> */
@@ -47,16 +47,16 @@ class ContactRepository extends ServiceEntityRepository
     public function findAtVenue(Venue $venue, User $user): array
     {
         $query = $this->getEntityManager()->createQueryBuilder()
-            ->select("link", "c", "crew")
-            ->from(VenueContact::class, "link")
-            ->join("link.contact", "c")
-            ->leftJoin("c.crew", "crew")
-            ->where("link.venue = :venue")
-            ->setParameter("venue", $venue)
-            ->orderBy("c.name", "ASC");
+            ->select('link', 'c', 'crew')
+            ->from(VenueContact::class, 'link')
+            ->join('link.contact', 'c')
+            ->leftJoin('c.crew', 'crew')
+            ->where('link.venue = :venue')
+            ->setParameter('venue', $venue)
+            ->orderBy('c.name', 'ASC');
 
         /** @var list<VenueContact> $links */
-        $links = $this->policy->restrict($query, "c", $user)->getQuery()->getResult();
+        $links = $this->policy->restrict($query, 'c', $user)->getQuery()->getResult();
 
         return $links;
     }
@@ -65,15 +65,15 @@ class ContactRepository extends ServiceEntityRepository
     public function findVenuesOf(Contact $contact, User $user): array
     {
         $query = $this->getEntityManager()->createQueryBuilder()
-            ->select("link", "v")
-            ->from(VenueContact::class, "link")
-            ->join("link.venue", "v")
-            ->where("link.contact = :contact")
-            ->setParameter("contact", $contact)
-            ->orderBy("v.name", "ASC");
+            ->select('link', 'v')
+            ->from(VenueContact::class, 'link')
+            ->join('link.venue', 'v')
+            ->where('link.contact = :contact')
+            ->setParameter('contact', $contact)
+            ->orderBy('v.name', 'ASC');
 
         /** @var list<VenueContact> $links */
-        $links = $this->policy->restrict($query, "v", $user)->getQuery()->getResult();
+        $links = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
 
         return $links;
     }

@@ -100,6 +100,7 @@ final class FakeIdentityProvider extends OidcUrlFetcher
         self::$otherKey ??= self::newKey();
         $input = self::encode(json_encode(['alg' => 'RS256', 'typ' => 'JWT', 'kid' => 'k1'], \JSON_THROW_ON_ERROR)).'.'.self::encode(json_encode($claims, \JSON_THROW_ON_ERROR));
         openssl_sign($input, $signature, self::$signWithOtherKey ? self::$otherKey : self::$key, \OPENSSL_ALGO_SHA256);
+        \assert(\is_string($signature));
 
         return $input.'.'.self::encode($signature);
     }
@@ -109,7 +110,7 @@ final class FakeIdentityProvider extends OidcUrlFetcher
     {
         self::$key ??= self::newKey();
         $details = openssl_pkey_get_details(self::$key);
-        \assert(\is_array($details));
+        \assert(\is_array($details) && \is_array($details['rsa'] ?? null) && \is_string($details['rsa']['n'] ?? null) && \is_string($details['rsa']['e'] ?? null));
 
         return ['kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256', 'kid' => 'k1', 'n' => self::encode($details['rsa']['n']), 'e' => self::encode($details['rsa']['e'])];
     }

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Every check, the same here and in CI. Needs the development containers:
+#
+#   docker compose -f compose.dev.yaml up --build --detach --wait
+#   scripts/check.sh
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+app() { docker compose -f compose.dev.yaml exec -T app "$@"; }
+logs="$(mktemp -d)"
+trap 'rm -rf "$logs"' EXIT
+
+echo "Preparing..."
+{
+    app composer install --no-interaction --no-progress \
+        && app php bin/console importmap:install \
+        && app php bin/console assets:install public \
+        && app php bin/console cache:clear \
+        && app php bin/console cache:clear --env=test --no-debug \
+        && app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration \
+        && app php bin/console doctrine:database:create --env=test --if-not-exists \
+        && app php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration
+} > "$logs/prepare" 2>&1 || { cat "$logs/prepare"; exit 1; }
+
+# These don't depend on each other, so they run together.
+names=()
+pids=()
+check() {
+    local name="$1"
+    shift
+    "$@" > "$logs/$name" 2>&1 &
+    names+=("$name")
+    pids+=($!)
+}
+
+spdx() {
+    local without
+    without="$(git ls-files --cached --others --exclude-standard '*.php' '*.sh' '*.js' '*.css' '*.yaml' '*.neon' bin/console docker Dockerfile \
+        | grep -vE '^(config/|importmap\.php|translations/)' | xargs grep -L 'SPDX-License-Identifier: AGPL-3.0-or-later')"
+    [ -z "$without" ] || { echo "No SPDX line in:"; echo "$without"; return 1; }
+}
+licences() { app composer licenses --format=json | app php scripts/check-licences.php; }
+image_tags() {
+    diff <(scripts/image-tags.sh v1.2.3 Host/App | paste -sd' ') <(echo host/app:{1.2.3,1.2,1,latest,rc,beta}) \
+        && diff <(scripts/image-tags.sh v1.2.3-rc.1 host/app | paste -sd' ') <(echo host/app:{1.2.3-rc.1,rc,beta}) \
+        && diff <(scripts/image-tags.sh v1.2.3-beta.1 host/app | paste -sd' ') <(echo host/app:{1.2.3-beta.1,beta}) \
+        && diff <(scripts/image-tags.sh v1.2.3-dev.1 host/app | paste -sd' ') <(echo host/app:{1.2.3-dev.1,dev}) \
+        && ! scripts/image-tags.sh v1.2 host/app 2> /dev/null
+}
+
+check composer app composer validate --strict
+check audit app composer audit
+check audit-js app php bin/console importmap:audit
+check licences licences
+check spdx spdx
+check image-tags image_tags
+check container app php bin/console lint:container
+check twig app php bin/console lint:twig templates
+check yaml app php bin/console lint:yaml config translations compose.yaml compose.dev.yaml .github --parse-tags
+check translations app php bin/console lint:translations
+check schema app php bin/console doctrine:schema:validate
+check style app vendor/bin/php-cs-fixer fix --dry-run --diff
+check phpstan app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+check tests-unit app vendor/bin/phpunit --testsuite unit --do-not-cache-result
+check tests-functional app vendor/bin/phpunit --testsuite functional
+
+failed=0
+for i in "${!pids[@]}"; do
+    if wait "${pids[$i]}"; then
+        echo "ok      ${names[$i]}"
+    else
+        echo "FAILED  ${names[$i]}"
+        sed 's/^/        /' "$logs/${names[$i]}" | tail -60
+        failed=1
+    fi
+done
+grep -h "tests," "$logs"/tests-* || true
+exit "$failed"

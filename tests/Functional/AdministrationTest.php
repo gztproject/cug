@@ -68,20 +68,16 @@ final class AdministrationTest extends AppTestCase
     {
         $edit = '/admin/user/'.$this->admin->getId().'/edit';
         foreach (['admin', 'active'] as $box) {
-            $form = $this->get($edit)->filter('form[name="User"]')->form();
-            $data = $form->getPhpValues();
-            unset($data['User'][$box]);
-            $this->client->request('POST', $form->getUri(), $data);
+            $this->get($edit);
+            $this->submitWithout('User', $box);
             self::assertResponseStatusCodeSame(422, $box);
         }
         self::assertTrue($this->again($this->admin)->isAdmin());
         self::assertTrue($this->again($this->admin)->isActive());
 
         $this->user('second', admin: true);
-        $form = $this->get($edit)->filter('form[name="User"]')->form();
-        $data = $form->getPhpValues();
-        unset($data['User']['admin']);
-        $this->client->request('POST', $form->getUri(), $data);
+        $this->get($edit);
+        $this->submitWithout('User', 'admin');
         self::assertResponseRedirects();
         self::assertFalse($this->again($this->admin)->isAdmin());
     }

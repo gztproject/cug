@@ -135,7 +135,7 @@ final class Version20261227170004 extends AbstractMigration
         // Rules the mapping can't express. Milestone 2 adds shows and performances to the first one.
         $this->addSql('ALTER TABLE attachment ADD CONSTRAINT chk_attachment_one_target CHECK (num_nonnulls(venue_id, space_id) = 1)');
         foreach (['venue', 'contact', 'attachment'] as $table) {
-            $this->addSql(sprintf('ALTER TABLE %1$s ADD CONSTRAINT chk_%1$s_scope CHECK (visibility = \'everyone\' OR (visibility = \'crew\' AND crew_id IS NOT NULL) OR (visibility = \'owner\' AND crew_id IS NULL))', $table));
+            $this->addSql(\sprintf('ALTER TABLE %1$s ADD CONSTRAINT chk_%1$s_scope CHECK (visibility = \'everyone\' OR (visibility = \'crew\' AND crew_id IS NOT NULL) OR (visibility = \'owner\' AND crew_id IS NULL))', $table));
         }
         $this->addSql('ALTER TABLE venue ADD CONSTRAINT chk_venue_coordinates CHECK ((latitude IS NULL) = (longitude IS NULL))');
         $this->addSql('ALTER TABLE app_user ADD CONSTRAINT chk_user_oidc_identity CHECK ((oidc_issuer IS NULL) = (oidc_subject IS NULL))');
