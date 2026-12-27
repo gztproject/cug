@@ -3,6 +3,13 @@
 {% block title %}{{ 'login.title'|trans }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 
+{% block site_header %}
+    <header class="site-header fly">
+        {{ include('_wordmark.html.twig') }}
+        <p class="tagline">{{ 'nav.tagline'|trans }}</p>
+    </header>
+{% endblock %}
+
 {% block body %}
     <h1>{{ 'login.title'|trans }}</h1>
 

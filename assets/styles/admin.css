@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * EasyAdmin in the colours of assets/styles/app.css.
+ */
+:root, [data-bs-theme='light'], [data-bs-theme='dark'] {
+    --ea-primary: #ffb020;
+    --ea-primary-foreground: #14161a;
+}
+[data-bs-theme='light'] { --ea-primary-text: #8a5a00; --ea-primary-on-surface: #8a5a00; }
+[data-bs-theme='dark'] {
+    --ea-primary-text: #ffb020;
+    --body-bg: #14161a;
+    --content-bg: #14161a;
+    --sidebar-bg: #0e1013;
+    --content-panel-bg: #1d2126;
+    --border-color: #434a54;
+    --text-color: #efe9dc;
+}

@@ -6,21 +6,22 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="color-scheme" content="{{ theme }}">
-        <meta name="theme-color" content="{{ theme == 'light' ? '#f2f5fa' : '#16203a' }}">
+        <meta name="theme-color" content="{{ theme == 'light' ? '#f2f3f4' : '#14161a' }}">
         <meta name="robots" content="noindex">
         {# Turbo puts this on the style element of its progress bar, so allow it for styles too. #}
         {% do csp_nonce('style') %}
         <meta name="csp-nonce" content="{{ csp_nonce('script') }}">
-        <title>{% block title %}{% endblock %}, Venuebook</title>
+        <title>{% block title %}{% endblock %}, CUG</title>
         <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
-        <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/atkinson-hyperlegible-next/index.css') }}" data-turbo-track="reload">
+        <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}" data-turbo-track="reload">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}" data-turbo-track="reload">
         {% block importmap %}{{ importmap('app', {nonce: csp_nonce('script')}) }}{% endblock %}
     </head>
     <body{% if app.user %} class="signed-in"{% endif %}>
         <a class="skip-link" href="#content">{{ 'nav.skip'|trans }}</a>
+        {% block site_header %}
         <header class="site-header">
-            <a class="brand" href="{{ path('app_home') }}">Venuebook</a>
+            <a class="brand" href="{{ path('app_home') }}">{{ include('_wordmark.html.twig') }}</a>
             {% if app.user %}
                 <form class="site-search" action="{{ path('app_search') }}" role="search">
                     <label class="visually-hidden" for="site-search">{{ 'search.label'|trans }}</label>
@@ -35,6 +36,7 @@
                 </nav>
             {% endif %}
         </header>
+        {% endblock %}
 
         <main id="content" class="{% block main_class %}{% endblock %}">
             {% for type, messages in app.user ? app.flashes : [] %}
@@ -53,7 +55,7 @@
                 {{ ui.preference('theme', theme == 'light' ? 'dark' : 'light', (theme == 'light' ? 'nav.theme_dark' : 'nav.theme_light')|trans, false) }}
             </div>
             <p>
-                Venuebook {{ app_version }}.
+                CUG {{ app_version }}.
                 {% if source_code_url %}
                     <a href="{{ source_code_url }}" rel="noreferrer">{{ 'nav.source_code'|trans }}</a>
                 {% elseif is_granted('ROLE_ADMIN') %}

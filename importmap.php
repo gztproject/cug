@@ -27,8 +27,8 @@ return [
     '@hotwired/turbo' => [
         'version' => '8.0.23',
     ],
-    '@fontsource-variable/atkinson-hyperlegible-next/index.css' => [
-        'version' => '6.0.0',
+    '@fontsource-variable/inter/index.css' => [
+        'version' => '6.0.1',
         'type' => 'css',
     ],
 ];
