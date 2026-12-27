@@ -66,6 +66,14 @@ abstract class AppTestCase extends WebTestCase
         $this->client = static::createClient();
     }
 
+    /** For tests with SkipDatabaseRollback, which clean up themselves. */
+    protected function removeStoredRows(): void
+    {
+        // What the migrations put in has to stay, or later runs miss it.
+        $tables = array_diff($this->column("SELECT tablename::text FROM pg_tables WHERE schemaname = 'public'"), ['doctrine_migration_versions', 'oauth2_client', 'installation']);
+        $this->db()->executeStatement('TRUNCATE '.implode(', ', $tables));
+    }
+
     // Records. Each comes from the current kernel; after a request, find() gets it again.
 
     protected function em(): EntityManagerInterface

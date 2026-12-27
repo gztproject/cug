@@ -49,13 +49,9 @@ You need Docker with the Compose plugin.
    docker compose up --build --detach --wait
    ```
 
-4. Create the tables.
+   It makes its tables by itself when it starts.
 
-   ```bash
-   docker compose exec app php bin/console doctrine:migrations:migrate --no-interaction
-   ```
-
-5. Create the first administrator. It asks for the address, name, password and the name of your crew.
+4. Create the first administrator. It asks for the address, name, password and the name of your crew.
 
    ```bash
    docker compose exec app php bin/console app:user:create-admin
@@ -293,15 +289,19 @@ With a published image:
 docker compose pull app
 ```
 
-If you build it yourself, run `docker compose build --pull` instead. Then, either way, update the tables and start the new version:
-
-```bash
-docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction
-```
+If you build it yourself, run `docker compose build --pull` instead. Then, either way, start the new version:
 
 ```bash
 docker compose up --detach --wait
 ```
+
+When it starts, it updates the database by itself, before anybody gets in. That works completely or not at all. If it fails, the last command says that the app is unhealthy, the pages show a notice, and nothing in the database has changed, so you can also go back to the previous version. To see why it failed, or to try again:
+
+```bash
+docker compose exec app php bin/console app:database:update
+```
+
+Once the update has succeeded, going back needs the backup, because an older version may not fit the newer tables.
 
 ## Backup and restore
 

@@ -1,0 +1,26 @@
+{# On its own, because base.html.twig asks who is signed in, and the table for that may be the one that isn't right yet. #}
+{% set theme = app.request.cookies.get('theme') == 'light' ? 'light' : 'dark' %}
+<!DOCTYPE html>
+<html lang="{{ app.locale }}" data-theme="{{ theme }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="{{ theme }}">
+        <meta name="robots" content="noindex">
+        <title>{{ 'error.outdated.title'|trans }}, CUG</title>
+        <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
+        <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body>
+        <header class="site-header">
+            <a class="brand" href="{{ path('app_home') }}">{{ include('_wordmark.html.twig') }}</a>
+        </header>
+        <main class="narrow">
+            <h1>{{ 'error.outdated.title'|trans }}</h1>
+            <p>{{ 'error.outdated.text'|trans }}</p>
+            <p>{{ 'error.outdated.administrator'|trans }}</p>
+            <pre class="transcript">{{ command }}</pre>
+        </main>
+    </body>
+</html>

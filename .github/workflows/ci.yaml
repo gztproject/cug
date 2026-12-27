@@ -41,6 +41,6 @@ jobs:
         run: |
           printf 'APP_SECRET=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
           docker compose build
+          # Only healthy once it has made its tables by itself.
           docker compose up --detach --wait
-          docker compose exec -T app php bin/console doctrine:migrations:migrate --no-interaction
           curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/login

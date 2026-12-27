@@ -21,4 +21,10 @@ if [ ! -d "$oauth" ]; then
     mv -T "$new" "$oauth" 2> /dev/null || rm -rf "$new"
 fi
 
+# Whenever the site starts, but not for single commands such as a backup's. If this fails, the site still
+# starts and shows a notice instead of its pages. In development, vendor may not be installed yet.
+if [ "${1:-}" = frankenphp ] && [ -f vendor/autoload.php ]; then
+    php bin/console app:database:update || true
+fi
+
 exec "$@"

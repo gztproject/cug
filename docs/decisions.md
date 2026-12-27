@@ -209,7 +209,15 @@ The database is saved first and the files second. Files never change, so one tha
 A version tag builds the image and moves `latest`, `rc`, `beta` or `dev`. Two rules go with it:
 
 - The checks run before the image is published.
-- Updating the tables is a separate command, as the brief asks. It doesn't happen when the container starts.
+- **The container updates the tables when it starts.** The brief wanted a separate command. The owner changed this on 27 December 2026, after a server ran a new version on old tables and every page failed.
+
+How that update behaves:
+
+- **All or nothing.** All steps run in one transaction. After a failure the previous version still works, without restoring anything. So a step that PostgreSQL can't run in a transaction, such as `CREATE INDEX CONCURRENTLY`, isn't possible.
+- **A failure doesn't stop the container.** The site starts and shows a notice instead of its pages, and the health check fails, so `docker compose up --wait` reports it. A container that restarts over and over would only show the proxy's error.
+- **Only the start of the site does it,** not single commands such as those of a backup or a restore. When two containers start together, one waits for the other.
+- **There is no backup before it.** The app can't make one of the whole installation. The README asks for it before an update.
+- **The log gets the first line of an error only.** The next ones can hold the values of a row, and those can be contact details.
 
 ## Languages
 

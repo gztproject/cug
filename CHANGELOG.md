@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Changed
 
 - Wide screens are used: lists read like tables, related parts of a page stand side by side, and forms are in the middle instead of at the left edge.
+- The database is updated when the app starts, completely or not at all. The separate command is no longer needed. If the update fails, the pages and the log say what to do.
 - Adding a user in Administration sends an invitation. Administrators no longer choose a password for somebody new.
 - Site administrators see the site like anybody else until they switch on the administrator view on their account page.
 - **For existing installations:** somebody who is in no crew can't use the site any more. Put them in one in Administration. Site administrators who were editors in a crew now lead it.
@@ -37,4 +38,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Fixed
 
 - A mistake in `MAILER_DSN`, such as an unescaped `#` or `/` in the password, broke the invitation page.
+- A new version on tables that weren't updated yet showed "Oops! An Error Occurred" and filled the log.
 - A venue that only its owner sees could not be edited once it had a contact or file that a crew keeps.

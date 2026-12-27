@@ -21,6 +21,7 @@ The owner added these after writing it:
 - **Modules** that each crew turns on for itself: the calendar, and perhaps a board.
 - **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. Until then, pages stay plain.
 - **Releases by tag:** a version tag builds the image and moves release channels.
+- **The app updates its database when it starts,** instead of by a separate command, see [how it behaves](docs/decisions.md#releases).
 
 ## Milestones
 
@@ -59,6 +60,7 @@ The owner added these after writing it:
 **For everything new:**
 
 - `PermissionTest` fails for every new address that changes something until it is covered there, and `SiteTest` has the list of pages.
+- A migration that has been in a tagged version is never changed, and each has to work inside a transaction: servers run them by themselves when they start.
 - A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
 
 **Exchanging venues:**

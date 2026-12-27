@@ -47,6 +47,5 @@ echo "Checking every file against the database..."
 docker compose run --rm --no-deps -T app php bin/console app:files:verify
 
 echo
-echo "Restored. If this is a newer version than the backup, update the tables, then start the site:"
-echo "  docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction"
-echo "  docker compose up --detach"
+echo "Restored. Start the site; this also updates the tables if the backup is from an older version:"
+echo "  docker compose up --detach --wait --force-recreate app"

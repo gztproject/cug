@@ -619,6 +619,10 @@ error:
     title_other: That didn't work
     text_other: Something went wrong on the server. Try again, and tell an administrator if it keeps happening.
     home: To the venues
+    outdated:
+        title: The database needs an update
+        text: CUG has a new version, but its database is still the old one. All the data is still there, and the pages will work again after the update. Try again in a few minutes.
+        administrator: 'The site administrator updates it with the command below, in the folder where CUG is installed. If the update fails, the command says why.'
 activity:
     kind:
         Venue: 'Venue'

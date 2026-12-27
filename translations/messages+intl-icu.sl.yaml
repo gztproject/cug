@@ -619,6 +619,10 @@ error:
     title_other: Ni uspelo
     text_other: Na strežniku je šlo nekaj narobe. Poskusi znova; če se ponavlja, obvesti skrbnika sistema.
     home: Na prizorišča
+    outdated:
+        title: Bazo je treba posodobiti
+        text: CUG ima novo različico, njegova baza pa je še stara. Vsi podatki so še tam, strani pa bodo delale šele po posodobitvi. Poskusi znova čez nekaj minut.
+        administrator: 'Skrbnik sistema jo posodobi z ukazom spodaj, v mapi, kjer je CUG nameščen. Če posodobitev ne uspe, ukaz pove, zakaj.'
 activity:
     kind:
         Venue: 'Prizorišče'
