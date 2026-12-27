@@ -40,6 +40,13 @@ services:
       OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email}
       OIDC_GROUP_CLAIM: ${OIDC_GROUP_CLAIM:-groups}
       OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      MAIL_FROM: ${MAIL_FROM:-}
+      IDEAS_TO: ${IDEAS_TO:-}
+      MAPS_ENABLED: ${MAPS_ENABLED:-true}
+      MAP_TILE_URL: ${MAP_TILE_URL:-}
+      MAP_ATTRIBUTION: ${MAP_ATTRIBUTION:-}
+      GEOCODER_URL: ${GEOCODER_URL:-}
     volumes:
       - files:/var/lib/cug
     cap_drop: [ALL]

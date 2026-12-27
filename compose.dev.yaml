@@ -19,12 +19,17 @@ services:
       APP_SECRET: development-only
       DATABASE_URL: postgresql://cug:development-only@db:5432/cug?serverVersion=18&charset=utf8
       DEFAULT_URI: http://localhost:${DEV_PORT:-8081}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Ljubljana}
       OIDC_ENABLED: ${OIDC_ENABLED:-false}
       OIDC_LABEL: ${OIDC_LABEL:-}
       OIDC_ISSUER: ${OIDC_ISSUER:-}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      MAIL_FROM: ${MAIL_FROM:-}
+      IDEAS_TO: ${IDEAS_TO:-}
+      GEOCODER_URL: ${GEOCODER_URL:-}
     volumes:
       - .:/app
       - files:/var/lib/cug

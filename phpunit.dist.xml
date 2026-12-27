@@ -13,6 +13,11 @@
         <ini name="error_reporting" value="-1" />
         <env name="APP_ENV" value="test" force="true" />
         <env name="APP_DEBUG" value="0" force="true" />
+        <!-- Whatever the developer's own site is set to, a test sends no mail and asks no other server. -->
+        <env name="MAILER_DSN" value="null://null" force="true" />
+        <env name="MAIL_FROM" value="" force="true" />
+        <env name="IDEAS_TO" value="" force="true" />
+        <env name="GEOCODER_URL" value="" force="true" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="APP_DEBUG" value="0" force="true" />
         <server name="KERNEL_CLASS" value="App\Kernel" />

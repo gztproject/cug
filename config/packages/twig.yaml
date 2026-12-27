@@ -8,6 +8,7 @@ twig:
         app_version: '%env(APP_VERSION)%'
         source_code_url: '%env(SOURCE_CODE_URL)%'
         max_upload_mb: '%env(int:MAX_UPLOAD_MB)%'
+        maps: '@App\Map\MapSettings'
 
 when@dev: &strict
     twig:

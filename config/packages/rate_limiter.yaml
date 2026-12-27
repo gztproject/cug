@@ -1,0 +1,8 @@
+framework:
+    rate_limiter:
+        # For each user. High enough for a big crew, low enough that nobody mails half the town.
+        invitation: { policy: sliding_window, limit: 40, interval: '1 hour' }
+        idea: { policy: sliding_window, limit: 20, interval: '1 hour' }
+        lookup: { policy: sliding_window, limit: 60, interval: '1 hour' }
+        # For the whole site: the public geocoder allows one request a second.
+        geocoder: { policy: token_bucket, limit: 1, rate: { interval: '1 second' } }

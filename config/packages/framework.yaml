@@ -24,6 +24,7 @@ framework:
 when@test:
     framework:
         test: true
+        http_client: { mock_response_factory: App\Tests\Support\FakeGeocoder }
         session:
             storage_factory_id: session.storage.factory.mock_file
         # Nothing cached survives a request. What the login throttling counts has to, so AppTestCase clears that.

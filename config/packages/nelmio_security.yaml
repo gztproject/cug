@@ -22,7 +22,8 @@ nelmio_security:
             default-src: ['none']
             script-src: ['self']
             style-src: ['self']
-            img-src: ['self', 'data:']
+            # And the server that map pictures come from.
+            img-src: ['self', 'data:', '%env(map_host:MAP_TILE_URL)%']
             font-src: ['self']
             connect-src: ['self']
             manifest-src: ['self']

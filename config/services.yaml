@@ -14,6 +14,13 @@ parameters:
     env(TRUSTED_PROXIES): 'private_ranges'
     env(SESSION_LIFETIME): '43200'
     env(MAX_UPLOAD_MB): '500'
+    env(MAILER_DSN): 'null://null'
+    env(MAIL_FROM): ''
+    env(IDEAS_TO): ''
+    env(MAPS_ENABLED): 'true'
+    env(MAP_TILE_URL): ''
+    env(MAP_ATTRIBUTION): ''
+    env(GEOCODER_URL): ''
     env(LOCAL_LOGIN_ENABLED): 'true'
     env(OIDC_ENABLED): 'false'
     env(OIDC_LABEL): ''
@@ -42,6 +49,7 @@ when@test:
         app.data_dir: '%kernel.project_dir%/var/test-data%env(default::TEST_TOKEN)%'
 
     services:
+        App\Tests\Support\FakeGeocoder: ~
         # Answers in place of the network. Everything after that is the real thing.
         drenso.oidc.url_fetcher.default:
             class: App\Tests\Support\FakeIdentityProvider
