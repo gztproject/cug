@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The venue sheet. On the screen it looks like the paper it will be.
+ */
+.sheet { --ground: #fff; --raised: #fff; --text: #000; --quiet: #444; --line: #bbb; --cue: #000; max-width: 62rem; padding: clamp(1rem, 4vw, 3rem); overflow-x: auto; background: #fff; color: #000; font-size: .9375rem; line-height: 1.45; }
+.sheet h1 { font-size: 1.875rem; }
+.sheet h2 { font-size: 1.125rem; }
+.sheet > * + * { margin-top: 1.5rem; }
+.sheet header > * + *, .sheet section > * + * { margin-top: .375rem; }
+.sheet section > h2 { padding-bottom: .25rem; border-bottom: 2px solid #000; }
+.sheet .prose { max-width: none; }
+.sheet .space { gap: 1rem 2rem; }
+.sheet .facts { gap: .5rem 2rem; max-width: none; }
+.sheet .fact-short dd { font-size: 1.125rem; }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet :is(th, td) { padding: .3125rem .75rem .3125rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; overflow-wrap: break-word; }
+.sheet :is(th, td):last-child { padding-right: 0; }
+.sheet thead th { color: var(--quiet); font-size: .8125rem; font-weight: 400; }
+.sheet th[scope='rowgroup'] { padding-top: .875rem; }
+.sheet .figure { text-align: right; font-variant-numeric: tabular-nums; }
+.sheet .as-one { white-space: nowrap; }
+.sheet .heads tbody th .row-detail { display: inline; font-size: inherit; font-weight: 400; }
+.sheet-equipment :is(th, td):nth-child(2) { width: 45%; }
+.sheet-equipment :is(th, td).figure { width: 1%; }
+.sheet-photos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sheet-photos img { display: block; width: 100%; max-height: 18rem; object-fit: contain; object-position: left; }
+.sheet > footer { padding-top: .5rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: .8125rem; }
+.sheet-tools form > * + * { margin-top: 1rem; }
+.sheet-tools fieldset { display: flex; flex-wrap: wrap; gap: 0 2rem; margin: 0; padding: 0; border: 0; }
+.sheet-tools legend { padding: 0; font-weight: 650; }
+
+@page { size: A4; margin: 14mm; }
+
+@media print {
+    .sheet-tools, .skip-link, .admin-bar, .flash { display: none; }
+    main { max-width: none; padding: 0; }
+    .sheet { max-width: none; margin: 0; padding: 0; overflow: visible; font-size: 9.5pt; }
+    .sheet h1 { font-size: 20pt; }
+    .sheet h2 { font-size: 12pt; break-after: avoid; }
+    .sheet .space { grid-template-columns: auto minmax(0, 1fr); }
+    .sheet .space:not(.has-plan) { grid-template-columns: minmax(0, 1fr); }
+    .sheet .ground-plan svg { width: 62mm; }
+    .sheet :is(tr, li, .ground-plan, .facts > div) { break-inside: avoid; }
+    .sheet tr:has(> th[scope='rowgroup']) { break-after: avoid; }
+    .sheet a { color: inherit; text-decoration: none; }
+}

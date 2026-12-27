@@ -89,6 +89,13 @@ venue:
     on_map: Pokaži na zemljevidu
     last_checked: "Nazadnje potrjeno {date}, {name}."
     never_checked: Tega še nihče ni potrdil.
+    sheet: List za tiskanje
+    sheet_parts: Kaj naj bo na listu?
+    sheet_patches: Patchi z vsemi napravami
+    sheet_help: Na listu je samo, kar vidiš ti. Predstav na njem ni. Kontakti so osebni podatki, zato pazi, komu list daš.
+    sheet_print: Natisni
+    sheet_refresh: Osveži list
+    sheet_printed: "Natisnjeno {date} iz CUG-a: {address}"
 space:
     title: Oder
     plural: Prostori

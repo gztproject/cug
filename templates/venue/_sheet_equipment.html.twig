@@ -1,0 +1,12 @@
+{# One kind of equipment on the printed sheet. Needs: heading, items, venue. #}
+<tbody>
+    <tr><th scope="rowgroup" colspan="4">{{ heading }}</th></tr>
+    {% for item in items %}
+        <tr>
+            <td class="figure">{{ item.quantity }}</td>
+            <td><strong>{{ item.fullName }}</strong>{% if item.category %} {{ item.category }}{% endif %}</td>
+            <td>{{ [venue.hasSeveralSpaces and item.space ? item.space.name : null, item.location]|filter(v => v)|join(', ') }}</td>
+            <td class="as-typed">{{ [item.condition.value in ['worn', 'faulty'] ? ('equipment.condition_' ~ item.condition.value)|trans ~ '.' : null, item.remarks]|filter(v => v)|join(' ') }}</td>
+        </tr>
+    {% endfor %}
+</tbody>

@@ -89,6 +89,13 @@ venue:
     on_map: Show on map
     last_checked: "Last confirmed {date} by {name}."
     never_checked: Nobody has confirmed this yet.
+    sheet: Printable sheet
+    sheet_parts: What should be on the sheet?
+    sheet_patches: Patches with all heads
+    sheet_help: The sheet only has what you can see, and no shows. Contacts are personal data, so mind who gets the sheet.
+    sheet_print: Print
+    sheet_refresh: Refresh the sheet
+    sheet_printed: "Printed on {date} from CUG: {address}"
 space:
     title: Stage
     plural: Spaces

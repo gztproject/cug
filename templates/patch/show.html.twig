@@ -50,28 +50,7 @@
         {% elseif content.heads is empty %}
             <p class="empty">{{ 'patch.no_heads'|trans }}</p>
         {% else %}
-            <table class="heads">
-                <thead>
-                    <tr>
-                        <th scope="col" class="figure">{{ 'patch.head_number'|trans }}</th>
-                        <th scope="col">{{ 'patch.head_name'|trans }}</th>
-                        <th scope="col" class="figure">{{ 'patch.head_universe'|trans }}</th>
-                        <th scope="col" class="figure">{{ 'patch.head_address'|trans }}</th>
-                        <th scope="col" class="figure">{{ 'patch.head_channels'|trans }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for head in content.heads %}
-                        <tr>
-                            <td class="figure">{{ head.number }}</td>
-                            <th scope="row"><span class="row-title">{{ head.name }}</span> <span class="row-detail">{{ [head.type, head.mode]|filter(v => v)|join(', ') }}</span></th>
-                            <td class="figure">{{ head.universe }}</td>
-                            <td class="figure address">{{ head.address }}</td>
-                            <td class="figure">{{ head.channels }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            {{ include('patch/_heads.html.twig', {heads: content.heads}) }}
         {% endif %}
         {% if content.notes %}
             <h3>{{ 'patch.notes'|trans }}</h3>

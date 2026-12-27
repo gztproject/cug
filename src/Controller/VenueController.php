@@ -8,7 +8,7 @@ namespace App\Controller;
 
 use App\Entity\Space;
 use App\Entity\Venue;
-use App\Enum\EquipmentKind;
+use App\Equipment\EquipmentTree;
 use App\Form\SpaceType;
 use App\Form\VenueType;
 use App\Map\Place;
@@ -85,22 +85,11 @@ final class VenueController extends AppController
         VenueRepository $venues,
     ): Response {
         $place = null === $venue->getLatitude() ? null : Place::of($venue);
-        $equipmentByKind = [];
-        foreach ($equipment->findAtVenue($venue) as $item) {
-            $equipmentByKind[$item->getKind()->value ?? ''][] = $item;
-        }
-        $equipmentTree = [];
-        foreach (EquipmentKind::cases() as $kind) {
-            if (isset($equipmentByKind[$kind->value])) {
-                $equipmentTree[$kind->group()->value][$kind->value] = $equipmentByKind[$kind->value];
-            }
-        }
 
         return $this->render('venue/show.html.twig', [
             'venue' => $venue,
             'contacts' => $contacts->findAt($venue, $this->currentUser()),
-            'equipment' => $equipmentTree,
-            'unsorted_equipment' => $equipmentByKind[''] ?? [],
+            'equipment' => EquipmentTree::of($equipment->findAtVenue($venue)),
             'patches' => $patches->findAtVenue($venue, $this->currentUser()),
             'performances' => $performances->findAtVenue($venue, $this->currentUser()),
             'attachments' => $attachments->findAtVenue($venue, $this->currentUser()),

@@ -21,6 +21,7 @@
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ 'venue.website'|trans }}</a>{% endif %}
             {% if venue.phone %}<a href="tel:{{ venue.phone|tel }}">{{ venue.phone }}</a>{% endif %}
             {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ venue.email }}</a>{% endif %}
+            <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ 'venue.sheet'|trans }}</a>
         </p>
     </header>
 
@@ -124,18 +125,18 @@
             <h2>{{ 'equipment.title'|trans }}</h2>
             {% if can_edit %}<a class="button button-secondary" href="{{ path('app_equipment_new', {id: venue.id}) }}">{{ 'equipment.add'|trans }}</a>{% endif %}
         </div>
-        {% if equipment is empty and unsorted_equipment is empty %}<p class="empty">{{ 'equipment.empty'|trans }}</p>{% endif %}
-        {% for group, kinds in equipment %}
+        {% if equipment.empty %}<p class="empty">{{ 'equipment.empty'|trans }}</p>{% endif %}
+        {% for group, kinds in equipment.groups %}
             <h3 class="tree-group">{{ ('equipment.group_' ~ group)|trans }}</h3>
             {% for kind, items in kinds %}
                 <h4>{{ ('equipment.kind_' ~ kind)|trans }}</h4>
                 {{ include('equipment/_rows.html.twig') }}
             {% endfor %}
         {% endfor %}
-        {% if unsorted_equipment is not empty %}
+        {% if equipment.unsorted is not empty %}
             <h3 class="tree-group">{{ 'equipment.unsorted'|trans }}</h3>
             {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
-            {{ include('equipment/_rows.html.twig', {items: unsorted_equipment}) }}
+            {{ include('equipment/_rows.html.twig', {items: equipment.unsorted}) }}
         {% endif %}
     </section>
 

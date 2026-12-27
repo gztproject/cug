@@ -446,6 +446,8 @@ main > :is(p, .notice) + .rows { margin-top: 1.25rem; }
 .upload-list [data-state='failed'] output { color: var(--fault); }
 
 @media print {
+    /* Without this the dark theme prints black margins. */
+    html, html[data-theme] { color-scheme: light; }
     :root, [data-theme] { --ground: #fff; --raised: #fff; --text: #000; --quiet: #333; --line: #999; --lamp: #000; --lamp-line: #000; --rope: #000; --cue: #000; }
     .site-header, .site-footer, .jump-nav, .actions, .title-row .button, .current-check { display: none; }
 }
