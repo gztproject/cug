@@ -117,6 +117,23 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 - **A phone signs in again after 90 days,** because rights from groups are only read then. Shorter is safer, longer is more comfortable; `DEVICE_LIFETIME_DAYS` sets it.
 - The key that signs access tokens is made at the first start and isn't in the backup. After a restore, phones renew their tokens and go on.
 
+## Exchanging venues
+
+Many installations write down the same houses, so venues can go from one to another as a [file](exchange.md). It goes through the app and not through SQL, so that rights, checks and the activity log apply.
+
+- **Everything that is known about a venue's identity is kept.** `VenueOrigin` holds each source and the venue's id there. A venue that is passed on takes all of them along, the first one first, and is recognised by any of them. So the first origin survives a third installation, and nobody has to know the way it took.
+- **The same record may exist twice here.** An origin is unique within a venue, not in the whole database. Otherwise a refused import would tell somebody that a crew has the venue privately. The search for similar venues also looks only at what the user can see.
+- **Nothing is replaced unless somebody ticks it.** A new venue is added by default, everything else is skipped by default. Within an update, filling a gap is ticked already and replacing isn't.
+- **What changed since the preview is asked again.** The import repeats the whole plan inside its transaction, one import at a time, and compares it with what the preview showed. If anything differs, nothing is saved.
+- **A general phone number and email address are fields of the venue, not a contact.** A contact is a person, with rights of its own and somebody to ask before it is passed on. A box office is public. The form says so, and that these two are exported.
+- **Links are records of their own** with a title and a kind, separate from files: CUG doesn't have the document and can't promise that it is still there. The server never opens one, because an address from a file could point into its own network.
+- **Provenance and attribution stay with the origin and are shown on the venue's page.** They can't be edited or removed there, because the licence asks for the name to stay. An update without attribution doesn't remove the one that is there. When a venue is only linked, none of its data is taken over, so neither are these.
+- **Imported isn't checked.** *Last checked* stays empty. "Uncertain data" shows on a venue with low confidence until somebody says "Yes, still current".
+- **The file is untrusted.** Size, depth and number are limited, everything is checked by type and then by the same rules as a form, and only http and https links are accepted. It waits in the database for its preview, for one user, at most one at a time, and is deleted after the import. One that is left behind goes with the next upload after a day.
+- An archived space or piece of equipment isn't brought back by an import. Somebody put it away on purpose.
+
+Known limits: an existing venue can be chosen only when CUG finds it similar, and the API doesn't have the new fields yet.
+
 ## Feedback instead of approval
 
 Anyone who sees a venue can say "Yes, still current" or describe what is different. The first updates the venue's *last checked* date. The second stays on the page for its keeper, who marks it done or dismisses it. Feedback never changes the details by itself, and nothing waits for approval. The mobile app will ask the same question.

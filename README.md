@@ -149,6 +149,24 @@ To check it, send a test to an account at Gmail or Outlook and look at the origi
 
 The letters themselves are short plain text with one link. An invitation greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
 
+## Sharing venues with another CUG
+
+*Izvozi prizorišča* (Export venues), below the list of venues, puts the venues you choose into a file. The other side opens *Uvozi prizorišča* (Import venues) and gets a preview first:
+
+- **New** venues are added, unless you choose to skip them.
+- **Imported before:** every difference is shown, and only what you tick is taken over.
+- **Maybe already here:** venues with a similar name in the same town, or at the same place. Update the one that is here, only link the two, add it anyway, or skip it.
+
+Contacts, shows, patches and uploaded files stay at home. A venue that not everyone can see goes out only if you confirm it. An imported venue doesn't count as checked, and one with uncertain data is marked until somebody confirms that it is still current.
+
+From the console, with the rights of the user you name. Without further options it only adds what is new:
+
+```bash
+docker compose exec -T app php bin/console app:venues:import - --user=you@example.org --crew=your-crew --everyone --dry-run < venues.cug.json
+```
+
+`--fill` also fills gaps in venues that were imported before, `--replace` also replaces what differs. `--help` has the rest. [docs/exchange.md](docs/exchange.md) describes the file.
+
 ## Maps
 
 Maps come from OpenStreetMap's servers, and so does the address lookup, *Poišči po naslovu* (Find by address). What they get to know:

@@ -27,9 +27,9 @@ The owner added these after writing it:
 1. **Venues.** Done, waits for review.
 2. **Shows.** Shows, performances, and the cross-references both ways. Done, waits for review.
 3. **Patches and API.** Patches with versions and a table of heads, sign-in for the app, the [API](docs/api.md) and a sample script. Done, waits for review.
-   After it, on the owner's wish: **crews and maps**, as listed above. Done, waits for review.
+   After it, on the owner's wish: **crews and maps**, as listed above. Done, waits for review. Then **venue import and export**, see [the format](docs/exchange.md). Done, waits for review.
 4. **App integration.** In the Unbound 512 repository, as its own task.
-5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export.
+5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export as CSV.
 6. **Seating.** Layouts for export, no ticket sales.
 7. **Mobile.** Installable on a phone, nearest venue by location, "Is this still current?" when it opens. The map page already sorts venues by distance, and the feedback exists.
 8. **Calendar,** a module that each crew turns on for itself, off by default.
@@ -63,6 +63,14 @@ The owner added these after writing it:
 - `PermissionTest` fails for every new address that changes something until it is covered there, and `SiteTest` has the list of pages.
 - A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
 
+**Exchanging venues:**
+
+- [docs/exchange.md](docs/exchange.md) is the contract. The reader, the schema and the example are compared by a test, so change them together. A new optional field doesn't need a new version, a changed meaning does.
+- A new field of a venue, space or piece of equipment belongs in the record class, `ExchangeReader`, `VenueComparer`, `VenueExporter` and the schema.
+- Not built: shows, contacts and patches in the file, a ZIP with stored files, and anything automatic between installations. Contacts need a decision about consent first.
+- The API doesn't give out the general phone number, email address, links and origins yet.
+- A list of places without stage data, such as one from OpenStreetMap, would fit the format, but each venue needs at least one space.
+
 **Calendar and board:** nothing for modules exists yet. The switch belongs on the crew's edit page, and with it off neither the menu nor the crew's page should mention the module.
 
 **Linux Show Player:**
@@ -85,6 +93,7 @@ The owner added these after writing it:
 
 - **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. Whether they reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
 - **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
+- Files were exchanged between databases on one machine, not between two installations of different people.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
@@ -100,4 +109,5 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
-5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.
+5. Should a place that CUG looked up with OpenStreetMap name OpenStreetMap in an export? Today only imported data carries a name, and CUG doesn't remember whether a place was looked up or picked by hand.
+6. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.

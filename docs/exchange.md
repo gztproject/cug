@@ -1,0 +1,57 @@
+# Exchanging venues
+
+A venue can go from one CUG to another as a file. This page describes that file, version 1, for people who write or read one. How to use it is in the [README](../README.md#sharing-venues-with-another-cug), and why it is like this in the [decisions](decisions.md#exchanging-venues).
+
+- [cug-exchange-1.schema.json](cug-exchange-1.schema.json) is the exact form. A test compares it with the reader.
+- [example.cug.json](example.cug.json) is an invented example with every kind of field.
+
+## Rules
+
+- One JSON file in UTF-8, named `something.cug.json`. `format` is `cug-exchange` and `version` is `1`. A reader refuses a higher version. It ignores fields that it doesn't know.
+- `source` says who wrote the file. `source.id` is a UUID that never changes, `source.name` is for people. A CUG makes its own id when its database is set up, and a backup keeps it.
+- Every venue, space and piece of equipment has an `id`, a UUID that is the same in every file from that source. **The pair of `source.id` and the venue's `id` decides whether it is the same venue,** never its name. A link has no id; its address is what makes it the same.
+- **Missing, `null` and empty all mean "not known".** They never erase anything.
+- A venue needs an `id`, a `name` and at least one space.
+- Lengths are in metres, times in ISO 8601 with a time zone, countries in ISO 3166-1 alpha-2. Coordinates come in pairs.
+- `access` and all `remarks` are Markdown. HTML in them is shown as text.
+- Addresses begin with `http://` or `https://` and hold no user name or password.
+
+## More than facts
+
+| Field | What it is |
+|---|---|
+| `phone`, `email` | The house's general ones, such as the box office. Not those of a person |
+| `links` | Documents that are elsewhere on the web: `title`, `url`, `kind` and `format`. Only the address is kept, nothing is fetched |
+| `provenance` | How the source knows: `confidence` (`high`, `medium`, `low`), `checked_on`, `notes`, and `sources`, the pages it was read from |
+| `attribution` | Whom to name wherever the data is shown, such as OpenStreetMap. At the top it counts for every venue in the file |
+| `origins` | Where the venue was before, see below |
+
+## Passed on
+
+When B imports a venue from A and exports it, the venue has B's `id`. `origins` keeps the others, the oldest first:
+
+```json
+"origins": [
+  {
+    "source_id": "A's source.id",
+    "source_name": "A",
+    "id": "the venue's id at A",
+    "provenance": { "confidence": "low", "notes": "Read from the web page." },
+    "attribution": ["© OpenStreetMap contributors"]
+  }
+]
+```
+
+C remembers all of them and B's own. So C recognises the venue again whether the next file comes from A or from B. Whoever passes a venue on also passes on the attribution.
+
+Spaces and equipment only have the id of whoever wrote the file. If C first hears from B and then from A, it finds the venue by its origin and the spaces by name.
+
+## Limits
+
+4 MB, 500 venues, 5000 spaces, pieces of equipment and links together, and for each venue 20 origins. A file that is too large, or isn't such a file at all, is refused as a whole. A mistake in one venue only stops that venue.
+
+## Not in the file
+
+Contacts, shows, patches, uploaded files, feedback, users, crews, who keeps a venue and who sees it. Whoever imports chooses the last two.
+
+Version 1 leaves room for more: shows, contacts and patches as further lists beside `venues`, and stored files as a ZIP with this file inside. An older reader ignores the lists.
