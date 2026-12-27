@@ -1,0 +1,53 @@
+# Releases
+
+A version tag builds the image and puts it in the GitHub registry, `ghcr.io/<owner>/venuebook`. The kind of version decides which **channels** move to it. A server follows one channel, so it only gets what it asked for.
+
+| Tag you push | Example | Image tags that move |
+|---|---|---|
+| Release | `v1.2.3` | `1.2.3`, `1.2`, `1`, `latest`, `rc`, `beta` |
+| Release candidate | `v1.2.3-rc.1` | `1.2.3-rc.1`, `rc`, `beta` |
+| Beta | `v1.2.3-beta.1` | `1.2.3-beta.1`, `beta` |
+| Development | `v1.2.3-dev.1` | `1.2.3-dev.1`, `dev` |
+
+Anything else, such as `v1.2.3-test.1`, gets only its exact tag and moves no channel. A tag that isn't a version is refused.
+
+The rules are in [scripts/image-tags.sh](../scripts/image-tags.sh), and `scripts/check.sh` tests them. To see what a tag would do without pushing it:
+
+```bash
+scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/venuebook
+```
+
+## Make a release
+
+1. Write what changed in [CHANGELOG.md](../CHANGELOG.md) and commit it.
+2. Tag that commit and push the tag:
+
+   ```bash
+   git tag -a v1.0.0-rc.1 -m "Venuebook 1.0.0-rc.1"
+   ```
+
+   ```bash
+   git push origin v1.0.0-rc.1
+   ```
+
+3. The *Publish* workflow runs all the checks and builds the image only if they pass.
+
+**Channels follow the last tag you push, not the highest version.** A fix for an older version (`v1.0.1` after `v1.1.0`), or a candidate for 1.0 after a beta of 1.1, moves its channels back to the older version. A server on that channel would then run an older version on newer tables. In that case, change the servers to a fixed version first.
+
+## Run a published image
+
+Set the channel or a fixed version in `.env`:
+
+```ini
+VENUEBOOK_IMAGE=ghcr.io/owner/venuebook:latest
+```
+
+The first image that GitHub publishes is private. Either make the package public in its settings, or sign the server in with a token that has only `read:packages`:
+
+```bash
+docker login ghcr.io
+```
+
+From then on, an update is: back up, pull, update the tables, start. The README has the [commands](../README.md#update). Nothing updates by itself.
+
+To go back, set the older fixed version and restore the backup from before the update, because older code may not fit newer tables.
