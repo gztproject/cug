@@ -302,6 +302,12 @@ admin:
     crew_column: Ekipa
     membership: član ekipe
     memberships: Člani ekip
+    new_user: Dodaj uporabnika
+    edit_user: Uredi uporabnika
+    new_crew: Dodaj ekipo
+    edit_crew: Uredi ekipo
+    new_membership: Dodaj člana ekipe
+    edit_membership: Uredi člana ekipe
     activity: Dejavnost
     activity_help: Imena so navedena samo pri vnosih, ki jih vidijo vsi. Kontakti niso nikoli poimenovani.
     name: Ime

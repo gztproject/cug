@@ -31,13 +31,18 @@ final class CrewMembershipCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('admin.membership')
             ->setEntityLabelInPlural('admin.memberships')
+            // Whole texts, because the noun changes its form in Slovenian.
+            ->setPageTitle(Crud::PAGE_NEW, 'admin.new_membership')
+            ->setPageTitle(Crud::PAGE_EDIT, 'admin.edit_membership')
             ->setDefaultSort(['crew.name' => 'ASC', 'user.name' => 'ASC'])
             ->setSearchFields(['crew.name', 'user.name', 'user.email']);
     }
 
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::DETAIL, Action::BATCH_DELETE);
+        return $actions
+            ->disable(Action::DETAIL, Action::BATCH_DELETE)
+            ->update(Crud::PAGE_INDEX, Action::NEW, static fn (Action $action): Action => $action->setLabel('admin.new_membership'));
     }
 
     public function configureFields(string $pageName): iterable

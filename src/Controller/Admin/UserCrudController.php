@@ -51,6 +51,9 @@ final class UserCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('admin.user')
             ->setEntityLabelInPlural('admin.users')
+            // Whole texts, because the noun changes its form in Slovenian.
+            ->setPageTitle(Crud::PAGE_NEW, 'admin.new_user')
+            ->setPageTitle(Crud::PAGE_EDIT, 'admin.edit_user')
             ->setDefaultSort(['name' => 'ASC'])
             ->setSearchFields(['name', 'email'])
             ->setHelp(Crud::PAGE_EDIT, 'admin.user_help');
@@ -59,7 +62,9 @@ final class UserCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         // Disabled rather than deleted: records keep pointing at whoever made them.
-        return $actions->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL);
+        return $actions
+            ->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL)
+            ->update(Crud::PAGE_INDEX, Action::NEW, static fn (Action $action): Action => $action->setLabel('admin.new_user'));
     }
 
     public function configureFields(string $pageName): iterable

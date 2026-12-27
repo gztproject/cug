@@ -9,6 +9,7 @@ namespace App\Tests\Functional;
 use App\Entity\Crew;
 use App\Entity\User;
 use App\Enum\CrewRole;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AdministrationTest extends AppTestCase
@@ -35,6 +36,21 @@ final class AdministrationTest extends AppTestCase
                 self::assertDoesNotMatchRegularExpression('/\b(admin|activity|role|account|crew|user)\.[a-z_]+/', $page->filter('body')->text(), $path);
             }
         }
+    }
+
+    #[TestWith(['user', 'Dodaj uporabnika', 'Uredi uporabnika'])]
+    #[TestWith(['crew', 'Dodaj ekipo', 'Uredi ekipo'])]
+    #[TestWith(['crew-membership', 'Dodaj člana ekipe', 'Uredi člana ekipe'])]
+    public function testSlovenianNounsAreDeclined(string $what, string $new, string $edit): void
+    {
+        $admin = $this->user('ada', ['north' => CrewRole::Editor], admin: true)->setLocale('sl');
+        $this->em()->flush();
+        $this->signIn($admin);
+
+        $list = $this->get('/admin/'.$what);
+        self::assertSame($new, trim($list->filter('.action-new')->text()));
+        self::assertSame($edit, trim($this->client->click($list->filter('.action-edit')->link())->filter('h1')->text()));
+        self::assertSame($new, trim($this->get('/admin/'.$what.'/new')->filter('h1')->text()));
     }
 
     public function testMakingACrewAndItsFirstEditor(): void

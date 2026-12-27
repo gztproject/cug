@@ -302,6 +302,12 @@ admin:
     crew_column: Crew
     membership: crew member
     memberships: Crew members
+    new_user: Add a user
+    edit_user: Edit user
+    new_crew: Add a crew
+    edit_crew: Edit crew
+    new_membership: Add somebody to a crew
+    edit_membership: Edit crew member
     activity: Activity
     activity_help: Names appear only for records that everyone can see. Contacts are never named.
     name: Name

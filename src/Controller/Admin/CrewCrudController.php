@@ -26,6 +26,9 @@ final class CrewCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('admin.crew')
             ->setEntityLabelInPlural('admin.crews')
+            // Whole texts, because the noun changes its form in Slovenian.
+            ->setPageTitle(Crud::PAGE_NEW, 'admin.new_crew')
+            ->setPageTitle(Crud::PAGE_EDIT, 'admin.edit_crew')
             ->setDefaultSort(['name' => 'ASC'])
             ->setSearchFields(['name', 'slug']);
     }
@@ -33,7 +36,9 @@ final class CrewCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         // A crew keeps venues and files, which would have nobody left.
-        return $actions->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL);
+        return $actions
+            ->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL)
+            ->update(Crud::PAGE_INDEX, Action::NEW, static fn (Action $action): Action => $action->setLabel('admin.new_crew'));
     }
 
     public function configureFields(string $pageName): iterable
