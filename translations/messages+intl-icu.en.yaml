@@ -1,4 +1,5 @@
 nav:
+    tagline: Know the house before you load in.
     skip: Skip to the content
     main: Main
     pages: Pages
@@ -241,7 +242,7 @@ login:
     account_disabled: This account is disabled. Ask an administrator.
     local_disabled: Signing in with a password is switched off here.
     oidc_failed: Signing in through the provider did not work. Try again, or tell an administrator if it keeps happening.
-    oidc_no_access: None of your groups gives access to Venuebook. Ask an administrator.
+    oidc_no_access: None of your groups gives access to CUG. Ask an administrator.
     oidc_unreachable: The sign-in provider can't be reached at the moment.
 account:
     administration: Administration
@@ -293,7 +294,7 @@ activity:
     restored: brought back
     deleted: deleted
 admin:
-    back: Back to Venuebook
+    back: Back to CUG
     user: user
     users: Users
     crew: crew

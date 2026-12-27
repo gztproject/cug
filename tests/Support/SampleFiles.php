@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 /** Small invented files. An upload is moved away, so every call writes a new one. */
 final class SampleFiles
 {
-    public static function pdf(string $text = 'rev A'): string
+    public static function pdf(string $text = 'različica A'): string
     {
         return "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\n% {$text}\ntrailer<</Root 1 0 R>>\n%%EOF\n";
     }

@@ -1,8 +1,8 @@
 parameters:
-    app.data_dir: '/var/lib/venuebook'
+    app.data_dir: '/var/lib/cug'
 
     # Defaults for settings that need no value. compose.yaml and .env.example describe them all.
-    env(DEFAULT_LOCALE): 'en'
+    env(DEFAULT_LOCALE): 'sl'
     env(DEFAULT_URI): 'http://localhost:8080'
     env(APP_TIMEZONE): 'UTC'
     env(APP_VERSION): 'dev'

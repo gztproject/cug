@@ -4,11 +4,11 @@ framework:
     trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
     default_locale: '%env(DEFAULT_LOCALE)%'
     # To add a language: put its files in translations/ and add its code here.
-    enabled_locales: ['en', 'sl']
+    enabled_locales: ['sl', 'en']
     set_content_language_from_locale: true
 
     session:
-        name: venuebook
+        name: cug
         save_path: '%app.data_dir%/sessions'
         handler_id: session.handler.native_file
         # "auto" marks the cookie Secure on HTTPS. Behind a proxy that needs TRUSTED_PROXIES.

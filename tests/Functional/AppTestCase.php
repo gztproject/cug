@@ -30,7 +30,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 abstract class AppTestCase extends WebTestCase
 {
-    protected const string PASSWORD = 'correct horse battery staple';
+    protected const string PASSWORD = 'pravi konj baterija sponka';
 
     protected KernelBrowser $client;
 
@@ -93,7 +93,7 @@ abstract class AppTestCase extends WebTestCase
     {
         $crew = $this->em()->getRepository(Crew::class)->findOneBy(['slug' => $slug]);
         if (null === $crew) {
-            $crew = new Crew()->setName('Crew '.ucfirst($slug))->setSlug($slug);
+            $crew = new Crew()->setName('Ekipa '.ucfirst($slug))->setSlug($slug);
             $this->em()->persist($crew);
             $this->em()->flush();
         }
@@ -133,7 +133,7 @@ abstract class AppTestCase extends WebTestCase
         $contact->setName($name)->setPhone('+386 40 000 111');
         $this->em()->persist($contact);
         if (null !== $venue) {
-            $this->em()->persist(new VenueContact($venue, $contact)->setRole('House technician'));
+            $this->em()->persist(new VenueContact($venue, $contact)->setRole('Hišni tehnik'));
         }
         $this->em()->flush();
 
@@ -142,18 +142,18 @@ abstract class AppTestCase extends WebTestCase
 
     protected function equipment(Venue $venue, string $model = 'Source Four 26°'): EquipmentItem
     {
-        $item = new EquipmentItem($venue)->setCategory('Profiles')->setManufacturer('ETC')->setModel($model)->setQuantity(12);
+        $item = new EquipmentItem($venue)->setCategory('Profilni reflektorji')->setManufacturer('ETC')->setModel($model)->setQuantity(12);
         $this->em()->persist($item);
         $this->em()->flush();
 
         return $item;
     }
 
-    protected function attachment(Venue $venue, User $owner, ?string $crew, bool $everyone, string $title = 'Lighting plan', ?UploadedFile $file = null): Attachment
+    protected function attachment(Venue $venue, User $owner, ?string $crew, bool $everyone, string $title = 'Lučni načrt', ?UploadedFile $file = null): Attachment
     {
         $attachment = new Attachment($venue, $owner, new Scope(null === $crew ? null : $this->crew($crew), $everyone));
         $attachment->setKind(AttachmentKind::Plan)->setTitle($title);
-        static::getContainer()->get(AttachmentManager::class)->create($attachment, $file ?? SampleFiles::upload('plan.pdf', SampleFiles::pdf()));
+        static::getContainer()->get(AttachmentManager::class)->create($attachment, $file ?? SampleFiles::upload('nacrt.pdf', SampleFiles::pdf()));
 
         return $attachment;
     }

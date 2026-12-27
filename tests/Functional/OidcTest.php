@@ -18,30 +18,30 @@ final class OidcTest extends AppTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->crew('north');
-        $this->crew('south');
+        $this->crew('sever');
+        $this->crew('jug');
         $this->restartWith([
             'OIDC_ENABLED' => 'true',
             'OIDC_LABEL' => 'Authentik',
             'OIDC_ISSUER' => FakeIdentityProvider::ISSUER,
             'OIDC_CLIENT_ID' => FakeIdentityProvider::CLIENT_ID,
             'OIDC_CLIENT_SECRET' => 'test-only',
-            'OIDC_ROLE_MAP' => 'admins=admin,north=editor@north,guests=viewer@south,staff=member',
+            'OIDC_ROLE_MAP' => 'skrbniki=admin,sever=editor@sever,gostje=viewer@jug,osebje=member',
         ]);
     }
 
     public function testGroupsGiveTheRightRoles(): void
     {
-        $this->signInAtProvider(['groups' => ['north', 'guests', 'unrelated']]);
+        $this->signInAtProvider(['groups' => ['sever', 'gostje', 'nekaj drugega']]);
         self::assertResponseRedirects('/');
 
         $user = $this->onlyUser();
         self::assertSame(['Živa Primer', 'ziva@example.org', false, null], [$user->getName(), $user->getEmail(), $user->isAdmin(), $user->getPassword()]);
         self::assertSame([FakeIdentityProvider::ISSUER, 'subject-1'], [$user->getOidcIssuer(), $user->getOidcSubject()]);
-        self::assertSame(['north' => CrewRole::Editor, 'south' => CrewRole::Viewer], self::crews($user));
+        self::assertSame(['jug' => CrewRole::Viewer, 'sever' => CrewRole::Editor], self::crews($user));
 
         $this->get('/venues/new');
-        $this->submit('venue', ['name' => 'By an OIDC user']);
+        $this->submit('venue', ['name' => 'Dodano po enotni prijavi']);
         self::assertResponseStatusCodeSame(303);
         $this->get('/admin');
         self::assertResponseStatusCodeSame(403);
@@ -49,27 +49,27 @@ final class OidcTest extends AppTestCase
 
     public function testRolesFollowTheGroupsAtEverySignIn(): void
     {
-        $this->signInAtProvider(['groups' => ['admins', 'north']]);
+        $this->signInAtProvider(['groups' => ['skrbniki', 'sever']]);
         $user = $this->onlyUser();
         self::assertTrue($user->isAdmin());
         // A crew that an administrator gave by hand isn't the provider's to take away.
-        $this->em()->persist(\App\Entity\CrewMembership::of($user, $this->crew('by-hand'), CrewRole::Editor));
+        $this->em()->persist(\App\Entity\CrewMembership::of($user, $this->crew('na-roko'), CrewRole::Editor));
         $this->em()->flush();
 
-        $this->signInAtProvider(['groups' => ['guests'], 'name' => 'Živa Nova', 'email' => 'nova@example.org']);
+        $this->signInAtProvider(['groups' => ['gostje'], 'name' => 'Živa Nova', 'email' => 'nova@example.org']);
         $user = $this->onlyUser();
         self::assertFalse($user->isAdmin());
         self::assertSame(['Živa Nova', 'nova@example.org'], [$user->getName(), $user->getEmail()]);
-        self::assertSame(['by-hand' => CrewRole::Editor, 'south' => CrewRole::Viewer], self::crews($user));
-        self::assertSame(MembershipSource::Oidc, $user->getMembershipIn($this->crew('south'))?->getSource());
+        self::assertSame(['jug' => CrewRole::Viewer, 'na-roko' => CrewRole::Editor], self::crews($user));
+        self::assertSame(MembershipSource::Oidc, $user->getMembershipIn($this->crew('jug'))?->getSource());
     }
 
     public function testNoMappedGroupMeansNoAccess(): void
     {
-        $this->signInAtProvider(['groups' => ['unrelated']]);
+        $this->signInAtProvider(['groups' => ['nekaj drugega']]);
 
         self::assertResponseRedirects('/login');
-        self::assertStringContainsString('access', $this->client->followRedirect()->filter('[role="alert"]')->text());
+        self::assertStringContainsString('dostopa', $this->client->followRedirect()->filter('[role="alert"]')->text());
         self::assertSame(0, $this->em()->getRepository(User::class)->count(), 'No account is made either.');
         $this->get('/');
         self::assertResponseRedirects('http://localhost/login');
@@ -77,11 +77,11 @@ final class OidcTest extends AppTestCase
 
     public function testGroupsMayComeFromTheUserinfoEndpoint(): void
     {
-        FakeIdentityProvider::$userInfo = ['sub' => 'subject-1', 'groups' => ['north']];
+        FakeIdentityProvider::$userInfo = ['sub' => 'subject-1', 'groups' => ['sever']];
         $this->signInAtProvider(['groups' => null]);
-        self::assertSame(['north' => CrewRole::Editor], self::crews($this->onlyUser()));
+        self::assertSame(['sever' => CrewRole::Editor], self::crews($this->onlyUser()));
 
-        FakeIdentityProvider::$userInfo = ['sub' => 'somebody-else', 'groups' => ['admins']];
+        FakeIdentityProvider::$userInfo = ['sub' => 'somebody-else', 'groups' => ['skrbniki']];
         $this->signInAtProvider(['groups' => null]);
         self::assertResponseRedirects('/login');
         self::assertFalse($this->onlyUser()->isAdmin());
@@ -90,10 +90,10 @@ final class OidcTest extends AppTestCase
     public function testTheGroupClaimMayHaveAnyName(): void
     {
         $this->restartWith(['OIDC_GROUP_CLAIM' => 'https://example.org/groups[]']);
-        FakeIdentityProvider::$userInfo = ['sub' => 'subject-1', 'https://example.org/groups[]' => 'north'];
+        FakeIdentityProvider::$userInfo = ['sub' => 'subject-1', 'https://example.org/groups[]' => 'sever'];
         $this->signInAtProvider([]);
 
-        self::assertSame(['north' => CrewRole::Editor], self::crews($this->onlyUser()));
+        self::assertSame(['sever' => CrewRole::Editor], self::crews($this->onlyUser()));
     }
 
     /** @return iterable<string, array{array<string, mixed>, 1?: bool}> */
@@ -115,7 +115,7 @@ final class OidcTest extends AppTestCase
     public function testABadTokenIsRefused(array $claims, bool $signWithOtherKey = false): void
     {
         FakeIdentityProvider::$signWithOtherKey = $signWithOtherKey;
-        $this->signInAtProvider(['groups' => ['admins']] + $claims);
+        $this->signInAtProvider(['groups' => ['skrbniki']] + $claims);
 
         self::assertResponseRedirects('/login');
         self::assertSame(0, $this->em()->getRepository(User::class)->count());
@@ -164,9 +164,9 @@ final class OidcTest extends AppTestCase
     /** Whoever controls an address at the provider must not get into a local account that way. */
     public function testTheSameEmailAddressDoesNotJoinAccounts(): void
     {
-        $local = $this->user('ziva', ['north' => CrewRole::Editor], admin: true);
+        $local = $this->user('ziva', ['sever' => CrewRole::Editor], admin: true);
 
-        $this->signInAtProvider(['groups' => ['guests']]);
+        $this->signInAtProvider(['groups' => ['gostje']]);
 
         self::assertSame(2, $this->em()->getRepository(User::class)->count());
         self::assertFalse($this->again($local)->isLinkedToOidc());
@@ -176,34 +176,34 @@ final class OidcTest extends AppTestCase
 
     public function testASignedInUserLinksTheirAccount(): void
     {
-        $local = $this->user('ziva', ['north' => CrewRole::Editor]);
+        $local = $this->user('ziva', ['sever' => CrewRole::Editor]);
         $this->signIn($local);
 
         $this->get('/account/oidc/link?token=forged');
         self::assertResponseStatusCodeSame(403);
 
         $link = $this->get('/account')->filter('a[href*="/account/oidc/link"]')->attr('href');
-        $this->backFromProvider($this->startAtProvider((string) $link), ['groups' => ['guests']]);
+        $this->backFromProvider($this->startAtProvider((string) $link), ['groups' => ['gostje']]);
         self::assertResponseRedirects('/account');
         self::assertTrue($this->again($local)->isLinkedToOidc());
 
         // From now on, the provider leads to the same account.
         $this->client->getCookieJar()->clear();
-        $this->signInAtProvider(['groups' => ['guests'], 'name' => 'Changed at the provider']);
+        $this->signInAtProvider(['groups' => ['gostje'], 'name' => 'Spremenjeno pri ponudniku']);
         $user = $this->onlyUser();
         self::assertSame('Ziva', $user->getName(), 'With a local password, the name is theirs.');
-        self::assertSame(['north' => CrewRole::Editor, 'south' => CrewRole::Viewer], self::crews($user));
+        self::assertSame(['jug' => CrewRole::Viewer, 'sever' => CrewRole::Editor], self::crews($user));
     }
 
     public function testAnIdentityBelongsToOneAccount(): void
     {
-        $this->signInAtProvider(['groups' => ['guests']]);
+        $this->signInAtProvider(['groups' => ['gostje']]);
         $this->client->getCookieJar()->clear();
         $local = $this->user('nina');
         $this->signIn($local);
 
         $link = $this->get('/account')->filter('a[href*="/account/oidc/link"]')->attr('href');
-        $this->backFromProvider($this->startAtProvider((string) $link), ['groups' => ['guests']]);
+        $this->backFromProvider($this->startAtProvider((string) $link), ['groups' => ['gostje']]);
 
         self::assertFalse($this->again($local)->isLinkedToOidc());
     }

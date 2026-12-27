@@ -18,10 +18,10 @@ final class DeletionTest extends AppTestCase
     /** A contact is personal data. After deletion the name is nowhere in the database, the log included. */
     public function testAContactIsDeletedWithoutATrace(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($editor, 'north', true);
-        $contact = $this->contact($editor, 'north', true, $venue, 'Nadležna Oseba');
-        $this->signIn($this->user('admin', admin: true));
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true);
+        $contact = $this->contact($editor, 'sever', true, $venue, 'Nadležna Oseba');
+        $this->signIn($this->user('alma', admin: true));
 
         $this->get('/records/contact/'.$contact->getId().'/delete');
         self::assertSelectorTextContains('main', 'Nadležna Oseba');
@@ -42,15 +42,15 @@ final class DeletionTest extends AppTestCase
 
     public function testAnEditorDeletesContactsAndWhatNobodyElseSees(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $mine = $this->venue($editor, null, false, 'My Hall');
-        $crews = $this->venue($editor, 'north', false);
-        $person = $this->contact($editor, 'north', false);
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $mine = $this->venue($editor, null, false, 'Moja dvorana');
+        $crews = $this->venue($editor, 'sever', false);
+        $person = $this->contact($editor, 'sever', false);
         $this->signIn($editor);
 
         $this->get('/records/venue/'.$crews->getId().'/delete');
         self::assertResponseStatusCodeSame(403);
-        foreach (['/records/venue/'.$mine->getId().'/delete' => 'My Hall', '/records/contact/'.$person->getId().'/delete' => ''] as $path => $name) {
+        foreach (['/records/venue/'.$mine->getId().'/delete' => 'Moja dvorana', '/records/contact/'.$person->getId().'/delete' => ''] as $path => $name) {
             $token = $this->get($path)->filter('main input[name="_token"]')->attr('value');
             $this->client->request('POST', $path, ['_token' => $token, 'confirm' => $name]);
             self::assertResponseStatusCodeSame(303, $path);
@@ -61,18 +61,18 @@ final class DeletionTest extends AppTestCase
 
     public function testAVenueIsDeletedOnlyAfterTypingItsName(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($editor, 'north', true, 'Kino Šiška');
-        $this->contact($editor, 'north', false, $venue);
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true, 'Kino Šiška');
+        $this->contact($editor, 'sever', false, $venue);
         $this->equipment($venue);
-        $file = $this->attachment($venue, $editor, 'north', true, 'Photo', SampleFiles::upload('a.jpg', SampleFiles::photo()));
+        $file = $this->attachment($venue, $editor, 'sever', true, 'Fotografija', SampleFiles::upload('a.jpg', SampleFiles::photo()));
         $key = $file->getLatestRevision()->getStorageKey();
         $storage = static::getContainer()->get(FileStorage::class);
         $stored = $storage->path($key);
         $thumbnail = $storage->thumbnailPath($key);
         self::assertFileExists($stored);
         self::assertNotNull($thumbnail);
-        $this->signIn($this->user('admin', admin: true));
+        $this->signIn($this->user('alma', admin: true));
 
         $path = '/records/venue/'.$venue->getId().'/delete';
         $token = $this->get($path)->filter('main input[name="_token"]')->attr('value');
@@ -93,17 +93,17 @@ final class DeletionTest extends AppTestCase
 
     public function testTheLogNamesOnlyWhatEverybodySees(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $shared = $this->venue($editor, 'north', true, 'Shared Hall');
-        $secret = $this->venue($editor, 'north', false, 'Secret Hall');
-        $this->contact($editor, 'north', true, $shared, 'Some Person');
-        $this->attachment($secret, $editor, 'north', true, 'Secret plan');
-        $this->equipment($secret, 'Secret lamp');
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $shared = $this->venue($editor, 'sever', true, 'Skupna dvorana');
+        $secret = $this->venue($editor, 'sever', false, 'Skrivna dvorana');
+        $this->contact($editor, 'sever', true, $shared, 'Neka Oseba');
+        $this->attachment($secret, $editor, 'sever', true, 'Skrivni načrt');
+        $this->equipment($secret, 'Skrivna luč');
 
         $log = implode("\n", $this->column('SELECT subject_label FROM activity_entry'));
 
-        self::assertStringContainsString('Shared Hall', $log);
-        self::assertStringNotContainsString('Secret', $log);
-        self::assertStringNotContainsString('Some Person', $log);
+        self::assertStringContainsString('Skupna dvorana', $log);
+        self::assertStringNotContainsString('Skriv', $log);
+        self::assertStringNotContainsString('Neka Oseba', $log);
     }
 }

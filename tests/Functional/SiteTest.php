@@ -19,15 +19,15 @@ final class SiteTest extends AppTestCase
 {
     public function testEveryPageHasItsTextsInBothLanguages(): void
     {
-        $user = $this->user('nina', ['north' => CrewRole::Editor], admin: true);
-        $venue = $this->venue($user, 'north', true);
-        $contact = $this->contact($user, 'north', false, $venue);
+        $user = $this->user('nina', ['sever' => CrewRole::Editor], admin: true);
+        $venue = $this->venue($user, 'sever', true);
+        $contact = $this->contact($user, 'sever', false, $venue);
         $item = $this->equipment($venue);
-        $file = $this->attachment($venue, $user, 'north', false);
+        $file = $this->attachment($venue, $user, 'sever', false);
         $this->signIn($user);
 
         $titles = [];
-        foreach (['en', 'sl'] as $locale) {
+        foreach (['sl', 'en'] as $locale) {
             $this->again($user)->setLocale($locale);
             $this->em()->flush();
             // Choosing a language sets both. Pages that don't exist only know the cookie.
@@ -67,13 +67,16 @@ final class SiteTest extends AppTestCase
         self::assertNotNull($headers->get('Referrer-Policy'));
     }
 
-    #[TestWith(['de-DE,sl;q=0.8,en;q=0.5', 'sl'])]
-    #[TestWith(['fr', 'en'])]
-    public function testTheBrowsersLanguageCountsUntilOneIsChosen(string $accept, string $expected): void
+    #[TestWith(['en-GB,en;q=0.9'])]
+    #[TestWith(['de'])]
+    public function testTheSiteIsSlovenianUntilSomebodyChoosesEnglish(string $browser): void
     {
-        $page = $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => $accept]);
+        $page = $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => $browser]);
+        self::assertSame('sl', $page->filter('html')->attr('lang'));
+        self::assertSame('Prijava', $page->filter('h1')->text());
 
-        self::assertSame($expected, $page->filter('html')->attr('lang'));
+        $this->client->submit($page->filter('form[action="/preferences/language/en"]')->form());
+        self::assertSame('Sign in', $this->get('/login')->filter('h1')->text());
     }
 
     #[TestWith(['/contacts', '/contacts'])]
@@ -83,11 +86,11 @@ final class SiteTest extends AppTestCase
     #[TestWith(["/a\nb", '/'])]
     public function testChoosingALanguageStaysOnThisSite(string $target, string $expected): void
     {
-        $token = $this->get('/login')->filter('form[action="/preferences/language/sl"] input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/preferences/language/sl', ['_token' => $token, 'target' => $target]);
+        $token = $this->get('/login')->filter('form[action="/preferences/language/en"] input[name="_token"]')->attr('value');
+        $this->client->request('POST', '/preferences/language/en', ['_token' => $token, 'target' => $target]);
 
         self::assertResponseRedirects($expected, 303);
-        self::assertSame('sl', $this->get('/login')->filter('html')->attr('lang'));
+        self::assertSame('en', $this->get('/login')->filter('html')->attr('lang'));
     }
 
     public function testHealth(): void
@@ -104,12 +107,12 @@ final class SiteTest extends AppTestCase
     #[TestWith(['UPDATE attachment SET venue_id = NULL'])]
     #[TestWith(['UPDATE attachment SET space_id = (SELECT id FROM space LIMIT 1)'])]
     #[TestWith(['INSERT INTO attachment_revision SELECT gen_random_uuid(), attachment_id, number, storage_key, original_filename, mime_type, size, sha256, preview_type, note FROM attachment_revision'])]
-    #[TestWith(["UPDATE app_user SET email = 'same@example.org'"])]
+    #[TestWith(["UPDATE app_user SET email = 'isti@example.org'"])]
     public function testTheDatabaseRefuses(string $sql): void
     {
-        $user = $this->user('nina', ['north' => CrewRole::Editor]);
-        $this->user('second');
-        $this->attachment($this->venue($user, 'north', true), $user, 'north', false);
+        $user = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $this->user('drago');
+        $this->attachment($this->venue($user, 'sever', true), $user, 'sever', false);
 
         if (str_starts_with($sql, 'INSERT INTO attachment_revision')) {
             // The same number twice, with every other column copied as it is.
@@ -143,16 +146,16 @@ final class SiteTest extends AppTestCase
 
     public function testMissingChangedAndStrayFilesAreFound(): void
     {
-        $user = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($user, 'north', true);
+        $user = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($user, 'sever', true);
         $storage = static::getContainer()->get(\App\Storage\FileStorage::class);
         // Files of earlier tests are still there, although their rows are gone.
         foreach (iterator_to_array($storage->keys(), false) as $key) {
             $storage->remove($key);
         }
         [$good, $changed, $missing] = array_map(
-            fn (string $title): string => $storage->path($this->attachment($venue, $user, 'north', false, $title)->getLatestRevision()->getStorageKey()),
-            ['good', 'changed', 'missing'],
+            fn (string $title): string => $storage->path($this->attachment($venue, $user, 'sever', false, $title)->getLatestRevision()->getStorageKey()),
+            ['dobra', 'spremenjena', 'manjkajoča'],
         );
         $command = new CommandTester(new Application(self::$kernel ?? throw new \LogicException())->find('app:files:verify'));
         self::assertSame(0, $command->execute([]), $command->getDisplay());

@@ -62,7 +62,7 @@ final readonly class CreateAdminCommand
         $this->entityManager->persist($user);
 
         if (0 === $this->crews->count()) {
-            $crewName = $io->ask('Name of your crew', 'Crew', $this->rule([new NotBlank(), new Length(max: 60)]));
+            $crewName = $io->ask('Name of your crew', 'Ekipa', $this->rule([new NotBlank(), new Length(max: 60)]));
             \assert(\is_string($crewName));
             $crew = new Crew()->setName($crewName);
             $crew->setSlug(new AsciiSlugger()->slug($crewName)->lower()->toString() ?: 'crew');

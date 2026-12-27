@@ -13,36 +13,36 @@ use PHPUnit\Framework\TestCase;
 
 final class RoleMapTest extends TestCase
 {
-    private const string MAP = 'admins=admin, north crew=editor@north,north-guests=viewer@north,south=viewer@south,staff=member';
+    private const string MAP = 'skrbniki=admin, ekipa sever=editor@sever,gostje-sever=viewer@sever,jug=viewer@jug,osebje=member';
 
     public function testNoMappedGroupMeansNoAccess(): void
     {
-        self::assertNull(RoleMap::parse(self::MAP)->resolve(['somebody else', 'Admins']));
+        self::assertNull(RoleMap::parse(self::MAP)->resolve(['nekdo drug', 'Skrbniki']));
         self::assertNull(RoleMap::parse(self::MAP)->resolve([]));
-        self::assertNull(RoleMap::parse('')->resolve(['admins']));
+        self::assertNull(RoleMap::parse('')->resolve(['skrbniki']));
     }
 
     public function testGroupsAddUp(): void
     {
-        $access = RoleMap::parse(self::MAP)->resolve(['admins', 'south', 'north crew', 'unknown']);
+        $access = RoleMap::parse(self::MAP)->resolve(['skrbniki', 'jug', 'ekipa sever', 'neznano']);
 
         self::assertNotNull($access);
         self::assertTrue($access->admin);
-        self::assertSame(['north' => CrewRole::Editor, 'south' => CrewRole::Viewer], $access->crewRoles);
+        self::assertSame(['sever' => CrewRole::Editor, 'jug' => CrewRole::Viewer], $access->crewRoles);
     }
 
     /** @param list<string> $groups */
-    #[TestWith([['north crew', 'north-guests']])]
-    #[TestWith([['north-guests', 'north crew']])]
+    #[TestWith([['ekipa sever', 'gostje-sever']])]
+    #[TestWith([['gostje-sever', 'ekipa sever']])]
     public function testTheStrongerRoleWins(array $groups): void
     {
-        self::assertSame(['north' => CrewRole::Editor], RoleMap::parse(self::MAP)->resolve($groups)?->crewRoles);
+        self::assertSame(['sever' => CrewRole::Editor], RoleMap::parse(self::MAP)->resolve($groups)?->crewRoles);
         self::assertSame(['a' => CrewRole::Editor], RoleMap::parse('x=viewer@a,y=editor@a,z=viewer@a')->resolve(['x', 'y', 'z'])?->crewRoles);
     }
 
     public function testMemberOnlyGetsIn(): void
     {
-        $access = RoleMap::parse(self::MAP)->resolve(['staff']);
+        $access = RoleMap::parse(self::MAP)->resolve(['osebje']);
 
         self::assertNotNull($access);
         self::assertFalse($access->admin);
@@ -51,17 +51,17 @@ final class RoleMapTest extends TestCase
 
     public function testGroupNamesMayContainAnEqualsSign(): void
     {
-        self::assertTrue(RoleMap::parse('cn=admins=admin')->resolve(['cn=admins'])?->admin);
+        self::assertTrue(RoleMap::parse('cn=skrbniki=admin')->resolve(['cn=skrbniki'])?->admin);
     }
 
-    #[TestWith(['admins'])]
+    #[TestWith(['skrbniki'])]
     #[TestWith(['=admin'])]
-    #[TestWith(['admins=boss'])]
-    #[TestWith(['north=editor'])]
-    #[TestWith(['north=editor@'])]
-    #[TestWith(['north=editor@North'])]
-    #[TestWith(['north=admin@north'])]
-    #[TestWith(["admins=admin\n".'x'])]
+    #[TestWith(['skrbniki=šef'])]
+    #[TestWith(['sever=editor'])]
+    #[TestWith(['sever=editor@'])]
+    #[TestWith(['sever=editor@Sever'])]
+    #[TestWith(['sever=admin@sever'])]
+    #[TestWith(["skrbniki=admin\n".'x'])]
     public function testMistakesAreNotGuessedAt(string $map): void
     {
         $this->expectException(\InvalidArgumentException::class);

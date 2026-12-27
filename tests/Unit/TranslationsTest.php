@@ -20,7 +20,7 @@ final class TranslationsTest extends TestCase
     {
         foreach (glob(self::DIRECTORY.'*.yaml') ?: [] as $path) {
             [$domain, $locale] = explode('.', basename($path));
-            if ('en' !== $locale) {
+            if ('sl' !== $locale) {
                 yield basename($path) => [$domain, $locale];
             }
         }
@@ -29,12 +29,12 @@ final class TranslationsTest extends TestCase
     #[DataProvider('files')]
     public function testIsComplete(string $domain, string $locale): void
     {
-        $english = self::texts($domain, 'en');
+        $slovenian = self::texts($domain, 'sl');
         $translated = self::texts($domain, $locale);
 
-        self::assertSame([], array_values(array_diff(array_keys($english), array_keys($translated))), 'Missing');
-        self::assertSame([], array_values(array_diff(array_keys($translated), array_keys($english))), 'No longer used');
-        foreach ($english as $key => $text) {
+        self::assertSame([], array_values(array_diff(array_keys($slovenian), array_keys($translated))), 'Missing');
+        self::assertSame([], array_values(array_diff(array_keys($translated), array_keys($slovenian))), 'No longer used');
+        foreach ($slovenian as $key => $text) {
             self::assertNotSame('', $translated[$key], $key);
             self::assertSame(self::placeholders($text), self::placeholders($translated[$key]), $key);
             if (str_contains($domain, 'intl-icu')) {

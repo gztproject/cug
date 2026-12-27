@@ -15,37 +15,37 @@ final class VenueTest extends AppTestCase
 {
     public function testAVenueIsFilledInAndFound(): void
     {
-        $this->signIn($this->user('nina', ['north' => CrewRole::Editor]));
+        $this->signIn($this->user('nina', ['sever' => CrewRole::Editor]));
 
         $this->get('/venues/new');
         $this->submit('venue', [
             'name' => 'Gledališče Škofja Loka', 'address' => 'Mestni trg 14', 'city' => 'Škofja Loka', 'country' => 'SI',
             'latitude' => '46.1655', 'longitude' => '14.3064',
-            'access' => "Load-in from the **yard**\n<script>alert(1)</script> [x](javascript:alert(1))",
+            'access' => "Razkladanje z **dvorišča**\n<script>alert(1)</script> [x](javascript:alert(1))",
         ]);
         self::assertResponseStatusCodeSame(303);
         $venue = $this->em()->getRepository(Venue::class)->findOneBy([]);
         self::assertNotNull($venue);
-        self::assertSame('north', $venue->getCrew()?->getSlug());
+        self::assertSame('sever', $venue->getCrew()?->getSlug());
         self::assertTrue($venue->isVisibleToEveryone());
         self::assertCount(1, $venue->getSpaces(), 'A venue starts with one space.');
         $path = '/venues/'.$venue->getId();
 
         $this->get('/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit');
         self::assertCount(0, $this->client->getCrawler()->filter('[name="space[name]"]'), 'The only space needs no name.');
-        $this->submit('space', ['stageWidth' => '10.4', 'stageDepth' => '7.5', 'capacity' => '248', 'rigging' => '14 bars']);
+        $this->submit('space', ['stageWidth' => '10.4', 'stageDepth' => '7.5', 'capacity' => '248', 'rigging' => '14 cugov']);
         self::assertResponseStatusCodeSame(303);
 
         $this->get($path.'/contacts/new');
-        $this->submit('contact', ['name' => 'Marko Izmišljen', 'phone' => '+386 40 000 111', 'role' => 'House technician']);
+        $this->submit('contact', ['name' => 'Marko Izmišljen', 'phone' => '+386 40 000 111', 'role' => 'Hišni tehnik']);
         self::assertResponseStatusCodeSame(303);
 
         $this->get($path.'/equipment/new');
-        $this->submit('equipment_item', ['category' => 'Profiles', 'manufacturer' => 'ETC', 'model' => 'Source Four', 'quantity' => '12']);
+        $this->submit('equipment_item', ['category' => 'Profilni reflektorji', 'manufacturer' => 'ETC', 'model' => 'Source Four', 'quantity' => '12']);
         self::assertResponseStatusCodeSame(303);
 
         $this->get($path.'/files/new?kind=plan');
-        $this->submit('attachment', ['title' => 'Lighting plan'], ['files' => [SampleFiles::upload('plan.pdf', SampleFiles::pdf())]]);
+        $this->submit('attachment', ['title' => 'Lučni načrt'], ['files' => [SampleFiles::upload('nacrt.pdf', SampleFiles::pdf())]]);
         self::assertResponseStatusCodeSame(303);
 
         $this->get($path.'/files/new?kind=photo');
@@ -57,23 +57,23 @@ final class VenueTest extends AppTestCase
 
         $page = $this->get($path);
         self::assertResponseIsSuccessful();
-        foreach (['Mestni trg 14', '14 bars', '248', 'Marko Izmišljen', 'House technician', 'ETC Source Four', 'Lighting plan', 'IMG_1', 'IMG_2'] as $text) {
+        foreach (['Mestni trg 14', '14 cugov', '248', 'Marko Izmišljen', 'Hišni tehnik', 'ETC Source Four', 'Lučni načrt', 'IMG_1', 'IMG_2'] as $text) {
             self::assertStringContainsString($text, $page->filter('main')->text());
         }
         self::assertCount(2, $page->filter('#photos img'));
 
         // Remarks are Markdown, and only that.
-        self::assertSame('yard', $page->filter('main strong')->first()->text());
+        self::assertSame('dvorišča', $page->filter('main strong')->first()->text());
         self::assertCount(0, $page->filter('main script, main a[href^="javascript"]'));
 
-        foreach (['skofja', 'marko', 'source four', 'yard', '14 bars'] as $query) {
+        foreach (['skofja', 'marko', 'source four', 'dvorisca', '14 cugov'] as $query) {
             self::assertGreaterThan(0, $this->get('/search?q='.rawurlencode($query))->filter('main .row-title')->count(), $query);
         }
     }
 
     public function testMistakesAreExplainedAndNothingIsSaved(): void
     {
-        $this->signIn($this->user('nina', ['north' => CrewRole::Editor]));
+        $this->signIn($this->user('nina', ['sever' => CrewRole::Editor]));
 
         $this->get('/venues/new');
         $page = $this->submit('venue', ['name' => '', 'latitude' => '146', 'website' => 'javascript:alert(1)']);
@@ -85,12 +85,12 @@ final class VenueTest extends AppTestCase
 
     public function testAFormWithoutItsTokenIsRefused(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($editor, 'north', true);
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true);
         $this->signIn($editor);
         $before = $this->fingerprint();
 
-        $this->client->request('POST', '/venues/new', ['venue' => ['name' => 'Forged']]);
+        $this->client->request('POST', '/venues/new', ['venue' => ['name' => 'Ponaredek']]);
         self::assertResponseStatusCodeSame(422);
         foreach (['/venues/'.$venue->getId().'/still-current', '/records/venue/'.$venue->getId().'/archive'] as $path) {
             $this->client->request('POST', $path);
@@ -102,26 +102,26 @@ final class VenueTest extends AppTestCase
 
     public function testArchivingHidesAndRestoringBringsBack(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($editor, 'north', true, 'Old Hall');
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true, 'Stara dvorana');
         $this->signIn($editor);
         $token = $this->actionToken($venue);
 
         $this->client->request('POST', '/records/venue/'.$venue->getId().'/archive', ['_token' => $token]);
-        self::assertStringNotContainsString('Old Hall', $this->get('/')->filter('main')->text());
-        self::assertCount(0, $this->get('/search?q=old')->filter('main .row-title'));
-        self::assertStringContainsString('Old Hall', $this->get('/?archived=1')->filter('main')->text());
+        self::assertStringNotContainsString('Stara dvorana', $this->get('/')->filter('main')->text());
+        self::assertCount(0, $this->get('/search?q=stara')->filter('main .row-title'));
+        self::assertStringContainsString('Stara dvorana', $this->get('/?archived=1')->filter('main')->text());
         $this->get('/venues/'.$venue->getId().'/files/new');
         self::assertResponseStatusCodeSame(403, 'Nothing is added to an archived venue.');
 
         $this->client->request('POST', '/records/venue/'.$venue->getId().'/restore', ['_token' => $token]);
-        self::assertStringContainsString('Old Hall', $this->get('/')->filter('main')->text());
+        self::assertStringContainsString('Stara dvorana', $this->get('/')->filter('main')->text());
     }
 
     public function testTheOnlySpaceStays(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($editor, 'north', true);
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true);
         $this->signIn($editor);
 
         $this->client->request('POST', '/records/space/'.$venue->getActiveSpaces()[0]->getId().'/archive', ['_token' => $this->actionToken($venue)]);
@@ -131,18 +131,18 @@ final class VenueTest extends AppTestCase
 
     public function testSpacesShowOnceThereIsMoreThanOne(): void
     {
-        $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $venue = $this->venue($editor, 'north', true);
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true);
         $this->signIn($editor);
         $before = $this->get('/venues/'.$venue->getId())->filter('main')->text();
-        self::assertStringNotContainsString('Main hall', $before);
+        self::assertStringNotContainsString('Velika dvorana', $before);
 
         $this->get('/venues/'.$venue->getId().'/spaces/new');
-        $this->submit('space', ['name' => 'Studio']);
+        $this->submit('space', ['name' => 'Mali oder']);
         self::assertResponseStatusCodeSame(303);
 
         $after = $this->get('/venues/'.$venue->getId())->filter('main')->text();
-        self::assertStringContainsString('Main hall', $after);
-        self::assertStringContainsString('Studio', $after);
+        self::assertStringContainsString('Velika dvorana', $after);
+        self::assertStringContainsString('Mali oder', $after);
     }
 }

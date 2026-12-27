@@ -49,8 +49,8 @@ final class ScopePolicyTest extends TestCase
     #[DataProvider('rules')]
     public function testRules(string $scope, string $who, bool $view, bool $edit, bool $delete): void
     {
-        $north = new Crew()->setName('North')->setSlug('north');
-        $south = new Crew()->setName('South')->setSlug('south');
+        $north = new Crew()->setName('Sever')->setSlug('sever');
+        $south = new Crew()->setName('Jug')->setSlug('jug');
         $users = [
             self::OWNER => new User(),
             'editor' => self::member($north, CrewRole::Editor),
@@ -69,8 +69,8 @@ final class ScopePolicyTest extends TestCase
     /** Personal data: a crew without an administrator among its members has to be able to delete it. */
     public function testWhoeverMayChangeAContactMayDeleteIt(): void
     {
-        $north = new Crew()->setName('North')->setSlug('north');
-        $south = new Crew()->setName('South')->setSlug('south');
+        $north = new Crew()->setName('Sever')->setSlug('sever');
+        $south = new Crew()->setName('Jug')->setSlug('jug');
         $contact = new Contact(new User(), new Scope($north, true));
         $policy = new ScopePolicy();
 
@@ -82,15 +82,15 @@ final class ScopePolicyTest extends TestCase
 
     public function testAnEditorKeepsTheirOwnSharedRecord(): void
     {
-        $editor = self::member(new Crew()->setName('North')->setSlug('north'), CrewRole::Editor);
+        $editor = self::member(new Crew()->setName('Sever')->setSlug('sever'), CrewRole::Editor);
 
         self::assertTrue(new ScopePolicy()->canEdit(new Venue($editor, new Scope(null, true)), $editor));
     }
 
     public function testAFileIsNeverSeenWithoutItsVenue(): void
     {
-        $north = new Crew()->setName('North')->setSlug('north');
-        $south = new Crew()->setName('South')->setSlug('south');
+        $north = new Crew()->setName('Sever')->setSlug('sever');
+        $south = new Crew()->setName('Jug')->setSlug('jug');
         $editor = self::member($north, CrewRole::Editor);
         $stranger = self::member($south, CrewRole::Editor);
         $private = new Venue($editor, new Scope($north));

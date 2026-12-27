@@ -28,7 +28,7 @@ class Venue implements Scoped, Tracked, Archivable
     use ScopedTrait;
     use TrackedTrait;
 
-    public const DEFAULT_SPACE_NAME = 'Main hall';
+    public const DEFAULT_SPACE_NAME = 'Velika dvorana';
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]

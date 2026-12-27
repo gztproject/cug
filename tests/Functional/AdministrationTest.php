@@ -19,14 +19,14 @@ final class AdministrationTest extends AppTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = $this->user('admin', admin: true);
+        $this->admin = $this->user('alma', admin: true);
         $this->signIn($this->admin);
     }
 
     public function testEveryPageOpensInBothLanguages(): void
     {
-        $this->venue($this->user('nina', ['north' => CrewRole::Editor]), 'north', true);
-        foreach (['en', 'sl'] as $locale) {
+        $this->venue($this->user('nina', ['sever' => CrewRole::Editor]), 'sever', true);
+        foreach (['sl', 'en'] as $locale) {
             $this->again($this->admin)->setLocale($locale);
             $this->em()->flush();
             foreach (['/admin/user', '/admin/user/new', '/admin/user/'.$this->admin->getId().'/edit', '/admin/crew', '/admin/crew/new', '/admin/crew-membership', '/admin/crew-membership/new', '/admin/activity-entry'] as $path) {
@@ -43,7 +43,7 @@ final class AdministrationTest extends AppTestCase
     #[TestWith(['crew-membership', 'Dodaj člana ekipe', 'Uredi člana ekipe'])]
     public function testSlovenianNounsAreDeclined(string $what, string $new, string $edit): void
     {
-        $admin = $this->user('ada', ['north' => CrewRole::Editor], admin: true)->setLocale('sl');
+        $admin = $this->user('ada', ['sever' => CrewRole::Editor], admin: true)->setLocale('sl');
         $this->em()->flush();
         $this->signIn($admin);
 
@@ -62,7 +62,7 @@ final class AdministrationTest extends AppTestCase
         self::assertResponseRedirects();
 
         $this->get('/admin/user/new');
-        $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'newPassword' => 'short']);
+        $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'newPassword' => 'kratko']);
         self::assertResponseStatusCodeSame(422);
         $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'active' => '1', 'newPassword' => self::PASSWORD]);
         self::assertResponseRedirects();
@@ -74,7 +74,7 @@ final class AdministrationTest extends AppTestCase
         self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, self::PASSWORD));
 
         $this->get('/admin/crew-membership/new');
-        $role = $this->client->getCrawler()->filter('select[name="CrewMembership[role]"] option')->reduce(static fn ($option): bool => 'can read and change' === $option->text())->attr('value');
+        $role = $this->client->getCrawler()->filter('select[name="CrewMembership[role]"] option')->reduce(static fn ($option): bool => 'lahko bere in spreminja' === $option->text())->attr('value');
         $this->submit('CrewMembership', ['user' => $user->getId()->toRfc4122(), 'crew' => $crew->getId()->toRfc4122(), 'role' => $role]);
         self::assertResponseRedirects();
         self::assertTrue($this->again($user)->isEditorOf($this->again($crew)));
@@ -91,7 +91,7 @@ final class AdministrationTest extends AppTestCase
         self::assertTrue($this->again($this->admin)->isAdmin());
         self::assertTrue($this->again($this->admin)->isActive());
 
-        $this->user('second', admin: true);
+        $this->user('drago', admin: true);
         $this->get($edit);
         $this->submitWithout('User', 'admin');
         self::assertResponseRedirects();
@@ -102,7 +102,7 @@ final class AdministrationTest extends AppTestCase
     {
         $this->user('nina');
         $this->get('/admin/user/new');
-        $this->submit('User', ['name' => 'Another', 'email' => 'NINA@example.org', 'newPassword' => self::PASSWORD]);
+        $this->submit('User', ['name' => 'Druga Nina', 'email' => 'NINA@example.org', 'newPassword' => self::PASSWORD]);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(2, $this->em()->getRepository(User::class)->count());
@@ -123,7 +123,7 @@ final class AdministrationTest extends AppTestCase
     public function testUsersAndCrewsAreNeverDeleted(): void
     {
         $before = $this->fingerprint();
-        foreach (['user' => $this->admin, 'crew' => $this->crew('north')] as $type => $record) {
+        foreach (['user' => $this->admin, 'crew' => $this->crew('sever')] as $type => $record) {
             $before = $this->fingerprint();
             $this->client->request('POST', '/admin/'.$type.'/'.$record->getId().'/delete');
             self::assertResponseStatusCodeSame(403);

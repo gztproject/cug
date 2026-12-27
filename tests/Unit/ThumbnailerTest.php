@@ -20,7 +20,7 @@ final class ThumbnailerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir().'/venuebook-'.bin2hex(random_bytes(6));
+        $this->directory = sys_get_temp_dir().'/cug-'.bin2hex(random_bytes(6));
         new Filesystem()->mkdir($this->directory);
     }
 

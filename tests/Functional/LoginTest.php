@@ -14,7 +14,7 @@ final class LoginTest extends AppTestCase
 {
     public function testSigningInAndOut(): void
     {
-        $this->user('nina', ['north' => CrewRole::Editor]);
+        $this->user('nina', ['sever' => CrewRole::Editor]);
         $this->get('/contacts');
         $this->client->followRedirect();
         $this->signInWith('Nina@Example.org ', self::PASSWORD);
@@ -31,9 +31,9 @@ final class LoginTest extends AppTestCase
     {
         $this->user('nina');
         $messages = [];
-        foreach (['nina@example.org', 'nobody@example.org'] as $address) {
+        foreach (['nina@example.org', 'nihce@example.org'] as $address) {
             $this->get('/login');
-            $this->signInWith($address, 'wrong');
+            $this->signInWith($address, 'napačno');
             $messages[] = $this->client->followRedirect()->filter('[role="alert"]')->text();
         }
 
@@ -46,13 +46,13 @@ final class LoginTest extends AppTestCase
         $this->user('nina');
         for ($attempt = 0; $attempt < 6; ++$attempt) {
             $this->get('/login');
-            $this->signInWith('nina@example.org', 'wrong');
+            $this->signInWith('nina@example.org', 'napačno');
         }
         $this->get('/login');
         $this->signInWith('nina@example.org', self::PASSWORD);
 
         self::assertResponseRedirects('http://localhost/login', message: 'Even the right password has to wait.');
-        self::assertStringContainsString('Too many', $this->client->followRedirect()->filter('[role="alert"]')->text());
+        self::assertStringContainsString('Preveč', $this->client->followRedirect()->filter('[role="alert"]')->text());
     }
 
     public function testADisabledAccountStaysOutAndIsPutOut(): void
@@ -123,11 +123,11 @@ final class LoginTest extends AppTestCase
         $this->signIn($user);
 
         $this->get('/account');
-        $this->submit('change_password', ['current' => 'wrong', 'new' => ['first' => 'a much better one 73', 'second' => 'a much better one 73']]);
+        $this->submit('change_password', ['current' => 'napačno', 'new' => ['first' => 'precej boljše geslo 73', 'second' => 'precej boljše geslo 73']]);
         self::assertResponseStatusCodeSame(422);
-        $this->submit('change_password', ['current' => self::PASSWORD, 'new' => ['first' => 'short', 'second' => 'short']]);
+        $this->submit('change_password', ['current' => self::PASSWORD, 'new' => ['first' => 'kratko', 'second' => 'kratko']]);
         self::assertResponseStatusCodeSame(422);
-        $this->submit('change_password', ['current' => self::PASSWORD, 'new' => ['first' => 'a much better one 73', 'second' => 'a much better one 73']]);
+        $this->submit('change_password', ['current' => self::PASSWORD, 'new' => ['first' => 'precej boljše geslo 73', 'second' => 'precej boljše geslo 73']]);
         self::assertResponseStatusCodeSame(303);
         $this->get('/account');
         self::assertResponseIsSuccessful();

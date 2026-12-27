@@ -18,24 +18,24 @@ final class VisibilityTest extends AppTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->north = $this->user('north', ['north' => CrewRole::Editor]);
-        $this->south = $this->user('south', ['south' => CrewRole::Editor]);
+        $this->north = $this->user('sever', ['sever' => CrewRole::Editor]);
+        $this->south = $this->user('jug', ['jug' => CrewRole::Editor]);
     }
 
     public function testVenues(): void
     {
-        $this->venue($this->north, 'north', true, 'Shared Hall');
-        $crewOnly = $this->venue($this->north, 'north', false, 'Crew Hall');
-        $mine = $this->venue($this->north, null, false, 'Private Hall');
-        $both = $this->user('both', ['north' => CrewRole::Viewer, 'south' => CrewRole::Editor]);
+        $this->venue($this->north, 'sever', true, 'Skupna dvorana');
+        $crewOnly = $this->venue($this->north, 'sever', false, 'Dvorana ekipe');
+        $mine = $this->venue($this->north, null, false, 'Zasebna dvorana');
+        $both = $this->user('bor', ['sever' => CrewRole::Viewer, 'jug' => CrewRole::Editor]);
 
         foreach ([
-            [$this->north, ['Crew Hall', 'Private Hall', 'Shared Hall']],
-            [$both, ['Crew Hall', 'Shared Hall']],
-            [$this->south, ['Shared Hall']],
+            [$this->north, ['Dvorana ekipe', 'Skupna dvorana', 'Zasebna dvorana']],
+            [$both, ['Dvorana ekipe', 'Skupna dvorana']],
+            [$this->south, ['Skupna dvorana']],
         ] as [$user, $expected]) {
             $this->signIn($user);
-            foreach (['/', '/search?q=hall'] as $path) {
+            foreach (['/', '/search?q=dvorana'] as $path) {
                 $page = $this->get($path);
                 self::assertResponseIsSuccessful();
                 $names = $page->filter('main .row-title')->each(static fn ($node): string => $node->text());
@@ -55,25 +55,25 @@ final class VisibilityTest extends AppTestCase
 
     public function testContactsAndFilesAtASharedVenue(): void
     {
-        $venue = $this->venue($this->north, 'north', true, 'Shared Hall');
+        $venue = $this->venue($this->north, 'sever', true, 'Skupna dvorana');
         $contacts = [
-            'theirs' => $this->contact($this->north, 'north', false, $venue, 'Crew Contact'),
-            'shared' => $this->contact($this->north, 'north', true, $venue, 'Shared Contact'),
+            'theirs' => $this->contact($this->north, 'sever', false, $venue, 'Kontakt Ekipe'),
+            'shared' => $this->contact($this->north, 'sever', true, $venue, 'Skupni Kontakt'),
         ];
         $files = [
-            'theirs' => $this->attachment($venue, $this->north, 'north', false, 'Crew plan'),
-            'shared' => $this->attachment($venue, $this->north, 'north', true, 'Shared plan'),
+            'theirs' => $this->attachment($venue, $this->north, 'sever', false, 'Načrt ekipe'),
+            'shared' => $this->attachment($venue, $this->north, 'sever', true, 'Skupni načrt'),
             // Another crew keeps its own file at a venue that isn't its own.
-            'own' => $this->attachment($venue, $this->south, 'south', false, 'South plan'),
+            'own' => $this->attachment($venue, $this->south, 'jug', false, 'Načrt Juga'),
         ];
 
         $this->signIn($this->south);
         $page = $this->get('/venues/'.$venue->getId())->filter('main')->text();
-        self::assertStringNotContainsString('Crew Contact', $page);
-        self::assertStringContainsString('Shared Contact', $page);
-        self::assertStringNotContainsString('Crew plan', $page);
-        self::assertStringContainsString('Shared plan', $page);
-        self::assertStringContainsString('South plan', $page);
+        self::assertStringNotContainsString('Kontakt Ekipe', $page);
+        self::assertStringContainsString('Skupni Kontakt', $page);
+        self::assertStringNotContainsString('Načrt ekipe', $page);
+        self::assertStringContainsString('Skupni načrt', $page);
+        self::assertStringContainsString('Načrt Juga', $page);
 
         foreach (['/contacts/%s', '/contacts/%s/export'] as $path) {
             $this->get(\sprintf($path, $contacts['theirs']->getId()));
@@ -87,18 +87,18 @@ final class VisibilityTest extends AppTestCase
             $this->get(\sprintf($path, $files['shared']->getId()));
             self::assertResponseIsSuccessful();
         }
-        self::assertStringNotContainsString('Crew Contact', $this->get('/contacts')->text());
-        self::assertStringNotContainsString('Crew Contact', $this->get('/search?q=contact')->filter('main')->text());
+        self::assertStringNotContainsString('Kontakt Ekipe', $this->get('/contacts')->text());
+        self::assertStringNotContainsString('Kontakt Ekipe', $this->get('/search?q=kontakt')->filter('main')->text());
 
         $this->signIn($this->north);
-        self::assertStringNotContainsString('South plan', $this->get('/venues/'.$venue->getId())->filter('main')->text());
+        self::assertStringNotContainsString('Načrt Juga', $this->get('/venues/'.$venue->getId())->filter('main')->text());
     }
 
     /** Otherwise the other crew would lose sight of its own contacts and files. */
     public function testAVenueStaysSharedWhileOthersKeepSomethingThere(): void
     {
-        $venue = $this->venue($this->north, 'north', true);
-        $file = $this->attachment($venue, $this->south, 'south', false);
+        $venue = $this->venue($this->north, 'sever', true);
+        $file = $this->attachment($venue, $this->south, 'jug', false);
         $this->signIn($this->north);
 
         $close = function () use ($venue): void {
@@ -118,9 +118,9 @@ final class VisibilityTest extends AppTestCase
 
     public function testSearchIgnoresAccentsAndCaseAndWantsEveryWord(): void
     {
-        $venue = $this->venue($this->north, 'north', true, 'Kino Šiška');
+        $venue = $this->venue($this->north, 'sever', true, 'Kino Šiška');
         $this->equipment($venue, 'Spiider 100%');
-        $this->contact($this->north, 'north', false, $venue, 'Žiga Čuk');
+        $this->contact($this->north, 'sever', false, $venue, 'Žiga Čuk');
         $this->signIn($this->north);
 
         foreach ([

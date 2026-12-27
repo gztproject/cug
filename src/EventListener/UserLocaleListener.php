@@ -14,7 +14,11 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Translation\LocaleSwitcher;
 
-/** The user's own choice, then the one made in this browser, then the browser's language, then DEFAULT_LOCALE. */
+/**
+ * The user's own choice, then the one made in this browser, then DEFAULT_LOCALE.
+ *
+ * The browser's language doesn't count: many people here have theirs in English, and the site is Slovenian first.
+ */
 #[AsEventListener(event: RequestEvent::class, priority: 6)]
 // An address that doesn't exist fails before that, and its error page needs a language too.
 #[AsEventListener(event: ExceptionEvent::class, priority: 16)]
@@ -42,12 +46,7 @@ final readonly class UserLocaleListener
         $request = $event->getRequest();
         $user = $this->security->getUser();
         $chosen = ($user instanceof User ? $user->getLocale() : null) ?? $request->cookies->getString(self::COOKIE);
-        if (!\in_array($chosen, $this->locales, true)) {
-            // The first one is what getPreferredLanguage() falls back to.
-            $chosen = $request->getPreferredLanguage(array_values(array_unique([$this->defaultLocale, ...$this->locales])));
-        }
-
-        $locale = $chosen ?? $this->defaultLocale;
+        $locale = \in_array($chosen, $this->locales, true) ? $chosen : $this->defaultLocale;
         $request->setLocale($locale);
         $this->localeSwitcher->setLocale($locale);
     }

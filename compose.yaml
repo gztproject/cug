@@ -2,7 +2,7 @@
 #
 # The app and its database. Put your own HTTPS reverse proxy in front of it.
 # Settings come from .env; start from .env.example.
-name: venuebook
+name: cug
 
 services:
   app:
@@ -11,8 +11,8 @@ services:
       target: prod
       args:
         APP_VERSION: ${APP_VERSION:-dev}
-    # Set VENUEBOOK_IMAGE to run a published image instead of building one, see docs/releasing.md.
-    image: ${VENUEBOOK_IMAGE:-venuebook:local}
+    # Set CUG_IMAGE to run a published image instead of building one, see docs/releasing.md.
+    image: ${CUG_IMAGE:-cug:local}
     restart: unless-stopped
     depends_on:
       db:
@@ -21,9 +21,9 @@ services:
       - "${HTTP_BIND:-127.0.0.1:8080}:8080"
     environment: &app-environment
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
-      DATABASE_URL: postgresql://venuebook:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@db:5432/venuebook?serverVersion=18&charset=utf8
+      DATABASE_URL: postgresql://cug:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@db:5432/cug?serverVersion=18&charset=utf8
       DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8080}
-      DEFAULT_LOCALE: ${DEFAULT_LOCALE:-en}
+      DEFAULT_LOCALE: ${DEFAULT_LOCALE:-sl}
       APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
       SESSION_LIFETIME: ${SESSION_LIFETIME:-43200}
@@ -39,7 +39,7 @@ services:
       OIDC_GROUP_CLAIM: ${OIDC_GROUP_CLAIM:-groups}
       OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
     volumes:
-      - files:/var/lib/venuebook
+      - files:/var/lib/cug
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
@@ -47,13 +47,13 @@ services:
     image: postgres:18.7-trixie
     restart: unless-stopped
     environment:
-      POSTGRES_USER: venuebook
-      POSTGRES_DB: venuebook
+      POSTGRES_USER: cug
+      POSTGRES_DB: cug
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}
     volumes:
       - database:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "--username=venuebook", "--dbname=venuebook"]
+      test: ["CMD", "pg_isready", "--username=cug", "--dbname=cug"]
       interval: 5s
       timeout: 5s
       retries: 20

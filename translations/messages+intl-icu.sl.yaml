@@ -1,4 +1,5 @@
 nav:
+    tagline: Vse visi na cugu.
     skip: Skoči na vsebino
     main: Glavno
     pages: Strani
@@ -102,7 +103,7 @@ space:
     dmx_points: Priključki DMX
     dmx_points_help: Kje so in kateremu univerzumu ali liniji pripadajo.
     rigging: Obešanje
-    rigging_help: Cevi in vlečki, višine, nosilnost, način premikanja.
+    rigging_help: Cugi in cevi, višine, nosilnost, način premikanja.
     remarks: Opombe
     plan_label: "Oder od zgoraj, širina {width}, globina {depth}"
     plan_audience: Občinstvo
@@ -138,7 +139,7 @@ equipment:
     model: Model
     space: Prostor
     location: Kje je
-    location_help: Na primer cev 2, dimerska soba, skladišče.
+    location_help: Na primer cug 2, dimerska soba, skladišče.
     condition: Stanje
     condition_unknown: Ni znano
     condition_good: Dobro
@@ -241,7 +242,7 @@ login:
     account_disabled: Ta račun je onemogočen. Obrni se na skrbnika sistema.
     local_disabled: Prijava z geslom je tu izklopljena.
     oidc_failed: Prijava prek ponudnika ni uspela. Poskusi znova; če se ponavlja, obvesti skrbnika sistema.
-    oidc_no_access: Nobena od tvojih skupin nima dostopa do Venuebooka. Obrni se na skrbnika sistema.
+    oidc_no_access: Nobena od tvojih skupin nima dostopa do CUG-a. Obrni se na skrbnika sistema.
     oidc_unreachable: Ponudnik prijave trenutno ni dosegljiv.
 account:
     administration: Upravljanje
@@ -293,7 +294,7 @@ activity:
     restored: obnovljeno
     deleted: izbrisano
 admin:
-    back: Nazaj v Venuebook
+    back: Nazaj v CUG
     user: uporabnik
     users: Uporabniki
     crew: ekipa

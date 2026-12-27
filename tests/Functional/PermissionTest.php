@@ -42,8 +42,8 @@ final class PermissionTest extends AppTestCase
         [$editor, $shared, $private] = $this->records();
         $targets = [...$this->targets($editor, $shared), ...$this->targets($editor, $private)];
         $user = match ($who) {
-            'viewer of the crew' => $this->user('viewer', ['north' => CrewRole::Viewer]),
-            'editor of another crew' => $this->user('stranger', ['south' => CrewRole::Editor]),
+            'viewer of the crew' => $this->user('vida', ['sever' => CrewRole::Viewer]),
+            'editor of another crew' => $this->user('tine', ['jug' => CrewRole::Editor]),
             default => null,
         };
         $token = 'none';
@@ -74,7 +74,7 @@ final class PermissionTest extends AppTestCase
     {
         [$editor, , $private] = $this->records();
         $this->targets($editor, $private);
-        $this->signIn($this->user('viewer', ['north' => CrewRole::Viewer]));
+        $this->signIn($this->user('vida', ['sever' => CrewRole::Viewer]));
 
         $page = $this->get('/venues/'.$private->getId());
         self::assertResponseIsSuccessful();
@@ -89,56 +89,56 @@ final class PermissionTest extends AppTestCase
     /** A viewer may keep notes for themselves, but can't put anything where others see it. */
     public function testAViewerOnlyKeepsPrivateRecords(): void
     {
-        $viewer = $this->user('viewer', ['north' => CrewRole::Viewer]);
-        $crew = $this->crew('north')->getId()->toRfc4122();
+        $viewer = $this->user('vida', ['sever' => CrewRole::Viewer]);
+        $crew = $this->crew('sever')->getId()->toRfc4122();
         $this->signIn($viewer);
 
         $this->get('/venues/new');
         self::assertCount(0, $this->client->getCrawler()->filter('[name="venue[scope][everyone]"]'));
-        $this->submit('venue', ['name' => 'Forged for the crew', 'scope' => ['keeper' => $crew]]);
+        $this->submit('venue', ['name' => 'Podtaknjeno ekipi', 'scope' => ['keeper' => $crew]]);
         self::assertResponseStatusCodeSame(422);
 
         $this->get('/venues/new');
-        $this->submit('venue', ['name' => 'Forged for everyone', 'scope' => ['everyone' => '1']]);
+        $this->submit('venue', ['name' => 'Podtaknjeno vsem', 'scope' => ['everyone' => '1']]);
         self::assertResponseStatusCodeSame(422);
 
         $this->get('/venues/new');
-        $this->submit('venue', ['name' => 'My own notes']);
+        $this->submit('venue', ['name' => 'Moji zapiski']);
         self::assertResponseStatusCodeSame(303);
 
-        self::assertSame(['My own notes'], $this->db()->fetchFirstColumn('SELECT name FROM venue'));
+        self::assertSame(['Moji zapiski'], $this->db()->fetchFirstColumn('SELECT name FROM venue'));
         self::assertSame(['owner'], $this->db()->fetchFirstColumn('SELECT visibility FROM venue'));
     }
 
     public function testNobodyLinksAContactThatIsNotTheirs(): void
     {
         [$editor, $shared] = $this->records();
-        $contact = $this->contact($editor, 'north', true, name: 'Visible To Everyone');
-        $this->signIn($this->user('stranger', ['south' => CrewRole::Editor]));
+        $contact = $this->contact($editor, 'sever', true, name: 'Vidna Vsem');
+        $this->signIn($this->user('tine', ['jug' => CrewRole::Editor]));
 
         $this->get('/venues/'.$shared->getId().'/contacts/add');
-        $this->submit('venue_contact', ['contact' => $contact->getId()->toRfc4122(), 'role' => 'Forged']);
+        $this->submit('venue_contact', ['contact' => $contact->getId()->toRfc4122(), 'role' => 'Ponaredek']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(0, $this->rows('venue_contact', "role = 'Forged'"));
+        self::assertSame(0, $this->rows('venue_contact', "role = 'Ponaredek'"));
     }
 
     public function testAnEditorCannotHandARecordToAnotherCrew(): void
     {
         [$editor, $shared] = $this->records();
-        $south = $this->crew('south')->getId()->toRfc4122();
+        $south = $this->crew('jug')->getId()->toRfc4122();
         $this->signIn($editor);
 
         $this->get('/venues/'.$shared->getId().'/edit');
         $this->submit('venue', ['scope' => ['keeper' => $south]]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('north', $this->again($shared)->getCrew()?->getSlug());
+        self::assertSame('sever', $this->again($shared)->getCrew()?->getSlug());
     }
 
     public function testAdministrationIsForAdministrators(): void
     {
-        $user = $this->user('editor', ['north' => CrewRole::Editor]);
+        $user = $this->user('eva', ['sever' => CrewRole::Editor]);
         $this->signIn($user);
         $before = $this->fingerprint();
         $tried = 0;
@@ -162,8 +162,8 @@ final class PermissionTest extends AppTestCase
     public function testAnAdministratorDoesNotSeePrivateRecords(): void
     {
         [$editor, $shared, $private] = $this->records();
-        $mine = $this->venue($editor, null, false, 'Only mine');
-        $this->signIn($this->user('admin', admin: true));
+        $mine = $this->venue($editor, null, false, 'Samo moje');
+        $this->signIn($this->user('alma', admin: true));
 
         foreach ([$private, $mine] as $venue) {
             $this->get('/venues/'.$venue->getId());
@@ -184,22 +184,22 @@ final class PermissionTest extends AppTestCase
         }
     }
 
-    /** @return array{User, Venue, Venue} an editor of the crew "north", a venue shared with everyone, and one that isn't */
+    /** @return array{User, Venue, Venue} an editor of the crew "sever", a venue shared with everyone, and one that isn't */
     private function records(): array
     {
-        $editor = $this->user('editor', ['north' => CrewRole::Editor]);
+        $editor = $this->user('eva', ['sever' => CrewRole::Editor]);
 
-        return [$editor, $this->venue($editor, 'north', true), $this->venue($editor, 'north', false)];
+        return [$editor, $this->venue($editor, 'sever', true), $this->venue($editor, 'sever', false)];
     }
 
     /** @return list<array{string, string}> route and path, for every route that changes something about this venue */
     private function targets(User $editor, Venue $venue): array
     {
-        $contact = $this->contact($editor, 'north', false, $venue);
+        $contact = $this->contact($editor, 'sever', false, $venue);
         $link = $this->em()->getRepository(VenueContact::class)->findOneBy(['contact' => $contact]);
         $item = $this->equipment($venue);
-        $file = $this->attachment($venue, $editor, 'north', false);
-        $feedback = VenueFeedback::somethingChanged($venue)->setMessage('The winch is broken.');
+        $file = $this->attachment($venue, $editor, 'sever', false);
+        $feedback = VenueFeedback::somethingChanged($venue)->setMessage('Vitel je pokvarjen.');
         $this->em()->persist($feedback);
         $this->em()->flush();
         \assert(null !== $link);

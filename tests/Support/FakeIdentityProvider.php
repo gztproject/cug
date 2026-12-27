@@ -16,8 +16,8 @@ use Drenso\OidcBundle\OidcUrlFetcher;
  */
 final class FakeIdentityProvider extends OidcUrlFetcher
 {
-    public const string ISSUER = 'https://auth.example.org/application/o/venuebook/';
-    public const string CLIENT_ID = 'venuebook-test';
+    public const string ISSUER = 'https://auth.example.org/application/o/cug/';
+    public const string CLIENT_ID = 'cug-test';
 
     /** @var array<string, mixed> replaces claims in the ID token; null leaves a claim out */
     public static array $claims = [];
