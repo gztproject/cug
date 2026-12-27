@@ -16,6 +16,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * One show in one space, on a day or a run of days. It is what connects shows and venues.
@@ -46,6 +47,11 @@ class Performance implements Tracked, Archivable
     #[ORM\Column(type: 'date_immutable')]
     #[Assert\NotNull(message: 'performance.date_missing')]
     private ?\DateTimeImmutable $startsOn = null; // @phpstan-ignore doctrine.columnType (the same)
+
+    /** The patch as it was used, if somebody noted it. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?PatchRevision $patchRevision = null;
 
     /** Only for a run of several days. */
     #[ORM\Column(type: 'date_immutable', nullable: true)]
@@ -83,9 +89,13 @@ class Performance implements Tracked, Archivable
         return $this->space;
     }
 
+    /** A patch belongs to its space, so a performance that moves elsewhere loses it. */
     public function setSpace(?Space $space): static
     {
         $this->space = $space;
+        if ($this->patchRevision?->getPatch()->getSpace() !== $space) {
+            $this->patchRevision = null;
+        }
 
         return $this;
     }
@@ -93,6 +103,26 @@ class Performance implements Tracked, Archivable
     public function getVenue(): Venue
     {
         return $this->space?->getVenue() ?? throw new \LogicException('A saved performance always has a space.');
+    }
+
+    public function getPatchRevision(): ?PatchRevision
+    {
+        return $this->patchRevision;
+    }
+
+    public function setPatchRevision(?PatchRevision $patchRevision): static
+    {
+        $this->patchRevision = $patchRevision;
+
+        return $this;
+    }
+
+    #[Assert\Callback]
+    public function validatePatch(ExecutionContextInterface $context): void
+    {
+        if (null !== $this->patchRevision && $this->patchRevision->getPatch()->getSpace() !== $this->space) {
+            $context->buildViolation('performance.patch_elsewhere')->atPath('patchRevision')->addViolation();
+        }
     }
 
     public function getStartsOn(): ?\DateTimeImmutable

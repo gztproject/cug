@@ -48,6 +48,7 @@
 
     <nav class="jump-nav" aria-label="{{ 'nav.on_this_page'|trans }}">
         <a href="#stage">{{ 'space.title'|trans }}</a>
+        <a href="#patches">{{ 'patch.plural'|trans }}</a>
         <a href="#contacts">{{ 'nav.contacts'|trans }}</a>
         <a href="#equipment">{{ 'equipment.title'|trans }}</a>
         <a href="#shows">{{ 'nav.shows'|trans }}</a>
@@ -78,6 +79,35 @@
                 {% if can_edit %}<a class="button button-secondary" href="{{ path('app_space_edit', {id: spaces[0].id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
             </div>
             {{ include('venue/_space.html.twig', {space: spaces[0]}) }}
+        {% endif %}
+    </section>
+
+    <section id="patches">
+        <div class="title-row">
+            <h2>{{ 'patch.plural'|trans }}</h2>
+            {% if can_add %}<a class="button button-secondary" href="{{ path('app_patch_new', {id: venue.id}) }}">{{ 'patch.add'|trans }}</a>{% endif %}
+        </div>
+        {% if patches is empty %}
+            <p class="empty">{{ 'patch.empty'|trans }}</p>
+        {% else %}
+            <ul class="rows">
+                {% for patch in patches %}
+                    {% set revision = patch.latestRevision %}
+                    <li><a class="row-link" href="{{ path('app_patch_show', {id: patch.id}) }}">
+                        <span class="row-title">{{ patch.name }}</span>
+                        <span class="row-detail">
+                            {{- [
+                                venue.hasSeveralSpaces ? patch.space.name : null,
+                                revision.createdAt|format_date('medium'),
+                                revision.headCount is not null ? 'patch.heads'|trans({count: revision.headCount}) : null,
+                                revision.universes ? 'patch.universes'|trans({count: revision.universes|length, list: revision.universes|ranges}) : null,
+                            ]|filter(v => v)|join(', ') -}}
+                        </span>
+                        <span class="row-side">{% if revision.number > 1 %}<span class="tag">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>{% endif %}</span>
+                        {% if revision.note %}<span class="row-note clamp">{{ revision.note }}</span>{% endif %}
+                    </a></li>
+                {% endfor %}
+            </ul>
         {% endif %}
     </section>
 

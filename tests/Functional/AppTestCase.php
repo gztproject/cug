@@ -12,6 +12,7 @@ use App\Entity\ContactLink;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
 use App\Entity\EquipmentItem;
+use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Scope;
 use App\Entity\Show;
@@ -20,9 +21,11 @@ use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\AttachmentKind;
 use App\Enum\CrewRole;
+use App\Patch\PatchManager;
 use App\Service\AttachmentManager;
 use App\Tests\Support\FakeIdentityProvider;
 use App\Tests\Support\SampleFiles;
+use App\Tests\Support\SampleVenueFile;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -181,6 +184,17 @@ abstract class AppTestCase extends WebTestCase
         return $attachment;
     }
 
+    protected function patch(Venue|Space $place, User $owner, ?string $crew, bool $everyone, string $name = 'Hišni rig', ?string $contents = null): Patch
+    {
+        $patch = new Patch($place instanceof Venue ? $place->getActiveSpaces()[0] : $place, $owner, new Scope(null === $crew ? null : $this->crew($crew), $everyone));
+        $patch->setName($name);
+        $manager = static::getContainer()->get(PatchManager::class);
+        $file = SampleVenueFile::upload($contents ?? SampleVenueFile::json());
+        $manager->create($patch, $file, $manager->inspect($file));
+
+        return $patch;
+    }
+
     // Requests
 
     protected function signIn(User $user): void
@@ -249,7 +263,7 @@ abstract class AppTestCase extends WebTestCase
     {
         return implode(',', array_map(
             fn (string $table): string => $table.':'.$this->rows($table),
-            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'app_user', 'crew', 'crew_membership'],
+            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'app_user', 'crew', 'crew_membership'],
         ));
     }
 }

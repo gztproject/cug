@@ -38,14 +38,14 @@ final readonly class Search
                 "concat_ws(' ', v.name, v.address, v.city, v.website, v.access, v.remarks, (
                     SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ')
                     FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL))",
-                'v.name', 'v', $words, $user,
+                'v.name', ['v'], $words, $user,
             ),
             $this->select(
                 'c.id, c.name, c.organisation, c.phone',
                 'contact c',
                 'TRUE',
                 "concat_ws(' ', c.name, c.organisation, c.phone, replace(c.phone, ' ', ''), c.email, c.remarks)",
-                'c.name', 'c', $words, $user,
+                'c.name', ['c'], $words, $user,
             ),
             // An archived show is over, not gone, and an old one is what people look for.
             $this->select(
@@ -53,27 +53,38 @@ final readonly class Search
                 'show sh',
                 'TRUE',
                 "concat_ws(' ', sh.title, sh.company, sh.description, sh.remarks)",
-                'sh.title', 'sh', $words, $user,
+                'sh.title', ['sh'], $words, $user,
             ),
             $this->select(
                 "e.id, e.quantity, e.category, concat_ws(' ', e.manufacturer, e.model) AS name, v.id AS venue_id, v.name AS venue_name",
                 'equipment_item e JOIN venue v ON v.id = e.venue_id',
                 'e.archived_at IS NULL AND v.archived_at IS NULL',
                 "concat_ws(' ', e.category, e.manufacturer, e.model, e.location, e.remarks)",
-                'v.name, e.category, e.model', 'v', $words, $user,
+                'v.name, e.category, e.model', ['v'], $words, $user,
+            ),
+            $this->select(
+                'p.id, p.name, v.name AS venue_name',
+                'patch p JOIN space s ON s.id = p.space_id JOIN venue v ON v.id = s.venue_id',
+                'p.archived_at IS NULL AND v.archived_at IS NULL',
+                "concat_ws(' ', p.name, v.name)",
+                'p.name, v.name', ['v', 'p'], $words, $user,
             ),
         );
     }
 
     /**
-     * @param list<string> $words
+     * @param non-empty-list<string> $scoped the aliases of all records that the user has to see
+     * @param list<string>           $words
      *
      * @return list<array<string, mixed>>
      */
-    private function select(string $columns, string $from, string $where, string $text, string $order, string $scopeAlias, array $words, User $user): array
+    private function select(string $columns, string $from, string $where, string $text, string $order, array $scoped, array $words, User $user): array
     {
-        [$scope, $parameters] = $this->policy->toSql($scopeAlias, $user);
-        $conditions = [$where, $scope];
+        $conditions = [$where];
+        $parameters = [];
+        foreach ($scoped as $alias) {
+            [$conditions[], $parameters] = $this->policy->toSql($alias, $user);
+        }
         foreach ($words as $index => $word) {
             $conditions[] = \sprintf('unaccent(lower(%s)) LIKE unaccent(lower(:word%d))', $text, $index);
             $parameters['word'.$index] = '%'.addcslashes($word, '%_\\').'%';

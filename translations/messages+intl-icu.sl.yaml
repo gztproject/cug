@@ -50,7 +50,7 @@ role:
     viewer: lahko bere
     editor: lahko bere in spreminja
 search:
-    label: Išči prizorišča, predstave, kontakte in opremo
+    label: Išči prizorišča, predstave, kontakte, opremo in patche
     placeholder: Prizorišče, predstava, oseba
     button: Išči
     title: "Iskanje: {query}"
@@ -156,6 +156,9 @@ performance:
     empty_of_show: Zate tu ni vidnih izvedb. Dodaj prvo, tudi če je šele načrtovana.
     empty_at_venue: Zate tu ni vidnih predstav.
     nothing_noted: Tu še ni zapiskov. Kaj bi pomagalo naslednjič?
+    patch: Uporabljeni patch
+    patch_help: Na izbiro so patchi, objavljeni pri izbranem prizorišču.
+    patch_unknown: Ni zapisano
 contact:
     name: Ime
     organisation: Organizacija
@@ -245,6 +248,53 @@ attachment:
     edit_title: Uredi podatke
     original_keeps_metadata: Izvirna datoteka ohrani vse, kar je vanjo zapisal fotoaparat, tudi morebitni kraj posnetka. Pomanjšana slika tega nima.
     location_warning: Fotografije se shranijo takšne, kot so. Kdor fotografijo vidi, lahko prenese izvirnik z vsem, kar je vanj zapisal fotoaparat, tudi z morebitnim krajem posnetka.
+patch:
+    plural: Patchi
+    add: Dodaj patch
+    add_help: Patch prihaja iz aplikacije Unbound 512. V njej odpri Venues, izberi patch, nato Share or export in Venue file.
+    default_name: Patch
+    file: Datoteka iz aplikacije
+    file_help: Končnica je .u512venue, velikost do 8 MB.
+    new_file: Nova datoteka
+    space: Prostor
+    name: Ime
+    name_help: Če pustiš prazno, ostane ime iz aplikacije.
+    note_help: Kaj je tokrat drugače?
+    everyone_help: Sicer lahko patch vidi in prenese samo skrbnik.
+    publish: Objavi
+    published: Patch je objavljen.
+    empty: Zate tu ni vidnih patchev.
+    heads: "{count, plural, one {# naprava} two {# napravi} few {# naprave} other {# naprav}}"
+    universes: "{count, plural, one {univerzum {list}} two {univerzuma {list}} other {univerzumi {list}}}"
+    revision_by: "Različica {number}, {date}, {name}"
+    older: "To je različica {number}. Najnovejša je {newest}."
+    to_newest: Na najnovejšo
+    open_in_app: V telefonu odpri datoteko v aplikaciji Unbound 512 pod Venues, z ikono mape zgoraj.
+    heads_title: Naprave
+    head_number: Št.
+    head_name: Naprava
+    head_universe: Univ.
+    head_address: Naslov
+    head_channels: Kanali
+    no_heads: V tem patchu ni naprav.
+    no_preview: "Datoteka je iz novejše aplikacije (oblika {version}), zato je tu ni mogoče pokazati. Prenos deluje kot običajno."
+    notes: Opombe iz aplikacije
+    used_by: Uporabljen na izvedbah
+    publish_revision: Objavi novo različico
+    publish_revision_help: Prejšnje različice ostanejo in jih je še vedno mogoče prenesti.
+    revision_published: Nova različica je objavljena. Prejšnje so še vedno tu.
+    revision_same: Ta datoteka je enaka najnovejši različici, zato ni nove.
+    outdated: "Medtem je bila objavljena različica {number} ({name}). Zdaj je prikazana zgoraj. Če želiš svojo datoteko vseeno objaviti za njo, jo izberi še enkrat."
+    refused:
+        not_a_venue_file: To ni datoteka prizorišča iz aplikacije Unbound 512.
+        too_large: "Datoteka je prevelika. Največja dovoljena velikost je {size} MB."
+        damaged: Datoteka je poškodovana.
+        damaged_head: "Datoteka je poškodovana: {position}. naprave v njej ni mogoče prebrati."
+        too_many_heads: "V datoteki je preveč naprav. Največ jih je lahko {limit}."
+        name_too_long: "Ime v datoteki je predolgo. Največ je {limit} znakov."
+        notes_too_long: "Opombe v datoteki so predolge. Največ je {limit} znakov."
+        different_patch: "V datoteki je drug patch ({name}). Objavi ga kot novega."
+    edit_title: Uredi podatke
 feedback:
     question: Ali to še drži?
     yes: Da, še drži
@@ -276,11 +326,12 @@ feedback:
 delete:
     title: "Trajno izbrišem: {name}?"
     no_undo: Tega ni mogoče razveljaviti.
-    about_venue: "S prizoriščem se izbrišejo tudi prostori, oprema, sporočene spremembe{performances, plural, =0 {} one {, # izvedba} two {, # izvedbi} few {, # izvedbe} other {, # izvedb}} in {files, plural, =0 {povezave s kontakti} one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, tudi tisto, kar so dodale druge ekipe. Če ga želiš samo skriti, ga raje arhiviraj."
-    about_space: "Izbrišejo se prostor in vse datoteke, ki spadajo k njemu{performances, plural, =0 {} one {, ter # izvedba, ki je bila tu} two {, ter # izvedbi, ki sta bili tu} few {, ter # izvedbe, ki so bile tu} other {, ter # izvedb, ki so bile tu}}. Oprema ostane pri prizorišču."
+    about_venue: "S prizoriščem se izbrišejo tudi prostori, oprema, sporočene spremembe{patches, plural, =0 {} one {, # patch} two {, # patcha} few {, # patchi} other {, # patchev}}{performances, plural, =0 {} one {, # izvedba} two {, # izvedbi} few {, # izvedbe} other {, # izvedb}} in {files, plural, =0 {povezave s kontakti} one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, tudi tisto, kar so dodale druge ekipe. Če ga želiš samo skriti, ga raje arhiviraj."
+    about_space: "Izbrišejo se prostor in vse datoteke, ki spadajo k njemu{patches, plural, =0 {} one {, z njimi # patch} two {, z njimi # patcha} few {, z njimi # patchi} other {, z njimi # patchev}}{performances, plural, =0 {} one {, ter # izvedba, ki je bila tu} two {, ter # izvedbi, ki sta bili tu} few {, ter # izvedbe, ki so bile tu} other {, ter # izvedb, ki so bile tu}}. Oprema ostane pri prizorišču."
     about_equipment: Vnos se izbriše. Če ga želiš samo skriti, ga raje arhiviraj.
     about_contact: Izbriše se vse o tej osebi, na vseh prizoriščih in pri vseh predstavah. Kopije v varnostnih kopijah ostanejo, dokler teh ne izbrišeš.
     about_file: Datoteka se izbriše z vsemi različicami. Če jo želiš samo skriti, jo raje arhiviraj.
+    about_patch: Patch se izbriše z vsemi različicami. Kopije v telefonih ostanejo. Če ga želiš samo skriti, ga raje arhiviraj.
     about_show: "S predstavo se izbrišejo tudi njene izvedbe ({performances}), datoteke ({files}) in povezave s kontakti, tudi tisto, kar so dodale druge ekipe. Če jo želiš samo skriti, jo raje arhiviraj."
     about_performance: Izvedba se izbriše z zapiski in datotekami. Predstava in prizorišče ostaneta. Če jo želiš samo skriti, jo raje arhiviraj.
     type_name: "Za potrditev vpiši ime: {name}"
@@ -342,6 +393,8 @@ activity:
         ShowContact: 'Kontakt pri predstavi'
         Attachment: 'Datoteka'
         AttachmentRevision: 'Različica datoteke'
+        Patch: 'Patch'
+        PatchRevision: 'Različica patcha'
         VenueFeedback: 'Odgovor na »Ali to še drži?«'
         User: 'Uporabnik'
         Crew: 'Ekipa'

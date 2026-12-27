@@ -7,12 +7,13 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use App\Entity\ActivityEntry;
-use App\Entity\Attachment;
 use App\Entity\AttachmentRevision;
 use App\Entity\Contract\Archivable;
+use App\Entity\Contract\Attached;
 use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Crew;
+use App\Entity\PatchRevision;
 use App\Entity\User;
 use App\Enum\ActivityAction;
 use App\Enum\Visibility;
@@ -50,7 +51,7 @@ final readonly class TrackChangesListener
             }
             $entity->stampCreated($now, $actor);
             $this->recompute($entityManager, $entity);
-            $action = $entity instanceof AttachmentRevision ? ActivityAction::Published : ActivityAction::Created;
+            $action = $entity instanceof AttachmentRevision || $entity instanceof PatchRevision ? ActivityAction::Published : ActivityAction::Created;
             $this->log($entityManager, $entity, $action, $now, $actor);
         }
 
@@ -108,7 +109,7 @@ final readonly class TrackChangesListener
 
     private function isVisibleToEveryone(Scoped $scope): bool
     {
-        $scopes = $scope instanceof Attachment ? [$scope, ...$scope->getHomes()] : [$scope];
+        $scopes = $scope instanceof Attached ? [$scope, ...$scope->getHomes()] : [$scope];
 
         return array_all($scopes, static fn (Scoped $scope): bool => Visibility::Everyone === $scope->getVisibility());
     }

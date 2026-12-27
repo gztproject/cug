@@ -176,6 +176,18 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
     .dated .row-side { grid-column: 1; grid-row: auto; text-align: left; }
 }
 
+/* The heads of a patch. Read on a ladder: names large, figures lined up. */
+.heads { width: 100%; border-collapse: collapse; }
+.heads th, .heads td { padding: .5rem 0 .5rem 1rem; border-bottom: 1px solid var(--line); text-align: left; font-weight: inherit; vertical-align: baseline; }
+.heads :is(th, td):first-child { padding-left: 0; }
+.heads thead th { color: var(--quiet); font-size: .9375rem; vertical-align: bottom; }
+.heads tbody th .row-detail { display: block; font-size: .9375rem; }
+.heads .figure { text-align: right; white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+.heads tbody th { overflow-wrap: anywhere; }
+.heads .address { font-weight: 700; }
+@media (max-width: 30rem) { .heads th, .heads td { padding-left: .5rem; } .heads thead th { font-size: .875rem; } }
+.as-typed { white-space: pre-line; max-width: var(--reading); }
+
 .pager { display: flex; gap: 1rem; }
 
 /* A venue */

@@ -34,6 +34,31 @@ final readonly class AppExtension
         return $this->sanitizer->sanitize($this->markdown->convert($text ?? '')->getContent());
     }
 
+    /**
+     * "1–3, 7" for 1, 2, 3 and 7.
+     *
+     * @param list<int> $numbers in order
+     */
+    #[AsTwigFilter('ranges')]
+    public function ranges(array $numbers): string
+    {
+        $ranges = [];
+        foreach ($numbers as $number) {
+            $last = array_key_last($ranges);
+            if (null !== $last && $ranges[$last][1] === $number - 1) {
+                $ranges[$last][1] = $number;
+            } else {
+                $ranges[] = [$number, $number];
+            }
+        }
+
+        return implode(', ', array_map(static fn (array $range): string => match ($range[1] - $range[0]) {
+            0 => (string) $range[0],
+            1 => $range[0].', '.$range[1],
+            default => $range[0].'–'.$range[1],
+        }, $ranges));
+    }
+
     #[AsTwigFilter('file_size')]
     public function fileSize(int $bytes): string
     {

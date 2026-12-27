@@ -26,7 +26,7 @@ final readonly class VerifyFilesCommand
     {
         $known = [];
         $problems = 0;
-        $rows = $this->connection->iterateAssociative('SELECT storage_key, sha256, size FROM attachment_revision ORDER BY storage_key');
+        $rows = $this->connection->iterateAssociative('SELECT storage_key, sha256, size FROM attachment_revision UNION ALL SELECT storage_key, sha256, size FROM patch_revision ORDER BY storage_key');
         /** @var array{storage_key: string, sha256: string, size: int} $row */
         foreach ($rows as $row) {
             $known[$row['storage_key']] = true;

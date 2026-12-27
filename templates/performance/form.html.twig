@@ -10,14 +10,15 @@
     <p class="crumb"><a href="{{ path('app_show_show', {id: show.id}) }}">{{ show.title }}</a></p>
     <h1>{{ heading }}</h1>
     {% if venue_hidden %}<p class="notice">{{ 'performance.venue_hidden'|trans }}</p>{% endif %}
-    {{ form_start(form) }}
+    {{ form_start(form, {attr: form.patchRevision is defined ? {'data-controller': 'patch-choice'} : {}}) }}
         {{ form_errors(form) }}
-        {{ form_row(form.space) }}
+        {{ form_row(form.space, {attr: {'data-patch-choice-target': 'space', 'data-action': 'patch-choice#filter'}}) }}
         <p class="hint aside-link">{{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a></p>
         <div class="field-pair">
             {{ form_row(form.startsOn) }}
             {{ form_row(form.endsOn) }}
         </div>
+        {% if form.patchRevision is defined %}{{ form_row(form.patchRevision, {row_attr: {'data-patch-choice-target': 'field'}}) }}{% endif %}
         {{ form_row(form.problems) }}
         {{ form_row(form.notes) }}
         <div class="form-actions">

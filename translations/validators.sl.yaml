@@ -2,7 +2,7 @@ crew.slug_taken: To kratko ime ima že druga ekipa.
 crew.slug_format: Uporabi male črke, števke in posamezne vezaje.
 membership.exists: Ta uporabnik je že v tej ekipi.
 venue.coordinates_incomplete: Vpiši širino in dolžino ali pa nobene.
-venue.others_have_records: Drugi imajo na tem prizorišču svoje predstave, kontakte ali datoteke in jih potem ne bi več videli. Pusti ga vidnega vsem ali jih prosi, naj svoje vnose najprej premaknejo.
+venue.others_have_records: Drugi imajo na tem prizorišču svoje predstave, patche, kontakte ali datoteke in jih potem ne bi več videli. Pusti ga vidnega vsem ali jih prosi, naj svoje vnose najprej premaknejo.
 venue_contact.exists: Ta kontakt je že na prizorišču.
 show.others_have_records: Drugi imajo pri tej predstavi svoje kontakte ali datoteke in jih potem ne bi več videli. Pusti jo vidno vsem ali jih prosi, naj svoje vnose najprej premaknejo.
 show.keeper_misses_venues: Novi skrbnik ne vidi vseh prizorišč, na katerih je predstava igrala, zato bi se te izvedbe zanj izgubile. Najprej poskrbi, da bo prizorišča videl.
@@ -10,6 +10,7 @@ show_contact.exists: Ta kontakt je že pri predstavi.
 performance.space_missing: Izberi prizorišče.
 performance.date_missing: Vpiši dan.
 performance.ends_before_start: Zadnji dan ne more biti pred prvim.
+performance.patch_elsewhere: Ta patch ni s tega prizorišča.
 attachment.file_missing: Izberi datoteko.
 password.mismatch: Gesli se razlikujeta.
 user.email_taken: Ta naslov že uporablja drug račun z geslom.

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\Space;
@@ -50,6 +51,20 @@ class PerformanceRepository extends ServiceEntityRepository
 
         /** @var list<Performance> $performances */
         $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+
+        return $performances;
+    }
+
+    /** @return list<Performance> newest first, those that used any revision of this patch, of the shows that the user can see */
+    public function findUsing(Patch $patch, User $user): array
+    {
+        $query = $this->withShowAndVenue()
+            ->join('p.patchRevision', 'pr')
+            ->where('pr.patch = :patch')
+            ->andWhere('p.archivedAt IS NULL')
+            ->setParameter('patch', $patch);
+        /** @var list<Performance> $performances */
+        $performances = $this->policy->restrict($query, 'sh', $user)->getQuery()->getResult();
 
         return $performances;
     }

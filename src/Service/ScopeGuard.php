@@ -13,11 +13,12 @@ use App\Entity\Show;
 use App\Entity\Venue;
 use App\Repository\AttachmentRepository;
 use App\Repository\ContactRepository;
+use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
 use App\Security\ScopePolicy;
 
 /**
- * Other crews may keep contacts, files and performances of their own at a shared venue, and
+ * Other crews may keep contacts, files, patches and performances of their own at a shared venue, and
  * contacts and files at a shared show. Making it private would lock them out of those, so that
  * is refused while there are any.
  */
@@ -26,6 +27,7 @@ final readonly class ScopeGuard
     public function __construct(
         private AttachmentRepository $attachments,
         private ContactRepository $contacts,
+        private PatchRepository $patches,
         private PerformanceRepository $performances,
         private ScopePolicy $policy,
     ) {
@@ -64,6 +66,7 @@ final readonly class ScopeGuard
             }
         }
         if ($place instanceof Venue) {
+            yield from $this->patches->findAllUnder($place);
             foreach ($this->performances->findAllAt($place) as $performance) {
                 yield $performance->getShow();
             }

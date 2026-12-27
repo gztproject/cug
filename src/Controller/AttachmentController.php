@@ -21,9 +21,9 @@ use App\Security\Permission;
 use App\Service\AttachmentManager;
 use App\Service\RecordPresenter;
 use App\Storage\FileStorage;
+use App\Storage\StoredFileResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,7 +32,6 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\String\Slugger\AsciiSlugger;
 
 final class AttachmentController extends AppController
 {
@@ -120,19 +119,19 @@ final class AttachmentController extends AppController
         if ('thumbnail' === $mode) {
             $path = $revision->isImage() ? $this->storage->thumbnailPath($revision->getStorageKey()) : null;
 
-            return $this->sendFile($request, $path ?? throw $this->createNotFoundException(), 'image/webp', 'thumbnail.webp', HeaderUtils::DISPOSITION_INLINE, 't'.$revision->getSha256());
+            return StoredFileResponse::make($request, $path ?? throw $this->createNotFoundException(), 'image/webp', 'thumbnail.webp', 't'.$revision->getSha256(), HeaderUtils::DISPOSITION_INLINE);
         }
 
         // Only what the server has verified is shown in the browser. All else, including SVG and HTML, is a download.
         $inline = 'view' === $mode && PreviewType::None !== $revision->getPreviewType();
 
-        return $this->sendFile(
+        return StoredFileResponse::make(
             $request,
             $this->storage->path($revision->getStorageKey()),
             $inline ? $revision->getMimeType() : 'application/octet-stream',
             $revision->getOriginalFilename(),
-            $inline ? HeaderUtils::DISPOSITION_INLINE : HeaderUtils::DISPOSITION_ATTACHMENT,
             $revision->getSha256(),
+            $inline ? HeaderUtils::DISPOSITION_INLINE : HeaderUtils::DISPOSITION_ATTACHMENT,
         );
     }
 
@@ -197,27 +196,6 @@ final class AttachmentController extends AppController
         }
 
         return $this->json(['error' => implode(' ', array_unique($messages))], Response::HTTP_UNPROCESSABLE_ENTITY);
-    }
-
-    private function sendFile(Request $request, string $path, string $contentType, string $filename, string $disposition, string $etag): Response
-    {
-        // PHP counts waiting for a slow connection as running time here.
-        set_time_limit(0);
-
-        $extension = pathinfo($filename, \PATHINFO_EXTENSION);
-        $fallback = new AsciiSlugger()->slug(pathinfo($filename, \PATHINFO_FILENAME))->toString() ?: 'file';
-        if (1 === preg_match('/^[A-Za-z0-9]{1,10}$/D', $extension)) {
-            $fallback .= '.'.$extension;
-        }
-
-        $response = new BinaryFileResponse($path, headers: ['Content-Type' => $contentType, 'X-Content-Type-Options' => 'nosniff']);
-        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition($disposition, $filename, $fallback));
-        // The browser may keep it, but has to ask each time, so that signing out counts.
-        $response->setPrivate()->setEtag($etag);
-        $response->headers->addCacheControlDirective('no-cache');
-        $response->isNotModified($request);
-
-        return $response;
     }
 
     private function title(string $title, UploadedFile $file, int $index, int $count): string

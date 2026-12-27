@@ -33,6 +33,20 @@
         <p class="empty">{{ 'performance.nothing_noted'|trans }}</p>
     {% endif %}
 
+    {% set used = performance.patchRevision %}
+    {% if used and is_granted('VIEW', used.patch) %}
+        <section>
+            <h2>{{ 'performance.patch'|trans }}</h2>
+            <ul class="rows">
+                <li><a class="row-link" href="{{ path('app_patch_revision', {id: used.patch.id, number: used.number}) }}">
+                    <span class="row-title">{{ used.patch.name }}</span>
+                    <span class="row-detail">{{ [used.headCount is not null ? 'patch.heads'|trans({count: used.headCount}) : null, used.createdAt|format_date('medium')]|filter(v => v)|join(', ') }}</span>
+                    <span class="row-side"><span class="tag">{{ 'attachment.revision_n'|trans({number: used.number}) }}</span></span>
+                </a></li>
+            </ul>
+        </section>
+    {% endif %}
+
     {{ include('_files.html.twig', {type: 'performance', place: performance, can_add: is_granted('CONTRIBUTE', performance)}) }}
 
     <footer class="record-foot">

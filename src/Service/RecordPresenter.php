@@ -9,6 +9,7 @@ namespace App\Service;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\EquipmentItem;
+use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\Space;
@@ -28,12 +29,13 @@ final readonly class RecordPresenter
     }
 
     #[AsTwigFunction('record_url')]
-    public function url(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record, ?string $fragment = null): string
+    public function url(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record, ?string $fragment = null): string
     {
         [$route, $page] = match (true) {
             $record instanceof Venue => ['app_venue_show', $record],
             $record instanceof Contact => ['app_contact_show', $record],
             $record instanceof Attachment => ['app_attachment_show', $record],
+            $record instanceof Patch => ['app_patch_show', $record],
             $record instanceof Show => ['app_show_show', $record],
             $record instanceof Performance => ['app_performance_show', $record],
             default => ['app_venue_show', $record->getVenue()],
@@ -43,7 +45,7 @@ final readonly class RecordPresenter
     }
 
     #[AsTwigFunction('record_name')]
-    public function name(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): string
+    public function name(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record): string
     {
         return match (true) {
             $record instanceof EquipmentItem => $record->getFullName(),

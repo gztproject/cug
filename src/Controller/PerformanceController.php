@@ -7,12 +7,14 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Contract\Scoped;
+use App\Entity\PatchRevision;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Form\PerformanceType;
 use App\Repository\AttachmentRepository;
+use App\Repository\PatchRepository;
 use App\Repository\ShowRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
@@ -32,6 +34,7 @@ final class PerformanceController extends AppController
         private readonly EntityManagerInterface $entityManager,
         private readonly VenueRepository $venues,
         private readonly AttachmentRepository $attachments,
+        private readonly PatchRepository $patches,
         private readonly ScopePolicy $policy,
     ) {
     }
@@ -81,7 +84,7 @@ final class PerformanceController extends AppController
      */
     private function handle(Request $request, Performance $performance, array $spaces, bool $new, bool $venueHidden = false): Response
     {
-        $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces])->handleRequest($request);
+        $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces, 'patches' => $this->patchesFor($performance, $spaces)])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($performance);
             $this->entityManager->flush();
@@ -117,5 +120,26 @@ final class PerformanceController extends AppController
         $current = $performance->getSpace();
 
         return null === $current || \in_array($current, $spaces, true) ? $spaces : [$current, ...$spaces];
+    }
+
+    /**
+     * Nothing to choose from when the patch it has is one this user can't see: then it stays as it is.
+     *
+     * @param list<Space> $spaces
+     *
+     * @return list<PatchRevision>
+     */
+    private function patchesFor(Performance $performance, array $spaces): array
+    {
+        $current = $performance->getPatchRevision();
+        if (null !== $current && !$this->isGranted(Permission::VIEW, $current->getPatch())) {
+            return [];
+        }
+        $revisions = [];
+        foreach ($this->patches->findInSpaces($spaces, $this->currentUser()) as $patch) {
+            array_push($revisions, ...$patch->getRevisions());
+        }
+
+        return null === $current || \in_array($current, $revisions, true) ? $revisions : [$current, ...$revisions];
     }
 }

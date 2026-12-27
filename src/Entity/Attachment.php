@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Contract\Archivable;
+use App\Entity\Contract\Attached;
 use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Trait\ArchivableTrait;
@@ -24,11 +25,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * A file with its history. It hangs on exactly one record, which a CHECK
  * constraint in the database enforces.
- *
- * It is seen by whoever can see the file itself and everything in getHomes().
  */
 #[ORM\Entity(repositoryClass: AttachmentRepository::class)]
-class Attachment implements Scoped, Tracked, Archivable
+class Attachment implements Attached, Tracked, Archivable
 {
     use ArchivableTrait;
     use ScopedTrait;
@@ -138,7 +137,6 @@ class Attachment implements Scoped, Tracked, Archivable
         return $this->venue ?? $this->space ?? $this->show ?? $this->performance ?? throw new \LogicException('An attachment always belongs to something.');
     }
 
-    /** @return non-empty-list<Venue|Show> what somebody has to see before they can see this file */
     public function getHomes(): array
     {
         $target = $this->getTarget();

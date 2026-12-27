@@ -10,6 +10,7 @@ show_contact.exists: This contact is already in the show.
 performance.space_missing: Choose a venue.
 performance.date_missing: Enter the day.
 performance.ends_before_start: The last day can't be before the first.
+performance.patch_elsewhere: This patch isn't from this venue.
 attachment.file_missing: Choose a file.
 password.mismatch: The two passwords differ.
 user.email_taken: Another account with a password already uses this address.

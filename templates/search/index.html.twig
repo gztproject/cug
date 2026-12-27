@@ -48,5 +48,15 @@
             </ul>
         </section>
     {% endif %}
-    {% if max(results.venues|length, results.shows|length, results.contacts|length, results.equipment|length) >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
+    {% if results.patches is not empty %}
+        <section>
+            <h2>{{ 'patch.plural'|trans }}</h2>
+            <ul class="rows">
+                {% for patch in results.patches %}
+                    <li><a class="row-link" href="{{ path('app_patch_show', {id: patch.id}) }}"><span class="row-title">{{ patch.name }}</span><span class="row-detail">{{ patch.venue_name }}</span><span class="row-side"></span></a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if max(results.venues|length, results.shows|length, results.contacts|length, results.equipment|length, results.patches|length) >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
 {% endblock %}

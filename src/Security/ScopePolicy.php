@@ -6,8 +6,8 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Entity\Attachment;
 use App\Entity\Contact;
+use App\Entity\Contract\Attached;
 use App\Entity\Contract\Scoped;
 use App\Entity\Scope;
 use App\Entity\User;
@@ -19,7 +19,7 @@ final class ScopePolicy
 {
     public function canView(Scoped $record, User $user): bool
     {
-        foreach ($record instanceof Attachment ? $record->getHomes() : [] as $home) {
+        foreach ($record instanceof Attached ? $record->getHomes() : [] as $home) {
             if (!$this->canView($home, $user)) {
                 return false;
             }
@@ -73,7 +73,7 @@ final class ScopePolicy
         return null === $crew ? $record->getOwner()->isMemberOf($scope->crew) : $crew->getId()->equals($scope->crew->getId());
     }
 
-    /** The same rule as canView(), without the part about where an attachment hangs. */
+    /** The same rule as canView(), without the part about where a file or patch hangs. */
     public function restrict(QueryBuilder $query, string $alias, User $user): QueryBuilder
     {
         return $query

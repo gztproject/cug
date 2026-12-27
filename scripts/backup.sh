@@ -26,17 +26,18 @@ docker compose exec -T app tar --create --file=- --directory=/var/lib/cug files 
 
 echo "Checking..."
 # Reads the file names back from the dump itself, which also shows that the dump can be read.
-docker compose exec -T db pg_restore --data-only --table=attachment_revision --file=- < "$partial/database.dump" \
+docker compose exec -T db pg_restore --data-only --table=attachment_revision --table=patch_revision --file=- < "$partial/database.dump" \
     | awk -F'\t' '
-        /^COPY public\.attachment_revision / {
+        /^COPY public\.(attachment|patch)_revision / {
             columns = $0; sub(/^[^(]*\(/, "", columns); sub(/\).*/, "", columns)
-            count = split(columns, names, ", ")
+            count = split(columns, names, ", "); key = 0
             for (i = 1; i <= count; i++) if (names[i] == "storage_key") key = i
-            rows = 1; next
+            if (!key) broken = 1
+            seen = 1; rows = 1; next
         }
         /^\\\.$/ { rows = 0 }
         rows { print "files/" $key }
-        END { if (!key) exit 1 }
+        END { if (broken || !seen) exit 1 }
     ' | sort > "$partial/expected"
 tar --list --file="$partial/files.tar" | grep -v '/$' | sort > "$partial/present" || true
 missing="$(comm -23 "$partial/expected" "$partial/present")"

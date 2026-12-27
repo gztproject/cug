@@ -9,11 +9,13 @@ namespace App\Service;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\EquipmentItem;
+use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Repository\AttachmentRepository;
+use App\Repository\PatchRepository;
 use App\Storage\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -27,21 +29,23 @@ final readonly class PermanentDeleter
     public function __construct(
         private EntityManagerInterface $entityManager,
         private AttachmentRepository $attachments,
+        private PatchRepository $patches,
         private FileStorage $storage,
     ) {
     }
 
-    public function delete(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): void
+    public function delete(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record): void
     {
-        $attachments = match (true) {
-            $record instanceof Attachment => [$record],
+        $withFiles = match (true) {
+            $record instanceof Attachment, $record instanceof Patch => [$record],
             $record instanceof Contact, $record instanceof EquipmentItem => [],
+            $record instanceof Venue, $record instanceof Space => [...$this->attachments->findAllUnder($record), ...$this->patches->findAllUnder($record)],
             default => $this->attachments->findAllUnder($record),
         };
 
         $keys = [];
-        foreach ($attachments as $attachment) {
-            foreach ($attachment->getRevisions() as $revision) {
+        foreach ($withFiles as $item) {
+            foreach ($item->getRevisions() as $revision) {
                 $keys[] = $revision->getStorageKey();
             }
         }

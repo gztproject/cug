@@ -1,0 +1,108 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Patch;
+
+use App\Entity\Patch;
+use App\Entity\PatchRevision;
+use App\Storage\FileStorage;
+use App\Storage\StoredFile;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\File;
+
+/** Publishes venue files: the only way a patch gets a revision, from the site and from the app. */
+final readonly class PatchManager
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private FileStorage $storage,
+        private VenueFileReader $reader,
+    ) {
+    }
+
+    /**
+     * What the file holds, checked. The caller needs it before publishing, for the name.
+     *
+     * @throws InvalidVenueFile
+     */
+    public function inspect(File $file): VenueFile
+    {
+        // One byte more than allowed is enough to see that it is too large.
+        return $this->reader->read((string) file_get_contents($file->getPathname(), length: VenueFileReader::MAX_BYTES + 1));
+    }
+
+    /** What a stored revision holds, for the heads table. */
+    public function read(PatchRevision $revision): VenueFile
+    {
+        return $this->reader->read((string) file_get_contents($this->storage->path($revision->getStorageKey())));
+    }
+
+    public function create(Patch $patch, File $file, VenueFile $content, ?string $note = null): PatchRevision
+    {
+        $patch->setExternalId($content->externalId);
+        $stored = $this->storage->store($file);
+        try {
+            return $this->entityManager->wrapInTransaction(function () use ($patch, $stored, $content, $note): PatchRevision {
+                $this->entityManager->persist($patch);
+                $revision = new PatchRevision($patch, 1, $stored, $content, $note);
+                $this->entityManager->persist($revision);
+
+                return $revision;
+            });
+        } catch (\Throwable $exception) {
+            $this->storage->remove($stored->key);
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Returns the newest revision instead of a new one when it holds the same bytes.
+     *
+     * @param int $base the revision that the change was made from
+     *
+     * @throws InvalidVenueFile when the file is a different patch
+     * @throws OutdatedRevision when $base isn't the newest any more
+     */
+    public function publish(Patch $patch, File $file, VenueFile $content, int $base, ?string $note = null): PatchRevision
+    {
+        $sha256 = hash_file('sha256', $file->getPathname());
+        $stored = null;
+        try {
+            // Not thrown inside: that would close the entity manager, and the page still needs it.
+            $result = $this->entityManager->wrapInTransaction(function () use ($patch, $file, $content, $base, $note, $sha256, &$stored): PatchRevision|\Exception {
+                // Two at once: the second waits here, and then sees what the first has published.
+                $this->entityManager->lock($patch, LockMode::PESSIMISTIC_WRITE);
+                $newest = $this->entityManager->getRepository(PatchRevision::class)->findOneBy(['patch' => $patch], ['number' => 'DESC'])
+                    ?? throw new \LogicException('A patch always has a revision.');
+                if ($newest->getSha256() === $sha256) {
+                    return $newest;
+                }
+                if (null !== $patch->getExternalId() && null !== $content->externalId && $patch->getExternalId() !== $content->externalId) {
+                    return new InvalidVenueFile('patch.refused.different_patch', ['name' => $content->name ?? '']);
+                }
+                if ($newest->getNumber() !== $base) {
+                    return new OutdatedRevision($newest);
+                }
+                $stored = $this->storage->store($file);
+                $patch->setExternalId($content->externalId ?? $patch->getExternalId());
+                $revision = new PatchRevision($patch, $newest->getNumber() + 1, $stored, $content, $note);
+                $this->entityManager->persist($revision);
+
+                return $revision;
+            });
+        } catch (\Throwable $exception) {
+            if ($stored instanceof StoredFile) {
+                $this->storage->remove($stored->key);
+            }
+
+            throw $exception;
+        }
+
+        return $result instanceof \Exception ? throw $result : $result;
+    }
+}

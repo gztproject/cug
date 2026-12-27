@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Entity\PatchRevision;
 use App\Entity\Performance;
 use App\Entity\Space;
 use Symfony\Component\Form\AbstractType;
@@ -14,10 +15,15 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** @extends AbstractType<Performance> */
 final class PerformanceType extends AbstractType
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -38,12 +44,33 @@ final class PerformanceType extends AbstractType
             ->add('endsOn', DateType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'input' => 'datetime_immutable', 'required' => false])
             ->add('notes', TextareaType::class, ['label' => 'performance.notes', 'help' => 'form.markdown_help', 'required' => false])
             ->add('problems', TextareaType::class, ['label' => 'performance.problems', 'help' => 'performance.problems_help', 'required' => false]);
+        if ([] !== $options['patches']) {
+            // After the space: moving somewhere else drops the patch that was there.
+            $builder->add('patchRevision', ChoiceType::class, [
+                'label' => 'performance.patch',
+                'help' => 'performance.patch_help',
+                'required' => false,
+                'placeholder' => 'performance.patch_unknown',
+                'choices' => $options['patches'],
+                'choice_value' => static fn (?PatchRevision $revision): string => $revision?->getId()->toRfc4122() ?? '',
+                'choice_label' => fn (PatchRevision $revision): string => \sprintf(
+                    '%s, %s (%s)',
+                    $revision->getPatch()->getName(),
+                    $this->translator->trans('attachment.revision_n', ['number' => $revision->getNumber()]),
+                    \IntlDateFormatter::formatObject($revision->getCreatedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $this->translator->getLocale()),
+                ),
+                'choice_attr' => static fn (PatchRevision $revision): array => ['data-space' => $revision->getPatch()->getSpace()->getId()->toRfc4122()],
+                'choice_translation_domain' => false,
+                'group_by' => static fn (PatchRevision $revision): string => $revision->getPatch()->getVenue()->getName(),
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Performance::class]);
+        $resolver->setDefaults(['data_class' => Performance::class, 'patches' => []]);
         $resolver->setRequired('spaces');
         $resolver->setAllowedTypes('spaces', 'array');
+        $resolver->setAllowedTypes('patches', 'array');
     }
 }

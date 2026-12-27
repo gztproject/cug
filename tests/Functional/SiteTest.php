@@ -28,6 +28,9 @@ final class SiteTest extends AppTestCase
         $performance = $this->performance($show, $venue, problems: 'Dimer 4 je izpadel.');
         $this->contact($user, 'sever', false, $show);
         $this->attachment($performance, $user, 'sever', false);
+        $patch = $this->patch($venue, $user, 'sever', false);
+        $performance->setPatchRevision($patch->getLatestRevision());
+        $this->em()->flush();
         $this->signIn($user);
 
         $titles = [];
@@ -42,6 +45,7 @@ final class SiteTest extends AppTestCase
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x']),
                 ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new']),
+                '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/records/patch/'.$patch->getId().'/delete',
                 '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
@@ -51,7 +55,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame('/no-such-page' === $path ? 404 : 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|attachment|contact|equipment|feedback|flash|form|login|nav|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|attachment|contact|equipment|feedback|flash|form|login|nav|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount('/no-such-page' === $path ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }

@@ -14,7 +14,7 @@
                     {% set name = group.type == 'performance' ? item|where_and_when : record_name(item) %}
                     <li class="contact-row">
                         <div>
-                            {% if group.type in ['performance', 'file'] %}<a class="row-title" href="{{ record_url(item) }}">{{ name }}</a>{% else %}<span class="row-title">{{ name }}</span>{% endif %}
+                            {% if group.type in ['performance', 'file', 'patch'] %}<a class="row-title" href="{{ record_url(item) }}">{{ name }}</a>{% else %}<span class="row-title">{{ name }}</span>{% endif %}
                             <span class="row-detail">{{ 'record.archived_on'|trans({date: item.archivedAt|format_date('medium')}) }}</span>
                         </div>
                         <div class="reach">

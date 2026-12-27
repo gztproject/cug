@@ -10,11 +10,13 @@ use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\Contract\Archivable;
 use App\Entity\EquipmentItem;
+use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Repository\AttachmentRepository;
+use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
 use App\Security\Permission;
 use App\Service\PermanentDeleter;
@@ -28,7 +30,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
 /** Archiving, bringing back and permanent deletion, which work the same for every kind of record. */
-#[Route('/records/{type}/{id}', requirements: ['type' => 'venue|space|equipment|contact|file|show|performance', 'id' => Requirement::UUID])]
+#[Route('/records/{type}/{id}', requirements: ['type' => 'venue|space|equipment|contact|file|patch|show|performance', 'id' => Requirement::UUID])]
 final class RecordController extends AppController
 {
     private const TYPES = [
@@ -37,6 +39,7 @@ final class RecordController extends AppController
         'equipment' => EquipmentItem::class,
         'contact' => Contact::class,
         'file' => Attachment::class,
+        'patch' => Patch::class,
         'show' => Show::class,
         'performance' => Performance::class,
     ];
@@ -88,7 +91,7 @@ final class RecordController extends AppController
     }
 
     #[Route('/delete', name: 'app_record_delete', methods: ['GET', 'POST'])]
-    public function delete(Request $request, string $type, string $id, PermanentDeleter $deleter, AttachmentRepository $attachments, PerformanceRepository $performances): Response
+    public function delete(Request $request, string $type, string $id, PermanentDeleter $deleter, AttachmentRepository $attachments, PatchRepository $patches, PerformanceRepository $performances): Response
     {
         $record = $this->find($type, $id);
         $this->denyAccessUnlessGranted(Permission::DELETE, $record);
@@ -123,6 +126,7 @@ final class RecordController extends AppController
             'type_name' => $typeName,
             'mismatch' => $mismatch,
             'file_count' => $typeName ? \count($attachments->findAllUnder($record)) : 0,
+            'patch_count' => $record instanceof Venue || $record instanceof Space ? \count($patches->findAllUnder($record)) : 0,
             'performance_count' => match (true) {
                 $record instanceof Venue, $record instanceof Space => \count($performances->findAllAt($record)),
                 $record instanceof Show => $performances->count(['show' => $record]),
@@ -132,7 +136,7 @@ final class RecordController extends AppController
         ], new Response(status: $mismatch ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    private function find(string $type, string $id): Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance
+    private function find(string $type, string $id): Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance
     {
         $record = $this->entityManager->find(self::TYPES[$type], $id);
         if (null === $record || !$this->isGranted(Permission::VIEW, $record)) {
@@ -147,12 +151,12 @@ final class RecordController extends AppController
         return $record instanceof Space && [$record] === $record->getVenue()->getActiveSpaces();
     }
 
-    private function backTo(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): Response
+    private function backTo(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record): Response
     {
         return $this->redirect($this->presenter->url($record), Response::HTTP_SEE_OTHER);
     }
 
-    private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): Response
+    private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record): Response
     {
         return match (true) {
             $record instanceof Venue => $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER),

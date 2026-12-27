@@ -50,7 +50,7 @@ role:
     viewer: can read
     editor: can read and change
 search:
-    label: Search venues, shows, contacts and equipment
+    label: Search venues, shows, contacts, equipment and patches
     placeholder: Venue, show, person
     button: Search
     title: "Search: {query}"
@@ -156,6 +156,9 @@ performance:
     empty_of_show: No performances that you can see. Add the first one, even if it is only planned.
     empty_at_venue: No shows that you can see.
     nothing_noted: No notes yet. What would help next time?
+    patch: Patch used
+    patch_help: The patches published at the chosen venue.
+    patch_unknown: Not noted
 contact:
     name: Name
     organisation: Organisation
@@ -245,6 +248,53 @@ attachment:
     edit_title: Edit details
     original_keeps_metadata: The original file keeps everything the camera wrote into it, which can include where it was taken. The small preview does not.
     location_warning: Photos are stored as they are. Anyone who can see one can download the original, with everything the camera wrote into it, which can include where it was taken.
+patch:
+    plural: Patches
+    add: Add a patch
+    add_help: Patches come from the Unbound 512 app. There, open Venues, choose a patch, then Share or export, and Venue file.
+    default_name: Patch
+    file: File from the app
+    file_help: It ends in .u512venue and is at most 8 MB.
+    new_file: New file
+    space: Space
+    name: Name
+    name_help: Leave it empty to keep the name from the app.
+    note_help: What is different this time?
+    everyone_help: Otherwise only the keeper can see and download the patch.
+    publish: Publish
+    published: The patch is published.
+    empty: No patches here that you can see.
+    heads: "{count, plural, one {# fixture} other {# fixtures}}"
+    universes: "{count, plural, one {universe {list}} other {universes {list}}}"
+    revision_by: "Version {number}, {date}, {name}"
+    older: "This is version {number}. The newest is {newest}."
+    to_newest: To the newest
+    open_in_app: On the phone, open the file in the Unbound 512 app under Venues, with the folder at the top.
+    heads_title: Fixtures
+    head_number: "No."
+    head_name: Fixture
+    head_universe: Univ.
+    head_address: Address
+    head_channels: Channels
+    no_heads: There are no fixtures in this patch.
+    no_preview: "This file is from a newer app (format {version}), so it can't be shown here. Downloading works as usual."
+    notes: Notes from the app
+    used_by: Used at these performances
+    publish_revision: Publish a new version
+    publish_revision_help: Earlier versions stay and can still be downloaded.
+    revision_published: The new version is published. Earlier ones are still here.
+    revision_same: This file is the same as the newest version, so there is no new one.
+    outdated: "Version {number} was published in the meantime ({name}). It is now shown above. To publish your file after it anyway, choose it again."
+    refused:
+        not_a_venue_file: This is not a venue file from the Unbound 512 app.
+        too_large: "The file is too large. At most {size} MB is allowed."
+        damaged: The file is damaged.
+        damaged_head: "The file is damaged: fixture {position} in it can't be read."
+        too_many_heads: "There are too many fixtures in the file. At most {limit} are allowed."
+        name_too_long: "The name in the file is too long. At most {limit} characters are allowed."
+        notes_too_long: "The notes in the file are too long. At most {limit} characters are allowed."
+        different_patch: "The file holds a different patch ({name}). Publish it as a new one."
+    edit_title: Edit details
 feedback:
     question: Is this still current?
     yes: Yes, still current
@@ -276,11 +326,12 @@ feedback:
 delete:
     title: "Delete {name} permanently?"
     no_undo: This can't be undone.
-    about_venue: "This deletes the venue with its spaces, equipment, reported changes{performances, plural, =0 {} one {, # performance} other {, # performances}} and {files, plural, =0 {all links to contacts} one {# file} other {# files}}, including anything other crews added here. To only hide it, archive it instead."
-    about_space: "This deletes the space, every file that belongs to it{performances, plural, =0 {} one {, and # performance that was here} other {, and # performances that were here}}. Its equipment stays with the venue."
+    about_venue: "This deletes the venue with its spaces, equipment, reported changes{patches, plural, =0 {} one {, # patch} other {, # patches}}{performances, plural, =0 {} one {, # performance} other {, # performances}} and {files, plural, =0 {all links to contacts} one {# file} other {# files}}, including anything other crews added here. To only hide it, archive it instead."
+    about_space: "This deletes the space, every file that belongs to it{patches, plural, =0 {} one {, # patch} other {, # patches}}{performances, plural, =0 {} one {, and # performance that was here} other {, and # performances that were here}}. Its equipment stays with the venue."
     about_equipment: This deletes the item. To only hide it, archive it instead.
     about_contact: This deletes everything about this person, at every venue and show. Copies in backups stay until those are deleted.
     about_file: This deletes the file with all its versions. To only hide it, archive it instead.
+    about_patch: This deletes the patch with all its versions. Copies on phones stay. To only hide it, archive it instead.
     about_show: "This deletes the show with its performances ({performances}), files ({files}) and links to contacts, including anything other crews added here. To only hide it, archive it instead."
     about_performance: This deletes the performance with its notes and files. The show and the venue stay. To only hide it, archive it instead.
     type_name: "To confirm, type the name: {name}"
@@ -342,6 +393,8 @@ activity:
         ShowContact: 'Contact in a show'
         Attachment: 'File'
         AttachmentRevision: 'Revision of a file'
+        Patch: 'Patch'
+        PatchRevision: 'Version of a patch'
         VenueFeedback: 'Answer to "Is this still current?"'
         User: 'User'
         Crew: 'Crew'
