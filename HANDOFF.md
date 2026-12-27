@@ -41,7 +41,13 @@ The owner added these after writing it:
     - First a page for an uploaded `.lsp` file at a show or performance: the list of cues with their details, a comparison of two versions, and checks for targets that no longer exist, follow-ups that are missing or disabled, and audio outside the show's folder.
     - Then small changes: name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version.
     - Not planned: playback, adding audio cues, routing, effects.
-11. **Redesign and review of the whole interface,** once the first version has its functions.
+11. **3D rigs from MVR files,** after Linux Show Player. The owner wants to see a rig on the page, and later make small adjustments. The scope and the order are a proposal that they haven't gone through in detail.
+    - First a table of fixtures and flat views from the top and the front, which have to be enough on a phone, and a comparison with the venue's patch: heads that are missing, addresses that differ.
+    - Then a 3D view: turn, zoom, layers, and a fixture's details when it is picked.
+    - Later small changes: number, name, address, position, hanging position, and a copy of a fixture that is already in the file. Only those values change, everything else stays, and the result is a new version.
+    - Not planned: full CAD, realistic beams. WYSIWYG and CAD files stay downloads unless they are exported as MVR.
+    - An idea, not decided: a simple stage drawn from the venue's dimensions, with its bars. CUG has no positions of bars yet.
+12. **Redesign and review of the whole interface,** once the first version has its functions.
 
 ## Notes for the next steps
 
@@ -67,6 +73,14 @@ The owner added these after writing it:
 - Test a changed file by opening it in the real program.
 - Real show files stay out of this public repository. The tests use invented ones.
 
+**3D rigs:**
+
+- **Ask the owner before building: this needs an exception to the brief.** Section 6 says that uploads are never unpacked, and names MVR. An MVR file is a zip, so showing it means opening it. The exception would be for this one format, with strict limits on the number of entries, their sizes and paths, safe reading of the XML, and nothing in it trusted or run. The owner knows about it but hasn't approved it.
+- The format is MVR 1.6, DIN SPEC 15801, with a [public specification](https://github.com/mvrdevelopment/spec). The zip has `GeneralSceneDescription.xml`, models (glTF, or the older 3DS) and GDTF files. Only parts of the specification were read. Which programs write it well was not checked.
+- three.js is a candidate for the 3D view. Check its licence and version then.
+- GDTF files may come with rights of their own: begin with simple shapes, don't fetch any, and don't offer the models in a file for download on their own.
+- Test a changed file in the programs that the owner uses. Real files stay out of this public repository.
+
 ## Not verified
 
 - **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. Whether they reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
@@ -86,3 +100,4 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
+5. For 3D rigs: whether MVR files may be opened on the server, see above. Also one or two real `.mvr` files, handed over privately, and the programs they come from.
