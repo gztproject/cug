@@ -21,6 +21,8 @@ final class VenueType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $venue = $builder->getData();
+        \assert($venue instanceof Venue);
         $builder
             ->add('name', TextType::class, ['label' => 'venue.name', 'empty_data' => ''])
             ->add('address', TextType::class, ['label' => 'venue.address', 'required' => false])
@@ -30,8 +32,11 @@ final class VenueType extends AbstractType
             ->add('longitude', NumberType::class, ['label' => 'venue.longitude', 'required' => false, 'scale' => 6, 'html5' => true, 'attr' => ['step' => 'any']])
             ->add('website', UrlType::class, ['label' => 'venue.website', 'required' => false, 'default_protocol' => 'https'])
             ->add('access', TextareaType::class, ['label' => 'venue.access', 'help' => 'venue.access_help', 'required' => false])
-            ->add('remarks', TextareaType::class, ['label' => 'venue.remarks', 'help' => 'form.markdown_help', 'required' => false])
-            ->add('scope', ScopeType::class, ['record' => $builder->getData(), 'everyone_help' => 'venue.everyone_help']);
+            ->add('remarks', TextareaType::class, ['label' => 'venue.remarks', 'help' => 'form.markdown_help', 'required' => false]);
+        // A venue with a confirmed owner stays theirs, and visible to everyone, until that is taken back.
+        if (null === $venue->getOwningCrew()) {
+            $builder->add('scope', ScopeType::class, ['record' => $venue, 'everyone_help' => 'venue.everyone_help']);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void

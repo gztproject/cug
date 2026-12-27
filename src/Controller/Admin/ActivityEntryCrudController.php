@@ -25,7 +25,7 @@ final class ActivityEntryCrudController extends AbstractCrudController
 {
     /** Short class names, as the activity log stores them. */
     private const array KINDS = [
-        'Venue', 'Space', 'Contact', 'VenueContact', 'EquipmentItem', 'Show', 'Performance', 'ShowContact', 'Attachment', 'AttachmentRevision', 'Patch', 'PatchRevision', 'VenueFeedback', 'User', 'Crew', 'CrewMembership',
+        'Venue', 'Space', 'Contact', 'VenueContact', 'EquipmentItem', 'Show', 'Performance', 'ShowContact', 'Attachment', 'AttachmentRevision', 'Patch', 'PatchRevision', 'VenueFeedback', 'VenueClaim', 'User', 'Crew', 'CrewMembership', 'Invitation',
     ];
 
     public static function getEntityFqcn(): string

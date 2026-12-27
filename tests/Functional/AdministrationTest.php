@@ -20,7 +20,7 @@ final class AdministrationTest extends AppTestCase
     {
         parent::setUp();
         $this->admin = $this->user('alma', admin: true);
-        $this->signIn($this->admin);
+        $this->signInToAdminView($this->admin);
     }
 
     public function testEveryPageOpensInBothLanguages(): void
@@ -29,7 +29,7 @@ final class AdministrationTest extends AppTestCase
         foreach (['sl', 'en'] as $locale) {
             $this->again($this->admin)->setLocale($locale);
             $this->em()->flush();
-            foreach (['/admin/user', '/admin/user/new', '/admin/user/'.$this->admin->getId().'/edit', '/admin/crew', '/admin/crew/new', '/admin/crew-membership', '/admin/crew-membership/new', '/admin/activity-entry'] as $path) {
+            foreach (['/admin/user', '/admin/user/new', '/admin/user/'.$this->admin->getId().'/edit', '/admin/crew', '/admin/crew/new', '/admin/crew-membership', '/admin/crew-membership/new', '/admin/idea', '/admin/activity-entry'] as $path) {
                 $page = $this->get($path);
                 self::assertResponseIsSuccessful($path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'));
@@ -45,7 +45,7 @@ final class AdministrationTest extends AppTestCase
     {
         $admin = $this->user('ada', ['sever' => CrewRole::Editor], admin: true)->setLocale('sl');
         $this->em()->flush();
-        $this->signIn($admin);
+        $this->signInToAdminView($admin);
 
         $list = $this->get('/admin/'.$what);
         self::assertSame($new, trim($list->filter('.action-new')->text()));
@@ -62,20 +62,24 @@ final class AdministrationTest extends AppTestCase
         self::assertResponseRedirects();
 
         $this->get('/admin/user/new');
-        $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'newPassword' => 'kratko']);
-        self::assertResponseStatusCodeSame(422);
-        $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'active' => '1', 'newPassword' => self::PASSWORD]);
+        $crew = $this->em()->getRepository(Crew::class)->findOneBy(['slug' => 'ekipa-jug']);
+        self::assertNotNull($crew);
+        $good = ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'active' => '1', 'newPassword' => self::PASSWORD, 'crew' => $crew->getId()->toRfc4122(), 'role' => 'viewer'];
+        foreach (['newPassword' => 'kratko', 'crew' => ''] as $field => $bad) {
+            $this->submit('User', [...$good, $field => $bad]);
+            self::assertResponseStatusCodeSame(422, $field);
+        }
+        $this->submit('User', $good);
         self::assertResponseRedirects();
         $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'jure@example.org']);
-        $crew = $this->em()->getRepository(Crew::class)->findOneBy(['slug' => 'ekipa-jug']);
         self::assertNotNull($user);
-        self::assertNotNull($crew);
+        self::assertSame(CrewRole::Viewer, $user->getMembershipIn($crew)?->getRole());
         self::assertFalse($user->isAdmin());
         self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, self::PASSWORD));
 
-        $this->get('/admin/crew-membership/new');
+        $this->get('/admin/crew-membership/'.$user->getMembershipIn($crew)->getId().'/edit');
         $role = $this->client->getCrawler()->filter('select[name="CrewMembership[role]"] option')->reduce(static fn ($option): bool => 'lahko bere in spreminja' === $option->text())->attr('value');
-        $this->submit('CrewMembership', ['user' => $user->getId()->toRfc4122(), 'crew' => $crew->getId()->toRfc4122(), 'role' => $role]);
+        $this->submit('CrewMembership', ['role' => $role]);
         self::assertResponseRedirects();
         self::assertTrue($this->again($user)->isEditorOf($this->again($crew)));
     }

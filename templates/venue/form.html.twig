@@ -2,26 +2,46 @@
 
 {% block title %}{{ venue ? 'venue.edit_title'|trans({name: venue.name}) : 'venue.add'|trans }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
+{% block head %}{% if maps.enabled %}<link rel="stylesheet" href="{{ asset('vendor/leaflet/dist/leaflet.min.css') }}">{% endif %}{% endblock %}
 
 {% block body %}
     <h1>{{ venue ? 'venue.edit_title'|trans({name: venue.name}) : 'venue.add'|trans }}</h1>
     {{ include('venue/_open_feedback.html.twig') }}
-    {{ form_start(form) }}
+    {% if maps.enabled %}
+        {% set location = stimulus_controller('location', {
+            settings: {tiles: maps.tiles, attribution: maps.attribution},
+            lookup: path('app_venue_locate'),
+            token: csrf_token('action'),
+            start: [46.12, 14.82],
+            texts: {searching: 'map.searching'|trans, nothing: 'map.nothing'|trans, unavailable: 'map.unavailable'|trans, too_many: 'map.too_many'|trans, denied: 'map.denied'|trans, found: 'map.found'|trans({label: '%label%'}), only_town: 'map.only_town'|trans({label: '%label%'}), here: 'map.here'|trans, pin: 'map.pin'|trans},
+        }).toArray() %}
+    {% endif %}
+    {{ form_start(form, {attr: location|default({})}) }}
         {{ form_errors(form) }}
-        {{ form_row(form.name) }}
-        {{ form_row(form.address) }}
+        {{ form_row(form.name, {attr: {'data-location-target': 'name'}}) }}
+        {{ form_row(form.address, {attr: {'data-location-target': 'address'}}) }}
         <div class="field-pair">
-            {{ form_row(form.city) }}
-            {{ form_row(form.country) }}
+            {{ form_row(form.city, {attr: {'data-location-target': 'city'}}) }}
+            {{ form_row(form.country, {attr: {'data-location-target': 'country'}}) }}
         </div>
+        {% if maps.enabled %}
+            <div class="location-tools" data-location-target="tools" hidden>
+                <div class="actions">
+                    <button type="button" class="button button-secondary" data-location-target="button" data-action="location#find">{{ 'map.find_address'|trans }}</button>
+                    <button type="button" class="button button-secondary" data-location-target="button" data-action="location#here">{{ 'map.use_mine'|trans }}</button>
+                </div>
+                <p class="help-text" data-location-target="status" role="status">{{ 'map.pick_help'|trans }}</p>
+                <div class="map" data-location-target="map"></div>
+            </div>
+        {% endif %}
         <div class="field-pair">
-            {{ form_row(form.latitude) }}
-            {{ form_row(form.longitude) }}
+            {{ form_row(form.latitude, {attr: {'data-location-target': 'latitude', 'data-action': 'location#typed'}}) }}
+            {{ form_row(form.longitude, {attr: {'data-location-target': 'longitude', 'data-action': 'location#typed'}}) }}
         </div>
         {{ form_row(form.website) }}
         {{ form_row(form.access) }}
         {{ form_row(form.remarks) }}
-        {{ form_row(form.scope) }}
+        {% if form.scope is defined %}{{ form_row(form.scope) }}{% else %}<p class="hint">{{ 'claim.scope_is_fixed'|trans({crew: venue.owningCrew.name}) }}</p>{% endif %}
         <div class="form-actions">
             <button type="submit" class="button button-primary">{{ (venue ? 'form.save' : 'venue.add')|trans }}</button>
             <a class="button-plain" href="{{ venue ? path('app_venue_show', {id: venue.id}) : path('app_home') }}">{{ 'form.cancel'|trans }}</a>

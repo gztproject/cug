@@ -52,10 +52,12 @@ final class CrewMembershipCrudController extends AbstractCrudController
         yield ChoiceField::new('role', 'admin.role')->setTranslatableChoices([
             CrewRole::Viewer->value => t('role.viewer'),
             CrewRole::Editor->value => t('role.editor'),
+            CrewRole::Administrator->value => t('role.admin'),
         ])->hideOnForm();
         yield ChoiceField::new('role', 'admin.role')->setChoices([
             'role.viewer' => CrewRole::Viewer,
             'role.editor' => CrewRole::Editor,
+            'role.admin' => CrewRole::Administrator,
         ])->onlyOnForms()->setHelp('admin.role_help');
         yield ChoiceField::new('source', 'admin.source')->setTranslatableChoices([
             MembershipSource::Manual->value => t('admin.source_manual'),

@@ -8,22 +8,50 @@
     <h1>{{ app.user.name }}</h1>
     <p class="lead">{{ app.user.email }}</p>
     <div class="actions">
-        {% if is_granted('ROLE_ADMIN') %}<a class="button button-secondary" href="{{ path('admin') }}" data-turbo="false">{{ 'account.administration'|trans }}</a>{% endif %}
         <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
     </div>
 
     <section>
         <h2>{{ 'account.crews'|trans }}</h2>
         {% if app.user.memberships is empty %}
-            <p class="empty">{{ 'account.no_crew'|trans }}</p>
+            <p class="empty">{{ 'crew.none_help'|trans }}</p>
         {% else %}
             <ul class="rows">
                 {% for membership in app.user.memberships %}
-                    <li class="contact-row"><div><span class="row-title">{{ membership.crew.name }}</span> <span class="row-detail">{{ ('role.' ~ membership.role.value)|trans }}</span></div></li>
+                    <li><a class="row-link" href="{{ path('app_crew_show', {id: membership.crew.id}) }}">
+                        <span class="row-title">{{ membership.crew.name }}</span><span class="row-detail">{{ ('role.' ~ membership.role.value)|trans }}</span><span class="row-side"></span>
+                    </a></li>
                 {% endfor %}
             </ul>
         {% endif %}
     </section>
+
+    {% if app.user.admin %}
+        <section id="admin-view">
+            <h2>{{ 'admin_view.title'|trans }}</h2>
+            <p>{{ 'admin_view.help'|trans }}</p>
+            {% if waiting_claims > 0 %}<p>{{ 'claim.waiting'|trans({count: waiting_claims}) }}</p>{% endif %}
+            {% set is_on = is_granted('ADMIN_VIEW') %}
+            {{ ui.action(path('app_admin_view', {state: is_on ? 'off' : 'on'}), (is_on ? 'admin_view.off' : 'admin_view.on')|trans) }}
+        </section>
+    {% endif %}
+
+    {% if app.user.hasCrew %}
+        <section id="my-contacts">
+            <h2>{{ 'account.contacts'|trans }}</h2>
+            <p>{{ 'account.contacts_help'|trans }}</p>
+            {% if contacts is not empty %}
+                <ul class="rows">
+                    {% for contact in contacts %}
+                        <li><a class="row-link" href="{{ path('app_contact_show', {id: contact.id}) }}">
+                            <span class="row-title">{{ contact.name }}</span><span class="row-detail">{{ ui.scope(contact) }}</span><span class="row-side">{{ contact.phone }}</span>
+                        </a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <a class="button button-secondary" href="{{ path('app_contact_new', {self: 1}) }}">{{ 'account.contact_add'|trans }}</a>
+        </section>
+    {% endif %}
 
     <section id="devices">
         <h2>{{ 'account.devices'|trans }}</h2>

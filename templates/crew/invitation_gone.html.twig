@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'invitation.gone'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'invitation.gone'|trans }}</h1>
+    <p>{{ 'invitation.gone_help'|trans }}</p>
+    <p><a class="button button-primary" href="{{ path(app.user ? 'app_home' : 'app_login') }}">{{ (app.user ? 'error.home' : 'login.title')|trans }}</a></p>
+{% endblock %}

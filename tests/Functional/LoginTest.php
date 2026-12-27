@@ -104,6 +104,7 @@ final class LoginTest extends AppTestCase
 
         $this->get($link);
         self::assertResponseRedirects('http://localhost/');
+        $this->signInToAdminView($this->again($user));
         $this->get('/admin/user');
         self::assertResponseIsSuccessful();
         self::assertTrue($this->again($user)->isAdmin());

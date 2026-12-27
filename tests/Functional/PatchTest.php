@@ -276,7 +276,7 @@ final class PatchTest extends AppTestCase
         $performance->setPatchRevision($patch->getLatestRevision());
         $this->em()->flush();
         $paths = array_map(static fn (PatchRevision $revision): string => $storage->path($revision->getStorageKey()), [$patch->getLatestRevision(), $kept->getLatestRevision()]);
-        $this->signIn($this->user('alma', ['sever' => CrewRole::Editor], admin: true));
+        $this->signInToAdminView($this->user('alma', ['sever' => CrewRole::Editor], admin: true));
 
         $this->get('/records/patch/'.$patch->getId().'/delete');
         self::assertSelectorTextContains('main', 'Patch se izbriše z vsemi različicami.');

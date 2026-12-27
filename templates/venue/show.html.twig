@@ -2,6 +2,7 @@
 {% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ venue.name }}{% endblock %}
+{% block head %}{% if maps.enabled and place %}<link rel="stylesheet" href="{{ asset('vendor/leaflet/dist/leaflet.min.css') }}">{% endif %}{% endblock %}
 
 {% block body %}
     {% set can_edit = is_granted('EDIT', venue) %}
@@ -14,8 +15,9 @@
         {% if venue.address or venue.city or venue.country %}
             <address>{{ [venue.address, ui.place(venue.city, venue.country)|trim]|filter(v => v)|join(', ') }}</address>
         {% endif %}
+        {% if venue.owningCrew %}<p>{{ 'claim.owned_by'|trans({crew: venue.owningCrew.name}) }}</p>{% endif %}
         <p class="venue-links">
-            {% if venue.latitude is not null %}<a href="https://www.openstreetmap.org/?mlat={{ venue.latitude }}&amp;mlon={{ venue.longitude }}#map=17/{{ venue.latitude }}/{{ venue.longitude }}" rel="noreferrer">{{ 'venue.on_map'|trans }}</a>{% endif %}
+            {% if place %}<a href="#location">{{ 'map.location'|trans }}</a>{% endif %}
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ 'venue.website'|trans }}</a>{% endif %}
         </p>
     </header>
@@ -161,8 +163,19 @@
 
     {{ include('_files.html.twig', {type: 'venue', place: venue}) }}
 
+    {{ include('venue/_location.html.twig') }}
+
     <footer class="record-foot">
         <p>{{ ui.scope(venue) }}</p>
+        {% if can_claim or open_claims is not empty or is_granted('RELEASE', venue) %}
+            {% for claim in open_claims %}
+                <div class="actions"><span>{{ 'claim.waits'|trans({crew: claim.crew.name}) }}</span> {{ ui.action(path('app_claim_withdraw', {id: claim.id}), 'claim.withdraw'|trans, 'button-plain') }}</div>
+            {% endfor %}
+            <div class="actions">
+                {% if can_claim %}<a class="button-plain" href="{{ path('app_claim_new', {id: venue.id}) }}">{{ 'claim.new'|trans }}</a>{% endif %}
+                {% if is_granted('RELEASE', venue) %}{{ ui.action(path('app_venue_release', {id: venue.id}), 'claim.release'|trans, 'button-plain') }}{% endif %}
+            </div>
+        {% endif %}
         <p>{{ 'record.updated'|trans({date: venue.updatedAt|format_date('medium'), name: venue.updatedBy ? venue.updatedBy.name : 'record.somebody'|trans}) }}</p>
         {% if can_edit or is_granted('DELETE', venue) %}
             <div class="actions">

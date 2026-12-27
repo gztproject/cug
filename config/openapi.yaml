@@ -398,7 +398,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
-        role: { type: string, enum: [viewer, editor] }
+        role: { type: string, enum: [viewer, editor, admin] }
     Device:
       type: object
       required: [id, name, connected_at]
@@ -434,7 +434,7 @@ components:
         archived_at: { type: string, format: date-time, nullable: true }
     Venue:
       type: object
-      required: [id, name, city, country, latitude, longitude, visibility, last_checked_at, updated_at, archived_at, address, website, access, remarks, last_checked_by, can_publish, spaces, contacts, patches, performances, attachments]
+      required: [id, name, city, country, latitude, longitude, visibility, last_checked_at, updated_at, archived_at, address, website, access, remarks, owned_by, last_checked_by, can_publish, spaces, contacts, patches, performances, attachments]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -450,6 +450,7 @@ components:
         website: { type: string, nullable: true }
         access: { type: string, nullable: true, description: "Access and load-in. Markdown." }
         remarks: { type: string, nullable: true, description: "Markdown." }
+        owned_by: { type: string, nullable: true, description: "The crew that owns or runs the venue, once an administrator has confirmed it." }
         last_checked_by: { type: string, nullable: true }
         can_publish: { type: boolean, description: "Whether this user may add a patch here." }
         spaces: { type: array, items: { $ref: '#/components/schemas/Space' } }

@@ -1,6 +1,10 @@
 crew.slug_taken: To kratko ime ima že druga ekipa.
 crew.slug_format: Uporabi male črke, števke in posamezne vezaje.
 membership.exists: Ta uporabnik je že v tej ekipi.
+membership.last_administrator: Nihče drug ne vodi te ekipe. Najprej daj to pravico še komu.
+invitation.already_member: Nekdo s tem naslovom je že v ekipi.
+invitation.has_account: Za ta naslov račun že obstaja. Izberi »Račun že imam« in se prijavi.
+invitation.no_web_address: Brez spletnih naslovov. Pismo z njimi hitro konča med vsiljeno pošto.
 venue.coordinates_incomplete: Vpiši širino in dolžino ali pa nobene.
 venue.others_have_records: Drugi imajo na tem prizorišču svoje predstave, patche, kontakte ali datoteke in jih potem ne bi več videli. Pusti ga vidnega vsem ali jih prosi, naj svoje vnose najprej premaknejo.
 venue_contact.exists: Ta kontakt je že na prizorišču.

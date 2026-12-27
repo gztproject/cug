@@ -1,6 +1,10 @@
 crew.slug_taken: Another crew already has this short name.
 crew.slug_format: Use small letters, digits and single hyphens.
 membership.exists: This user is already in that crew.
+membership.last_administrator: Nobody else leads this crew. Give somebody else that right first.
+invitation.already_member: Somebody with this address is already in the crew.
+invitation.has_account: There is already an account with this address. Choose "I have an account" and sign in.
+invitation.no_web_address: No web addresses. A letter with them easily ends up in spam.
 venue.coordinates_incomplete: Give both latitude and longitude, or neither.
 venue.others_have_records: Others keep shows, contacts or files of their own at this venue and would lose sight of them. Leave it visible to everyone, or ask them to move those first.
 venue_contact.exists: This contact is already at the venue.

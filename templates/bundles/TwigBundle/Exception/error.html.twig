@@ -7,6 +7,7 @@
 
 {% block body %}
     <h1>{{ ('error.title_' ~ kind)|trans }}</h1>
-    <p>{{ ('error.text_' ~ kind)|trans }}</p>
+    <p>{{ (status_code == 429 ? 'error.text_429' : 'error.text_' ~ kind)|trans }}</p>
+    {% if kind == 403 and app.user and app.user.admin and not is_granted('ADMIN_VIEW') %}<p><a href="{{ path('app_account', {_fragment: 'admin-view'}) }}">{{ 'admin_view.hint'|trans }}</a></p>{% endif %}
     <p><a class="button button-primary" href="{{ path('app_home') }}">{{ 'error.home'|trans }}</a></p>
 {% endblock %}

@@ -46,6 +46,8 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(UserCrudController::class, 'admin.users', 'fa fa-user');
         yield MenuItem::linkTo(CrewCrudController::class, 'admin.crews', 'fa fa-users');
         yield MenuItem::linkTo(CrewMembershipCrudController::class, 'admin.memberships', 'fa fa-id-badge');
+        yield MenuItem::linkToRoute('claim.title', 'fa fa-building-circle-check', 'app_claim_index');
+        yield MenuItem::linkTo(IdeaCrudController::class, 'admin.ideas', 'fa fa-lightbulb');
         yield MenuItem::linkTo(ActivityEntryCrudController::class, 'admin.activity', 'fa fa-clock-rotate-left');
     }
 }

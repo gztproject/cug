@@ -14,6 +14,11 @@
         {% if contact.phone %}<a class="button button-primary" href="tel:{{ contact.phone|replace({' ': '', '/': '', '-': '', '(': '', ')': ''}) }}">{{ contact.phone }}</a>{% endif %}
         {% if contact.email %}<a class="button button-secondary" href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}
     </div>
+    {% if contact.account %}
+        <p>{{ 'contact.is_user'|trans({name: contact.account.name}) }}</p>
+    {% elseif contact.crew and is_granted('MANAGE', contact.crew) and is_granted('EDIT', contact) %}
+        <p><a href="{{ path('app_invitation_new', {id: contact.crew.id, contact: contact.id}) }}">{{ 'contact.invite'|trans }}</a></p>
+    {% endif %}
     {% if contact.remarks %}<section><h2>{{ 'contact.remarks'|trans }}</h2><div class="prose">{{ contact.remarks|remarks }}</div></section>{% endif %}
     {% if venues is not empty %}
         <section>

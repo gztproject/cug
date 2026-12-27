@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ crew.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    {% set can_manage = is_granted('MANAGE', crew) %}
+    <p class="crumb"><a href="{{ path('app_crew_index') }}">{{ 'crew.plural'|trans }}</a></p>
+    <div class="title-row">
+        <h1>{{ crew.name }}</h1>
+        {% if can_manage %}<a class="button button-secondary" href="{{ path('app_crew_edit', {id: crew.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+    </div>
+
+    <section id="members">
+        <div class="title-row">
+            <h2>{{ 'crew.members'|trans }}</h2>
+            {% if can_manage %}<a class="button button-primary" href="{{ path('app_invitation_new', {id: crew.id}) }}">{{ 'invitation.new'|trans }}</a>{% endif %}
+        </div>
+        {% if memberships is empty %}<p class="empty">{{ 'crew.nobody'|trans }}</p>{% endif %}
+        <ul class="rows">
+            {% for membership in memberships %}
+                {% set contact = contact_of[membership.user.userIdentifier] ?? null %}
+                <li class="contact-row">
+                    <div>
+                        <span class="row-title">{{ membership.user.name }}</span>
+                        <span class="row-detail">
+                            {{- [
+                                ('role.' ~ membership.role.value)|trans,
+                                can_manage ? membership.user.email : null,
+                                can_manage and membership.source.value == 'oidc' ? 'crew.from_provider'|trans : null,
+                                membership.user.active ? null : 'crew.inactive'|trans,
+                            ]|filter(v => v)|join(', ') -}}
+                        </span>
+                    </div>
+                    <div class="actions">
+                        {% if contact and contact.phone %}<a class="button button-secondary" href="tel:{{ contact.phone|replace({' ': '', '/': '', '-': '', '(': '', ')': ''}) }}">{{ contact.phone }}</a>{% endif %}
+                        {% if contact %}<a class="button-plain" href="{{ path('app_contact_show', {id: contact.id}) }}">{{ 'crew.contact'|trans }}<span class="visually-hidden">: {{ membership.user.name }}</span></a>{% endif %}
+                        {% if can_manage and membership.source.value != 'oidc' %}<a class="button-plain" href="{{ path('app_membership_edit', {id: membership.id}) }}">{{ 'crew.change_role'|trans }}<span class="visually-hidden">: {{ membership.user.name }}</span></a>{% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    {% if can_manage and (invitations is not empty or new_link) %}
+        <section id="invitations">
+            <h2>{{ 'invitation.plural'|trans }}</h2>
+            {% if new_link %}
+                <div class="notice notice-stacked">
+                    <p>{{ (new_link.sent ? 'invitation.sent' : 'invitation.not_sent')|trans({email: new_link.email}) }}</p>
+                    <div class="field">
+                        <label for="invitation-link">{{ 'invitation.link'|trans }}</label>
+                        <input type="text" id="invitation-link" value="{{ new_link.link }}" readonly>
+                        <p class="help-text">{{ 'invitation.link_help'|trans }}</p>
+                    </div>
+                </div>
+            {% endif %}
+            <ul class="rows">
+                {% for invitation in invitations %}
+                    <li class="contact-row">
+                        <div>
+                            <span class="row-title">{{ invitation.name }}</span>
+                            <span class="row-detail">
+                                {{- invitation.email }}, {{ ('role.' ~ invitation.role.value)|trans }}, {{ (invitation.expiresAt > date() ? 'invitation.until' : 'invitation.expired')|trans({date: invitation.expiresAt|format_date('medium')}) -}}
+                            </span>
+                        </div>
+                        <div class="actions">
+                            {{ ui.action(path('app_invitation_renew', {id: invitation.id}), 'invitation.renew'|trans) }}
+                            {{ ui.action(path('app_invitation_withdraw', {id: invitation.id}), 'invitation.withdraw'|trans, 'button-plain') }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if venues is not empty %}
+        <section id="venues">
+            <h2>{{ 'crew.venues'|trans }}</h2>
+            <ul class="rows">
+                {% for venue in venues %}
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}">
+                        <span class="row-title">{{ venue.name }}</span><span class="row-detail">{{ ui.place(venue.city, venue.country) }}</span><span class="row-side"></span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

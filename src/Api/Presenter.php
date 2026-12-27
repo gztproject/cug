@@ -58,6 +58,7 @@ final readonly class Presenter
             'website' => $venue->getWebsite(),
             'access' => $venue->getAccess(),
             'remarks' => $venue->getRemarks(),
+            'owned_by' => $venue->getOwningCrew()?->getName(),
             'last_checked_by' => $venue->getLastCheckedBy()?->getName(),
             'can_publish' => !$venue->isArchived() && $this->security->isGranted(Permission::CONTRIBUTE, $venue),
             'spaces' => array_map($this->space(...), $venue->getActiveSpaces()),

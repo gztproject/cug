@@ -8,8 +8,12 @@ namespace App\Form;
 
 use App\Entity\Contact;
 use App\Entity\Show;
+use App\Entity\User;
 use App\Entity\Venue;
+use App\Repository\CrewMembershipRepository;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -21,6 +25,12 @@ use Symfony\Component\Validator\Constraints\Length;
 /** @extends AbstractType<Contact> */
 final class ContactType extends AbstractType
 {
+    public function __construct(
+        private readonly Security $security,
+        private readonly CrewMembershipRepository $memberships,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('name', TextType::class, ['label' => 'contact.name', 'empty_data' => '']);
@@ -38,8 +48,37 @@ final class ContactType extends AbstractType
             ->add('organisation', TextType::class, ['label' => 'contact.organisation', 'required' => false])
             ->add('phone', TelType::class, ['label' => 'contact.phone', 'required' => false])
             ->add('email', EmailType::class, ['label' => 'contact.email', 'required' => false])
+            ->add('account', ChoiceType::class, [
+                'label' => 'contact.account',
+                'help' => 'contact.account_help',
+                'required' => false,
+                'placeholder' => 'contact.account_none',
+                'choices' => $this->people($builder->getData()),
+                'choice_value' => static fn (?User $user): string => $user?->getUserIdentifier() ?? '',
+                'choice_label' => static fn (User $user): string => $user->getName(),
+                'choice_translation_domain' => false,
+            ])
             ->add('remarks', TextareaType::class, ['label' => 'contact.remarks', 'required' => false])
             ->add('scope', ScopeType::class, ['record' => $builder->getData(), 'everyone_help' => 'contact.everyone_help']);
+    }
+
+    /** @return list<User> everybody from the user's own crews, and whoever is linked already */
+    private function people(mixed $contact): array
+    {
+        $user = $this->security->getUser();
+        \assert($user instanceof User && $contact instanceof Contact);
+        $people = [];
+        foreach ($user->getCrews() as $crew) {
+            foreach ($this->memberships->findIn($crew) as $membership) {
+                $people[$membership->getUser()->getUserIdentifier()] = $membership->getUser();
+            }
+        }
+        if (null !== $contact->getAccount()) {
+            $people[$contact->getAccount()->getUserIdentifier()] = $contact->getAccount();
+        }
+        usort($people, static fn (User $a, User $b): int => strcasecmp($a->getName(), $b->getName()));
+
+        return $people;
     }
 
     public function configureOptions(OptionsResolver $resolver): void

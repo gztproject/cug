@@ -24,7 +24,7 @@ final class DeletionTest extends AppTestCase
         $contact = $this->contact($editor, 'sever', true, $venue, 'Nadležna Oseba');
         $this->em()->persist(ContactLink::between($this->show($editor, 'sever', true), $contact));
         $this->em()->flush();
-        $this->signIn($this->user('alma', admin: true));
+        $this->signInToAdminView($this->user('alma', admin: true));
 
         $this->get('/records/contact/'.$contact->getId().'/delete');
         self::assertSelectorTextContains('main', 'Nadležna Oseba');
@@ -75,7 +75,7 @@ final class DeletionTest extends AppTestCase
         $thumbnail = $storage->thumbnailPath($key);
         self::assertFileExists($stored);
         self::assertNotNull($thumbnail);
-        $this->signIn($this->user('alma', admin: true));
+        $this->signInToAdminView($this->user('alma', admin: true));
 
         $path = '/records/venue/'.$venue->getId().'/delete';
         $token = $this->get($path)->filter('main input[name="_token"]')->attr('value');
@@ -105,7 +105,7 @@ final class DeletionTest extends AppTestCase
             $this->path($this->attachment($show, $editor, 'sever', true)),
             $this->path($this->attachment($this->performance($show, $venue), $editor, 'sever', true)),
         ];
-        $this->signIn($this->user('alma', admin: true));
+        $this->signInToAdminView($this->user('alma', admin: true));
 
         $path = '/records/show/'.$show->getId().'/delete';
         $page = $this->get($path);
@@ -129,7 +129,7 @@ final class DeletionTest extends AppTestCase
         $show = $this->show($editor, 'sever', false);
         $kept = $this->path($this->attachment($show, $editor, 'sever', false));
         $gone = $this->path($this->attachment($this->performance($show, $venue), $editor, 'sever', false));
-        $this->signIn($this->user('alma', admin: true));
+        $this->signInToAdminView($this->user('alma', admin: true));
 
         $path = '/records/venue/'.$venue->getId().'/delete';
         $page = $this->get($path);

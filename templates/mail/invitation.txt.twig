@@ -1,0 +1,16 @@
+{{ 'invitation.mail_hello'|trans({name: invitation.name}) }}
+
+{{ 'invitation.mail_text'|trans({name: by.name, crew: invitation.crew.name}) }}
+{% if note %}
+
+{{ 'invitation.mail_note'|trans({name: by.name}) }}
+
+{{ note }}
+{% endif %}
+
+{{ 'invitation.mail_link'|trans }}
+{{ link }}
+
+{{ 'invitation.mail_until'|trans({role: ('role.' ~ invitation.role.value)|trans, date: invitation.expiresAt|format_date('long')}) }}
+
+{{ 'invitation.mail_reply'|trans({name: by.name}) }}

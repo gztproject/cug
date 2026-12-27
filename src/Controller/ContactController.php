@@ -21,6 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -42,9 +43,12 @@ final class ContactController extends AppController
     }
 
     #[Route('/contacts/new', name: 'app_contact_new', methods: ['GET', 'POST'])]
-    public function new(Request $request): Response
+    public function new(Request $request, #[MapQueryParameter] bool $self = false): Response
     {
         $contact = new Contact($this->currentUser(), $this->defaultScope(everyone: false));
+        if ($self) {
+            $contact->setName($this->currentUser()->getName())->setEmail($this->currentUser()->getEmail())->setAccount($this->currentUser());
+        }
         $form = $this->createForm(ContactType::class, $contact)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($contact);
@@ -93,6 +97,7 @@ final class ContactController extends AppController
             'organisation' => $contact->getOrganisation(),
             'phone' => $contact->getPhone(),
             'email' => $contact->getEmail(),
+            'account' => $contact->getAccount()?->getName(),
             'remarks' => $contact->getRemarks(),
             'venues' => array_map(static fn (VenueContact $link): array => [
                 'venue' => $link->getVenue()->getName(),

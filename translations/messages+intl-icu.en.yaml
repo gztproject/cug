@@ -49,6 +49,7 @@ scope:
 role:
     viewer: can read
     editor: can read and change
+    admin: leads the crew
 search:
     label: Search venues, shows, contacts, equipment and patches
     placeholder: Venue, show, person
@@ -162,6 +163,11 @@ performance:
 contact:
     name: Name
     organisation: Organisation
+    account: CUG user
+    account_help: If this person has an account, link it here. You can choose people from your crews.
+    account_none: Not linked
+    is_user: "Uses CUG: {name}"
+    invite: Invite to the crew
     phone: Phone
     email: Email
     remarks: Remarks
@@ -355,7 +361,9 @@ account:
     administration: Administration
     sign_out: Sign out
     crews: Your crews
-    no_crew: You are not in a crew. You can see what is shared with everyone and keep venues, shows and contacts of your own.
+    contacts: You as a contact
+    contacts_help: Add yourself to the contacts and your crew can find you, phone number included. Each crew may have its own entry for you.
+    contact_add: Add yourself as a contact
     password_title: Password
     password_unused: Signing in with a password is switched off here at the moment.
     password_current: Current password
@@ -397,6 +405,7 @@ api:
     bad_request: The request can't be understood.
     unauthorized: The sign-in has expired or was ended. Sign in again.
     forbidden: Your account doesn't have this right.
+    without_crew: You are not in a crew. Ask the head of one for an invitation.
     insufficient_scope: The app didn't get this right when you signed in.
     not_found: Not found. It may no longer be shared with you.
     method_not_allowed: This can't be done at this address.
@@ -417,6 +426,7 @@ api:
     unknown_visibility: This visibility doesn't exist.
 error:
     title_403: You can't do that
+    text_429: Too many attempts in a short time. Wait a few minutes.
     text_403: Your account doesn't have the right to. If you think it should, ask an administrator.
     title_404: Not found
     text_404: There is nothing at this address, or it isn't shared with you.
@@ -441,6 +451,8 @@ activity:
         User: 'User'
         Crew: 'Crew'
         CrewMembership: 'Crew member'
+        Invitation: 'Invitation to a crew'
+        VenueClaim: 'Claim to a venue'
     created: created
     changed: changed
     published: published
@@ -464,11 +476,14 @@ admin:
     new_membership: Add somebody to a crew
     edit_membership: Edit crew member
     activity: Activity
+    idea: idea
+    ideas: Ideas from users
+    page: Page
     activity_help: Names appear only for records that everyone can see. Contacts are never named.
     name: Name
     email: Email
     is_admin: Administrator
-    is_admin_help: Looks after users and crews, and can delete permanently. Doesn't see other crews' private records.
+    is_admin_help: In the administrator view, looks after users and crews, confirms who owns a venue, and can delete permanently. Doesn't see other crews' private records.
     is_active: Active
     is_active_help: Without this they can't sign in. Their records stay.
     linked: Single sign-on
@@ -483,7 +498,7 @@ admin:
     role: Right
     role_help: Crews that come from the provider are set again at every sign-in.
     source: Set by
-    source_manual: administrator
+    source_manual: by hand
     source_oidc: provider
     when: When
     who: Who
@@ -491,3 +506,132 @@ admin:
     type: Kind
     record: Record
     fields: Fields
+crew:
+    plural: Crews
+    all: All crews
+    name: Name of the crew
+    members: Members
+    members_count: "{count, plural, =0 {nobody yet} one {# member} other {# members}}"
+    nobody: There is nobody in this crew yet. Invite somebody to lead it.
+    role: Right
+    role_help: Whoever leads the crew also invites people and decides who is in it.
+    change_role: Change right
+    contact: Contact
+    from_provider: from the sign-in provider's groups
+    inactive: account is turned off
+    venues: This crew's venues
+    remove: Remove from the crew
+    remove_help: What this person added for the crew stays. Without another crew they can't use CUG any more.
+    member_removed: This person is no longer in the crew.
+    last_administrator: Nobody else leads this crew. Give somebody else that right first.
+    none_title: You are not in a crew
+    none_help: CUG is for crews. Ask the head of yours to send you an invitation. Everything of yours is waiting for you.
+    none_help_admin: As an administrator you can switch to the administrator view, and create a crew or add yourself to an existing one.
+invitation:
+    new: Invite to the crew
+    plural: Open invitations
+    person: Their name
+    person_help: The letter greets them with it.
+    email: The person's email
+    note: Personal note
+    note_help: It goes into the letter under your name. Leave web addresses out, because letters with them easily end up in spam. They can reply to your email address.
+    for_contact: "Once this person accepts, the contact {name} is linked with their account."
+    send: Send invitation
+    sent: "The invitation was sent to {email}."
+    not_sent: "No mail was sent. Send the link to {email} yourself, by mail or any other way."
+    link: Link for the invitation
+    link_help: It is only shown now and works for one person. Whoever has it can use it, so don't post it anywhere.
+    until: "valid until {date}"
+    expired: "expired {date}"
+    renew: Send a new link
+    withdraw: Withdraw invitation
+    withdrawn: The invitation is withdrawn. Its link no longer works.
+    title: "Invitation to {crew}"
+    from: "{name} invites you. In this crew: {role}."
+    from_nobody: "In this crew: {role}."
+    about: CUG is a crew's notebook of venues and shows. You need an account to get in.
+    signed_in_as: "Signed in as {name}, {email}."
+    join: Join
+    have_account: I have an account
+    new_account: New account
+    name: Your name
+    email_help: You will sign in with this address.
+    create_and_join: Create account and join
+    accepted: Welcome to the crew.
+    gone: This invitation is no longer valid
+    gone_help: It has expired, was withdrawn or is already used. Ask for a new one.
+    mail_subject: "{name} invites you to the crew {crew}"
+    mail_hello: "Hello {name},"
+    mail_text: "{name} invites you to the crew {crew} in CUG, the notebook where the crew keeps what it knows about venues and shows."
+    mail_note: "{name} writes:"
+    mail_link: "Accept the invitation here:"
+    mail_until: "In this crew: {role}. The link is only for you and works until {date}."
+    mail_reply: "You can reply to this letter, and {name} gets your answer. If that name means nothing to you, ignore it."
+claim:
+    title: Claims to venues
+    title_help: A crew says that a venue is theirs. Once you confirm it, only they edit the venue, and everyone still sees it. Check first that it is true.
+    short: Claims
+    empty: There are no open claims.
+    waiting: "{count, plural, one {# claim to a venue is waiting.} other {# claims to venues are waiting.}}"
+    by: "{crew}: {name}, {date}"
+    kept_now: "Edited by now: {keeper}"
+    new: This is our venue
+    new_help: If you own or run this venue, an administrator can confirm it. From then on only your crew edits it. Other crews keep their own shows, patches and contacts here.
+    crew: The crew it belongs to
+    note: Explanation
+    note_help: How the administrator can check that it is yours.
+    send: Send for confirmation
+    sent: The claim is sent. An administrator will decide.
+    waits: "Waiting for confirmation that this venue belongs to {crew}."
+    withdraw: Withdraw claim
+    withdrawn: The claim is withdrawn.
+    confirm: Confirm ownership
+    refuse: Refuse
+    confirmed: Ownership is confirmed.
+    refused: The claim is refused.
+    already_decided: This claim is already decided.
+    not_shared: Not everyone can see this venue any more, so the claim can't be confirmed.
+    owned_by: "Looked after by whoever owns or runs this venue: {crew}."
+    scope_is_fixed: "This venue belongs to {crew}. Only they edit it, and everyone who is signed in can see it."
+    release: Withdraw ownership
+    released: This venue no longer has a confirmed owner. The same crew goes on editing it.
+admin_view:
+    title: Administrator view
+    help: Without it you see and do the same as everybody else in your crews. With it you see all crews and their members, confirm who owns a venue, look after users, and can delete permanently. What other crews keep to themselves stays hidden even here.
+    on: Turn on administrator view
+    off: Turn off administrator view
+    hint: Turn on the administrator view for this first.
+idea:
+    link: I have an idea
+    title: Your idea
+    help: What is missing, what gets in the way, what should work differently? Write it as it comes to mind.
+    message: Message
+    message_help: Your name, email and the page you came from are sent with it.
+    send: Send idea
+    sent: Thank you, your idea is saved.
+    mail_subject: "CUG, idea: {name}"
+map:
+    title: Venues on the map
+    link: Map
+    near_me: What is near?
+    near_me_help: The button sorts venues by how far they are from you. Your location stays on this device.
+    searching: Searching…
+    sorted: Sorted by distance as the crow flies.
+    denied: Your location isn't available. Allow it in the browser's settings, or find the venue by name.
+    you: You
+    empty: No venue has a location yet. You can set it when you edit a venue.
+    without_location: "{count, plural, one {# venue has no location yet.} other {# venues have no location yet.}}"
+    location: Location
+    nearby: Nearby
+    distance: "{km, number} km"
+    directions: Directions
+    find_address: Find by address
+    use_mine: I am here now
+    pick_help: Find the address, or click on the map. You can move the pin.
+    pin: Venue
+    found: "Found: {label}. Move the pin if it isn't exact."
+    only_town: "Only the town was found: {label}. Move the pin to the venue."
+    nothing: Nothing was found. Check the address and the city, or click on the map.
+    unavailable: The address search isn't working right now. Click on the map or try again later.
+    too_many: Too many searches in a short time. Click on the map or try again later.
+    here: The pin is where you are now. Move it if it isn't exact.

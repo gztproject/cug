@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ invitation.crew.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'invitation.title'|trans({crew: invitation.crew.name}) }}</h1>
+    <p class="lead">
+        {{- (invitation.createdBy ? 'invitation.from' : 'invitation.from_nobody')|trans({name: invitation.createdBy ? invitation.createdBy.name : '', role: ('role.' ~ invitation.role.value)|trans}) -}}
+    </p>
+    {% if app.user %}
+        <p>{{ 'invitation.signed_in_as'|trans({name: app.user.name, email: app.user.email}) }}</p>
+        <div class="actions">
+            {{ ui.action(path('app_invitation_join', {token: token}), 'invitation.join'|trans, 'button-primary') }}
+            <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
+        </div>
+    {% else %}
+        <p>{{ 'invitation.about'|trans }}</p>
+        <p><a class="button {{ form ? 'button-secondary' : 'button-primary' }}" href="{{ path('app_login') }}">{{ 'invitation.have_account'|trans }}</a></p>
+        {% if form %}
+            <section>
+                <h2>{{ 'invitation.new_account'|trans }}</h2>
+                {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
+                    {{ form_widget(form) }}
+                    <div class="form-actions"><button type="submit" class="button button-primary">{{ 'invitation.create_and_join'|trans }}</button></div>
+                {{ form_end(form) }}
+            </section>
+        {% endif %}
+    {% endif %}
+{% endblock %}

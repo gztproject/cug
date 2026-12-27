@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\Crew;
+use App\Entity\Invitation;
 use App\Entity\ShowContact;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Entity\VenueClaim;
 use App\Entity\VenueContact;
 use App\Entity\VenueFeedback;
 use App\Enum\CrewRole;
@@ -40,6 +42,10 @@ final class PermissionTest extends AppTestCase
         'app_show_contact_add' => 'as at a venue',
         'app_show_attachment_new' => 'as at a venue',
         'app_performance_attachment_new' => 'as at a venue',
+        'app_invitation_accept' => 'whoever has the link, see CrewTest',
+        'app_invitation_join' => 'whoever has the link, see CrewTest',
+        'app_idea_new' => 'anybody may have one',
+        'app_venue_locate' => 'looks an address up and changes nothing',
     ];
 
     #[TestWith(['viewer of the crew'])]
@@ -194,7 +200,7 @@ final class PermissionTest extends AppTestCase
     {
         [$editor, $shared, $private] = $this->records();
         $mine = $this->venue($editor, null, false, 'Samo moje');
-        $this->signIn($this->user('alma', admin: true));
+        $this->signInToAdminView($this->user('alma', admin: true));
 
         foreach ([$private, $mine] as $venue) {
             $this->get('/venues/'.$venue->getId());
@@ -241,7 +247,28 @@ final class PermissionTest extends AppTestCase
         $showLink = $this->em()->getRepository(ShowContact::class)->findOneBy(['contact' => $showContact]);
         \assert(null !== $showLink);
 
+        $crew = $this->crew('sever');
+        $membership = $editor->getMembershipIn($crew);
+        $invitation = new Invitation($crew)->setName('Nova Oseba')->setEmail(uniqid().'@example.org');
+        $invitation->renew(new \DateTimeImmutable());
+        $claim = new VenueClaim($venue, $crew);
+        $this->em()->persist($invitation);
+        $this->em()->persist($claim);
+        $this->em()->flush();
+        \assert(null !== $membership);
+
         $targets = [
+            ['app_admin_view', '/account/administrator-view/on'],
+            ['app_crew_edit', '/crews/'.$crew->getId().'/edit'],
+            ['app_membership_edit', '/memberships/'.$membership->getId().'/edit'],
+            ['app_membership_remove', '/memberships/'.$membership->getId().'/remove'],
+            ['app_invitation_new', '/crews/'.$crew->getId().'/invite'],
+            ['app_invitation_renew', '/invitations/'.$invitation->getId().'/renew'],
+            ['app_invitation_withdraw', '/invitations/'.$invitation->getId().'/withdraw'],
+            ['app_claim_new', '/venues/'.$venue->getId().'/claim'],
+            ['app_claim_withdraw', '/venue-claims/'.$claim->getId().'/withdraw'],
+            ['app_claim_decide', '/venue-claims/'.$claim->getId().'/confirm'],
+            ['app_venue_release', '/venues/'.$venue->getId().'/release'],
             ['app_venue_edit', '/venues/'.$venue->getId().'/edit'],
             ['app_space_new', '/venues/'.$venue->getId().'/spaces/new'],
             ['app_space_edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit'],

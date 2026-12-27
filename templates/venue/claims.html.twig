@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'claim.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'claim.title'|trans }}</h1>
+    <p>{{ 'claim.title_help'|trans }}</p>
+    {% if claims is empty %}<p class="empty">{{ 'claim.empty'|trans }}</p>{% endif %}
+    {% for claim in claims %}
+        <section class="reports">
+            <h2><a href="{{ path('app_venue_show', {id: claim.venue.id}) }}">{{ claim.venue.name }}</a></h2>
+            <p>{{ 'claim.by'|trans({crew: claim.crew.name, name: claim.createdBy ? claim.createdBy.name : 'record.somebody'|trans, date: claim.createdAt|format_date('medium')}) }}</p>
+            <p>{{ 'claim.kept_now'|trans({keeper: claim.venue.crew ? claim.venue.crew.name : claim.venue.owner.name}) }}</p>
+            {% if claim.note %}<p class="report-text">{{ claim.note|nl2br }}</p>{% endif %}
+            <div class="actions">
+                {{ ui.action(path('app_claim_decide', {id: claim.id, decision: 'confirm'}), 'claim.confirm'|trans, 'button-primary') }}
+                {{ ui.action(path('app_claim_decide', {id: claim.id, decision: 'refuse'}), 'claim.refuse'|trans) }}
+            </div>
+        </section>
+    {% endfor %}
+{% endblock %}

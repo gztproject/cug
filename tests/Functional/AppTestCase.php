@@ -107,8 +107,8 @@ abstract class AppTestCase extends WebTestCase
         return $crew;
     }
 
-    /** @param array<string, CrewRole> $crews by short name */
-    protected function user(string $name, array $crews = [], bool $admin = false, bool $password = true): User
+    /** @param array<string, CrewRole> $crews by short name. Everybody is in one, see testNobodyWithoutACrewGetsIn. */
+    protected function user(string $name, array $crews = ['gostje' => CrewRole::Viewer], bool $admin = false, bool $password = true): User
     {
         $user = new User()->setName(ucfirst($name))->setEmail($name.'@example.org')->setAdmin($admin);
         if ($password) {
@@ -202,6 +202,18 @@ abstract class AppTestCase extends WebTestCase
         $this->client->loginUser($user);
     }
 
+    /** Administrators are like anybody else until they switch to their view. */
+    protected function signInToAdminView(User $user): void
+    {
+        $this->signIn($user);
+        $switch = $this->get('/account')->filter('form[action$="/administrator-view/on"]');
+        // It stays on when the same browser signs in again.
+        if (\count($switch) > 0) {
+            $this->client->submit($switch->form());
+            self::assertResponseRedirects('/crews');
+        }
+    }
+
     protected function get(string $path): Crawler
     {
         return $this->client->request('GET', $path);
@@ -263,7 +275,7 @@ abstract class AppTestCase extends WebTestCase
     {
         return implode(',', array_map(
             fn (string $table): string => $table.':'.$this->rows($table),
-            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'connected_device', 'app_user', 'crew', 'crew_membership'],
+            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership'],
         ));
     }
 }

@@ -1,0 +1,7 @@
+{{ idea.message }}
+
+--
+{{ idea.createdBy.name }}, {{ idea.createdBy.email }}
+{{ idea.createdAt|format_datetime('medium', 'short') }}
+{% if idea.page %}{{ absolute_url(idea.page) }}{% endif %}
+

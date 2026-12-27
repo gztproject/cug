@@ -21,8 +21,11 @@ final class SiteTest extends AppTestCase
 
     public function testEveryPageHasItsTextsInBothLanguages(): void
     {
-        $user = $this->user('nina', ['sever' => CrewRole::Editor], admin: true);
-        $venue = $this->venue($user, 'sever', true);
+        $user = $this->user('nina', ['sever' => CrewRole::Administrator], admin: true);
+        $crew = $this->crew('sever');
+        $member = $this->user('drago', ['sever' => CrewRole::Viewer])->getMembershipIn($crew);
+        self::assertNotNull($member);
+        $venue = $this->venue($user, 'sever', true)->setLatitude(46.05)->setLongitude(14.5);
         $contact = $this->contact($user, 'sever', false, $venue);
         $item = $this->equipment($venue);
         $file = $this->attachment($venue, $user, 'sever', false);
@@ -34,7 +37,7 @@ final class SiteTest extends AppTestCase
         $performance->setPatchRevision($patch->getLatestRevision());
         $this->em()->flush();
         $this->connect($user);
-        $this->signIn($this->again($user));
+        $this->signInToAdminView($this->again($user));
         $consent = $this->authorizePath();
         $refused = $this->authorizePath(['client_id' => 'neznana']);
         $status = ['/no-such-page' => 404, $refused => 401];
@@ -56,13 +59,15 @@ final class SiteTest extends AppTestCase
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
+                '/venues/map', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
+                '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/ideas/new',
                 $consent, $refused,
             ] as $path) {
                 $page = $this->get($path);
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|api|attachment|contact|equipment|feedback|flash|form|login|nav|oauth|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|claim|contact|crew|equipment|idea|invitation|map|feedback|flash|form|login|nav|oauth|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }
@@ -132,6 +137,7 @@ final class SiteTest extends AppTestCase
     #[TestWith(['UPDATE performance SET ends_on = starts_on - 1'])]
     #[TestWith(['UPDATE performance SET space_id = NULL'])]
     #[TestWith(['INSERT INTO attachment_revision SELECT gen_random_uuid(), attachment_id, number, storage_key, original_filename, mime_type, size, sha256, preview_type, note FROM attachment_revision'])]
+    #[TestWith(["UPDATE venue SET owner_confirmed_at = now(), visibility = 'crew'"])]
     #[TestWith(["UPDATE app_user SET email = 'isti@example.org'"])]
     public function testTheDatabaseRefuses(string $sql): void
     {
@@ -168,7 +174,12 @@ final class SiteTest extends AppTestCase
         $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'ana@example.org']);
         self::assertNotNull($user);
         self::assertTrue($user->isAdmin());
-        self::assertTrue($user->isEditorOf($this->crew('ekipa-siska')));
+        self::assertTrue($user->isAdministratorOf($this->crew('ekipa-siska')));
+
+        // The next one is put in a crew that there is.
+        $command->setInputs(['bor@example.org', 'Bor Primer', self::PASSWORD, self::PASSWORD, 'ekipa-siska']);
+        self::assertSame(0, $command->execute([], ['interactive' => true]), $command->getDisplay());
+        self::assertTrue($this->em()->getRepository(User::class)->findOneBy(['email' => 'bor@example.org'])?->isAdministratorOf($this->crew('ekipa-siska')));
     }
 
     public function testMissingChangedAndStrayFilesAreFound(): void

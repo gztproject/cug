@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'crew.none_title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'crew.none_title'|trans }}</h1>
+    <p>{{ 'crew.none_help'|trans }}</p>
+    {% if app.user.admin %}<p>{{ 'crew.none_help_admin'|trans }}</p>{% endif %}
+    <div class="actions">
+        {% if app.user.admin %}{{ ui.action(path('app_admin_view', {state: 'on'}), 'admin_view.on'|trans, 'button-primary') }}{% endif %}
+        <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
+    </div>
+{% endblock %}

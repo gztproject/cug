@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ membership.user.name }}, {{ membership.crew.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_crew_show', {id: membership.crew.id}) }}">{{ membership.crew.name }}</a></p>
+    <h1>{{ membership.user.name }}</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_crew_show', {id: membership.crew.id}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+    <footer class="record-foot">
+        {% if is_last %}
+            <p>{{ 'crew.last_administrator'|trans }}</p>
+        {% else %}
+            <p>{{ 'crew.remove_help'|trans }}</p>
+            <div class="actions">{{ ui.action(path('app_membership_remove', {id: membership.id}), 'crew.remove'|trans, 'button-plain') }}</div>
+        {% endif %}
+    </footer>
+{% endblock %}

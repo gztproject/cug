@@ -1,4 +1,5 @@
 {% import '_macros.html.twig' as ui %}
+{% set route = app.request.attributes.get('_route')|default('') %}
 {% set theme = app.request.cookies.get('theme') == 'light' ? 'light' : 'dark' %}
 <!DOCTYPE html>
 <html lang="{{ app.locale }}" data-theme="{{ theme }}">
@@ -20,21 +21,30 @@
     </head>
     <body{% if app.user %} class="signed-in"{% endif %}>
         <a class="skip-link" href="#content">{{ 'nav.skip'|trans }}</a>
+        {% set inside = app.user and (app.user.hasCrew or is_granted('ADMIN_VIEW')) %}
+        {% if app.user and is_granted('ADMIN_VIEW') %}
+            <div class="admin-bar" role="region" aria-label="{{ 'admin_view.title'|trans }}">
+                <strong>{{ 'admin_view.title'|trans }}</strong>
+                <a href="{{ path('app_crew_index') }}">{{ 'crew.plural'|trans }}</a>
+                <a href="{{ path('app_claim_index') }}">{{ 'claim.short'|trans }}</a>
+                <a href="{{ path('admin') }}" data-turbo="false">{{ 'account.administration'|trans }}</a>
+                {{ ui.action(path('app_admin_view', {state: 'off'}), 'admin_view.off'|trans, 'button-secondary') }}
+            </div>
+        {% endif %}
         {% block site_header %}
         <header class="site-header">
             <a class="brand" href="{{ path('app_home') }}">{{ include('_wordmark.html.twig') }}</a>
-            {% if app.user %}
+            {% if inside %}
                 <form class="site-search" action="{{ path('app_search') }}" role="search">
                     <label class="visually-hidden" for="site-search">{{ 'search.label'|trans }}</label>
                     <input type="search" id="site-search" name="q" value="{% block search_value %}{% endblock %}" placeholder="{{ 'search.placeholder'|trans }}" autocomplete="off" required>
                     <button type="submit">{{ 'search.button'|trans }}</button>
                 </form>
-                {% set route = app.request.attributes.get('_route')|default('') %}
                 <nav class="site-nav" aria-label="{{ 'nav.main'|trans }}">
                     <a href="{{ path('app_home') }}"{% if route starts with 'app_home' or route starts with 'app_venue_' %} aria-current="true"{% endif %}>{{ 'nav.venues'|trans }}</a>
                     <a href="{{ path('app_show_index') }}"{% if route starts with 'app_show_' or route starts with 'app_performance_' %} aria-current="true"{% endif %}>{{ 'nav.shows'|trans }}</a>
                     <a href="{{ path('app_contact_index') }}"{% if route starts with 'app_contact' %} aria-current="true"{% endif %}>{{ 'nav.contacts'|trans }}</a>
-                    <a href="{{ path('app_account') }}"{% if route == 'app_account' %} aria-current="true"{% endif %}>{{ 'nav.account'|trans }}</a>
+                    <a href="{{ path('app_account') }}"{% if route == 'app_account' or route starts with 'app_crew_' or route starts with 'app_invitation_' or route starts with 'app_membership_' %} aria-current="true"{% endif %}>{{ 'nav.account'|trans }}</a>
                 </nav>
             {% endif %}
         </header>
@@ -54,13 +64,14 @@
                 {% for locale in enabled_locales %}
                     {{ ui.preference('language', locale, locale|locale_name(locale)|capitalize, app.locale == locale) }}
                 {% endfor %}
+                {% if inside and route != 'app_idea_new' %}<a class="button-plain" href="{{ path('app_idea_new', {page: app.request.pathInfo}) }}">{{ 'idea.link'|trans }}</a>{% endif %}
                 {{ ui.preference('theme', theme == 'light' ? 'dark' : 'light', (theme == 'light' ? 'nav.theme_dark' : 'nav.theme_light')|trans, false) }}
             </div>
             <p>
                 CUG {{ app_version }}.
                 {% if source_code_url %}
                     <a href="{{ source_code_url }}" rel="noreferrer">{{ 'nav.source_code'|trans }}</a>
-                {% elseif is_granted('ROLE_ADMIN') %}
+                {% elseif app.user and is_granted('ADMIN_VIEW') %}
                     {{ 'nav.source_code_missing'|trans }}
                 {% endif %}
             </p>

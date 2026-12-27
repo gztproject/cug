@@ -8,6 +8,8 @@ namespace App\Controller;
 
 use App\Form\ChangePasswordType;
 use App\OAuth\DeviceRegistry;
+use App\Repository\ContactRepository;
+use App\Repository\VenueClaimRepository;
 use App\Security\LocalLoginGuard;
 use App\Security\Oidc\OidcSettings;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +22,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class AccountController extends AppController
 {
     #[Route('/account', name: 'app_account', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $entityManager, OidcSettings $oidc, LocalLoginGuard $localLogin, Security $security, DeviceRegistry $devices): Response
+    public function __invoke(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $entityManager, OidcSettings $oidc, LocalLoginGuard $localLogin, Security $security, DeviceRegistry $devices, ContactRepository $contacts, VenueClaimRepository $claims): Response
     {
         $user = $this->currentUser();
         $form = null;
@@ -43,6 +45,8 @@ final class AccountController extends AppController
         return $this->render('account/show.html.twig', [
             'form' => $form,
             'devices' => $devices->devicesOf($user),
+            'contacts' => $contacts->findOf($user, $user),
+            'waiting_claims' => $user->isAdmin() ? $claims->countOpen() : 0,
             'oidc' => $oidc,
             'local_login' => $localLogin->isEnabled(),
         ]);

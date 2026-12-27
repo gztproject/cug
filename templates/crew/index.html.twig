@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'crew.plural'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="title-row">
+        <h1>{{ (is_granted('ADMIN_VIEW') ? 'crew.all' : 'account.crews')|trans }}</h1>
+        {% if is_granted('ADMIN_VIEW') %}<a class="button button-primary" href="{{ path('admin_crew_new') }}" data-turbo="false">{{ 'admin.new_crew'|trans }}</a>{% endif %}
+    </div>
+    <ul class="rows">
+        {% for crew in crews %}
+            <li><a class="row-link" href="{{ path('app_crew_show', {id: crew.id}) }}">
+                <span class="row-title">{{ crew.name }}</span>
+                <span class="row-detail">{{ 'crew.members_count'|trans({count: crew.memberships|length}) }}</span>
+                <span class="row-side">{% if app.user.isMemberOf(crew) %}<span class="tag">{{ ('role.' ~ app.user.membershipIn(crew).role.value)|trans }}</span>{% endif %}</span>
+            </a></li>
+        {% endfor %}
+    </ul>
+{% endblock %}

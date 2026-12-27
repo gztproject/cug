@@ -235,11 +235,11 @@ final class AppSignInTest extends AppTestCase
 
         $admin = $this->user('alma', admin: true);
         $tokens = $this->connect($this->again($this->editor));
-        $this->signIn($admin);
+        $this->signInToAdminView($admin);
         $this->get('/admin/user/'.$this->editor->getId().'/edit');
         $this->submit('User', ['name' => 'Nina Nova']);
         self::assertSame(200, $this->api($tokens, '/me'), 'Another change leaves the phone alone.');
-        $this->signIn($admin);
+        $this->signInToAdminView($admin);
         $this->get('/admin/user/'.$this->editor->getId().'/edit');
         $this->submit('User', ['newPassword' => 'spet čisto drugo geslo']);
         self::assertSame(401, $this->api($tokens, '/me'));

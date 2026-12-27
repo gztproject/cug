@@ -108,6 +108,12 @@ section > * + * { margin-top: 1rem; }
     body.signed-in { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
 }
 
+/* On every page while an administrator sees more than others do. */
+.admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .375rem max(1rem, calc((100% - 70rem) / 2)); background: var(--raised); border-bottom: 3px solid var(--cue); }
+.admin-bar a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.admin-bar .button { min-height: 2.75rem; }
+.admin-bar .inline-form { margin-left: auto; }
+
 /* Headings with something to do beside them */
 
 .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
@@ -198,6 +204,8 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .current-check, .notice, .reports { padding: 1rem 1.125rem; background: var(--raised); border-radius: 8px; }
 .current-check, .notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .current-check > * + *, .notice > * + * { margin-top: 0; }
+.notice-stacked { display: block; }
+.notice-stacked > * + * { margin-top: 1rem; }
 .current-check h2 { font-size: 1.1875rem; }
 .current-check p { color: var(--quiet); }
 .reports { border-left: 5px solid var(--cue); }
@@ -249,6 +257,26 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 
 .record-foot { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--quiet); }
 .record-foot > * + * { margin-top: .5rem; }
+
+/* Maps. The pictures are light, so the dark theme turns them over. */
+
+.map { position: relative; z-index: 0; height: 18rem; border-radius: 8px; background: var(--raised); font: inherit; }
+.map-large { height: min(60vh, 32rem); }
+.map[hidden] { display: none; }
+[data-theme='dark'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
+/* The shape is inside, because Leaflet places the pin itself with a transform. */
+.map-pin::before { content: ''; position: absolute; inset: 0; box-sizing: border-box; border: 3px solid var(--on-lamp); border-radius: 50% 50% 50% 0; rotate: -45deg; background: #5aa9e6; box-shadow: 0 0 0 1.5px #fff; }
+.map-pin-here::before { background: #ffb020; }
+.map-pin-me::before { border-color: #fff; border-radius: 50%; background: #1d659f; }
+.map .leaflet-popup-content-wrapper, .map .leaflet-popup-tip { background: var(--ground); color: var(--text); }
+.map .leaflet-popup-content { font: 650 1rem/1.4 var(--font); }
+.map .leaflet-popup-content a { color: var(--cue); }
+.map .leaflet-bar a { width: 2.75rem; height: 2.75rem; line-height: 2.75rem; background: var(--raised); color: var(--text); border-color: var(--line); }
+.map .leaflet-control-attribution { padding: .125rem .5rem; background: var(--ground); color: var(--quiet); font-size: .8125rem; }
+.map .leaflet-control-attribution a { color: var(--cue); }
+.nearby > * + * { margin-top: 1.25rem; }
+.location-tools { margin-top: 1.25rem; }
+.location-tools > * + * { margin-top: .75rem; }
 
 /* Forms */
 

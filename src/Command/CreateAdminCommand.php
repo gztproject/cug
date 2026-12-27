@@ -67,9 +67,13 @@ final readonly class CreateAdminCommand
             $crew = new Crew()->setName($crewName);
             $crew->setSlug(new AsciiSlugger()->slug($crewName)->lower()->toString() ?: 'crew');
             $this->entityManager->persist($crew);
-            CrewMembership::of($user, $crew, CrewRole::Editor);
             $io->note(\sprintf('In OIDC_ROLE_MAP this crew is called "%s".', $crew->getSlug()));
+        } else {
+            // Everybody belongs to a crew, administrators too.
+            $slug = $io->choice('Which crew are they in?', array_map(static fn (Crew $crew): string => $crew->getSlug(), $this->crews->findBy([], ['slug' => 'ASC'])));
+            $crew = $this->crews->findOneBy(['slug' => $slug]) ?? throw new \LogicException('One of the choices.');
         }
+        CrewMembership::of($user, $crew, CrewRole::Administrator);
 
         $this->entityManager->flush();
         $io->success(\sprintf('Created the administrator %s.', $user->getEmail()));

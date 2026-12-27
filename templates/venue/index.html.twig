@@ -6,7 +6,12 @@
 {% block body %}
     <div class="title-row">
         <h1>{{ (archived ? 'venue.archived_title' : 'nav.venues')|trans }}</h1>
-        {% if not archived %}<a class="button button-primary" href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a>{% endif %}
+        {% if not archived %}
+            <div class="actions">
+                <a class="button button-secondary" href="{{ path('app_venue_map') }}">{{ 'map.link'|trans }}</a>
+                <a class="button button-primary" href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a>
+            </div>
+        {% endif %}
     </div>
 
     {% if venues is empty %}
@@ -19,7 +24,7 @@
                         <span class="row-title">{{ venue.name }}</span>
                         <span class="row-detail">{{ ui.place(venue.city, venue.country) }}</span>
                         <span class="row-side">
-                            {%- if not venue.visibleToEveryone %}<span class="tag">{{ venue.crew ? venue.crew.name : 'scope.only_me'|trans }}</span>{% endif -%}
+                            {%- if venue.owningCrew %}<span class="tag">{{ venue.owningCrew.name }}</span>{% elseif not venue.visibleToEveryone %}<span class="tag">{{ venue.crew ? venue.crew.name : 'scope.only_me'|trans }}</span>{% endif -%}
                         </span>
                     </a>
                 </li>

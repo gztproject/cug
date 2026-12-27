@@ -10,11 +10,13 @@ use App\Entity\Space;
 use App\Entity\Venue;
 use App\Form\SpaceType;
 use App\Form\VenueType;
+use App\Map\Place;
 use App\Repository\AttachmentRepository;
 use App\Repository\ContactRepository;
 use App\Repository\EquipmentItemRepository;
 use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
+use App\Repository\VenueClaimRepository;
 use App\Repository\VenueFeedbackRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
@@ -76,7 +78,10 @@ final class VenueController extends AppController
         PatchRepository $patches,
         PerformanceRepository $performances,
         VenueFeedbackRepository $feedback,
+        VenueClaimRepository $claims,
+        VenueRepository $venues,
     ): Response {
+        $place = null === $venue->getLatitude() ? null : Place::of($venue);
         $equipmentByCategory = [];
         foreach ($equipment->findAtVenue($venue) as $item) {
             $equipmentByCategory[$item->getCategory()][] = $item;
@@ -90,6 +95,10 @@ final class VenueController extends AppController
             'performances' => $performances->findAtVenue($venue, $this->currentUser()),
             'attachments' => $attachments->findAtVenue($venue, $this->currentUser()),
             'open_feedback' => $feedback->findOpen($venue),
+            'open_claims' => $claims->findOpenOf($venue, $this->currentUser()),
+            'can_claim' => $this->isGranted(Permission::CLAIM, $venue) && [] !== $claims->findCrewsToClaimFor($venue, $this->currentUser()),
+            'place' => $place,
+            'nearby' => $place?->nearest($venues->findPlaces($this->currentUser()), within: 60, limit: 5) ?? [],
         ]);
     }
 
@@ -99,7 +108,7 @@ final class VenueController extends AppController
     {
         $scope = $venue->getScope();
         $form = $this->createForm(VenueType::class, $venue)->handleRequest($request);
-        if ($form->isSubmitted() && !$scopeGuard->allows($venue, $scope)) {
+        if ($form->isSubmitted() && $form->has('scope') && !$scopeGuard->allows($venue, $scope)) {
             $form->get('scope')->addError(new FormError($translator->trans('venue.others_have_records', domain: 'validators')));
         }
         if ($form->isSubmitted() && $form->isValid()) {

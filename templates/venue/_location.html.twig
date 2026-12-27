@@ -1,0 +1,27 @@
+{# Where the venue is and what else is near. Everything but the picture works without JavaScript. #}
+{% if place %}
+    <section id="location">
+        <h2>{{ 'map.location'|trans }}</h2>
+        {% if maps.enabled %}
+            <div class="map" {{ stimulus_controller('map', {
+                settings: {tiles: maps.tiles, attribution: maps.attribution},
+                places: [{name: place.name, latitude: place.latitude, longitude: place.longitude, here: true}]|merge(nearby|map(p => {name: p.name, latitude: p.latitude, longitude: p.longitude, url: path('app_venue_show', {id: p.id})})),
+            }) }} hidden></div>
+        {% endif %}
+        <p class="venue-links">
+            <a href="https://www.openstreetmap.org/directions?to={{ place.latitude }}%2C{{ place.longitude }}" rel="noreferrer">{{ 'map.directions'|trans }}</a>
+            <a href="https://www.openstreetmap.org/?mlat={{ place.latitude }}&amp;mlon={{ place.longitude }}#map=17/{{ place.latitude }}/{{ place.longitude }}" rel="noreferrer">{{ 'venue.on_map'|trans }}</a>
+        </p>
+        {% if nearby is not empty %}
+            <h3>{{ 'map.nearby'|trans }}</h3>
+            <ul class="rows">
+                {% for other in nearby %}
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: other.id}) }}">
+                        <span class="row-title">{{ other.name }}</span><span class="row-detail">{{ other.city }}</span>
+                        <span class="row-side">{{ 'map.distance'|trans({km: other.distance < 10 ? other.distance|round(1) : other.distance|round}) }}</span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endif %}

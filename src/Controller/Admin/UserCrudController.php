@@ -6,11 +6,17 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Entity\Crew;
+use App\Entity\CrewMembership;
 use App\Entity\User;
+use App\Enum\CrewRole;
+use App\Form\CrewRoleType;
 use App\Form\PasswordRules;
 use App\OAuth\DeviceRegistry;
+use App\Repository\CrewRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -21,7 +27,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
@@ -29,6 +37,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** @extends AbstractCrudController<User> */
@@ -87,6 +96,17 @@ final class UserCrudController extends AbstractCrudController
                 'attr' => ['autocomplete' => 'new-password'],
             ])
             ->setHelp(Crud::PAGE_NEW === $pageName ? 'account.password_help' : 'admin.password_keep');
+        if (Crud::PAGE_NEW === $pageName) {
+            // Everybody belongs to a crew.
+            yield Field::new('crew', 'admin.crew_column')->onlyOnForms()->setFormType(EntityType::class)->setFormTypeOptions([
+                'mapped' => false,
+                'class' => Crew::class,
+                'query_builder' => static fn (CrewRepository $crews): QueryBuilder => $crews->createQueryBuilder('c')->orderBy('c.name', 'ASC'),
+                'placeholder' => '',
+                'constraints' => [new NotNull()],
+            ]);
+            yield Field::new('role', 'admin.role')->onlyOnForms()->setFormType(CrewRoleType::class)->setFormTypeOptions(['mapped' => false, 'help' => null, 'data' => CrewRole::Editor]);
+        }
         if (Crud::PAGE_EDIT === $pageName) {
             yield BooleanField::new('unlink', 'admin.unlink')->onlyOnForms()->setFormTypeOptions(['mapped' => false, 'required' => false])->setHelp('admin.unlink_help');
         }
@@ -148,6 +168,13 @@ final class UserCrudController extends AbstractCrudController
             }
             if ($form->has('unlink') && true === $form->get('unlink')->getData()) {
                 $user->unlinkOidc();
+            }
+
+            if ($form->has('crew')) {
+                [$crew, $role] = [$form->get('crew')->getData(), $form->get('role')->getData()];
+                if ($crew instanceof Crew && $role instanceof CrewRole) {
+                    CrewMembership::of($user, $crew, $role);
+                }
             }
 
             $sameAddress = null === $user->getPassword() ? null : $this->users->findLocalByEmail($user->getEmail());
