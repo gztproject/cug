@@ -8,6 +8,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\Attachment;
 use App\Entity\Contact;
+use App\Entity\ContactLink;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
 use App\Storage\FileStorage;
@@ -21,6 +22,8 @@ final class DeletionTest extends AppTestCase
         $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
         $venue = $this->venue($editor, 'sever', true);
         $contact = $this->contact($editor, 'sever', true, $venue, 'Nadležna Oseba');
+        $this->em()->persist(ContactLink::between($this->show($editor, 'sever', true), $contact));
+        $this->em()->flush();
         $this->signIn($this->user('alma', admin: true));
 
         $this->get('/records/contact/'.$contact->getId().'/delete');
