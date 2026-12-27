@@ -8,12 +8,14 @@ namespace App\Controller;
 
 use App\Entity\EquipmentItem;
 use App\Entity\Venue;
+use App\Enum\EquipmentKind;
 use App\Form\EquipmentItemType;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -27,9 +29,9 @@ final class EquipmentController extends AppController
 
     #[Route('/venues/{id:venue}/equipment/new', name: 'app_equipment_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::EDIT, subject: 'venue')]
-    public function new(Request $request, Venue $venue): Response
+    public function new(Request $request, Venue $venue, #[MapQueryParameter] ?EquipmentKind $kind = null): Response
     {
-        return $this->handle($request, new EquipmentItem($venue), true);
+        return $this->handle($request, new EquipmentItem($venue)->setKind($kind), true);
     }
 
     #[Route('/equipment/{id:item}/edit', name: 'app_equipment_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
@@ -59,9 +61,9 @@ final class EquipmentController extends AppController
             $this->entityManager->flush();
             $this->addFlash('success', 'flash.saved');
 
-            // Entering a list goes faster when the empty form comes straight back.
+            // Entering a list goes faster when the empty form comes straight back. The next one is often of the same kind.
             if ($new && $request->request->has('save_and_add')) {
-                return $this->redirectToRoute('app_equipment_new', ['id' => $item->getVenue()->getId()], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_equipment_new', ['id' => $item->getVenue()->getId(), 'kind' => $item->getKind()?->value], Response::HTTP_SEE_OTHER);
             }
 
             return $this->redirectToRoute('app_venue_show', ['id' => $item->getVenue()->getId(), '_fragment' => 'equipment'], Response::HTTP_SEE_OTHER);

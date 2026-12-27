@@ -160,6 +160,13 @@ Many installations write down the same houses, so venues can go from one to anot
 
 Known limits: an existing venue can be chosen only when CUG finds it similar, and the API doesn't have the new fields yet.
 
+## Sorting equipment
+
+- **A fixed tree with two levels, and free text beside it.** Sound, light, video and other each have a few kinds, such as fixtures or microphones. Every item has one kind, chosen from a list. What it is more exactly, such as "profiles", is optional text in the same item. With text alone, every keeper named the same things differently.
+- **The tree is in the code (`EquipmentKind`), not in the database.** So it is the same in every installation, has a name in every language and survives an [exchange](exchange.md#equipment). A crew can't add a kind of its own; each group has a place for the rest.
+- **One kind for each item, no tags.** Then an item is in one place on the page and is counted once.
+- **What was written before the tree stays unsorted** until somebody opens it, and stands at the end of the list. A guess from the text would look as if somebody had decided it.
+
 ## Feedback instead of approval
 
 Anyone who sees a venue can say "Yes, still current" or describe what is different. The first updates the venue's *last checked* date. The second stays on the page for its keeper, who marks it done or dismisses it. Feedback never changes the details by itself, and nothing waits for approval. The mobile app will ask the same question.

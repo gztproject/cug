@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.
 - Export and import of venues as a file, to share them between installations. A preview shows what is new, what differs and what may already be here, and nothing is replaced unless it is chosen. `app:venues:import` does the same from the console.
 - Venues have a general phone number and email address, links to documents elsewhere on the web, and where imported data comes from.
+- Equipment is sorted into sound, light, video and other, with kinds such as fixtures, consoles or microphones in each. The free text stays, and is now optional. Equipment from before is listed as not sorted yet until somebody chooses its category.
 - "I have an idea" on every page, kept in Administration and mailed.
 - Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
 - "Is this still current?" on every venue. The crew that keeps the venue decides about reported changes.

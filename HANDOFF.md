@@ -20,6 +20,7 @@ The owner added these after writing it:
 - **Ideas:** a link on every page that mails the owner, because the test version will be shown around.
 - **Modules** that each crew turns on for itself: the calendar, and perhaps a board.
 - **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. Until then, pages stay plain.
+- **Equipment is sorted into a [tree](docs/decisions.md#sorting-equipment):** sound, light, video and other, with kinds in each and free text beside them. Which kinds there are is a first proposal.
 - **Releases by tag:** a version tag builds the image and moves release channels.
 - **The app updates its database when it starts,** instead of by a separate command, see [how it behaves](docs/decisions.md#releases).
 
@@ -99,7 +100,7 @@ The owner added these after writing it:
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
 - The publish workflow has run on GitHub for beta tags only. The other channels were only rehearsed with a local registry.
-- The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads) need the owner's eye.
+- The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
 - Only nginx was tested in front of the app. The Caddy and Traefik notes come from their documentation and general knowledge.

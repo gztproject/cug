@@ -14,6 +14,7 @@ final readonly class Change
     public const string DAY = 'day';
     public const string COUNTRY = 'country';
     public const string CONDITION = 'condition';
+    public const string EQUIPMENT_KIND = 'equipment_kind';
     public const string LINK_KIND = 'link_kind';
     public const string CONFIDENCE = 'confidence';
 

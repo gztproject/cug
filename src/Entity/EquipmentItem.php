@@ -12,6 +12,7 @@ use App\Entity\Contract\Tracked;
 use App\Entity\Trait\ArchivableTrait;
 use App\Entity\Trait\TrackedTrait;
 use App\Enum\EquipmentCondition;
+use App\Enum\EquipmentKind;
 use App\Repository\EquipmentItemRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -36,10 +37,14 @@ class EquipmentItem implements Tracked, Archivable
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Space $space = null;
 
-    #[ORM\Column(length: 80)]
-    #[Assert\NotBlank]
+    /** Null when nobody has sorted it yet: it is older than the tree, or comes from a file without it. */
+    #[ORM\Column(length: 20, nullable: true, enumType: EquipmentKind::class)]
+    private ?EquipmentKind $kind = null;
+
+    /** What it is more exactly, in the words of whoever wrote it down. */
+    #[ORM\Column(length: 80, nullable: true)]
     #[Assert\Length(max: 80)]
-    private string $category = '';
+    private ?string $category = null;
 
     #[ORM\Column(length: 120, nullable: true)]
     #[Assert\Length(max: 120)]
@@ -101,12 +106,24 @@ class EquipmentItem implements Tracked, Archivable
         return $this;
     }
 
-    public function getCategory(): string
+    public function getKind(): ?EquipmentKind
+    {
+        return $this->kind;
+    }
+
+    public function setKind(?EquipmentKind $kind): static
+    {
+        $this->kind = $kind;
+
+        return $this;
+    }
+
+    public function getCategory(): ?string
     {
         return $this->category;
     }
 
-    public function setCategory(string $category): static
+    public function setCategory(?string $category): static
     {
         $this->category = $category;
 

@@ -36,6 +36,7 @@
         {
           "id": "9b2f6c58-0f0e-4f57-b0a1-0c9d1c3f5e31",
           "space_id": "0d0f5e0a-6b1d-4d0c-8a53-1d9a5f1f7c21",
+          "kind": "light_fixture",
           "category": "Profile spots",
           "manufacturer": "Example",
           "model": "Spot 26°",

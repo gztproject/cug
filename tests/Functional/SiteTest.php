@@ -33,6 +33,7 @@ final class SiteTest extends AppTestCase
         $venue = $this->venue($user, 'sever', true)->setLatitude(46.05)->setLongitude(14.5);
         $contact = $this->contact($user, 'sever', false, $venue);
         $item = $this->equipment($venue);
+        $this->equipment($venue, 'Stara luč')->setKind(null);
         $file = $this->attachment($venue, $user, 'sever', false);
         $show = $this->show($user, 'sever', false);
         $performance = $this->performance($show, $venue, problems: 'Dimer 4 je izpadel.');
@@ -44,7 +45,7 @@ final class SiteTest extends AppTestCase
         $venue->addLink($link);
         $venue->originFrom(Uuid::v4(), Uuid::v4())->describe(Confidence::Low, new \DateTimeImmutable(), 'Izmišljeno.', ['https://example.org/'], new \DateTimeImmutable());
         $import = new VenueImport($user, SampleExchange::json([
-            SampleExchange::venue(['name' => 'Nova dvorana', 'city' => 'Novo mesto', 'provenance' => ['confidence' => 'low'], 'equipment' => [SampleExchange::item(['condition' => 'worn'])], 'links' => [SampleExchange::link()]]),
+            SampleExchange::venue(['name' => 'Nova dvorana', 'city' => 'Novo mesto', 'provenance' => ['confidence' => 'low'], 'equipment' => [SampleExchange::item(['kind' => 'sound_console', 'condition' => 'worn'])], 'links' => [SampleExchange::link()]]),
             SampleExchange::venue(['name' => 'Gledališče Primer', 'city' => 'Škofja Loka', 'address' => 'Izmišljena 1', 'spaces' => [SampleExchange::space(), SampleExchange::space(['name' => 'Mali oder', 'capacity' => 40])]]),
             SampleExchange::venue(['name' => '', 'spaces' => [], 'latitude' => 91]),
         ]), new \DateTimeImmutable());

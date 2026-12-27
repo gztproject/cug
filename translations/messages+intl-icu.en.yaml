@@ -252,8 +252,37 @@ contact:
     unlinked_from_show: Removed from the show. The contact itself is still there.
 equipment:
     title: Equipment
-    category: Category
-    category_help: For example profiles, moving lights, dimmers, consoles.
+    kind: Category
+    kind_placeholder: Choose
+    group_sound: Sound
+    group_light: Light
+    group_video: Video
+    group_other: Other
+    kind_sound_system: Sound system
+    kind_sound_monitor: Stage monitors
+    kind_sound_console: Sound consoles
+    kind_sound_microphone: Microphones
+    kind_sound_other: Other sound equipment
+    kind_light_fixture: Fixtures
+    kind_light_console: Lighting consoles
+    kind_light_dimmer: Dimmers
+    kind_light_control: DMX and network
+    kind_light_effect: Haze, fog and effects
+    kind_light_other: Other lighting equipment
+    kind_video_projector: Projectors
+    kind_video_screen: Screens and LED walls
+    kind_video_camera: Cameras
+    kind_video_control: Video mixers and players
+    kind_video_other: Other video equipment
+    kind_other_rigging: Rigging and stands
+    kind_other_stage: Stage elements and drapes
+    kind_other_power: Cables and power
+    kind_other_intercom: Intercom
+    kind_other_other: Something else
+    unsorted: Not sorted yet
+    unsorted_help: Open an item to choose its category.
+    category: Type
+    category_help: In your own words, for example profiles, moving heads or wireless handhelds.
     quantity: Quantity
     manufacturer: Manufacturer
     model: Model

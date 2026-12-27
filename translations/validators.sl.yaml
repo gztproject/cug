@@ -19,6 +19,7 @@ performance.ends_before_start: Zadnji dan ne more biti pred prvim.
 performance.starts_before_call: Začetek ne more biti pred zborom ekipe.
 performance.patch_elsewhere: Ta patch ni s tega prizorišča.
 attachment.file_missing: Izberi datoteko.
+equipment.kind_missing: Izberi kategorijo.
 password.mismatch: Gesli se razlikujeta.
 user.email_taken: Ta naslov že uporablja drug račun z geslom.
 user.last_admin: Ostati mora vsaj en dejaven skrbnik sistema.

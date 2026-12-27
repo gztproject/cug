@@ -76,6 +76,17 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "space_id": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] },
+        "kind": {
+          "$comment": "The examples are all there are now. The list can grow, and a reader takes a value that it does not know as missing.",
+          "type": ["string", "null"],
+          "maxLength": 40,
+          "examples": [
+            "sound_system", "sound_monitor", "sound_console", "sound_microphone", "sound_other",
+            "light_fixture", "light_console", "light_dimmer", "light_control", "light_effect", "light_other",
+            "video_projector", "video_screen", "video_camera", "video_control", "video_other",
+            "other_rigging", "other_stage", "other_power", "other_intercom", "other_other"
+          ]
+        },
         "category": { "type": "string", "minLength": 1, "maxLength": 80 },
         "manufacturer": { "type": ["string", "null"], "maxLength": 120 },
         "model": { "type": "string", "minLength": 1, "maxLength": 160 },

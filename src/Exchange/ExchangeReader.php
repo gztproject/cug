@@ -8,6 +8,7 @@ namespace App\Exchange;
 
 use App\Enum\Confidence;
 use App\Enum\EquipmentCondition;
+use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
 
 /**
@@ -195,10 +196,14 @@ final readonly class ExchangeReader
             if (null !== $spaceId && !\in_array($spaceId, $spaceIds, true)) {
                 $item->complain('equipment.space', 'unknown_space');
             }
+            // A newer CUG may know more kinds. That is no reason to refuse the venue.
+            $kind = EquipmentKind::tryFrom($item->text('kind', 'equipment.kind', 40) ?? '');
+            $category = $item->text('category', 'equipment.category', 80, needed: true);
             $equipment[] = new EquipmentRecord(
                 $id,
                 $spaceId,
-                $item->text('category', 'equipment.category', 80, needed: true) ?? '',
+                $kind,
+                $category === $kind?->value ? null : $category,
                 $item->text('manufacturer', 'equipment.manufacturer', 120),
                 $item->text('model', 'equipment.model', 160, needed: true) ?? '',
                 $item->whole('quantity', 'equipment.quantity', 100000, needed: true) ?? 0,

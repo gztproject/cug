@@ -8,6 +8,7 @@ namespace App\Tests\Unit;
 
 use App\Enum\Confidence;
 use App\Enum\EquipmentCondition;
+use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
 use App\Exchange\ExchangeFormat;
 use App\Exchange\ExchangeReader;
@@ -36,6 +37,7 @@ final class ExchangeReaderTest extends TestCase
         self::assertSame(['Example House of Culture', 46.123456, '+386 1 000 00 00'], [$venue->name, $venue->latitude, $venue->phone]);
         self::assertSame(['10.50', '8.00', 320], [$venue->spaces[0]->stageWidth, $venue->spaces[0]->stageDepth, $venue->spaces[0]->capacity]);
         self::assertSame([12, EquipmentCondition::Good, $venue->spaces[0]->id], [$venue->equipment[0]->quantity, $venue->equipment[0]->condition, $venue->equipment[0]->spaceId]);
+        self::assertSame([EquipmentKind::LightFixture, 'Profile spots'], [$venue->equipment[0]->kind, $venue->equipment[0]->category]);
         self::assertSame(LinkKind::Plan, $venue->links[0]->kind);
         // The first origin comes first, the file that it came in last.
         self::assertSame(['The crew that wrote it down first', 'Invented collection'], array_column($venue->identities, 'sourceName'));
@@ -48,6 +50,34 @@ final class ExchangeReaderTest extends TestCase
 
         self::assertTrue(self::fitsTheSchema($json));
         self::assertSame([], new ExchangeReader()->read($json)->venues[0]->problems);
+    }
+
+    public function testAKindOfEquipmentMayBeMissingOrNew(): void
+    {
+        $json = SampleExchange::json([SampleExchange::venue(['equipment' => [
+            SampleExchange::item(),
+            SampleExchange::item(['kind' => 'light_laser']),
+            SampleExchange::item(['kind' => 'sound_console', 'category' => 'sound_console']),
+        ]])]);
+
+        self::assertTrue(self::fitsTheSchema($json));
+        $venue = new ExchangeReader()->read($json)->venues[0];
+        self::assertSame([], $venue->problems);
+        self::assertSame(
+            [[null, 'Profilni reflektorji'], [null, 'Profilni reflektorji'], [EquipmentKind::SoundConsole, null]],
+            array_map(static fn ($item): array => [$item->kind, $item->category], $venue->equipment),
+        );
+    }
+
+    public function testTheDocumentationHasEveryKindOfEquipment(): void
+    {
+        /** @var array{'$defs': array{equipment: array{properties: array{kind: array{examples: list<string>}}}}} $schema */
+        $schema = json_decode((string) file_get_contents(self::DOCS.'cug-exchange-1.schema.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $kinds = array_column(EquipmentKind::cases(), 'value');
+
+        self::assertSame($kinds, $schema['$defs']['equipment']['properties']['kind']['examples']);
+        preg_match_all('/`((?:sound|light|video|other)_[a-z]+)`/', (string) file_get_contents(self::DOCS.'exchange.md'), $found);
+        self::assertSame($kinds, $found[1]);
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -125,6 +155,7 @@ final class ExchangeReaderTest extends TestCase
         yield 'a negative stage' => [['spaces' => [['id' => $id, 'stage_width' => -1]]], 'out_of_range'];
         yield 'half a seat' => [['spaces' => [['id' => $id, 'capacity' => 1.5]]], 'not_whole'];
         yield 'equipment without a number' => [['equipment' => [['id' => $id, 'category' => 'x', 'model' => 'y']]], 'missing'];
+        yield 'a kind that is a number' => [['equipment' => [SampleExchange::item(['kind' => 3])]], 'not_text'];
         yield 'an unknown condition' => [['equipment' => [SampleExchange::item(['condition' => 'kaput'])]], 'not_a_choice'];
         yield 'javascript as a website' => [['website' => 'javascript:alert(1)'], 'not_web_address'];
         yield 'a hidden address' => [['website' => 'https://example.org@evil.example'], 'not_web_address'];

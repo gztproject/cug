@@ -43,7 +43,7 @@
             <h2>{{ 'equipment.title'|trans }}</h2>
             <ul class="rows equipment">
                 {% for item in results.equipment %}
-                    <li><a class="row-link" href="{{ path('app_venue_show', {id: item.venue_id, _fragment: 'equipment'}) }}"><span class="quantity">{{ item.quantity }}</span><span class="row-title">{{ item.name }}</span><span class="row-detail">{{ item.venue_name }}</span><span class="row-side">{{ item.category }}</span></a></li>
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: item.venue_id, _fragment: 'equipment'}) }}"><span class="quantity">{{ item.quantity }}</span><span class="row-title">{{ item.name }}</span><span class="row-detail">{{ item.venue_name }}</span><span class="row-side">{{ item.kind ? ('equipment.kind_' ~ item.kind)|trans : item.category }}</span></a></li>
                 {% endfor %}
             </ul>
         </section>

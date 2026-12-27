@@ -52,10 +52,11 @@ body {
     overflow-wrap: anywhere;
 }
 
-h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; text-wrap: balance; }
 h1 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 700; letter-spacing: -.022em; }
 h2 { font-size: 1.3125rem; font-weight: 700; letter-spacing: -.012em; }
 h3 { font-size: 1.0625rem; font-weight: 650; color: var(--quiet); }
+h4 { font-size: 1rem; font-weight: 650; color: var(--quiet); }
 p { margin: 0; }
 a { color: var(--cue); text-underline-offset: .2em; }
 address { font-style: normal; }
@@ -186,6 +187,11 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .tag-faulty { border-color: var(--fault); color: var(--fault); }
 .tag-uncertain { border-color: var(--lamp-line); color: var(--lamp-line); }
 
+/* Two levels: sound, light and so on, and what there is of each. */
+.tree-group { font-size: 1.1875rem; font-weight: 700; color: var(--text); }
+section > .tree-group:not(.title-row + *) { margin-top: 2.25rem; }
+section > .tree-group + * { margin-top: .625rem; }
+section > h4 + .rows { margin-top: .375rem; }
 .equipment .row-link { grid-template-columns: 3rem minmax(0, 1fr) auto; }
 .equipment .quantity { grid-column: 1; grid-row: 1 / span 2; font-size: 1.25rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .equipment .row-link > .row-title, .equipment .row-link > .row-detail { grid-column: 2; }

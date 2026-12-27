@@ -136,12 +136,12 @@ final readonly class VenueComparer
             $id = $item->getId()->toRfc4122();
             $ours[$id] = $item;
             if (!isset($taken[$id])) {
-                $free[self::itemKey($item->getCategory(), $item->getFullName())][] = $item;
+                $free[self::itemKey($item->getCategory() ?? $item->getKind()?->value, $item->getFullName())][] = $item;
             }
         }
         foreach ($record->equipment as $theirs) {
             $fullName = trim($theirs->manufacturer.' '.$theirs->model);
-            $same = self::itemKey($theirs->category, $fullName);
+            $same = self::itemKey($theirs->category ?? $theirs->kind?->value, $fullName);
             $item = $ours[$known[$theirs->id] ?? ''] ?? (isset($free[$same]) ? array_shift($free[$same]) : null);
             if (null !== $item) {
                 $comparison->isItem($theirs->id, $item);
@@ -152,7 +152,7 @@ final readonly class VenueComparer
             }
             $item = new EquipmentItem($venue)->setCategory($theirs->category)->setManufacturer($theirs->manufacturer)->setModel($theirs->model)->setQuantity($theirs->quantity);
             $facts = self::itemFacts($comparison, $theirs, $item);
-            $comparison->add(new Change('equipment:'.$theirs->id, 'import.new_equipment', null, \sprintf('%d × %s, %s', $theirs->quantity, $fullName, $theirs->category), static function () use ($comparison, $theirs, $item, $facts): void {
+            $comparison->add(new Change('equipment:'.$theirs->id, 'import.new_equipment', null, \sprintf('%d × %s', $theirs->quantity, implode(', ', array_filter([$fullName, $theirs->category]))), static function () use ($comparison, $theirs, $item, $facts): void {
                 self::applyAll($facts);
                 $item->setSpace($comparison->space($theirs->spaceId));
                 $comparison->isItem($theirs->id, $item, new: true);
@@ -165,6 +165,7 @@ final readonly class VenueComparer
     {
         $key = 'equipment:'.$theirs->id.':';
         $facts = [
+            self::text($key.'kind', 'equipment.kind', $item->getKind()?->value, $theirs->kind?->value, static fn () => $item->setKind($theirs->kind), $context, Change::EQUIPMENT_KIND),
             self::text($key.'category', 'equipment.category', $item->getCategory(), $theirs->category, static fn (string $value) => $item->setCategory($value), $context),
             self::text($key.'manufacturer', 'equipment.manufacturer', $item->getManufacturer(), $theirs->manufacturer, static fn (string $value) => $item->setManufacturer($value), $context),
             self::text($key.'model', 'equipment.model', $item->getModel(), $theirs->model, static fn (string $value) => $item->setModel($value), $context),
@@ -246,8 +247,8 @@ final readonly class VenueComparer
         return null === $number ? null : (string) $number;
     }
 
-    private static function itemKey(string $category, string $fullName): string
+    private static function itemKey(?string $category, string $fullName): string
     {
-        return SimilarVenues::plain($category).'/'.SimilarVenues::plain($fullName);
+        return SimilarVenues::plain($category ?? '').'/'.SimilarVenues::plain($fullName);
     }
 }

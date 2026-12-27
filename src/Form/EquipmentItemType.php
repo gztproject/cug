@@ -9,6 +9,7 @@ namespace App\Form;
 use App\Entity\EquipmentItem;
 use App\Entity\Space;
 use App\Enum\EquipmentCondition;
+use App\Enum\EquipmentKind;
 use App\Repository\EquipmentItemRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -20,6 +21,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\NotNull;
 
 /** @extends AbstractType<EquipmentItem> */
 final class EquipmentItemType extends AbstractType
@@ -34,7 +36,16 @@ final class EquipmentItemType extends AbstractType
         \assert($item instanceof EquipmentItem);
 
         $builder
-            ->add('category', TextType::class, ['label' => 'equipment.category', 'help' => 'equipment.category_help', 'empty_data' => '', 'attr' => ['list' => 'equipment-categories']])
+            ->add('kind', EnumType::class, [
+                'class' => EquipmentKind::class,
+                'label' => 'equipment.kind',
+                'placeholder' => 'equipment.kind_placeholder',
+                'choice_label' => static fn (EquipmentKind $kind): string => $kind->label(),
+                'group_by' => static fn (EquipmentKind $kind): string => 'equipment.group_'.$kind->group()->value,
+                // Only here: an imported item may come without one.
+                'constraints' => [new NotNull(message: 'equipment.kind_missing')],
+            ])
+            ->add('category', TextType::class, ['label' => 'equipment.category', 'help' => 'equipment.category_help', 'required' => false, 'attr' => ['list' => 'equipment-categories']])
             ->add('quantity', IntegerType::class, ['label' => 'equipment.quantity', 'empty_data' => '1', 'attr' => ['min' => 0]])
             ->add('manufacturer', TextType::class, ['label' => 'equipment.manufacturer', 'required' => false])
             ->add('model', TextType::class, ['label' => 'equipment.model', 'empty_data' => '']);

@@ -7,13 +7,15 @@ declare(strict_types=1);
 namespace App\Exchange;
 
 use App\Enum\EquipmentCondition;
+use App\Enum\EquipmentKind;
 
 final readonly class EquipmentRecord
 {
     public function __construct(
         public string $id,
         public ?string $spaceId,
-        public string $category,
+        public ?EquipmentKind $kind,
+        public ?string $category,
         public ?string $manufacturer,
         public string $model,
         public int $quantity,

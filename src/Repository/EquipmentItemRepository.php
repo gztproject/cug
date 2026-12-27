@@ -46,6 +46,7 @@ class EquipmentItemRepository extends ServiceEntityRepository
             ->select('DISTINCT e.category')
             ->join('e.venue', 'v')
             ->where('v.visibility = :everyone')
+            ->andWhere('e.category IS NOT NULL')
             ->setParameter('everyone', \App\Enum\Visibility::Everyone->value)
             ->orderBy('e.category', 'ASC')
             ->setMaxResults(200)

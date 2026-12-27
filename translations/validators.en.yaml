@@ -19,6 +19,7 @@ performance.ends_before_start: The last day can't be before the first.
 performance.starts_before_call: It can't start before the crew call.
 performance.patch_elsewhere: This patch isn't from this venue.
 attachment.file_missing: Choose a file.
+equipment.kind_missing: Choose a category.
 password.mismatch: The two passwords differ.
 user.email_taken: Another account with a password already uses this address.
 user.last_admin: There has to be at least one active administrator.

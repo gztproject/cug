@@ -9,6 +9,7 @@ namespace App\Tests\Functional;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
 use App\Tests\Support\SampleFiles;
+use Symfony\Component\DomCrawler\Crawler;
 
 /** The everyday work, through the real forms. */
 final class VenueTest extends AppTestCase
@@ -41,7 +42,7 @@ final class VenueTest extends AppTestCase
         self::assertResponseStatusCodeSame(303);
 
         $this->get($path.'/equipment/new');
-        $this->submit('equipment_item', ['category' => 'Profilni reflektorji', 'manufacturer' => 'ETC', 'model' => 'Source Four', 'quantity' => '12']);
+        $this->submit('equipment_item', ['kind' => 'light_fixture', 'category' => 'Profilni reflektorji', 'manufacturer' => 'ETC', 'model' => 'Source Four', 'quantity' => '12']);
         self::assertResponseStatusCodeSame(303);
 
         $this->get($path.'/files/new?kind=plan');
@@ -69,6 +70,40 @@ final class VenueTest extends AppTestCase
         foreach (['skofja', 'marko', 'source four', 'dvorisca', '14 cugov'] as $query) {
             self::assertGreaterThan(0, $this->get('/search?q='.rawurlencode($query))->filter('main .row-title')->count(), $query);
         }
+    }
+
+    public function testEquipmentStandsInATree(): void
+    {
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true);
+        $this->equipment($venue, 'Stara luč')->setKind(null);
+        $this->equipment($venue);
+        $this->em()->flush();
+        $this->signIn($editor);
+
+        $page = $this->get('/venues/'.$venue->getId().'/equipment/new');
+        self::assertSame(['Zvok', 'Luč', 'Video', 'Drugo'], $page->filter('select[name="equipment_item[kind]"] optgroup')->each(static fn (Crawler $group): string => (string) $group->attr('label')));
+        $page = $this->submit('equipment_item', ['model' => 'SM58', 'quantity' => '4']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('Izberi kategorijo.', $page->filter('.form-error')->text());
+        self::assertSame(2, $this->rows('equipment_item'));
+
+        // The free text may stay empty, and the next empty form already has the same kind.
+        $form = $page->filter('form[name="equipment_item"]')->form(['equipment_item[kind]' => 'sound_microphone']);
+        $this->client->request('POST', $form->getUri(), [...$form->getPhpValues(), 'save_and_add' => '1']);
+        self::assertResponseRedirects('/venues/'.$venue->getId().'/equipment/new?kind=sound_microphone');
+        self::assertSame('sound_microphone', $this->client->followRedirect()->filter('select[name="equipment_item[kind]"] option[selected]')->attr('value'));
+        self::assertSame(1, $this->rows('equipment_item', "model = 'SM58' AND kind = 'sound_microphone' AND category IS NULL"));
+
+        // In the order of the tree, without its empty parts, and what nobody has sorted comes last.
+        $page = $this->get('/venues/'.$venue->getId());
+        self::assertSame(
+            ['Zvok', 'Mikrofoni', 'SM58', 'Luč', 'Reflektorji in druga svetila', 'ETC Source Four 26°', 'Še nerazvrščeno', 'ETC Stara luč'],
+            $page->filter('#equipment h3, #equipment h4, #equipment .row-title')->each(static fn (Crawler $part): string => $part->text()),
+        );
+
+        // Found by its place in the tree too, although nobody wrote "mikrofoni" anywhere.
+        self::assertSame(['SM58'], $this->get('/search?q=mikrofoni')->filter('.equipment .row-title')->each(static fn (Crawler $item): string => $item->text()));
     }
 
     public function testMistakesAreExplainedAndNothingIsSaved(): void

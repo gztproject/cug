@@ -124,7 +124,9 @@ final readonly class VenueExporter
         return [
             'id' => $item->getId()->toRfc4122(),
             'space_id' => null === $space || $space->isArchived() ? null : $space->getId()->toRfc4122(),
-            'category' => self::clean($item->getCategory()),
+            'kind' => $item->getKind()?->value,
+            // The format has always asked for this one, so it is never empty.
+            'category' => self::clean($item->getCategory()) ?? $item->getKind()->value ?? '-',
             'manufacturer' => self::clean($item->getManufacturer()),
             'model' => self::clean($item->getModel()),
             'quantity' => $item->getQuantity(),

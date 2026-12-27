@@ -25,6 +25,20 @@ A venue can go from one CUG to another as a file. This page describes that file,
 | `provenance` | How the source knows: `confidence` (`high`, `medium`, `low`), `checked_on`, `notes`, and `sources`, the pages it was read from |
 | `origins` | Where the venue was before, see below |
 
+## Equipment
+
+`kind` says where a piece of equipment belongs, `category` says what it is in somebody's own words, such as "Profile spots".
+
+| Group | `kind` |
+|---|---|
+| Sound | `sound_system`, `sound_monitor`, `sound_console`, `sound_microphone`, `sound_other` |
+| Light | `light_fixture`, `light_console`, `light_dimmer`, `light_control`, `light_effect`, `light_other` |
+| Video | `video_projector`, `video_screen`, `video_camera`, `video_control`, `video_other` |
+| Other | `other_rigging`, `other_stage`, `other_power`, `other_intercom`, `other_other` |
+
+- `kind` may be missing, and files from before it existed don't have it. The list can grow: a reader takes a value that it doesn't know as missing, and doesn't refuse the venue.
+- `category` is always there, because older readers insist on it. When nobody wrote anything, it repeats the value of `kind`, and a reader that knows `kind` leaves it out.
+
 ## Passed on
 
 When B imports a venue from A and exports it, the venue has B's `id`. `origins` keeps the others, the oldest first:

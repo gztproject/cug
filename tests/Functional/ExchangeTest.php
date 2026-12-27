@@ -12,6 +12,7 @@ use App\Entity\Venue;
 use App\Entity\VenueLink;
 use App\Enum\Confidence;
 use App\Enum\CrewRole;
+use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
 use App\Tests\Support\SampleExchange;
 use Opis\JsonSchema\Validator;
@@ -126,6 +127,28 @@ final class ExchangeTest extends AppTestCase
 
         // The new space is known from now on, so the third time only what was refused is left.
         self::assertCount(2, $this->upload(SampleExchange::json([$record]))->filter('.changes > li'));
+    }
+
+    public function testAPlaceInTheTreeIsOfferedWhereThereIsNone(): void
+    {
+        $this->editor();
+        $item = SampleExchange::item();
+        $record = SampleExchange::venue(['equipment' => [$item]]);
+        $this->import(SampleExchange::json([$record]));
+        self::assertSame(1, $this->rows('equipment_item', 'kind IS NULL'), 'A file from before the tree.');
+
+        $record['equipment'] = [[...$item, 'kind' => 'light_fixture']];
+        $page = $this->upload(SampleExchange::json([$record]));
+        self::assertCount(1, $page->filter('.changes > li input[checked]'));
+        self::assertStringContainsString('Kategorija', $page->filter('.changes')->text());
+        self::assertStringContainsString('Reflektorji in druga svetila', $page->filter('.changes')->text());
+        $this->send($page, [1 => 'update:'.$this->only()->getId()], [1 => [(string) $page->filter('.changes input')->attr('value')]]);
+        self::assertSame(1, $this->rows('equipment_item', "kind = 'light_fixture' AND category = 'Profilni reflektorji'"));
+
+        // The other way round, a file that doesn't know it takes nothing away.
+        $record['equipment'] = [$item];
+        $this->upload(SampleExchange::json([$record]));
+        self::assertSelectorTextContains('.import-candidate', 'ničesar novega');
     }
 
     public function testWhatTheFileDoesNotKnowErasesNothing(): void
@@ -504,6 +527,7 @@ final class ExchangeTest extends AppTestCase
 
         self::assertSame($this->withoutIds($first), $this->withoutIds($second));
         self::assertStringContainsString('Po načrtu.', $second);
+        self::assertSame(1, $this->rows('equipment_item', "model = 'SM58' AND kind = 'sound_microphone' AND category IS NULL"));
     }
 
     /** From A to B to C: C still knows that it is A's venue, also when it later hears from A itself. */
@@ -678,6 +702,7 @@ final class ExchangeTest extends AppTestCase
         $venue->setAddress('Izmišljena 1')->setLatitude(46.05)->setLongitude(14.5)->setWebsite('https://example.org/')->setPhone('01 000')->setEmail('info@example.org')->setAccess("Vrata\r\nzadaj")->setRemarks('**Pozor**');
         $venue->getActiveSpaces()[0]->setStageWidth('12.5')->setStageDepth('8')->setStageHeight('6.25')->setCapacity(300)->setPower('63 A')->setDmxPoints('4')->setRigging('12 cugov')->setRemarks('Črn pod');
         $this->equipment($venue)->setSpace($venue->getActiveSpaces()[0])->setLocation('Cug 2')->setRemarks('Dva brez filtrov');
+        $this->equipment($venue, 'SM58')->setKind(EquipmentKind::SoundMicrophone)->setCategory(null);
         $venue->addLink(new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf')->setKind(LinkKind::Plan)->setFormat('pdf'));
         $origin = $venue->originFrom(Uuid::v4(), Uuid::v4());
         $origin->setSourceName('Prvi vir');
@@ -703,9 +728,9 @@ final class ExchangeTest extends AppTestCase
         $data = json_decode($json, true);
         \assert(\is_array($data) && \is_array($data['venues']) && \is_array($data['venues'][0]));
         $venue = $data['venues'][0];
-        \assert(\is_array($venue['spaces']) && \is_array($venue['spaces'][0]) && \is_array($venue['equipment']) && \is_array($venue['equipment'][0]) && \is_array($venue['origins']));
+        \assert(\is_array($venue['spaces']) && \is_array($venue['spaces'][0]) && \is_array($venue['equipment']) && \is_array($venue['equipment'][0]) && \is_array($venue['equipment'][1]) && \is_array($venue['origins']));
         self::assertSame($venue['spaces'][0]['id'], $venue['equipment'][0]['space_id']);
-        unset($venue['id'], $venue['updated_at'], $venue['spaces'][0]['id'], $venue['equipment'][0]['id'], $venue['equipment'][0]['space_id']);
+        unset($venue['id'], $venue['updated_at'], $venue['spaces'][0]['id'], $venue['equipment'][0]['id'], $venue['equipment'][0]['space_id'], $venue['equipment'][1]['id']);
         $venue['origins'] = [$venue['origins'][0]];
 
         return $venue;

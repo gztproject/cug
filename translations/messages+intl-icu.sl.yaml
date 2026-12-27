@@ -252,8 +252,37 @@ contact:
     unlinked_from_show: Odstranjeno s predstave. Sam kontakt ostane.
 equipment:
     title: Oprema
+    kind: Kategorija
+    kind_placeholder: Izberi
+    group_sound: Zvok
+    group_light: Luč
+    group_video: Video
+    group_other: Drugo
+    kind_sound_system: Ozvočenje
+    kind_sound_monitor: Odrski monitorji
+    kind_sound_console: Tonske mize
+    kind_sound_microphone: Mikrofoni
+    kind_sound_other: Druga zvočna oprema
+    kind_light_fixture: Reflektorji in druga svetila
+    kind_light_console: Lučne mize
+    kind_light_dimmer: Dimerji
+    kind_light_control: DMX in omrežje
+    kind_light_effect: Megla, dim in efekti
+    kind_light_other: Druga lučna oprema
+    kind_video_projector: Projektorji
+    kind_video_screen: Platna in LED-stene
+    kind_video_camera: Kamere
+    kind_video_control: Videomešalke in predvajalniki
+    kind_video_other: Druga videooprema
+    kind_other_rigging: Obešanje in stojala
+    kind_other_stage: Odrski elementi in zavese
+    kind_other_power: Kabli in elektrika
+    kind_other_intercom: Interkom
+    kind_other_other: Nekaj drugega
+    unsorted: Še nerazvrščeno
+    unsorted_help: Odpri vnos in mu izberi kategorijo.
     category: Vrsta
-    category_help: Na primer profilni reflektorji, gibljive glave, dimerji, mešalne mize.
+    category_help: S svojimi besedami, na primer profilni reflektorji, gibljive glave ali brezžični ročni mikrofoni.
     quantity: Količina
     manufacturer: Proizvajalec
     model: Model

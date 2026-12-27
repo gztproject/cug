@@ -21,6 +21,7 @@ use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\AttachmentKind;
 use App\Enum\CrewRole;
+use App\Enum\EquipmentKind;
 use App\Patch\PatchManager;
 use App\Service\AttachmentManager;
 use App\Tests\Support\FakeIdentityProvider;
@@ -156,7 +157,7 @@ abstract class AppTestCase extends WebTestCase
 
     protected function equipment(Venue $venue, string $model = 'Source Four 26°'): EquipmentItem
     {
-        $item = new EquipmentItem($venue)->setCategory('Profilni reflektorji')->setManufacturer('ETC')->setModel($model)->setQuantity(12);
+        $item = new EquipmentItem($venue)->setKind(EquipmentKind::LightFixture)->setCategory('Profilni reflektorji')->setManufacturer('ETC')->setModel($model)->setQuantity(12);
         $this->em()->persist($item);
         $this->em()->flush();
 

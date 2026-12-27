@@ -8,9 +8,11 @@ namespace App\Search;
 
 use App\Api\Cursor;
 use App\Entity\User;
+use App\Enum\EquipmentKind;
 use App\Security\ScopePolicy;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Finds records that hold every word typed, in any field, ignoring case and accents ("skofja" finds "Škofja"). */
 final readonly class Search
@@ -28,6 +30,7 @@ final readonly class Search
     public function __construct(
         private Connection $connection,
         private ScopePolicy $policy,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -62,11 +65,11 @@ final readonly class Search
                 'sh.title', ['sh'], $words, $user,
             ),
             $this->select(
-                "e.id, e.quantity, e.category, concat_ws(' ', e.manufacturer, e.model) AS name, v.id AS venue_id, v.name AS venue_name",
+                "e.id, e.quantity, e.kind, e.category, concat_ws(' ', e.manufacturer, e.model) AS name, v.id AS venue_id, v.name AS venue_name",
                 'equipment_item e JOIN venue v ON v.id = e.venue_id',
                 'e.archived_at IS NULL AND v.archived_at IS NULL',
-                "concat_ws(' ', e.category, e.manufacturer, e.model, e.location, e.remarks)",
-                'v.name, e.category, e.model', ['v'], $words, $user,
+                \sprintf("concat_ws(' ', %s, e.category, e.manufacturer, e.model, e.location, e.remarks)", $this->kindName()),
+                'v.name, e.kind, e.category, e.model', ['v'], $words, $user,
             ),
             $this->select(
                 'p.id, p.name, v.name AS venue_name',
@@ -115,6 +118,17 @@ final readonly class Search
         );
 
         return array_map(static fn (array $row): Cursor => new Cursor($row['name'], $row['id']), $rows);
+    }
+
+    /** The kind as the user reads it, so that "mikrofoni" also finds one that nobody described any further. */
+    private function kindName(): string
+    {
+        $names = '';
+        foreach (EquipmentKind::cases() as $kind) {
+            $names .= \sprintf(' WHEN %s THEN %s', $this->connection->quote($kind->value), $this->connection->quote($this->translator->trans($kind->label())));
+        }
+
+        return 'CASE e.kind'.$names.' END';
     }
 
     /** @return list<string> */
