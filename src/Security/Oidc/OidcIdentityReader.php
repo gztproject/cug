@@ -43,7 +43,8 @@ class OidcIdentityReader
                 throw new \UnexpectedValueException('The userinfo endpoint answered about somebody else.');
             }
             foreach ([$this->settings->groupClaim, 'name', 'preferred_username', 'email'] as $claim) {
-                $claims[$claim] ??= $userInfo->getUserData(\sprintf('[%s]', $claim)) ?? $userInfo->getUserData($claim);
+                // Escaped, since some providers name claims like "https://example.org/groups".
+                $claims[$claim] ??= $userInfo->getUserData(addcslashes($claim, '.['));
             }
         }
 

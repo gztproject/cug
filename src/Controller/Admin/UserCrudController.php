@@ -9,6 +9,7 @@ namespace App\Controller\Admin;
 use App\Entity\User;
 use App\Form\PasswordRules;
 use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -25,6 +26,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -34,6 +36,7 @@ final class UserCrudController extends AbstractCrudController
     public function __construct(
         private readonly UserPasswordHasherInterface $hasher,
         private readonly UserRepository $users,
+        private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -80,6 +83,20 @@ final class UserCrudController extends AbstractCrudController
         if (Crud::PAGE_EDIT === $pageName) {
             yield BooleanField::new('unlink', 'admin.unlink')->onlyOnForms()->setFormTypeOptions(['mapped' => false, 'required' => false])->setHelp('admin.unlink_help');
         }
+    }
+
+    public function edit(AdminContext $context): KeyValueStore|Response
+    {
+        $result = parent::edit($context);
+
+        // Not saved. Administrators who edit themselves are also the user in the session,
+        // which would keep the refused values and end, as if the account had changed.
+        $user = $context->getEntity()->getInstance();
+        if (!$result instanceof Response && $user instanceof User) {
+            $this->entityManager->refresh($user);
+        }
+
+        return $result;
     }
 
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface

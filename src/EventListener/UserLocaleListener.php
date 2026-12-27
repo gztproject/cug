@@ -10,11 +10,14 @@ use App\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Translation\LocaleSwitcher;
 
 /** The user's own choice, then the one made in this browser, then the browser's language, then DEFAULT_LOCALE. */
-#[AsEventListener(priority: 6)]
+#[AsEventListener(event: RequestEvent::class, priority: 6)]
+// An address that doesn't exist fails before that, and its error page needs a language too.
+#[AsEventListener(event: ExceptionEvent::class, priority: 16)]
 final readonly class UserLocaleListener
 {
     public const COOKIE = 'language';
@@ -30,7 +33,7 @@ final readonly class UserLocaleListener
     ) {
     }
 
-    public function __invoke(RequestEvent $event): void
+    public function __invoke(RequestEvent|ExceptionEvent $event): void
     {
         if (!$event->isMainRequest() || '/healthz' === $event->getRequest()->getPathInfo()) {
             return;
