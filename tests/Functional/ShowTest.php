@@ -44,7 +44,7 @@ final class ShowTest extends AppTestCase
         $this->get($path.'/performances/new');
         $this->submit('performance', [
             'space' => $this->venue->getActiveSpaces()[0]->getId()->toRfc4122(),
-            'startsOn' => '2026-03-12', 'endsOn' => '2026-03-14',
+            'startsOn' => '12. 3. 2026', 'endsOn' => '14.3.2026',
             'problems' => 'Dimer 4 je izpadel.', 'notes' => 'Dostava skozi zadnja vrata.',
         ]);
         $performance = $this->em()->getRepository(Performance::class)->findOneBy([]);
@@ -55,7 +55,7 @@ final class ShowTest extends AppTestCase
         $page = $this->get($path);
         self::assertSelectorTextContains('.prose strong', 'tri');
         self::assertSame('Kino Šiška', $page->filter('#performances .row-title')->text());
-        self::assertSame('12. mar. – 14. mar. 2026', $page->filter('#performances .row-side')->text());
+        self::assertSame('12. 3. – 14. 3. 2026', $page->filter('#performances .row-side')->text());
         $page = $this->get('/venues/'.$this->venue->getId());
         self::assertSame('Hlapci', $page->filter('#shows .row-title')->text());
         self::assertStringContainsString('Dimer 4 je izpadel.', $page->filter('#shows .row-note')->text());
@@ -84,6 +84,7 @@ final class ShowTest extends AppTestCase
     /** @param array<string, string> $values */
     #[TestWith([['startsOn' => '2026-03-12', 'endsOn' => '2026-03-11'], 'Zadnji dan ne more biti pred prvim.'])]
     #[TestWith([['startsOn' => '', 'endsOn' => '2026-03-11'], 'Vpiši dan.'])]
+    #[TestWith([['startsOn' => '3/12/2026'], 'Vpiši dan kot 27. 12. 2026.'])]
     #[TestWith([['startsOn' => '2026-03-12', 'space' => ''], 'Izberi prizorišče.'])]
     public function testAnIncompletePerformanceIsRefused(array $values, string $message): void
     {
@@ -163,7 +164,7 @@ final class ShowTest extends AppTestCase
         self::assertResponseStatusCodeSame(303);
         self::assertNotNull($this->again($file)->getPerformance());
         self::assertStringContainsString('Datoteka mize', $this->get('/performances/'.$performance->getId())->filter('#files')->text());
-        self::assertStringContainsString('Kino Šiška, 12. mar. 2026', $this->get('/shows/'.$show->getId())->filter('#files')->text());
+        self::assertStringContainsString('Kino Šiška, 12. 3. 2026', $this->get('/shows/'.$show->getId())->filter('#files')->text());
     }
 
     public function testContactsOfAShow(): void
@@ -229,7 +230,7 @@ final class ShowTest extends AppTestCase
         }
         self::assertStringNotContainsString('Posnetek vaje', $this->get('/shows/'.$show->getId())->filter('main')->text());
         $page = $this->get('/shows/'.$show->getId().'/archived');
-        self::assertStringContainsString('Kino Šiška, 12. mar. 2026', $page->filter('main')->text());
+        self::assertStringContainsString('Kino Šiška, 12. 3. 2026', $page->filter('main')->text());
         $this->client->submit($page->filter('form[action$="/restore"]')->form());
         self::assertFalse($this->again($performance)->isArchived());
         self::assertNotNull($file->getPerformance());

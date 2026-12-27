@@ -12,6 +12,8 @@ show.others_have_records: Others keep contacts or files of their own at this sho
 show.keeper_misses_venues: The new keeper can't see every venue where the show played, and would lose sight of those performances. Let them see the venues first.
 show_contact.exists: This contact is already in the show.
 performance.space_missing: Choose a venue.
+form.day_invalid: Enter the day as 27. 12. 2026.
+form.time_invalid: "Enter the time as 14:30."
 performance.date_missing: Enter the day.
 performance.ends_before_start: The last day can't be before the first.
 performance.starts_before_call: It can't start before the crew call.

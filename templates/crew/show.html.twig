@@ -62,7 +62,7 @@
                         <div>
                             <span class="row-title">{{ invitation.name }}</span>
                             <span class="row-detail">
-                                {{- invitation.email }}, {{ ('role.' ~ invitation.role.value)|trans }}, {{ (invitation.expiresAt > date() ? 'invitation.until' : 'invitation.expired')|trans({date: invitation.expiresAt|format_date('medium')}) -}}
+                                {{- invitation.email }}, {{ ('role.' ~ invitation.role.value)|trans }}, {{ (invitation.expiresAt > date() ? 'invitation.until' : 'invitation.expired')|trans({date: invitation.expiresAt|date}) -}}
                             </span>
                         </div>
                         <div class="actions">

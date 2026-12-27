@@ -100,7 +100,7 @@
                                         <div><dt>{{ 'origin.from'|trans({name: origin.sourceName}) }}</dt><dd>
                                             {{- [
                                                 origin.confidence ? ('origin.confidence_' ~ origin.confidence.value)|trans : null,
-                                                origin.checkedOn ? 'origin.checked'|trans({date: origin.checkedOn|format_date('medium', timezone: false)}) : null,
+                                                origin.checkedOn ? 'origin.checked'|trans({date: origin.checkedOn|date(timezone: false)}) : null,
                                                 origin.notes,
                                             ]|filter(v => v)|join("\n") -}}
                                         </dd></div>

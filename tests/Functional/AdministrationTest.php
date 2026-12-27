@@ -10,6 +10,7 @@ use App\Entity\Crew;
 use App\Entity\User;
 use App\Enum\CrewRole;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -183,5 +184,25 @@ final class AdministrationTest extends AppTestCase
             self::assertResponseStatusCodeSame(403);
         }
         self::assertSame($before, $this->fingerprint());
+    }
+
+    /** 27. 12. 2026, 14:30 in every language, and in the site's time zone. */
+    public function testDatesAndTimes(): void
+    {
+        $this->restartWith(['APP_TIMEZONE' => 'Europe/Ljubljana']);
+        $admin = $this->user('ana', ['sever' => CrewRole::Editor], admin: true);
+        $show = $this->show($admin, 'sever', false);
+        $this->performance($show, $this->venue($admin, 'sever', true), '2026-03-12', '2026-03-14');
+        $this->db()->executeStatement("UPDATE activity_entry SET occurred_at = '2026-12-27 23:05:42'");
+        $this->db()->executeStatement("UPDATE show SET updated_at = '2026-12-27 23:05:42'");
+        $this->signInToAdminView($admin);
+
+        foreach (['sl', 'en'] as $language) {
+            $this->client->getCookieJar()->set(new Cookie('language', $language));
+            self::assertStringContainsString('28. 12. 2026, 00:05', $this->get('/admin/activity-entry')->filter('table')->text());
+            $page = $this->get('/shows/'.$show->getId())->filter('main')->text();
+            self::assertStringContainsString('12. 3. – 14. 3. 2026', $page);
+            self::assertStringContainsString('28. 12. 2026', $page);
+        }
     }
 }

@@ -22,7 +22,7 @@
     {%- endif -%}
 {% endmacro %}
 
-{% macro date(value) %}<time datetime="{{ value|date('c') }}">{{ value|format_date('medium') }}</time>{% endmacro %}
+{% macro date(value) %}<time datetime="{{ value|date('c') }}">{{ value|date }}</time>{% endmacro %}
 
 {% macro metres(value) %}{{ value|format_number({max_fraction_digit: 2}) }} m{% endmacro %}
 

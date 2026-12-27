@@ -10,8 +10,8 @@
                     <p>{{ 'origin.only_linked'|trans }}</p>
                 {% else %}
                     <p>
-                        {{ 'origin.imported'|trans({date: origin.importedAt|format_date('medium')}) }}
-                        {% if origin.checkedOn %}{{ 'origin.checked'|trans({date: origin.checkedOn|format_date('medium', timezone: false)}) }}{% endif %}
+                        {{ 'origin.imported'|trans({date: origin.importedAt|date}) }}
+                        {% if origin.checkedOn %}{{ 'origin.checked'|trans({date: origin.checkedOn|date(timezone: false)}) }}{% endif %}
                         {% if origin.confidence %}<span class="tag{{ origin.confidence.value == 'low' ? ' tag-uncertain' }}">{{ ('origin.confidence_' ~ origin.confidence.value)|trans }}</span>{% endif %}
                     </p>
                     {% if origin.notes %}<div class="prose">{{ origin.notes|remarks }}</div>{% endif %}

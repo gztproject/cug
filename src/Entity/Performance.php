@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Calendar\DateFormat;
 use App\Entity\Contract\Archivable;
 use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
@@ -230,7 +231,7 @@ class Performance implements Tracked, Archivable
     /** Without the venue: that may be hidden from people who can see the show. */
     public function getActivityLabel(): string
     {
-        return \sprintf('%s, %s', $this->show->getTitle(), $this->startsOn?->format('Y-m-d'));
+        return \sprintf('%s, %s', $this->show->getTitle(), $this->startsOn?->format(DateFormat::DAY));
     }
 
     public function getActivityScope(): Scoped

@@ -2,6 +2,6 @@
 
 --
 {{ idea.createdBy.name }}, {{ idea.createdBy.email }}
-{{ idea.createdAt|format_datetime('medium', 'short') }}
+{{ idea.createdAt|date(date_and_time) }}
 {% if idea.page %}{{ absolute_url(idea.page) }}{% endif %}
 

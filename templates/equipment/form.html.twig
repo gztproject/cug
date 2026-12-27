@@ -24,7 +24,7 @@
         <footer class="record-foot">
             <p>
                 {%- if item.lastCheckedAt -%}
-                    {{ 'venue.last_checked'|trans({date: item.lastCheckedAt|format_date('medium'), name: item.lastCheckedBy ? item.lastCheckedBy.name : 'record.somebody'|trans}) }}
+                    {{ 'venue.last_checked'|trans({date: item.lastCheckedAt|date, name: item.lastCheckedBy ? item.lastCheckedBy.name : 'record.somebody'|trans}) }}
                 {%- else -%}
                     {{ 'venue.never_checked'|trans }}
                 {%- endif -%}

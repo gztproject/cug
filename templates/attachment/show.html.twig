@@ -12,7 +12,7 @@
     </div>
     {% if attachment.archived %}
         <div class="notice">
-            <p>{{ 'record.archived_on'|trans({date: attachment.archivedAt|format_date('medium')}) }}</p>
+            <p>{{ 'record.archived_on'|trans({date: attachment.archivedAt|date}) }}</p>
             {% if is_granted('EDIT', attachment) %}{{ ui.action(path('app_record_restore', {type: 'file', id: attachment.id}), 'record.restore'|trans) }}{% endif %}
         </div>
     {% endif %}
@@ -38,7 +38,7 @@
                 <li class="contact-row">
                     <div>
                         <span class="row-title">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>
-                        <span class="row-detail">{{ 'attachment.revision_by'|trans({date: revision.createdAt|format_datetime('medium', 'short'), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) }}</span>
+                        <span class="row-detail">{{ 'attachment.revision_by'|trans({date: revision.createdAt|date(date_and_time), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) }}</span>
                         <span class="row-note">{{ revision.originalFilename }}, {{ revision.size|file_size }}</span>
                         {% if revision.note %}<span class="row-note">{{ revision.note }}</span>{% endif %}
                     </div>

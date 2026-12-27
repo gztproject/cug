@@ -35,7 +35,7 @@
         {% for day in days %}
             <li class="{{ [day.inMonth ? '' : 'is-outside', day.isToday ? 'is-today' : '', day.performances is empty ? 'is-free' : '']|filter(v => v)|join(' ') }}">
                 <time datetime="{{ day.day|date('Y-m-d', 'UTC') }}"{% if day.isToday %} aria-current="date"{% endif %}>
-                    <span class="calendar-date">{{ day.day|format_date(pattern: 'EEEE, d. MMMM', timezone: 'UTC') }}</span>
+                    <span class="calendar-date">{{ day.day|format_date(pattern: 'EEEE, d. M.', timezone: 'UTC') }}</span>
                     <span class="calendar-number" aria-hidden="true">{{ day.day|date('j', 'UTC') }}</span>
                 </time>
                 {% for performance in day.performances %}

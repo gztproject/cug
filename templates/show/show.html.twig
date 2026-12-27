@@ -16,7 +16,7 @@
 
     {% if show.archived %}
         <div class="notice">
-            <p>{{ 'show.is_archived'|trans({date: show.archivedAt|format_date('medium')}) }}</p>
+            <p>{{ 'show.is_archived'|trans({date: show.archivedAt|date}) }}</p>
             {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'show', id: show.id}), 'record.restore'|trans) }}{% endif %}
         </div>
     {% endif %}
@@ -62,7 +62,7 @@
 
     <footer class="record-foot">
         <p>{{ ui.scope(show) }}</p>
-        <p>{{ 'record.updated'|trans({date: show.updatedAt|format_date('medium'), name: show.updatedBy ? show.updatedBy.name : 'record.somebody'|trans}) }}</p>
+        <p>{{ 'record.updated'|trans({date: show.updatedAt|date, name: show.updatedBy ? show.updatedBy.name : 'record.somebody'|trans}) }}</p>
         {% if can_edit or is_granted('DELETE', show) %}
             <div class="actions">
                 {% if can_edit %}

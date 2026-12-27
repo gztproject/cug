@@ -12,6 +12,8 @@ show.others_have_records: Drugi imajo pri tej predstavi svoje kontakte ali datot
 show.keeper_misses_venues: Novi skrbnik ne vidi vseh prizorišč, na katerih je predstava igrala, zato bi se te izvedbe zanj izgubile. Najprej poskrbi, da bo prizorišča videl.
 show_contact.exists: Ta kontakt je že pri predstavi.
 performance.space_missing: Izberi prizorišče.
+form.day_invalid: Vpiši dan kot 27. 12. 2026.
+form.time_invalid: "Vpiši čas kot 14:30."
 performance.date_missing: Vpiši dan.
 performance.ends_before_start: Zadnji dan ne more biti pred prvim.
 performance.starts_before_call: Začetek ne more biti pred zborom ekipe.

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Calendar\DateFormat;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\EquipmentItem;
@@ -68,14 +69,14 @@ final readonly class RecordPresenter
         $times = [];
         foreach (['call' => $performance->getCallTime(), 'start' => $performance->getStartTime(), 'end' => $performance->getEndTime()] as $what => $time) {
             if (null !== $time) {
-                $times[] = $this->translator->trans('performance.at_'.$what, ['time' => (string) \IntlDateFormatter::formatObject($time, [\IntlDateFormatter::NONE, \IntlDateFormatter::SHORT], $this->translator->getLocale())]);
+                $times[] = $this->translator->trans('performance.at_'.$what, ['time' => $time->format(DateFormat::TIME)]);
             }
         }
 
         return implode(', ', $times);
     }
 
-    /** "12. mar. 2026", or "12. mar. – 14. mar. 2026" for several days. */
+    /** "12. 3. 2026", or "12. 3. – 14. 3. 2026" for several days. */
     #[AsTwigFilter('dates')]
     public function dates(Performance $performance): string
     {
@@ -84,17 +85,11 @@ final readonly class RecordPresenter
         if (null === $start) {
             return '';
         }
-        $locale = $this->translator->getLocale();
-        $medium = [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE];
         if (null === $end || $end <= $start) {
-            return (string) \IntlDateFormatter::formatObject($start, $medium, $locale);
+            return $start->format(DateFormat::DAY);
         }
-        $sameYear = $start->format('Y') === $end->format('Y');
+        $isOneYear = $start->format('Y') === $end->format('Y');
 
-        return \sprintf(
-            '%s – %s',
-            \IntlDateFormatter::formatObject($start, $sameYear ? new \IntlDatePatternGenerator($locale)->getBestPattern('MMMd') : $medium, $locale),
-            \IntlDateFormatter::formatObject($end, $medium, $locale),
-        );
+        return $start->format($isOneYear ? 'j. n.' : DateFormat::DAY).' – '.$end->format(DateFormat::DAY);
     }
 }

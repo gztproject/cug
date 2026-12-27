@@ -129,7 +129,7 @@ final readonly class ImportPlanner
             foreach ([
                 ['origin.confidence', $origin->getConfidence()?->value, $identity->confidence?->value, Change::CONFIDENCE],
                 ['origin.notes', $origin->getNotes(), $identity->notes, Change::TEXT],
-                ['origin.checked_on', $origin->getCheckedOn()?->format('Y-m-d'), $identity->checkedOn?->format('Y-m-d'), Change::TEXT],
+                ['origin.checked_on', $origin->getCheckedOn()?->format('Y-m-d'), $identity->checkedOn?->format('Y-m-d'), Change::DAY],
                 ['origin.sources', implode("\n", $origin->getSources()), implode("\n", $identity->sources), Change::TEXT],
             ] as [$label, $before, $after, $type]) {
                 if (null !== $after && '' !== $after && $before !== $after) {

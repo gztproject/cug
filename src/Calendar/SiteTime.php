@@ -36,6 +36,12 @@ final readonly class SiteTime
         return self::day($this->clock->now()->setTimezone($this->zone)->format('Y-m-d'));
     }
 
+    /** The day of a moment, written out. Templates do the same with "|date". */
+    public function dayOf(\DateTimeImmutable $moment): string
+    {
+        return $moment->setTimezone($this->zone)->format(DateFormat::DAY);
+    }
+
     public static function day(string $day): \DateTimeImmutable
     {
         return new \DateTimeImmutable($day.' 00:00', new \DateTimeZone('UTC'));

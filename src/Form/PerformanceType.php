@@ -6,14 +6,13 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Calendar\SiteTime;
 use App\Entity\PatchRevision;
 use App\Entity\Performance;
 use App\Entity\Space;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -21,7 +20,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /** @extends AbstractType<Performance> */
 final class PerformanceType extends AbstractType
 {
-    public function __construct(private readonly TranslatorInterface $translator)
+    public function __construct(private readonly TranslatorInterface $translator, private readonly SiteTime $siteTime)
     {
     }
 
@@ -41,17 +40,16 @@ final class PerformanceType extends AbstractType
                 ])),
                 'choice_translation_domain' => false,
             ])
-            ->add('startsOn', DateType::class, ['label' => 'performance.starts_on', 'input' => 'datetime_immutable'])
-            ->add('endsOn', DateType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'input' => 'datetime_immutable', 'required' => false])
+            ->add('startsOn', DayType::class, ['label' => 'performance.starts_on'])
+            ->add('endsOn', DayType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'required' => false])
             ->add('notes', TextareaType::class, ['label' => 'performance.notes', 'help' => 'form.markdown_help', 'required' => false])
             ->add('problems', TextareaType::class, ['label' => 'performance.problems', 'help' => 'performance.problems_help', 'required' => false]);
         // Only a crew with a calendar has a use for times.
         if (true === $options['times']) {
-            $time = ['input' => 'datetime_immutable', 'widget' => 'single_text', 'required' => false];
             $builder
-                ->add('callTime', TimeType::class, ['label' => 'performance.call_time', ...$time])
-                ->add('startTime', TimeType::class, ['label' => 'performance.start_time', ...$time])
-                ->add('endTime', TimeType::class, ['label' => 'performance.end_time', 'help' => 'performance.end_time_help', ...$time]);
+                ->add('callTime', TimeOfDayType::class, ['label' => 'performance.call_time', 'required' => false])
+                ->add('startTime', TimeOfDayType::class, ['label' => 'performance.start_time', 'required' => false])
+                ->add('endTime', TimeOfDayType::class, ['label' => 'performance.end_time', 'help' => 'performance.end_time_help', 'required' => false]);
         }
         if ([] !== $options['patches']) {
             // After the space: moving somewhere else drops the patch that was there.
@@ -66,7 +64,7 @@ final class PerformanceType extends AbstractType
                     '%s, %s (%s)',
                     $revision->getPatch()->getName(),
                     $this->translator->trans('attachment.revision_n', ['number' => $revision->getNumber()]),
-                    \IntlDateFormatter::formatObject($revision->getCreatedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $this->translator->getLocale()),
+                    $this->siteTime->dayOf($revision->getCreatedAt()),
                 ),
                 'choice_attr' => static fn (PatchRevision $revision): array => ['data-space' => $revision->getPatch()->getSpace()->getId()->toRfc4122()],
                 'choice_translation_domain' => false,

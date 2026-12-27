@@ -11,6 +11,7 @@ final readonly class Change
 {
     /** How the values are to be shown. */
     public const string TEXT = 'text';
+    public const string DAY = 'day';
     public const string COUNTRY = 'country';
     public const string CONDITION = 'condition';
     public const string LINK_KIND = 'link_kind';

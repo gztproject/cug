@@ -23,7 +23,7 @@
 
     {% if patch.archived %}
         <div class="notice">
-            <p>{{ 'record.archived_on'|trans({date: patch.archivedAt|format_date('medium')}) }}</p>
+            <p>{{ 'record.archived_on'|trans({date: patch.archivedAt|date}) }}</p>
             {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'patch', id: patch.id}), 'record.restore'|trans) }}{% endif %}
         </div>
     {% endif %}
@@ -35,7 +35,7 @@
     {% endif %}
 
     <p>
-        {{- 'patch.revision_by'|trans({number: revision.number, date: revision.createdAt|format_datetime('medium', 'short'), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) -}}
+        {{- 'patch.revision_by'|trans({number: revision.number, date: revision.createdAt|date(date_and_time), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) -}}
         {% if revision.note %}<br>{{ revision.note }}{% endif %}
     </p>
     <div class="reach">
@@ -102,7 +102,7 @@
                     <li>
                         <a class="row-link" href="{{ item.number == newest.number ? path('app_patch_show', {id: patch.id}) : path('app_patch_revision', {id: patch.id, number: item.number}) }}"{% if item.number == revision.number %} aria-current="page"{% endif %}>
                             <span class="row-title">{{ 'attachment.revision_n'|trans({number: item.number}) }}</span>
-                            <span class="row-detail">{{ 'attachment.revision_by'|trans({date: item.createdAt|format_datetime('medium', 'short'), name: item.createdBy ? item.createdBy.name : 'record.somebody'|trans}) }}</span>
+                            <span class="row-detail">{{ 'attachment.revision_by'|trans({date: item.createdAt|date(date_and_time), name: item.createdBy ? item.createdBy.name : 'record.somebody'|trans}) }}</span>
                             <span class="row-side">{{ item.headCount is not null ? 'patch.heads'|trans({count: item.headCount}) }}</span>
                             {% if item.note %}<span class="row-note">{{ item.note }}</span>{% endif %}
                         </a>

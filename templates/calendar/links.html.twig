@@ -26,7 +26,7 @@
                         {%- if row.link is null -%}
                             {{ 'calendar.link_none'|trans }}
                         {%- elseif row.link.lastReadAt -%}
-                            {{ 'calendar.link_read'|trans({date: row.link.lastReadAt|format_datetime('medium', 'short')}) }}
+                            {{ 'calendar.link_read'|trans({date: row.link.lastReadAt|date(date_and_time)}) }}
                         {%- else -%}
                             {{ 'calendar.link_unread'|trans }}
                         {%- endif -%}

@@ -62,7 +62,7 @@
                     <li class="contact-row">
                         <div>
                             <span class="row-title">{{ device.name ?? device.app }}</span>
-                            <span class="row-detail">{{ [device.name and device.name != device.app ? device.app : null, 'account.device_connected'|trans({date: device.connectedAt|format_date('medium')}), 'account.device_used'|trans({date: device.lastUsedAt|format_datetime('medium', 'short')})]|filter(v => v)|join(', ') }}</span>
+                            <span class="row-detail">{{ [device.name and device.name != device.app ? device.app : null, 'account.device_connected'|trans({date: device.connectedAt|date}), 'account.device_used'|trans({date: device.lastUsedAt|date(date_and_time)})]|filter(v => v)|join(', ') }}</span>
                         </div>
                         {{ ui.action(path('app_device_disconnect', {id: device.id}), 'account.device_disconnect'|trans) }}
                     </li>

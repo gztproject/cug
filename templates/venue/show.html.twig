@@ -26,7 +26,7 @@
 
     {% if venue.archived %}
         <div class="notice">
-            <p>{{ 'venue.is_archived'|trans({date: venue.archivedAt|format_date('medium')}) }}</p>
+            <p>{{ 'venue.is_archived'|trans({date: venue.archivedAt|date}) }}</p>
             {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'venue', id: venue.id}), 'record.restore'|trans) }}{% endif %}
         </div>
     {% else %}
@@ -35,7 +35,7 @@
                 <h2 id="check-title">{{ 'feedback.question'|trans }}</h2>
                 <p>
                     {%- if venue.lastCheckedAt -%}
-                        {{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|format_date('medium'), name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }}
+                        {{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|date, name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }}
                     {%- else -%}
                         {{ 'venue.never_checked'|trans }}
                     {%- endif -%}
@@ -104,7 +104,7 @@
                         <span class="row-detail">
                             {{- [
                                 venue.hasSeveralSpaces ? patch.space.name : null,
-                                revision.createdAt|format_date('medium'),
+                                revision.createdAt|date,
                                 revision.headCount is not null ? 'patch.heads'|trans({count: revision.headCount}) : null,
                                 revision.universes ? 'patch.universes'|trans({count: revision.universes|length, list: revision.universes|ranges}) : null,
                             ]|filter(v => v)|join(', ') -}}
@@ -184,7 +184,7 @@
                 {% if is_granted('RELEASE', venue) %}{{ ui.action(path('app_venue_release', {id: venue.id}), 'claim.release'|trans, 'button-plain') }}{% endif %}
             </div>
         {% endif %}
-        <p>{{ 'record.updated'|trans({date: venue.updatedAt|format_date('medium'), name: venue.updatedBy ? venue.updatedBy.name : 'record.somebody'|trans}) }}</p>
+        <p>{{ 'record.updated'|trans({date: venue.updatedAt|date, name: venue.updatedBy ? venue.updatedBy.name : 'record.somebody'|trans}) }}</p>
         {% if not venue.archived %}<p><a class="button-plain" href="{{ path('app_venue_export', {venue: venue.id}) }}">{{ 'export.this'|trans }}</a></p>{% endif %}
         {% if can_edit or is_granted('DELETE', venue) %}
             <div class="actions">

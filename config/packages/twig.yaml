@@ -2,8 +2,10 @@ twig:
     file_name_pattern: '*.twig'
     form_themes: ['form/theme.html.twig']
     date:
+        format: !php/const App\Calendar\DateFormat::DAY
         timezone: '%env(APP_TIMEZONE)%'
     globals:
+        date_and_time: !php/const App\Calendar\DateFormat::DAY_AND_TIME
         enabled_locales: '%kernel.enabled_locales%'
         app_version: '%env(APP_VERSION)%'
         source_code_url: '%env(SOURCE_CODE_URL)%'

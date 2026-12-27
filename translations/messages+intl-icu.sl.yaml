@@ -18,6 +18,9 @@ form:
     save: Shrani spremembe
     cancel: Prekliči
     not_set: Ni določeno
+    pick_day: Izberi v koledarju
+    day_placeholder: d. m. llll
+    time_placeholder: 'uu:mm'
     markdown_help: "Uporabiš lahko Markdown: **krepko**, sezname z - in [povezave](https://example.org)."
 flash:
     saved: Shranjeno.

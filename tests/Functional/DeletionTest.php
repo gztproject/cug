@@ -164,7 +164,7 @@ final class DeletionTest extends AppTestCase
         $log = implode("\n", $this->column('SELECT subject_label FROM activity_entry'));
 
         self::assertStringContainsString('Skupna dvorana', $log);
-        self::assertStringContainsString('Skupna predstava, 2026-03-12', $log);
+        self::assertStringContainsString('Skupna predstava, 12. 3. 2026', $log);
         self::assertStringNotContainsString('Skriv', $log);
         self::assertStringNotContainsString('Neka Oseba', $log);
     }

@@ -11,6 +11,6 @@
 {{ 'invitation.mail_link'|trans }}
 {{ link }}
 
-{{ 'invitation.mail_until'|trans({role: ('role.' ~ invitation.role.value)|trans, date: invitation.expiresAt|format_date('long')}) }}
+{{ 'invitation.mail_until'|trans({role: ('role.' ~ invitation.role.value)|trans, date: invitation.expiresAt|date}) }}
 
 {{ 'invitation.mail_reply'|trans({name: by.name}) }}

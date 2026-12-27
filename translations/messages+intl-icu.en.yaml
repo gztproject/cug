@@ -18,6 +18,9 @@ form:
     save: Save changes
     cancel: Cancel
     not_set: Not set
+    pick_day: Pick in a calendar
+    day_placeholder: d. m. yyyy
+    time_placeholder: 'hh:mm'
     markdown_help: "You can use Markdown: **bold**, lists with -, and [links](https://example.org)."
 flash:
     saved: Saved.

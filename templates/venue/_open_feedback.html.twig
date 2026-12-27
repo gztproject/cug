@@ -5,7 +5,7 @@
         {% for feedback in open_feedback %}
             <article>
                 <p class="report-by">
-                    {{- (feedback.topic ? 'feedback.reported_topic' : 'feedback.reported')|trans({name: feedback.createdBy ? feedback.createdBy.name : 'record.somebody'|trans, topic: feedback.topic ? ('feedback.topic_' ~ feedback.topic.value)|trans : '', date: feedback.createdAt|format_date('medium')}) -}}
+                    {{- (feedback.topic ? 'feedback.reported_topic' : 'feedback.reported')|trans({name: feedback.createdBy ? feedback.createdBy.name : 'record.somebody'|trans, topic: feedback.topic ? ('feedback.topic_' ~ feedback.topic.value)|trans : '', date: feedback.createdAt|date}) -}}
                 </p>
                 <p class="report-text">{{ feedback.message|nl2br }}</p>
                 {% if is_granted('EDIT', feedback) %}

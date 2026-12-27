@@ -21,7 +21,7 @@
 
     {% if performance.archived %}
         <div class="notice">
-            <p>{{ 'record.archived_on'|trans({date: performance.archivedAt|format_date('medium')}) }}</p>
+            <p>{{ 'record.archived_on'|trans({date: performance.archivedAt|date}) }}</p>
             {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'performance', id: performance.id}), 'record.restore'|trans) }}{% endif %}
         </div>
     {% endif %}
@@ -63,7 +63,7 @@
             <ul class="rows">
                 <li><a class="row-link" href="{{ path('app_patch_revision', {id: used.patch.id, number: used.number}) }}">
                     <span class="row-title">{{ used.patch.name }}</span>
-                    <span class="row-detail">{{ [used.headCount is not null ? 'patch.heads'|trans({count: used.headCount}) : null, used.createdAt|format_date('medium')]|filter(v => v)|join(', ') }}</span>
+                    <span class="row-detail">{{ [used.headCount is not null ? 'patch.heads'|trans({count: used.headCount}) : null, used.createdAt|date]|filter(v => v)|join(', ') }}</span>
                     <span class="row-side"><span class="tag">{{ 'attachment.revision_n'|trans({number: used.number}) }}</span></span>
                 </a></li>
             </ul>
@@ -74,7 +74,7 @@
 
     <footer class="record-foot">
         <p>{{ ui.scope(show) }}</p>
-        <p>{{ 'record.updated'|trans({date: performance.updatedAt|format_date('medium'), name: performance.updatedBy ? performance.updatedBy.name : 'record.somebody'|trans}) }}</p>
+        <p>{{ 'record.updated'|trans({date: performance.updatedAt|date, name: performance.updatedBy ? performance.updatedBy.name : 'record.somebody'|trans}) }}</p>
         <div class="actions">
             {% if can_edit and not performance.archived %}{{ ui.action(path('app_record_archive', {type: 'performance', id: performance.id}), 'record.archive'|trans, 'button-plain') }}{% endif %}
             {{ ui.delete_link('performance', performance) }}

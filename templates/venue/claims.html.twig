@@ -11,7 +11,7 @@
     {% for claim in claims %}
         <section class="reports">
             <h2><a href="{{ path('app_venue_show', {id: claim.venue.id}) }}">{{ claim.venue.name }}</a></h2>
-            <p>{{ 'claim.by'|trans({crew: claim.crew.name, name: claim.createdBy ? claim.createdBy.name : 'record.somebody'|trans, date: claim.createdAt|format_date('medium')}) }}</p>
+            <p>{{ 'claim.by'|trans({crew: claim.crew.name, name: claim.createdBy ? claim.createdBy.name : 'record.somebody'|trans, date: claim.createdAt|date}) }}</p>
             <p>{{ 'claim.kept_now'|trans({keeper: claim.venue.crew ? claim.venue.crew.name : claim.venue.owner.name}) }}</p>
             {% if claim.note %}<p class="report-text">{{ claim.note|nl2br }}</p>{% endif %}
             <div class="actions">
