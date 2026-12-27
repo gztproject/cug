@@ -7,13 +7,13 @@ What was decided while building CUG, and why. The [brief](brief.md) has the deci
 The project is called **CUG**, with `cug` as the technical name: the word Slovenian stage crews use for a fly bar. The brief used the working name Venuebook, and spelled out two things that change with it:
 
 - The groups are `cug-admins`, `cug-editors` and `cug-viewers`.
-- The address that the phone app looks for (milestone 3) will be `/.well-known/cug`, not `/.well-known/venuebook`. The app's side of the contract has to say the same.
+- The address that the phone app looks for is `/.well-known/cug`, not `/.well-known/venuebook`. The app's side of the contract has to say the same.
 
 The letters hang from a fly bar, the U lower and lit. Colours have one job each: amber for the main action, blue for links and information, red only for faults and mistakes. So a button that deletes for good isn't red; the page around it explains and asks. Amber is too pale for letters and lines on the light theme, so those are `#8a5a00`. Links and mistakes are darker there too. All text has a contrast of at least 4.5 to 1.
 
 ## Who may do what
 
-A record is a venue, a show, a contact or a file. Each has an owner, who made it, and belongs either to a crew or to its owner alone. Whoever it belongs to is its *keeper*. Separately, it is either shared with everyone who is signed in, or not. That gives the three choices in the forms: everyone, one crew, or only me.
+A record is a venue, a show, a patch, a contact or a file. Each has an owner, who made it, and belongs either to a crew or to its owner alone. Whoever it belongs to is its *keeper*. Separately, it is either shared with everyone who is signed in, or not. That gives the three choices in the forms: everyone, one crew, or only me.
 
 | The record | Sees it | Changes it | Deletes it for good |
 |---|---|---|---|
@@ -23,10 +23,10 @@ A record is a venue, a show, a contact or a file. Each has an owner, who made it
 | One person's, not shared | that person | that person | that person |
 
 - **Contacts are the exception:** whoever may change a contact may also delete it. They are personal data, and a crew without an administrator would otherwise have no way to remove somebody.
-- Spaces and equipment are part of their venue and follow its rules. A file or contact at a venue or show has its own keeper, so your crew can add its own private plans to a venue that another crew keeps. A file is never visible to somebody who can't see what it belongs to.
+- Spaces and equipment are part of their venue and follow its rules. A file, patch or contact at a venue or show has its own keeper, so your crew can add its own private plans to a venue that another crew keeps. A file is never visible to somebody who can't see what it belongs to.
 - **Administrators don't see other crews' private records.** They can add themselves to a crew, and the activity log shows it.
 - Viewers can do two things besides reading: keep records that only they see, and answer "Is this still current?". They can't change anything that somebody else sees.
-- A venue or show can't be made private while others keep something there: contacts, files, or shows that played at the venue. They would lose sight of their own records.
+- A venue or show can't be made private while others keep something there: contacts, files, patches, or shows that played at the venue. They would lose sight of their own records.
 
 The rule is in one class, `App\Security\ScopePolicy`, once for objects and once for queries. `RecordVoter` applies it. `ScopePolicyTest` checks this table and `PermissionTest` sends the requests directly.
 
@@ -39,7 +39,30 @@ A performance is one show in one space, on a day or a run of days. It is the lin
 - **A show can only play where everybody who keeps it sees the venue.** Otherwise part of a crew would miss some of its own performances. For the same reason, a show can't move to a crew that can't see every venue where it played.
 - A new show starts with the crew, not shared. A new venue starts shared.
 - The brief's three states are *planned*, *playing* and *archived*. The last one is the same archive that every record has, so it also has a date and can be undone. An archived show stays in the venue's list and in the search, marked, because old shows are what people look up.
-- Which lighting patch was used is added to a performance together with the patches.
+- A performance can name the version of the patch that was used. The form offers those of its space. Somebody who can't see that patch doesn't see the name either.
+
+## Patches
+
+A patch belongs to a space, and is a venue file of Unbound 512 with all its versions.
+
+- **The file is never changed.** The server reads it to check it and to show the heads, and gives back the same bytes, unknown fields included. A file of a newer format is stored, and the page says that it can't show it.
+- **A new patch starts with the crew,** also when it comes from the app. It can be shared like everything else.
+- **A new version has to be made from the newest one.** If somebody was faster, nothing is stored, on the site as in the app. Nothing is merged.
+- **A file with another `id` is refused as a new version,** because it is nearly always the wrong file. It can become a patch of its own.
+- Heads with a type that has only a channel count are fine. The app leaves the channels out on purpose when they may not be passed on, and the server doesn't look for them.
+
+## The app and the API
+
+[docs/api.md](api.md) is the contract. The reasons:
+
+- **`league/oauth2-server-bundle` for the sign-in.** It is maintained, supports Symfony 7.4 and has the MIT licence. Only the code with PKCE and the refresh token are switched on. The app's client is added by a migration, because it has no secret.
+- **Plain controllers, not API Platform.** There are a dozen requests, most of them read-only, and publishing has rules of its own. The OpenAPI document is written by hand, and the tests compare every answer with it.
+- **The consent page asks every time.** Any app on a phone can claim the callback address, so an earlier yes proves nothing.
+- **Refresh tokens change with every use, with one exception.** If the answer with the new one got lost, the old one works again until the new one has been used. Without that, bad reception would sign phones out. A copied token still shows, because two devices then use tokens from the same place, and that signs the device out.
+- **The database has no usable token,** only their numbers. The tokens themselves are signed or encrypted.
+- **An access token counts only while its device is connected.** Disconnecting, a new password and switching a user off work at once. Every request costs a look into the database for that.
+- **A phone signs in again after 90 days,** because rights from groups are only read then. Shorter is safer, longer is more comfortable; `DEVICE_LIFETIME_DAYS` sets it.
+- The key that signs access tokens is made at the first start and isn't in the backup. After a restore, phones renew their tokens and go on.
 
 ## Feedback instead of approval
 
@@ -92,6 +115,8 @@ A version tag builds the image and moves `latest`, `rc`, `beta` or `dev`. Two ru
 - Updating the tables is a separate command, as the brief asks. It doesn't happen when the container starts.
 
 ## Languages
+
+An app gets its texts in the language it asks for. The rest is about the site.
 
 **Slovenian first.** The site starts in Slovenian, also in a browser that is set to English, because many people here have theirs that way. Everybody can switch at the bottom of any page, and the choice is remembered. `DEFAULT_LOCALE` changes the start for a whole installation. Names that the app gives by itself, such as that of the first space, are Slovenian, and so are the texts in the tests.
 

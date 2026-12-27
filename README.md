@@ -4,17 +4,20 @@
 
 *Vse visi na cugu.*
 
-Where a small theatre or lighting crew keeps what it knows about venues and the shows it did there: the stage, power and rigging, the people to call, the equipment, plans and photos, and for each show where it played and what went wrong. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
+Where a small theatre or lighting crew keeps what it knows about venues and the shows it did there: the stage, power and rigging, the people to call, the equipment, plans, photos and lighting patches, and for each show where it played and what went wrong. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
 
 A *cug* is what Slovenian stage crews call a fly bar.
 
-Everybody has to sign in; nothing is public. Each venue, show, contact and file is visible to everyone who is signed in, to one crew, or only to the person who made it. Lighting patches and the connection to the Unbound 512 app are still to come, see [HANDOFF.md](HANDOFF.md).
+Everybody has to sign in; nothing is public. Each venue, show, patch, contact and file is visible to everyone who is signed in, to one crew, or only to the person who made it.
+
+Patches are the venue files of Unbound 512, an app for lighting over DMX. You can upload and download them on the site. The app will be able to do that by itself, through the [API](docs/api.md); its side isn't written yet, see [HANDOFF.md](HANDOFF.md).
 
 - [Install](#install)
 - [Behind your HTTPS proxy](#behind-your-https-proxy)
 - [Users and crews](#users-and-crews)
 - [Single sign-on with Authentik](#single-sign-on-with-authentik)
 - [When nobody can sign in](#when-nobody-can-sign-in)
+- [Phones](#phones)
 - [Update](#update)
 - [Backup and restore](#backup-and-restore)
 - [Development](#development)
@@ -110,7 +113,7 @@ Administration is in the account page, for administrators only.
 | | |
 |---|---|
 | **Viewer** in a crew | Sees what the crew has. Can keep private records and answer "Is this still current?" |
-| **Editor** in a crew | Also adds and changes the crew's venues, shows, contacts, equipment and files, and can delete its contacts |
+| **Editor** in a crew | Also adds and changes the crew's venues, shows, patches, contacts, equipment and files, and can delete its contacts |
 | **Administrator** | Looks after users and crews, and deletes permanently. Not a member of any crew because of it, and doesn't see other crews' private records |
 
 One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.
@@ -180,6 +183,16 @@ docker compose exec app php bin/console app:user:login-link you@example.org
 
 Add `--make-admin` if that account should also become an administrator.
 
+## Phones
+
+An app signs in through the browser, with the same account as on the site. Everybody sees their connected devices on the account page and can disconnect them there. A phone has to sign in again after 90 days, or what you set in `DEVICE_LIFETIME_DAYS`.
+
+- **Rights from groups** are read when somebody signs in, on the site or on the phone. To take them away from a phone at once, switch the user off in administration.
+- **HTTPS is required.** If a phone gets "HTTPS required" although the address begins with `https://`, the proxy doesn't pass on `X-Forwarded-Proto`, or its address is missing in `TRUSTED_PROXIES`.
+- **Keep `APP_SECRET`.** With a new one, every phone has to sign in again.
+
+[docs/api.md](docs/api.md) is for whoever writes an app. To try the API without one, use [scripts/api-client.py](scripts/api-client.py); how to set it up is at its top.
+
 ## Update
 
 Make a backup first.
@@ -206,7 +219,7 @@ docker compose up --detach --wait
 scripts/backup.sh
 ```
 
-This saves the database and the files together in `backups/`, checks that every file is there, and leaves the site running. Pass another folder to save it elsewhere. The backup contains contact details, so keep it as safe as the site itself, and copy it to another machine. `.env` is not in it; keep that separately.
+This saves the database and the files together in `backups/`, checks that every file is there, and leaves the site running. Pass another folder to save it elsewhere. The backup contains contact details, so keep it as safe as the site itself, and copy it to another machine. `.env` is not in it; keep that separately. If you restore with the same `APP_SECRET`, phones stay signed in.
 
 To restore, set up a new installation up to step 1, build or pull the image, and run:
 
@@ -226,7 +239,7 @@ docker compose -f compose.dev.yaml up --build --detach --wait
 scripts/check.sh
 ```
 
-The second command installs everything that is missing, updates the development and test databases, and runs all the checks that CI runs. The site is on `http://localhost:8081`; set `DEV_PORT` for another port. Create an administrator with `docker compose -f compose.dev.yaml exec app php bin/console app:user:create-admin`. The development database lives in memory and is empty after a restart.
+The second command installs everything that is missing, updates the development database, and runs all the checks that CI runs. The functional tests run in four parts, each with its own database. The site is on `http://localhost:8081`; set `DEV_PORT` for another port. Create an administrator with `docker compose -f compose.dev.yaml exec app php bin/console app:user:create-admin`. The development database lives in memory and is empty after a restart.
 
 **Another language.** Copy the two `.sl.yaml` files in `translations/` to the new language code, translate them, and add the code to `enabled_locales` in `config/packages/framework.yaml`. The tests then check that no text is missing. Country names and dates come from the system; administration has its own translations in EasyAdmin.
 

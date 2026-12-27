@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestones 1 and 2 are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). There is no release yet.
+State on 27 December 2026: **milestones 1 to 3 are built and wait for review.** Milestones 1 and 2 are public at [github.com/gztproject/cug](https://github.com/gztproject/cug). There is no release yet.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -20,7 +20,7 @@ The owner added these after writing it:
 
 1. **Venues.** Done, waits for review.
 2. **Shows.** Shows, performances, and the cross-references both ways. Done, waits for review.
-3. **Patches and API.** As in the brief.
+3. **Patches and API.** Patches with versions and a table of heads, sign-in for the app, the [API](docs/api.md) and a sample script. Done, waits for review.
 4. **App integration.** In the Unbound 512 repository, as its own task.
 5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export.
 6. **Seating.** Layouts for export, no ticket sales.
@@ -28,17 +28,24 @@ The owner added these after writing it:
 
 ## Notes for the next steps
 
-**Patches:**
+**App integration:**
 
-- Ask the owner for the current version of the venue file and a few samples first.
-- A patch belongs to a space. `Performance` gets an optional link to the version of the patch that was used, and its form a choice of those at that space.
-- `PermanentDeleter` has to remove the patches' files, and `backup.sh` has to check them. Both only know `attachment_revision` now.
-- `ScopeGuard` lists what other crews keep at a venue, and patches belong in that list. `PermissionTest` fails for every new address that changes something until it is covered there.
+- [docs/api.md](docs/api.md) is the contract, with the steps for signing in, renewing and publishing. Section 7 of the brief says what the app keeps and how it behaves without a network.
+- The brief says `/.well-known/venuebook`; it is `/.well-known/cug`.
+- The app is MIT and this is AGPL, so none of this code may go there. That includes `scripts/api-client.py`.
+- `VenueFileReader` was written from the app's source, version 1 of the format. If the format changes, change it here too. A newer version is stored but not shown.
+
+**For everything new:**
+
+- `PermissionTest` fails for every new address that changes something until it is covered there, and `SiteTest` has the list of pages.
+- A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
 
 ## Not verified
 
+- The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
+- The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
 - The publish workflow has never run on GitHub, because there has been no version tag yet. Releases were rehearsed with a local registry.
-- The Slovenian texts were not written by a stage technician. Terms such as *prizorišče* and *obešanje* need the owner's eye.
+- The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads) need the owner's eye.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
 - Only nginx was tested in front of the app. The Caddy and Traefik notes come from their documentation and general knowledge.

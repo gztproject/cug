@@ -17,6 +17,10 @@ framework:
         cookie_httponly: true
         gc_maxlifetime: '%env(int:SESSION_LIFETIME)%'
 
+    # Answers that an app has to expect, such as "somebody published before you". No news for the log.
+    exceptions:
+        App\Api\Problem: { log_level: info }
+
 when@test:
     framework:
         test: true
