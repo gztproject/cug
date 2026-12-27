@@ -1,6 +1,6 @@
 # Releases
 
-A version tag builds the image and puts it in the GitHub registry, `ghcr.io/<owner>/cug`. The kind of version decides which **channels** move to it. A server follows one channel, so it only gets what it asked for.
+A version tag builds the image and puts it in the GitHub registry, `ghcr.io/gztproject/cug`. The kind of version decides which **channels** move to it. A server follows one channel, so it only gets what it asked for.
 
 | Tag you push | Example | Image tags that move |
 |---|---|---|
@@ -14,7 +14,7 @@ Anything else, such as `v1.2.3-test.1`, gets only its exact tag and moves no cha
 The rules are in [scripts/image-tags.sh](../scripts/image-tags.sh), and `scripts/check.sh` tests them. To see what a tag would do without pushing it:
 
 ```bash
-scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/cug
+scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/gztproject/cug
 ```
 
 ## Make a release
@@ -39,7 +39,7 @@ scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/cug
 Set the channel or a fixed version in `.env`:
 
 ```ini
-CUG_IMAGE=ghcr.io/owner/cug:latest
+CUG_IMAGE=ghcr.io/gztproject/cug:latest
 ```
 
 The first image that GitHub publishes is private. Either make the package public in its settings, or sign the server in with a token that has only `read:packages`:

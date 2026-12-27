@@ -23,26 +23,33 @@ Everybody has to sign in; nothing is public. Each venue, contact and file is vis
 
 You need Docker with the Compose plugin.
 
-1. Make the settings file and put two long random values in it, one for `APP_SECRET` and one for `POSTGRES_PASSWORD`. Make each with `openssl rand -hex 32`. Set `DEFAULT_URI` to the address people will use.
+1. Get the code.
+
+   ```bash
+   git clone https://github.com/gztproject/cug.git
+   cd cug
+   ```
+
+2. Make the settings file and put two long random values in it, one for `APP_SECRET` and one for `POSTGRES_PASSWORD`. Make each with `openssl rand -hex 32`. Set `DEFAULT_URI` to the address people will use.
 
    ```bash
    cp .env.example .env
    chmod 600 .env
    ```
 
-2. Build and start it. To run a published image instead, set `CUG_IMAGE` first, see [docs/releasing.md](docs/releasing.md).
+3. Build and start it. To run a published image instead, set `CUG_IMAGE` first, see [docs/releasing.md](docs/releasing.md).
 
    ```bash
    docker compose up --build --detach --wait
    ```
 
-3. Create the tables.
+4. Create the tables.
 
    ```bash
    docker compose exec app php bin/console doctrine:migrations:migrate --no-interaction
    ```
 
-4. Create the first administrator. It asks for the address, name, password and the name of your crew.
+5. Create the first administrator. It asks for the address, name, password and the name of your crew.
 
    ```bash
    docker compose exec app php bin/console app:user:create-admin

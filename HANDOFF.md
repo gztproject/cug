@@ -48,6 +48,5 @@ The owner added these after writing it:
 
 ## Open questions for the owner
 
-1. Where the repository should live. The image name follows from its owner.
-2. The Authentik groups and the crews they belong to. Until then: `cug-viewers`, `cug-editors`, `cug-admins`.
-3. The largest file to expect. Until then: 500 MB.
+1. The Authentik groups and the crews they belong to. Until then: `cug-viewers`, `cug-editors`, `cug-admins`.
+2. The largest file to expect. Until then: 500 MB.
