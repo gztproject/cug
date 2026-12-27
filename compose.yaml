@@ -11,7 +11,8 @@ services:
       target: prod
       args:
         APP_VERSION: ${APP_VERSION:-dev}
-    image: venuebook:${APP_VERSION:-dev}
+    # Set VENUEBOOK_IMAGE to run a published image instead of building one, see docs/releasing.md.
+    image: ${VENUEBOOK_IMAGE:-venuebook:local}
     restart: unless-stopped
     depends_on:
       db:
