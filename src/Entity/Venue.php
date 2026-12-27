@@ -12,6 +12,7 @@ use App\Entity\Contract\Tracked;
 use App\Entity\Trait\ArchivableTrait;
 use App\Entity\Trait\ScopedTrait;
 use App\Entity\Trait\TrackedTrait;
+use App\Enum\Confidence;
 use App\Repository\VenueRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -65,6 +66,17 @@ class Venue implements Scoped, Tracked, Archivable
     #[Assert\Url(protocols: ['http', 'https'], requireTld: false)]
     private ?string $website = null;
 
+    /** The house's own number, such as the office. People belong into contacts. */
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Assert\Length(max: 120)]
+    private ?string $phone = null;
+
+    /** The house's own address, for the same reason. */
+    #[ORM\Column(length: 180, nullable: true)]
+    #[Assert\Length(max: 180)]
+    #[Assert\Email]
+    private ?string $email = null;
+
     /** Getting in: load-in door, parking, lift, stairs. */
     #[ORM\Column(type: 'text', nullable: true)]
     #[Assert\Length(max: 20000)]
@@ -87,8 +99,19 @@ class Venue implements Scoped, Tracked, Archivable
 
     /** @var Collection<int, Space> */
     #[ORM\OneToMany(targetEntity: Space::class, mappedBy: 'venue', cascade: ['persist'])]
-    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    // An import makes several within one second.
+    #[ORM\OrderBy(['createdAt' => 'ASC', 'id' => 'ASC'])]
     private Collection $spaces;
+
+    /** @var Collection<int, VenueLink> */
+    #[ORM\OneToMany(targetEntity: VenueLink::class, mappedBy: 'venue', cascade: ['persist'])]
+    #[ORM\OrderBy(['title' => 'ASC'])]
+    private Collection $links;
+
+    /** @var Collection<int, VenueOrigin> the oldest first */
+    #[ORM\OneToMany(targetEntity: VenueOrigin::class, mappedBy: 'venue', cascade: ['persist'])]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    private Collection $origins;
 
     public function __construct(User $owner, Scope $scope)
     {
@@ -97,6 +120,8 @@ class Venue implements Scoped, Tracked, Archivable
         $this->setScope($scope);
         $this->spaces = new ArrayCollection();
         $this->spaces->add(new Space($this, self::DEFAULT_SPACE_NAME));
+        $this->links = new ArrayCollection();
+        $this->origins = new ArrayCollection();
     }
 
     public function getId(): Uuid
@@ -188,6 +213,30 @@ class Venue implements Scoped, Tracked, Archivable
         return $this;
     }
 
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): static
+    {
+        $this->phone = $phone;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(?string $email): static
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
     public function getAccess(): ?string
     {
         return $this->access;
@@ -268,6 +317,54 @@ class Venue implements Scoped, Tracked, Archivable
     public function getActiveSpaces(): array
     {
         return array_values($this->spaces->filter(static fn (Space $space): bool => !$space->isArchived())->toArray());
+    }
+
+    public function addSpace(Space $space): void
+    {
+        $this->spaces->add($space);
+    }
+
+    /** @return Collection<int, VenueLink> */
+    public function getLinks(): Collection
+    {
+        return $this->links;
+    }
+
+    public function addLink(VenueLink $link): void
+    {
+        $this->links->add($link);
+    }
+
+    /** @return Collection<int, VenueOrigin> */
+    public function getOrigins(): Collection
+    {
+        return $this->origins;
+    }
+
+    public function getOrigin(Uuid $sourceId, Uuid $recordId): ?VenueOrigin
+    {
+        return $this->origins->findFirst(
+            static fn (int $key, VenueOrigin $origin): bool => $origin->getSourceId()->equals($sourceId) && $origin->getRecordId()->equals($recordId),
+        );
+    }
+
+    /** Finds or adds it. */
+    public function originFrom(Uuid $sourceId, Uuid $recordId): VenueOrigin
+    {
+        $origin = $this->getOrigin($sourceId, $recordId);
+        if (null === $origin) {
+            $origin = new VenueOrigin($this, $sourceId, $recordId);
+            $this->origins->add($origin);
+        }
+
+        return $origin;
+    }
+
+    /** Taken from a source that isn't sure itself, and nobody here has confirmed it since. */
+    public function isUncertain(): bool
+    {
+        return $this->origins->exists(fn (int $key, VenueOrigin $origin): bool => Confidence::Low === $origin->getConfidence()
+            && (null === $this->lastCheckedAt || $this->lastCheckedAt < $origin->getImportedAt()));
     }
 
     /** The pages keep quiet about spaces until a venue has more than one. */

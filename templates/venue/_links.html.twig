@@ -1,0 +1,24 @@
+{# Documents on somebody else's site. The browser opens them when somebody asks for it, the server never does. #}
+{% if can_edit or venue.links is not empty %}
+    <section id="links">
+        <div class="title-row">
+            <h2>{{ 'link.plural'|trans }}</h2>
+            {% if can_edit %}<a class="button button-secondary" href="{{ path('app_venue_link_new', {id: venue.id}) }}">{{ 'link.add'|trans }}</a>{% endif %}
+        </div>
+        {% if venue.links is empty %}
+            <p class="empty">{{ 'link.empty'|trans }}</p>
+        {% else %}
+            <ul class="rows">
+                {% for link in venue.links %}
+                    <li class="contact-row">
+                        <div>
+                            <a class="row-title" href="{{ link.url }}" rel="noopener noreferrer">{{ link.title }}</a>
+                            <span class="row-detail">{{ [('link.kind_' ~ link.kind.value)|trans, link.format, link.url|web_host]|filter(v => v)|join(', ') }}</span>
+                        </div>
+                        {% if can_edit %}<a class="button-plain" href="{{ path('app_venue_link_edit', {id: link.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endif %}

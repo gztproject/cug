@@ -54,4 +54,19 @@ class EquipmentItemRepository extends ServiceEntityRepository
 
         return $categories;
     }
+
+    /**
+     * @param list<Venue> $venues
+     *
+     * @return array<string, list<EquipmentItem>> by the venue's id, also archived ones
+     */
+    public function findOfVenues(array $venues): array
+    {
+        $found = [];
+        foreach ([] === $venues ? [] : $this->findBy(['venue' => $venues], ['createdAt' => 'ASC', 'id' => 'ASC']) as $item) {
+            $found[$item->getVenue()->getId()->toRfc4122()][] = $item;
+        }
+
+        return $found;
+    }
 }

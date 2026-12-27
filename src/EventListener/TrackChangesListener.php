@@ -15,6 +15,7 @@ use App\Entity\Contract\Tracked;
 use App\Entity\Crew;
 use App\Entity\PatchRevision;
 use App\Entity\User;
+use App\Entity\VenueOrigin;
 use App\Enum\ActivityAction;
 use App\Enum\Visibility;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
@@ -51,7 +52,11 @@ final readonly class TrackChangesListener
             }
             $entity->stampCreated($now, $actor);
             $this->recompute($entityManager, $entity);
-            $action = $entity instanceof AttachmentRevision || $entity instanceof PatchRevision ? ActivityAction::Published : ActivityAction::Created;
+            $action = match (true) {
+                $entity instanceof AttachmentRevision, $entity instanceof PatchRevision => ActivityAction::Published,
+                $entity instanceof VenueOrigin => ActivityAction::Imported,
+                default => ActivityAction::Created,
+            };
             $this->log($entityManager, $entity, $action, $now, $actor);
         }
 
@@ -79,6 +84,9 @@ final readonly class TrackChangesListener
     /** @param array<string, array{mixed, mixed}|PersistentCollection<int, object>> $changes */
     private function updateAction(Tracked $entity, array $changes): ActivityAction
     {
+        if ($entity instanceof VenueOrigin) {
+            return ActivityAction::Imported;
+        }
         if (!$entity instanceof Archivable || !isset($changes['archivedAt'])) {
             return ActivityAction::Changed;
         }

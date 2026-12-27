@@ -11,6 +11,7 @@ enum ActivityAction: string
     case Created = 'created';
     case Changed = 'changed';
     case Published = 'published';
+    case Imported = 'imported';
     case Archived = 'archived';
     case Restored = 'restored';
     case Deleted = 'deleted';

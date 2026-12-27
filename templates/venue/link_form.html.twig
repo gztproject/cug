@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% set heading = (is_new ? 'link.add' : 'link.edit')|trans %}
+{% block title %}{{ heading }}, {{ link.venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    {% set back = path('app_venue_show', {id: link.venue.id, _fragment: 'links'}) %}
+    <p class="crumb"><a href="{{ back }}">{{ link.venue.name }}</a></p>
+    <h1>{{ heading }}</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ (is_new ? 'link.add' : 'form.save')|trans }}</button>
+            <a class="button-plain" href="{{ back }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+    {% if not is_new %}
+        <footer class="record-foot"><div class="actions">{{ ui.action(path('app_venue_link_remove', {id: link.id}), 'link.remove'|trans, 'button-plain') }}</div></footer>
+    {% endif %}
+{% endblock %}

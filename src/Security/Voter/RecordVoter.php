@@ -15,6 +15,7 @@ use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueFeedback;
+use App\Entity\VenueLink;
 use App\Security\AdminView;
 use App\Security\Permission;
 use App\Security\ScopePolicy;
@@ -22,7 +23,7 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-/** @extends Voter<string, Scoped|Space|EquipmentItem|Performance|ContactLink|VenueFeedback> */
+/** @extends Voter<string, Scoped|Space|EquipmentItem|Performance|ContactLink|VenueFeedback|VenueLink> */
 final class RecordVoter extends Voter
 {
     public function __construct(
@@ -39,7 +40,8 @@ final class RecordVoter extends Voter
                 || $subject instanceof EquipmentItem
                 || $subject instanceof Performance
                 || $subject instanceof ContactLink
-                || $subject instanceof VenueFeedback);
+                || $subject instanceof VenueFeedback
+                || $subject instanceof VenueLink);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -65,7 +67,7 @@ final class RecordVoter extends Voter
                 && !(Permission::CONTRIBUTE === $attribute && $subject->isArchived());
         }
 
-        // Spaces, equipment and feedback are part of their venue.
+        // Spaces, equipment, links and feedback are part of their venue.
         return $this->decide($attribute, $subject instanceof Scoped ? $subject : $subject->getVenue(), $user);
     }
 

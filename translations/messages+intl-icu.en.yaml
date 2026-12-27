@@ -65,6 +65,9 @@ venue:
     latitude: Latitude
     longitude: Longitude
     website: Website
+    phone: General phone
+    phone_help: The number of the house, such as the box office. People belong in contacts, because everybody who sees the venue sees this, and it is exported too.
+    email: General email
     access: Access and load-in
     access_help: Door, ramp or stairs, lift size, parking, who opens.
     remarks: Remarks
@@ -301,6 +304,138 @@ patch:
         notes_too_long: "The notes in the file are too long. At most {limit} characters are allowed."
         different_patch: "The file holds a different patch ({name}). Publish it as a new one."
     edit_title: Edit details
+link:
+    plural: Documents elsewhere on the web
+    add: Add a link
+    edit: Edit link
+    empty: No links to plans or other documents yet.
+    title: Title
+    title_help: For example, ground plan of the main hall.
+    url: Web address
+    kind: What is there
+    kind_plan: Plan
+    kind_seating: Seating plan
+    kind_technical: Technical details
+    kind_equipment: Equipment list
+    kind_3d: 3D model
+    kind_rental: Rental terms
+    kind_photo: Photos
+    kind_other: Other
+    format: Format
+    remove: Remove this link
+    removed: Link removed.
+origin:
+    title: Where the details come from
+    help: Imported details are copied from other sources. Nobody has checked them on site until somebody confirms them above.
+    from: "Source: {name}"
+    imported: "Imported on {date}."
+    checked: "The source looked at its details on {date}."
+    only_linked: Only linked. No details were taken from there.
+    confidence: Confidence
+    confidence_high: high confidence
+    confidence_medium: medium confidence
+    confidence_low: low confidence
+    uncertain: uncertain details
+    uncertain_help: They were imported from a source that isn't sure of them itself.
+    checked_on: Day the sources were checked
+    notes: Notes about the sources
+    sources: Sources
+    sources_count: "{count, plural, one {# source} other {# sources}}"
+    attribution: Attribution
+export:
+    title: Export venues
+    link_here: Export venues
+    this: Export this venue
+    help: You get the chosen venues in a file that another CUG can import.
+    left_out: The file has the address, general phone and email, spaces, equipment, remarks, links and sources. It has no contacts, shows, patches or files, and doesn't say who keeps the venue.
+    shared: Visible to everyone signed in
+    choose_all: Tick all
+    private: Not visible to everyone
+    private_help: Whoever gets the file sees everything about these venues.
+    with_private: Also export venues that not everyone can see
+    nothing_chosen: Choose at least one venue.
+    private_unconfirmed: Not everyone can see some of the chosen venues. If you really want to export them, confirm it below.
+    download: Download the file
+import:
+    title: Import venues
+    link_here: Import venues
+    help: Upload a file that was exported from another CUG. You see what is in it first, and nothing is saved until you confirm.
+    file: File
+    file_help: "It ends in .cug.json and can have up to {size} MB."
+    look: Have a look
+    source: Source
+    preview_title: What should be imported?
+    from: "Source: {name}"
+    unverified: Nobody has checked these details on site. So imported venues aren't marked as confirmed.
+    keeper_help: This is for venues that you add now. Existing ones keep their keeper and visibility.
+    count_new: "{count, plural, one {# is new.} other {# are new.}}"
+    count_imported: "{count, plural, one {# was imported before.} other {# were imported before.}}"
+    count_similar: "{count, plural, one {# looks like an existing one.} other {# look like existing ones.}}"
+    count_invalid: "{count, plural, one {# has mistakes.} other {# have mistakes.}}"
+    status_new: new
+    status_imported: imported before
+    status_similar: may already exist
+    status_invalid: can't be imported
+    nameless: "Venue {number}, without a name"
+    position: "number {number}"
+    already_here: "Imported before as"
+    looks_like: "This may be"
+    not_yours: You can't change this venue.
+    no_changes: The file has nothing new.
+    update: "Update {name}. Only what is ticked is taken over."
+    link: "Only link with {name}. The details stay as they are, but next time it is clear that this is the same venue."
+    create: Add
+    create_another: Add as a new venue
+    skip: Skip
+    before: Now
+    after: In the file
+    adds: Adds
+    everything: Everything in the file
+    new_space: New space
+    space_number: "Space {number}"
+    new_equipment: New equipment
+    new_link: New link
+    save: Import what is chosen
+    cancel: Drop this import
+    cancelled: The import was dropped. Nothing was saved.
+    incomplete: Not all choices reached the server, so nothing was saved. Try a file with fewer venues.
+    changed_meanwhile: "{count, plural, one {The choice for # venue no longer fits} other {The choices for # venues no longer fit}}, because something changed in the meantime or the same venue was chosen twice. Nothing has been saved yet. Choose again."
+    choose_again: Choose again.
+    already_saved: This import has already been saved or dropped.
+    done: "Imported: {what}."
+    done_create: "{count, plural, one {# new} other {# new}}"
+    done_update: "{count, plural, one {# updated} other {# updated}}"
+    done_link: "{count, plural, one {# linked} other {# linked}}"
+    done_nothing: Everything was skipped, so nothing has changed.
+    field:
+        id: Identifier (id)
+    refused:
+        too_large: "The file is too large. The largest allowed size is {size} MB."
+        damaged: The file is damaged or not in the right form.
+        another_kind: This isn't a file with venues from CUG.
+        newer: "The file is from a newer CUG (format {version}). Update this one first."
+        no_source: The file doesn't say where it comes from.
+        empty: There is no venue in the file.
+        too_many: "Too many venues. One file can have at most {limit}."
+        too_many_parts: "Too many spaces, equipment and links. One file can have at most {limit} together."
+    problem:
+        missing: is missing.
+        not_text: isn't text.
+        not_number: isn't a number.
+        not_whole: isn't a whole number.
+        out_of_range: "has to be between {from} and {to}."
+        too_long: "is too long. The limit is {limit} characters."
+        characters: has invisible characters that aren't allowed.
+        not_id: isn't a valid UUID.
+        repeated: is in the file twice.
+        not_a_choice: isn't one of the allowed values.
+        not_day: isn't a valid date.
+        not_web_address: isn't a valid http or https address.
+        not_list: isn't a list.
+        not_object: isn't in the right form.
+        too_many: "are too many. The limit is {limit}."
+        half_a_location: takes both latitude and longitude.
+        unknown_space: this space isn't in the file.
 feedback:
     question: Is this still current?
     yes: Yes, still current
@@ -453,9 +588,12 @@ activity:
         CrewMembership: 'Crew member'
         Invitation: 'Invitation to a crew'
         VenueClaim: 'Claim to a venue'
+        VenueLink: 'Link'
+        VenueOrigin: 'Source of details'
     created: created
     changed: changed
     published: published
+    imported: imported
     archived: archived
     restored: brought back
     deleted: deleted
