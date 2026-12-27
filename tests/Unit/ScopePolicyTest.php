@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit;
 
 use App\Entity\Attachment;
+use App\Entity\Contact;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
 use App\Entity\Scope;
@@ -63,6 +64,20 @@ final class ScopePolicyTest extends TestCase
         self::assertSame($view, $policy->canView($venue, $users[$who]), 'view');
         self::assertSame($edit, $policy->canEdit($venue, $users[$who]), 'edit');
         self::assertSame($delete, $policy->canDelete($venue, $users[$who]), 'delete');
+    }
+
+    /** Personal data: a crew without an administrator among its members has to be able to delete it. */
+    public function testWhoeverMayChangeAContactMayDeleteIt(): void
+    {
+        $north = new Crew()->setName('North')->setSlug('north');
+        $south = new Crew()->setName('South')->setSlug('south');
+        $contact = new Contact(new User(), new Scope($north, true));
+        $policy = new ScopePolicy();
+
+        self::assertTrue($policy->canDelete($contact, self::member($north, CrewRole::Editor)));
+        self::assertTrue($policy->canDelete($contact, new User()->setAdmin(true)));
+        self::assertFalse($policy->canDelete($contact, self::member($north, CrewRole::Viewer)));
+        self::assertFalse($policy->canDelete($contact, self::member($south, CrewRole::Editor)));
     }
 
     public function testAnEditorKeepsTheirOwnSharedRecord(): void

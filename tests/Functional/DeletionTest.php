@@ -40,18 +40,23 @@ final class DeletionTest extends AppTestCase
         self::assertSame(1, $this->rows('activity_entry', "action = 'deleted' AND subject_type = 'Contact'"));
     }
 
-    public function testAnEditorDeletesOnlyWhatNobodyElseSees(): void
+    public function testAnEditorDeletesContactsAndWhatNobodyElseSees(): void
     {
         $editor = $this->user('nina', ['north' => CrewRole::Editor]);
-        $mine = $this->contact($editor, null, false);
-        $crews = $this->contact($editor, 'north', false);
+        $mine = $this->venue($editor, null, false, 'My Hall');
+        $crews = $this->venue($editor, 'north', false);
+        $person = $this->contact($editor, 'north', false);
         $this->signIn($editor);
 
-        $this->get('/records/contact/'.$crews->getId().'/delete');
+        $this->get('/records/venue/'.$crews->getId().'/delete');
         self::assertResponseStatusCodeSame(403);
-        $token = $this->get('/records/contact/'.$mine->getId().'/delete')->filter('main input[name="_token"]')->attr('value');
-        $this->client->request('POST', '/records/contact/'.$mine->getId().'/delete', ['_token' => $token]);
-        self::assertResponseStatusCodeSame(303);
+        foreach (['/records/venue/'.$mine->getId().'/delete' => 'My Hall', '/records/contact/'.$person->getId().'/delete' => ''] as $path => $name) {
+            $token = $this->get($path)->filter('main input[name="_token"]')->attr('value');
+            $this->client->request('POST', $path, ['_token' => $token, 'confirm' => $name]);
+            self::assertResponseStatusCodeSame(303, $path);
+        }
+        self::assertSame(1, $this->rows('venue'));
+        self::assertSame(0, $this->rows('contact'));
     }
 
     public function testAVenueIsDeletedOnlyAfterTypingItsName(): void

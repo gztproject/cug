@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Security;
 
 use App\Entity\Attachment;
+use App\Entity\Contact;
 use App\Entity\Contract\Scoped;
 use App\Entity\User;
 use App\Enum\Visibility;
@@ -39,14 +40,19 @@ final class ScopePolicy
             && (Visibility::Owner === $record->getVisibility() || $user->mayShareWithEveryone());
     }
 
-    /** Permanent deletion is for administrators; what only the owner can see is the owner's to delete. */
+    /**
+     * Permanent deletion is for administrators, with two exceptions: what only the owner can see is
+     * the owner's to delete, and a contact is personal data, which must never wait for an administrator.
+     */
     public function canDelete(Scoped $record, User $user): bool
     {
         if (!$this->canView($record, $user)) {
             return false;
         }
 
-        return $user->isAdmin() || (Visibility::Owner === $record->getVisibility() && $this->owns($record, $user));
+        return $user->isAdmin()
+            || (Visibility::Owner === $record->getVisibility() && $this->owns($record, $user))
+            || ($record instanceof Contact && $this->canEdit($record, $user));
     }
 
     /** The same rule as canView(), without the part about an attachment's venue. */
