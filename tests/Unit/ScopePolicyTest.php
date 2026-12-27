@@ -65,7 +65,10 @@ final class ScopePolicyTest extends TestCase
 
         self::assertSame($view, $policy->canView($venue, $users[$who]), 'view');
         self::assertSame($edit, $policy->canEdit($venue, $users[$who]), 'edit');
-        self::assertSame($delete, $policy->canDelete($venue, $users[$who]), 'delete');
+        self::assertSame($delete, $policy->canDelete($venue, $users[$who], 'admin' === $who), 'delete');
+        if ('admin' === $who) {
+            self::assertFalse($policy->canDelete($venue, $users[$who]), 'outside the administrator view');
+        }
     }
 
     /** Personal data: a crew without an administrator among its members has to be able to delete it. */
@@ -77,7 +80,7 @@ final class ScopePolicyTest extends TestCase
         $policy = new ScopePolicy();
 
         self::assertTrue($policy->canDelete($contact, self::member($north, CrewRole::Editor)));
-        self::assertTrue($policy->canDelete($contact, new User()->setAdmin(true)));
+        self::assertTrue($policy->canDelete($contact, new User()->setAdmin(true), true));
         self::assertFalse($policy->canDelete($contact, self::member($north, CrewRole::Viewer)));
         self::assertFalse($policy->canDelete($contact, self::member($south, CrewRole::Editor)));
     }

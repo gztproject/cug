@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Crew;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Map\Place;
 use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -50,6 +52,43 @@ class VenueRepository extends ServiceEntityRepository
             ->getResult();
 
         return $venues;
+    }
+
+    /** @return list<Venue> which everybody sees, because they have an owner */
+    public function findOwnedBy(Crew $crew): array
+    {
+        /** @var list<Venue> $venues */
+        $venues = $this->createQueryBuilder('v')
+            ->where('v.crew = :crew')
+            ->andWhere('v.ownerConfirmedAt IS NOT NULL')
+            ->andWhere('v.archivedAt IS NULL')
+            ->setParameter('crew', $crew)
+            ->orderBy('v.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $venues;
+    }
+
+    /** @return list<Place> venues with a location that the user can see, by name */
+    public function findPlaces(User $user): array
+    {
+        $query = $this->createQueryBuilder('v')
+            ->where('v.archivedAt IS NULL')
+            ->andWhere('v.latitude IS NOT NULL')
+            ->orderBy('v.name', 'ASC');
+
+        /** @var list<Venue> $venues */
+        $venues = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+
+        return array_map(Place::of(...), $venues);
+    }
+
+    public function countWithoutLocation(User $user): int
+    {
+        $query = $this->createQueryBuilder('v')->select('COUNT(v.id)')->where('v.archivedAt IS NULL')->andWhere('v.latitude IS NULL');
+
+        return (int) $this->policy->restrict($query, 'v', $user)->getQuery()->getSingleScalarResult();
     }
 
     /** @return list<Venue> with their spaces, by name */

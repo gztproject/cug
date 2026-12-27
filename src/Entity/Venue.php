@@ -81,6 +81,10 @@ class Venue implements Scoped, Tracked, Archivable
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $lastCheckedBy = null;
 
+    /** Since when it is confirmed that the crew that keeps this venue also owns or runs it. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $ownerConfirmedAt = null;
+
     /** @var Collection<int, Space> */
     #[ORM\OneToMany(targetEntity: Space::class, mappedBy: 'venue', cascade: ['persist'])]
     #[ORM\OrderBy(['createdAt' => 'ASC'])]
@@ -228,6 +232,30 @@ class Venue implements Scoped, Tracked, Archivable
     {
         $this->lastCheckedAt = $at;
         $this->lastCheckedBy = $by;
+    }
+
+    /** The crew whose venue it is, if an administrator has confirmed one. */
+    public function getOwningCrew(): ?Crew
+    {
+        return null === $this->ownerConfirmedAt ? null : $this->crew;
+    }
+
+    public function getOwnerConfirmedAt(): ?\DateTimeImmutable
+    {
+        return $this->ownerConfirmedAt;
+    }
+
+    /** Everyone sees a venue with an owner, because others have relied on it until now. */
+    public function confirmOwner(Crew $crew, \DateTimeImmutable $at): void
+    {
+        $this->setScope(new Scope($crew, true));
+        $this->ownerConfirmedAt = $at;
+    }
+
+    /** The crew goes on keeping the venue, like any other that added one. */
+    public function releaseOwner(): void
+    {
+        $this->ownerConfirmedAt = null;
     }
 
     /** @return Collection<int, Space> */

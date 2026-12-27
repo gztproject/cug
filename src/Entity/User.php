@@ -49,7 +49,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[Assert\Length(max: 180)]
     private string $email = '';
 
-    /** Looks after users and crews, and may delete permanently. Gives no sight of other crews' private records. */
+    /**
+     * Of the whole site: may switch to the administrator view, see App\Security\AdminView. Without it,
+     * such a user is like any other.
+     */
     #[ORM\Column]
     private bool $admin = false;
 
@@ -223,15 +226,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
 
     public function isEditorOf(Crew $crew): bool
     {
-        return CrewRole::Editor === $this->getMembershipIn($crew)?->getRole();
+        return true === $this->getMembershipIn($crew)?->getRole()->includes(CrewRole::Editor);
     }
 
-    /** @return list<Crew> */
+    /** Looks after the people in this crew. Not the same as an administrator of the site. */
+    public function isAdministratorOf(Crew $crew): bool
+    {
+        return true === $this->getMembershipIn($crew)?->getRole()->includes(CrewRole::Administrator);
+    }
+
+    /** Somebody without a crew can't use the site, see App\EventListener\RequireCrewListener. */
+    public function hasCrew(): bool
+    {
+        return !$this->memberships->isEmpty();
+    }
+
+    /** @return list<Crew> where the user has at least this role */
     public function getCrews(?CrewRole $role = null): array
     {
         $crews = [];
         foreach ($this->memberships as $membership) {
-            if (null === $role || $role === $membership->getRole()) {
+            if (null === $role || $membership->getRole()->includes($role)) {
                 $crews[] = $membership->getCrew();
             }
         }
@@ -268,7 +283,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
      */
     public function mayShareWithEveryone(): bool
     {
-        return $this->admin || [] !== $this->getCrews(CrewRole::Editor);
+        return [] !== $this->getCrews(CrewRole::Editor);
     }
 
     /** Signs a user out elsewhere once their password, admin right or access changes. */

@@ -55,7 +55,10 @@ security:
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/healthz$, roles: PUBLIC_ACCESS }
         - { path: ^/preferences/, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        # Administrators switch to this view first, see App\Security\AdminView.
+        - { path: ^/admin, roles: ADMIN_VIEW }
+        # Whoever has the link may read the invitation. Accepting it takes an account.
+        - { path: ^/invitation/, roles: PUBLIC_ACCESS }
         - { path: ^/, roles: ROLE_USER }
 
 when@test:

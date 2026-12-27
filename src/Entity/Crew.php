@@ -18,6 +18,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/** People who work together: a touring crew, a company, or the house that a venue belongs to. */
 #[ORM\Entity(repositoryClass: CrewRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_crew_slug', fields: ['slug'])]
 #[UniqueEntity(fields: ['slug'], message: 'crew.slug_taken')]

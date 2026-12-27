@@ -60,7 +60,7 @@ final class RoleMapTest extends TestCase
     #[TestWith(['sever=editor'])]
     #[TestWith(['sever=editor@'])]
     #[TestWith(['sever=editor@Sever'])]
-    #[TestWith(['sever=admin@sever'])]
+    #[TestWith(['sever=owner@sever'])]
     #[TestWith(["skrbniki=admin\n".'x'])]
     public function testMistakesAreNotGuessedAt(string $map): void
     {

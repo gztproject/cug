@@ -15,6 +15,7 @@ use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueFeedback;
+use App\Security\AdminView;
 use App\Security\Permission;
 use App\Security\ScopePolicy;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -24,8 +25,10 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /** @extends Voter<string, Scoped|Space|EquipmentItem|Performance|ContactLink|VenueFeedback> */
 final class RecordVoter extends Voter
 {
-    public function __construct(private readonly ScopePolicy $policy)
-    {
+    public function __construct(
+        private readonly ScopePolicy $policy,
+        private readonly AdminView $adminView,
+    ) {
     }
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -71,7 +74,7 @@ final class RecordVoter extends Voter
         return match ($attribute) {
             Permission::VIEW => $this->policy->canView($record, $user),
             Permission::EDIT => $this->policy->canEdit($record, $user),
-            Permission::DELETE => $this->policy->canDelete($record, $user),
+            Permission::DELETE => $this->policy->canDelete($record, $user, $this->adminView->isOn($user)),
             Permission::CONTRIBUTE => ($record instanceof Venue || $record instanceof Show)
                 && $this->policy->canView($record, $user)
                 && !$record->isArchived(),

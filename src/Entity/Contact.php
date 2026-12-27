@@ -50,6 +50,11 @@ class Contact implements Scoped, Tracked
     #[Assert\Length(max: 20000)]
     private ?string $remarks = null;
 
+    /** The same person as a user, if somebody has said so. Several crews may each have a contact for them. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $account = null;
+
     public function __construct(User $owner, Scope $scope)
     {
         $this->id = Uuid::v7();
@@ -118,6 +123,18 @@ class Contact implements Scoped, Tracked
     public function setRemarks(?string $remarks): static
     {
         $this->remarks = $remarks;
+
+        return $this;
+    }
+
+    public function getAccount(): ?User
+    {
+        return $this->account;
+    }
+
+    public function setAccount(?User $account): static
+    {
+        $this->account = $account;
 
         return $this;
     }

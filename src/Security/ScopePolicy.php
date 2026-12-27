@@ -44,16 +44,16 @@ final class ScopePolicy
     }
 
     /**
-     * Permanent deletion is for administrators, with two exceptions: what only the owner can see is
+     * Permanent deletion is for administrators in their view, with two exceptions: what only the owner can see is
      * the owner's to delete, and a contact is personal data, which must never wait for an administrator.
      */
-    public function canDelete(Scoped $record, User $user): bool
+    public function canDelete(Scoped $record, User $user, bool $inAdminView = false): bool
     {
         if (!$this->canView($record, $user)) {
             return false;
         }
 
-        return $user->isAdmin()
+        return $inAdminView
             || (Visibility::Owner === $record->getVisibility() && $this->owns($record, $user))
             || ($record instanceof Contact && $this->canEdit($record, $user));
     }

@@ -11,12 +11,13 @@ use App\Entity\Contract\Tracked;
 use App\Entity\Trait\TrackedTrait;
 use App\Enum\CrewRole;
 use App\Enum\MembershipSource;
+use App\Repository\CrewMembershipRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Uid\Uuid;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: CrewMembershipRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_membership_user_crew', fields: ['user', 'crew'])]
 #[UniqueEntity(fields: ['user', 'crew'], message: 'membership.exists')]
 class CrewMembership implements Tracked

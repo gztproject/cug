@@ -11,10 +11,10 @@ use App\Enum\CrewRole;
 /**
  * Which group at the identity provider gives what here.
  *
- *     admins=admin,north-crew=editor@north,north-guests=viewer@north,staff=member
+ *     admins=admin,north-heads=admin@north,north-crew=editor@north,north-guests=viewer@north,staff=member
  *
- * "admin" looks after users and crews; "editor@..." and "viewer@..." put the user in that
- * crew; "member" only lets the user in, and an administrator picks their crews by hand.
+ * "admin" looks after the whole site; "admin@...", "editor@..." and "viewer@..." put the user in
+ * that crew; "member" only lets the user in, who then needs an invitation to a crew.
  */
 final readonly class RoleMap
 {
@@ -36,15 +36,15 @@ final readonly class RoleMap
             $split = strrpos($entry, '=');
             $group = false === $split ? '' : trim(substr($entry, 0, $split));
             $grant = false === $split ? '' : trim(substr($entry, $split + 1));
-            if ('' === $group || 1 !== preg_match('/^(?:(admin)|(member)|(viewer|editor)@([a-z0-9]+(?:-[a-z0-9]+)*))$/', $grant, $match)) {
-                throw new \InvalidArgumentException(\sprintf('OIDC_ROLE_MAP: can\'t read "%s". Write group=admin, group=member, group=editor@crew or group=viewer@crew.', $entry));
+            if ('' === $group || 1 !== preg_match('/^(?:(admin)|(member)|(viewer|editor|admin)@([a-z0-9]+(?:-[a-z0-9]+)*))$/', $grant, $match)) {
+                throw new \InvalidArgumentException(\sprintf('OIDC_ROLE_MAP: can\'t read "%s". Write group=admin, group=member, group=admin@crew, group=editor@crew or group=viewer@crew.', $entry));
             }
 
             $rules[] = [
                 'group' => $group,
                 'admin' => 'admin' === $grant,
-                'crew' => $match[4] ?? null,
-                'role' => isset($match[3]) ? CrewRole::from($match[3]) : null,
+                'crew' => ($match[4] ?? '') ?: null,
+                'role' => '' !== ($match[3] ?? '') ? CrewRole::from($match[3]) : null,
             ];
         }
 
@@ -52,6 +52,8 @@ final readonly class RoleMap
     }
 
     /**
+     * The highest role wins when several groups give one in the same crew.
+     *
      * @param list<string> $groups
      *
      * @return ?GrantedAccess null when none of the groups is mapped
@@ -67,8 +69,9 @@ final readonly class RoleMap
         $crewRoles = [];
         foreach ($matched as $rule) {
             $admin = $admin || $rule['admin'];
-            if (null !== $rule['crew'] && null !== $rule['role'] && CrewRole::Editor !== ($crewRoles[$rule['crew']] ?? null)) {
-                $crewRoles[$rule['crew']] = $rule['role'];
+            [$crew, $role] = [$rule['crew'], $rule['role']];
+            if (null !== $crew && null !== $role && (!isset($crewRoles[$crew]) || $role->includes($crewRoles[$crew]))) {
+                $crewRoles[$crew] = $role;
             }
         }
 

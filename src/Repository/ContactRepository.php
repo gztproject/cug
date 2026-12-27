@@ -8,6 +8,8 @@ namespace App\Repository;
 
 use App\Entity\Contact;
 use App\Entity\ContactLink;
+use App\Entity\Crew;
+use App\Entity\CrewMembership;
 use App\Entity\Show;
 use App\Entity\ShowContact;
 use App\Entity\User;
@@ -42,6 +44,29 @@ class ContactRepository extends ServiceEntityRepository
     {
         /** @var list<Contact> $contacts */
         $contacts = $this->visibleTo($user)->getQuery()->getResult();
+
+        return $contacts;
+    }
+
+    /** @return list<Contact> the ones for this person that the user can see */
+    public function findOf(User $person, User $user): array
+    {
+        /** @var list<Contact> $contacts */
+        $contacts = $this->visibleTo($user)->andWhere('c.account = :person')->setParameter('person', $person)->getQuery()->getResult();
+
+        return $contacts;
+    }
+
+    /** @return list<Contact> the ones for members of the crew that the user can see, its own first */
+    public function findOfMembers(Crew $crew, User $user): array
+    {
+        /** @var list<Contact> $contacts */
+        $contacts = $this->visibleTo($user)
+            ->join(CrewMembership::class, 'm', 'WITH', 'm.user = c.account AND m.crew = :crew')
+            ->setParameter('crew', $crew)
+            ->getQuery()
+            ->getResult();
+        usort($contacts, static fn (Contact $a, Contact $b): int => ($b->getCrew() === $crew) <=> ($a->getCrew() === $crew));
 
         return $contacts;
     }
