@@ -37,7 +37,11 @@ The owner added these after writing it:
    - A private link for each person that Nextcloud, Google and others subscribe to, with what they are assigned to or everything in the crew. It has to be replaceable, because the link is the only key. Google reads such links only every few hours.
    - To decide: whether people confirm that they can come, and whether changes are mailed.
 9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. To be decided after the calendar.
-10. **Redesign and review of the whole interface,** once the first version has its functions.
+10. **Linux Show Player files,** a small one that can come any time. The owner wants to look at a `.lsp` show in the browser, check it and perhaps change small things, without playing it. The scope below is a proposal that they haven't gone through in detail.
+    - First a page for an uploaded `.lsp` file at a show or performance: the list of cues with their details, a comparison of two versions, and checks for targets that no longer exist, follow-ups that are missing or disabled, and audio outside the show's folder.
+    - Then small changes: name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version.
+    - Not planned: playback, adding audio cues, routing, effects.
+11. **Redesign and review of the whole interface,** once the first version has its functions.
 
 ## Notes for the next steps
 
@@ -54,6 +58,14 @@ The owner added these after writing it:
 - A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
 
 **Calendar and board:** nothing for modules exists yet. The switch belongs on the crew's edit page, and with it off neither the menu nor the crew's page should mention the module.
+
+**Linux Show Player:**
+
+- The format is open, so the brief's rule against proprietary show files doesn't apply. The program is GPL-3.0; none of its code was copied.
+- Read from the source of version 0.6.5, not tried with a real file, and older versions weren't looked at: a `.lsp` file is JSON in UTF-8 with `meta`, `session` and `cues`. Each cue has `_type_`, `id`, `index`, `name`, `description`, `stylesheet`, `duration` in milliseconds, waits and fades in seconds, `next_action`, and fields of its own type. A media cue has the address of its audio file in `media.elements`; the audio itself isn't in the file.
+- The file is untrusted, and nothing in it is ever run. Command cues start programs on the show computer: show them clearly, and don't let them be edited.
+- Test a changed file by opening it in the real program.
+- Real show files stay out of this public repository. The tests use invented ones.
 
 ## Not verified
 
@@ -73,3 +85,4 @@ The owner added these after writing it:
 1. The Authentik groups and the crews they belong to, now also for whoever leads each. Until then: `cug-viewers`, `cug-editors`, `cug-admins`.
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
+4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
