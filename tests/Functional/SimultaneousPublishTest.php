@@ -27,7 +27,8 @@ final class SimultaneousPublishTest extends AppTestCase
 
     protected function tearDown(): void
     {
-        $tables = array_diff($this->column("SELECT tablename::text FROM pg_tables WHERE schemaname = 'public'"), ['doctrine_migration_versions', 'oauth2_client']);
+        // What the migrations put in has to stay, or later runs miss it.
+        $tables = array_diff($this->column("SELECT tablename::text FROM pg_tables WHERE schemaname = 'public'"), ['doctrine_migration_versions', 'oauth2_client', 'installation']);
         $this->db()->executeStatement('TRUNCATE '.implode(', ', $tables));
         $this->removeFiles();
         parent::tearDown();

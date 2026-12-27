@@ -343,7 +343,7 @@ input[type=file]::file-selector-button { min-height: 2.75rem; margin-right: 1rem
 .form-error { margin-top: .375rem; color: var(--fault); font-weight: 650; }
 .field-pair { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
 .field-triple { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
-.notice-stacked + .rows { margin-top: 1.25rem; }
+main > :is(p, .notice) + .rows { margin-top: 1.25rem; }
 .person-row { padding-top: .75rem; border-top: 1px solid var(--line); align-items: center; }
 
 /* Calendar: a list of days with something on them, and a month of squares where there is room */
