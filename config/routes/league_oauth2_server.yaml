@@ -1,0 +1,10 @@
+# Only the two addresses that are used, instead of the bundle's own list.
+oauth2_authorize:
+    path: /oauth/authorize
+    controller: ['league.oauth2_server.controller.authorization', 'indexAction']
+    methods: [GET, POST]
+
+oauth2_token:
+    path: /oauth/token
+    controller: ['league.oauth2_server.controller.token', 'indexAction']
+    methods: [POST]

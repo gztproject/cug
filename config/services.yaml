@@ -1,9 +1,13 @@
 parameters:
     app.data_dir: '/var/lib/cug'
+    # The key that signs access tokens. docker/entrypoint.sh makes it.
+    app.oauth_dir: '/var/lib/cug/oauth'
 
     # Defaults for settings that need no value. compose.yaml and .env.example describe them all.
     env(DEFAULT_LOCALE): 'sl'
     env(DEFAULT_URI): 'http://localhost:8080'
+    env(SITE_NAME): 'CUG'
+    env(DEVICE_LIFETIME_DAYS): '90'
     env(APP_TIMEZONE): 'UTC'
     env(APP_VERSION): 'dev'
     env(SOURCE_CODE_URL): ''

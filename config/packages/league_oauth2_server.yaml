@@ -1,0 +1,22 @@
+# Sign-in for the phone app. README.md describes it for operators, docs/api.md for the app.
+league_oauth2_server:
+    authorization_server:
+        private_key: '%app.oauth_dir%/private.pem'
+        # Codes and refresh tokens are encrypted with this. Changing it signs every phone out.
+        encryption_key: '%env(APP_SECRET)%'
+        access_token_ttl: PT15M
+        # The limit since the last use. App\OAuth\DeviceRegistry has the one since signing in.
+        refresh_token_ttl: P90D
+        auth_code_ttl: PT5M
+        enable_client_credentials_grant: false
+        enable_password_grant: false
+        enable_implicit_grant: false
+        enable_device_code_grant: false
+        require_code_challenge_for_public_clients: true
+    resource_server:
+        public_key: '%app.oauth_dir%/public.pem'
+    scopes:
+        available: [library.read, library.publish]
+        default: [library.read]
+    persistence:
+        doctrine: ~

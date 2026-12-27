@@ -15,6 +15,7 @@
         <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
         <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}" data-turbo-track="reload">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}" data-turbo-track="reload">
+        {% block head %}{% endblock %}
         {% block importmap %}{{ importmap('app', {nonce: csp_nonce('script')}) }}{% endblock %}
     </head>
     <body{% if app.user %} class="signed-in"{% endif %}>

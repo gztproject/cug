@@ -23,6 +23,10 @@ final readonly class RecordLoginListener
 
     public function __invoke(LoginSuccessEvent $event): void
     {
+        // An app signs in with every request.
+        if ('main' !== $event->getFirewallName()) {
+            return;
+        }
         $user = $event->getUser();
         if ($user instanceof User) {
             $user->setLastLoginAt($this->clock->now());

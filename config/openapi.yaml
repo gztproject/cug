@@ -1,0 +1,603 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The contract between CUG and the apps that use it. The server sends this document as
+# /api/openapi.json, and the tests check every answer against it. docs/api.md explains the rest.
+openapi: 3.0.3
+info:
+  title: CUG
+  version: '1'
+  description: |
+    Venues, shows and lighting patches of theatre and lighting crews.
+
+    Apps have to ignore fields that they don't know, because new ones may be added within version 1.
+  license: { name: AGPL-3.0-or-later, url: https://www.gnu.org/licenses/agpl-3.0.html }
+security:
+  - app: [library.read]
+tags:
+  - { name: server }
+  - { name: user }
+  - { name: venues }
+  - { name: patches }
+  - { name: shows }
+paths:
+  /.well-known/cug:
+    get:
+      tags: [server]
+      summary: What an app needs to know before anybody signs in
+      operationId: discover
+      security: []
+      responses:
+        '200':
+          description: About this server.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Discovery' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/me:
+    get:
+      tags: [user]
+      summary: Who is signed in, and what they may do
+      operationId: getMe
+      security: [{ app: [] }]
+      responses:
+        '200':
+          description: The user.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/me/device:
+    delete:
+      tags: [user]
+      summary: Sign this device out
+      description: Ends its access token and its refresh token at once.
+      operationId: disconnectDevice
+      security: [{ app: [] }]
+      responses:
+        '204': { description: Done. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/venues:
+    get:
+      tags: [venues]
+      summary: Find venues, by name
+      operationId: listVenues
+      parameters:
+        - { name: q, in: query, description: "Words that all have to occur, in any field. Case and accents don't matter.", schema: { type: string } }
+        - { name: updated_since, in: query, description: "Only venues whose own details changed at or after this time. Archived ones are included then, so that a copy can be cleaned up. A new patch or contact is not a change to the venue.", schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, description: The next_cursor of the page before. Everything else has to stay the same., schema: { type: string } }
+      responses:
+        '200':
+          description: Up to 50 venues.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VenuePage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [venues]
+      summary: Add a venue with its first space
+      operationId: createVenue
+      security: [{ app: [library.publish] }]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 160 }
+                city: { type: string, nullable: true, maxLength: 120 }
+                country: { type: string, nullable: true, description: "Two letters, ISO 3166-1." }
+                visibility: { $ref: '#/components/schemas/Visibility' }
+                crew_id: { type: string, format: uuid, description: "The crew that keeps it, one where the user is an editor. Without it, the first such crew." }
+      responses:
+        '200':
+          description: This request was made before. The venue it made then.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Venue' }
+        '201':
+          description: The new venue. Without visibility, everyone can see it if the user may share.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Venue' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/v1/venues/{id}:
+    get:
+      tags: [venues]
+      summary: A venue with everything the user can see there
+      operationId: getVenue
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The venue.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Venue' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/spaces/{id}/patches:
+    post:
+      tags: [patches]
+      summary: Publish a new patch
+      operationId: createPatch
+      security: [{ app: [library.publish] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "A venue file of Unbound 512, at most max_patch_bytes." }
+                note: { type: string, maxLength: 2000 }
+                name: { type: string, maxLength: 120, description: "Without it, the name in the file." }
+                visibility: { $ref: '#/components/schemas/Visibility' }
+                crew_id: { type: string, format: uuid }
+      responses:
+        '200':
+          description: This request was made before. The patch it made then.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patch' }
+        '201':
+          description: The new patch, with revision 1. Without visibility, only the crew can see it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patch' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/v1/patches/{id}:
+    get:
+      tags: [patches]
+      summary: A patch and its revisions
+      operationId: getPatch
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The patch.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patch' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/patches/{id}/revisions:
+    post:
+      tags: [patches]
+      summary: Publish a new revision
+      description: Nothing is ever merged or overwritten. If somebody else was faster, the answer is 409 and nothing is stored.
+      operationId: publishRevision
+      security: [{ app: [library.publish] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, base_revision]
+              properties:
+                file: { type: string, format: binary }
+                note: { type: string, maxLength: 2000 }
+                base_revision: { type: string, description: "Number of the revision that the file was made from." }
+      responses:
+        '200':
+          description: "Nothing new: the newest revision has the same bytes, or this request was made before."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Revision' }
+        '201':
+          description: The new revision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Revision' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: base_revision isn't the newest. The problem has the newest one in "newest".
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/v1/patches/{id}/revisions/{number}/file:
+    get:
+      tags: [patches]
+      summary: The venue file of a revision
+      operationId: downloadRevision
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: The file, byte for byte.
+          headers:
+            ETag: { description: The SHA-256 of the file in quotation marks., schema: { type: string } }
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '304': { description: "The app has it already, going by If-None-Match." }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/shows:
+    get:
+      tags: [shows]
+      summary: Find shows, by title
+      operationId: listShows
+      parameters:
+        - { name: q, in: query, description: "Words that all have to occur, in any field. Case and accents don't matter.", schema: { type: string } }
+        - { name: updated_since, in: query, description: "Only shows whose own details changed at or after this time.", schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, description: The next_cursor of the page before. Everything else has to stay the same., schema: { type: string } }
+      responses:
+        '200':
+          description: Up to 50 shows, archived ones included.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShowPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/shows/{id}:
+    get:
+      tags: [shows]
+      summary: A show and where it played
+      operationId: getShow
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The show, with the performances at venues that the user can see.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Show' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/attachments/{id}/file:
+    get:
+      tags: [venues]
+      summary: The newest revision of an attachment
+      operationId: downloadAttachment
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The file, byte for byte.
+          headers:
+            ETag: { description: The SHA-256 of the file in quotation marks., schema: { type: string } }
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '304': { description: "The app has it already, going by If-None-Match." }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    app:
+      type: oauth2
+      description: Authorization code with PKCE (S256), as a public client. docs/api.md has the steps.
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth/authorize
+          tokenUrl: /oauth/token
+          refreshUrl: /oauth/token
+          scopes:
+            library.read: Read what the user can see
+            library.publish: Publish patches and add venues, where the user may
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: Random, and the same when the request is repeated because no answer came. Kept for 7 days.
+      schema: { type: string, minLength: 1, maxLength: 255 }
+  responses:
+    BadRequest:
+      description: "bad-request: a mistake in the app, or an upload that broke off."
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: "unauthorized: get a new access token with the refresh token. If that fails too, the device was signed out."
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: "forbidden: the user may not do this. insufficient-scope: the app may not. archived: nobody can add to it now. https-required: only over HTTPS."
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: "not-found: it doesn't exist, or the user can't see it."
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Invalid:
+      description: "invalid: with the fields in errors. invalid-venue-file: with a reason. idempotency-key-reused: with a different request before."
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Visibility:
+      type: string
+      description: "everyone: all signed-in users. crew: the crew that keeps it. owner: only the user who made it."
+      enum: [everyone, crew, owner]
+    Problem:
+      type: object
+      description: An RFC 9457 problem. An app decides by its type; the detail is for the person, in the language of Accept-Language.
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, example: "urn:cug:problem:not-found" }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        reason: { type: string, description: "Only with invalid-venue-file: too_large, damaged, damaged_head, not_a_venue_file, name_too_long, notes_too_long, too_many_heads or different_patch." }
+        errors:
+          type: array
+          description: Only with invalid.
+          items:
+            type: object
+            required: [field, detail]
+            properties:
+              field: { type: string }
+              detail: { type: string }
+        # Only with outdated-revision: what somebody else published in the meantime.
+        newest: { $ref: '#/components/schemas/Revision' }
+    Discovery:
+      type: object
+      required: [name, version, api_versions, api_url, openapi_url, authorization_endpoint, token_endpoint, scopes, max_patch_bytes, max_upload_bytes]
+      properties:
+        name: { type: string, description: "What the operator calls this server." }
+        version: { type: string, description: "Of CUG, for a person to read." }
+        api_versions: { type: array, items: { type: string } }
+        api_url: { type: string }
+        openapi_url: { type: string }
+        authorization_endpoint: { type: string }
+        token_endpoint: { type: string }
+        scopes: { type: array, items: { type: string } }
+        max_patch_bytes: { type: integer }
+        max_upload_bytes: { type: integer }
+    Me:
+      type: object
+      required: [id, name, email, is_admin, crews, scopes, device]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        is_admin: { type: boolean }
+        crews: { type: array, items: { $ref: '#/components/schemas/CrewMembership' } }
+        scopes: { type: array, items: { type: string } }
+        device: { $ref: '#/components/schemas/Device' }
+    CrewMembership:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        role: { type: string, enum: [viewer, editor] }
+    Device:
+      type: object
+      required: [id, name, connected_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, nullable: true }
+        connected_at: { type: string, format: date-time }
+    VenuePage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/VenueInList' } }
+        next_cursor: { type: string, nullable: true, description: "Null on the last page." }
+    ShowPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ShowInList' } }
+        next_cursor: { type: string, nullable: true, description: "Null on the last page." }
+    VenueInList:
+      type: object
+      required: [id, name, city, country, latitude, longitude, visibility, last_checked_at, updated_at, archived_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        city: { type: string, nullable: true }
+        country: { type: string, nullable: true, description: "Two letters, ISO 3166-1." }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        last_checked_at: { type: string, format: date-time, nullable: true, description: "When somebody last confirmed on site that the details are right." }
+        updated_at: { type: string, format: date-time }
+        archived_at: { type: string, format: date-time, nullable: true }
+    Venue:
+      type: object
+      required: [id, name, city, country, latitude, longitude, visibility, last_checked_at, updated_at, archived_at, address, website, access, remarks, last_checked_by, can_publish, spaces, contacts, patches, performances, attachments]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        city: { type: string, nullable: true }
+        country: { type: string, nullable: true, description: "Two letters, ISO 3166-1." }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        last_checked_at: { type: string, format: date-time, nullable: true, description: "When somebody last confirmed on site that the details are right." }
+        updated_at: { type: string, format: date-time }
+        archived_at: { type: string, format: date-time, nullable: true }
+        address: { type: string, nullable: true }
+        website: { type: string, nullable: true }
+        access: { type: string, nullable: true, description: "Access and load-in. Markdown." }
+        remarks: { type: string, nullable: true, description: "Markdown." }
+        last_checked_by: { type: string, nullable: true }
+        can_publish: { type: boolean, description: "Whether this user may add a patch here." }
+        spaces: { type: array, items: { $ref: '#/components/schemas/Space' } }
+        contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }
+        patches: { type: array, items: { $ref: '#/components/schemas/PatchInList' } }
+        performances: { type: array, items: { $ref: '#/components/schemas/Performance' } }
+        attachments: { type: array, items: { $ref: '#/components/schemas/Attachment' } }
+    Place:
+      type: object
+      required: [id, name, city]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        city: { type: string, nullable: true }
+    Space:
+      type: object
+      description: Lengths are in metres. A venue has at least one space.
+      required: [id, name, stage_width, stage_depth, stage_height, capacity, power, dmx_points, rigging, remarks]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        stage_width: { type: number, nullable: true }
+        stage_depth: { type: number, nullable: true }
+        stage_height: { type: number, nullable: true }
+        capacity: { type: integer, nullable: true }
+        power: { type: string, nullable: true }
+        dmx_points: { type: string, nullable: true }
+        rigging: { type: string, nullable: true }
+        remarks: { type: string, nullable: true }
+    Contact:
+      type: object
+      description: Personal data. An app that keeps a copy has to delete it when it is signed out.
+      required: [id, role, name, organisation, phone, email, remarks]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, nullable: true, description: "At this venue or show." }
+        name: { type: string }
+        organisation: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        remarks: { type: string, nullable: true }
+    PatchInList:
+      type: object
+      required: [id, name, space_id, external_id, visibility, can_publish, archived_at, newest_revision]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        space_id: { type: string, format: uuid }
+        external_id: { type: string, nullable: true, pattern: '^[0-9a-f]{16}$', description: "The id inside the venue file. Not unique: a file can be published in several places." }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        can_publish: { type: boolean, description: "Whether this user may publish a revision." }
+        archived_at: { type: string, format: date-time, nullable: true }
+        newest_revision: { $ref: '#/components/schemas/Revision' }
+    Patch:
+      type: object
+      required: [id, name, space_id, external_id, visibility, can_publish, archived_at, newest_revision, venue, revisions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        space_id: { type: string, format: uuid }
+        external_id: { type: string, nullable: true, pattern: '^[0-9a-f]{16}$', description: "The id inside the venue file. Not unique: a file can be published in several places." }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        can_publish: { type: boolean, description: "Whether this user may publish a revision." }
+        archived_at: { type: string, format: date-time, nullable: true }
+        newest_revision: { $ref: '#/components/schemas/Revision' }
+        venue: { $ref: '#/components/schemas/Place' }
+        revisions: { type: array, items: { $ref: '#/components/schemas/Revision' }, description: "Newest first." }
+    Revision:
+      type: object
+      description: Never changes after it is published.
+      required: [number, sha256, size, note, author, created_at, format_version, head_count, universes]
+      properties:
+        number: { type: integer }
+        sha256: { type: string, pattern: '^[0-9a-f]{64}$', description: "Of the file. Also its ETag." }
+        size: { type: integer }
+        note: { type: string, nullable: true }
+        author: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        format_version: { type: integer, description: "The version inside the venue file." }
+        head_count: { type: integer, nullable: true, description: "Null when this server is too old to read the file." }
+        universes: { type: array, nullable: true, items: { type: integer } }
+    PatchUse:
+      type: object
+      nullable: true
+      description: The revision a performance used. Null when nobody noted it, or when the user may not see that patch.
+      required: [id, name, revision]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        revision: { type: integer }
+    Performance:
+      type: object
+      description: One show in one space, on one or more days.
+      required: [id, show, venue, space_id, starts_on, ends_on, notes, problems, patch]
+      properties:
+        id: { type: string, format: uuid }
+        show: { $ref: '#/components/schemas/ShowTitle' }
+        venue: { $ref: '#/components/schemas/Place' }
+        space_id: { type: string, format: uuid }
+        starts_on: { type: string, format: date }
+        ends_on: { type: string, format: date, nullable: true, description: "Null when it was a single day." }
+        notes: { type: string, nullable: true, description: "Markdown." }
+        problems: { type: string, nullable: true, description: "What went wrong." }
+        patch: { $ref: '#/components/schemas/PatchUse' }
+    ShowTitle:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+    ShowInList:
+      type: object
+      required: [id, title, company, status, visibility, updated_at, archived_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        company: { type: string, nullable: true }
+        status: { type: string, enum: [planned, active], description: "An archived show has archived_at as well." }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        updated_at: { type: string, format: date-time }
+        archived_at: { type: string, format: date-time, nullable: true }
+    Show:
+      type: object
+      required: [id, title, company, status, visibility, updated_at, archived_at, description, remarks, contacts, performances, attachments]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        company: { type: string, nullable: true }
+        status: { type: string, enum: [planned, active], description: "An archived show has archived_at as well." }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        updated_at: { type: string, format: date-time }
+        archived_at: { type: string, format: date-time, nullable: true }
+        description: { type: string, nullable: true, description: "Markdown." }
+        remarks: { type: string, nullable: true, description: "Markdown." }
+        contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }
+        performances: { type: array, items: { $ref: '#/components/schemas/Performance' } }
+        attachments: { type: array, items: { $ref: '#/components/schemas/Attachment' } }
+    Attachment:
+      type: object
+      description: A plan, photo, 3D or show file. The details are of its newest revision.
+      required: [id, kind, title, filename, mime_type, size, sha256, revision, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [plan, 3d, photo, show_file, document, other] }
+        title: { type: string }
+        filename: { type: string }
+        mime_type: { type: string }
+        size: { type: integer }
+        sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        revision: { type: integer }
+        created_at: { type: string, format: date-time }

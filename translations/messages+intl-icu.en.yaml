@@ -373,6 +373,48 @@ account:
     oidc_unlinked: The link is removed. Sign in with your password from now on.
     oidc_taken: That identity already belongs to another account here. An administrator can remove it from there.
     oidc_only_way_in: You have no password here, so this link is your only way in.
+    devices: Connected devices
+    no_device: "No devices are connected. You connect a phone in the settings of the Unbound 512 app."
+    device_connected: "connected {date}"
+    device_used: "last used {date}"
+    device_disconnect: Disconnect
+    device_disconnected: The device is disconnected.
+    devices_help: "A disconnected device loses access at once. What is already saved on it stays."
+oauth:
+    title: "Let {app} use CUG?"
+    signed_in_as: "Your account: {name}, {email}"
+    may: "The app will be able to:"
+    scope:
+        read: "read everything you can see here: venues, contacts, patches, files and shows"
+        publish: "publish patches and add venues in your name, where you have the right to"
+    explain: "The app doesn't learn your password. You can end its access at any time on the Account page."
+    allow: Allow
+    deny: Refuse
+    refused: The app couldn't sign in
+    refused_help: "The app sent a wrong request. Go back to it and try again. If it keeps happening, update the app."
+api:
+    invalid: Some of the details aren't right.
+    bad_request: The request can't be understood.
+    unauthorized: The sign-in has expired or was ended. Sign in again.
+    forbidden: Your account doesn't have this right.
+    insufficient_scope: The app didn't get this right when you signed in.
+    not_found: Not found. It may no longer be shared with you.
+    method_not_allowed: This can't be done at this address.
+    refused: The server refused the request.
+    server_error: Something went wrong on the server. Try again.
+    archived: This is archived. Restore it on the website first.
+    outdated: "Version {number} was published in the meantime ({name})."
+    key_reused: This repeated request differs from the first one.
+    bad_key: The Idempotency-Key header isn't valid.
+    bad_cursor: This page of the list no longer exists. Start again.
+    bad_time: The time in updated_since isn't valid.
+    base_missing: The version that the new one is based on is missing.
+    note_too_long: "The note is too long. At most {limit} characters are allowed."
+    upload_broken: The file didn't arrive complete. Try again.
+    crew_not_yours: This crew can't be chosen.
+    no_crew: You can't edit in any crew.
+    may_not_share: Your account can't share this with everyone.
+    unknown_visibility: This visibility doesn't exist.
 error:
     title_403: You can't do that
     text_403: Your account doesn't have the right to. If you think it should, ask an administrator.

@@ -34,7 +34,8 @@ final readonly class MaximumSessionAgeListener
     public function __invoke(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || !$request->hasPreviousSession() || null === $this->security->getUser()) {
+        // An app signs in with a token, even if a browser sends its cookie along.
+        if (!$event->isMainRequest() || true === $this->security->getFirewallConfig($request)?->isStateless() || !$request->hasPreviousSession() || null === $this->security->getUser()) {
             return;
         }
 

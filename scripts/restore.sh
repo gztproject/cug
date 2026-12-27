@@ -22,10 +22,10 @@ cat "$backup/manifest.txt"
 docker compose up --detach --wait db
 sql() { docker compose exec -T db psql --username=cug --dbname=cug --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 "$@"; }
 
-# Rows in all tables together. The list of migrations that have run doesn't count.
+# Rows in all tables together. The migrations that have run and the apps they registered don't count.
 rows="$(sql --command="
     SELECT coalesce(sum((xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM %I.%I', schemaname, tablename), false, true, '')))[1]::text::bigint), 0)
-    FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'doctrine_migration_versions'")"
+    FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('doctrine_migration_versions', 'oauth2_client')")"
 files="$(docker compose run --rm --no-deps -T app find /var/lib/cug/files -type f -printf . -quit)"
 if [ "$rows" != 0 ] || [ -n "$files" ]; then
     echo "This installation isn't empty, so nothing was restored." >&2

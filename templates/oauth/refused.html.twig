@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'oauth.refused'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'oauth.refused'|trans }}</h1>
+    <p>{{ 'oauth.refused_help'|trans }}</p>
+    {% if reason %}<p class="hint" lang="en">{{ reason }}</p>{% endif %}
+{% endblock %}

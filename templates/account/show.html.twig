@@ -25,6 +25,26 @@
         {% endif %}
     </section>
 
+    <section id="devices">
+        <h2>{{ 'account.devices'|trans }}</h2>
+        {% if devices is empty %}
+            <p class="empty">{{ 'account.no_device'|trans }}</p>
+        {% else %}
+            <ul class="rows">
+                {% for device in devices %}
+                    <li class="contact-row">
+                        <div>
+                            <span class="row-title">{{ device.name ?? device.app }}</span>
+                            <span class="row-detail">{{ [device.name and device.name != device.app ? device.app : null, 'account.device_connected'|trans({date: device.connectedAt|format_date('medium')}), 'account.device_used'|trans({date: device.lastUsedAt|format_datetime('medium', 'short')})]|filter(v => v)|join(', ') }}</span>
+                        </div>
+                        {{ ui.action(path('app_device_disconnect', {id: device.id}), 'account.device_disconnect'|trans) }}
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="hint">{{ 'account.devices_help'|trans }}</p>
+        {% endif %}
+    </section>
+
     {% if oidc.enabled %}
         {% set provider = oidc.label ?: 'login.single_sign_on'|trans %}
         <section>

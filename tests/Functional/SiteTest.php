@@ -17,6 +17,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 /** What holds on every page, and what the database and the commands guarantee. */
 final class SiteTest extends AppTestCase
 {
+    use AppClientTrait;
+
     public function testEveryPageHasItsTextsInBothLanguages(): void
     {
         $user = $this->user('nina', ['sever' => CrewRole::Editor], admin: true);
@@ -31,7 +33,11 @@ final class SiteTest extends AppTestCase
         $patch = $this->patch($venue, $user, 'sever', false);
         $performance->setPatchRevision($patch->getLatestRevision());
         $this->em()->flush();
-        $this->signIn($user);
+        $this->connect($user);
+        $this->signIn($this->again($user));
+        $consent = $this->authorizePath();
+        $refused = $this->authorizePath(['client_id' => 'neznana']);
+        $status = ['/no-such-page' => 404, $refused => 401];
 
         $titles = [];
         foreach (['sl', 'en'] as $locale) {
@@ -50,13 +56,14 @@ final class SiteTest extends AppTestCase
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
+                $consent, $refused,
             ] as $path) {
                 $page = $this->get($path);
-                self::assertResponseStatusCodeSame('/no-such-page' === $path ? 404 : 200, $path);
+                self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|attachment|contact|equipment|feedback|flash|form|login|nav|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
-                self::assertCount('/no-such-page' === $path ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|api|attachment|contact|equipment|feedback|flash|form|login|nav|oauth|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }
         }

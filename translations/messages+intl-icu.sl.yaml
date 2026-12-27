@@ -373,6 +373,48 @@ account:
     oidc_unlinked: Povezava je odstranjena. Odslej se prijavi z geslom.
     oidc_taken: Ta identiteta že pripada drugemu računu. Skrbnik sistema jo lahko tam odstrani.
     oidc_only_way_in: Tu nimaš gesla, zato je ta povezava tvoja edina možnost prijave.
+    devices: Povezane naprave
+    no_device: "Ni povezanih naprav. Telefon povežeš v nastavitvah aplikacije Unbound 512."
+    device_connected: "povezano {date}"
+    device_used: "nazadnje v rabi {date}"
+    device_disconnect: Odklopi
+    device_disconnected: Naprava je odklopljena.
+    devices_help: "Odklopljena naprava takoj izgubi dostop. Kar je že shranjeno na njej, ostane."
+oauth:
+    title: "Naj {app} dostopa do CUG?"
+    signed_in_as: "Tvoj račun: {name}, {email}"
+    may: "Aplikacija bo lahko:"
+    scope:
+        read: "brala vse, kar vidiš tudi tu: prizorišča, kontakte, patche, datoteke in predstave"
+        publish: "v tvojem imenu objavljala patche in dodajala prizorišča, kjer imaš to pravico"
+    explain: "Aplikacija ne izve tvojega gesla. Dostop lahko kadar koli prekineš na strani Račun."
+    allow: Dovoli
+    deny: Zavrni
+    refused: Prijava aplikacije ni uspela
+    refused_help: "Aplikacija je poslala napačno zahtevo. Vrni se vanjo in poskusi znova. Če se ponavlja, posodobi aplikacijo."
+api:
+    invalid: Nekaj podatkov ni v redu.
+    bad_request: Zahteve ni mogoče razumeti.
+    unauthorized: Prijava je potekla ali je bila prekinjena. Prijavi se znova.
+    forbidden: Tvoj račun nima te pravice.
+    insufficient_scope: Aplikacija te pravice ob prijavi ni dobila.
+    not_found: Ni najdeno. Morda ni več v skupni rabi s tabo.
+    method_not_allowed: Tega na tem naslovu ni mogoče narediti.
+    refused: Strežnik je zahtevo zavrnil.
+    server_error: Na strežniku je šlo nekaj narobe. Poskusi znova.
+    archived: To je arhivirano. Najprej ga obnovi na spletni strani.
+    outdated: "Medtem je bila objavljena različica {number} ({name})."
+    key_reused: Ta ponovljena zahteva je drugačna od prvotne.
+    bad_key: Glava Idempotency-Key ni veljavna.
+    bad_cursor: Ta stran seznama ne obstaja več. Začni od začetka.
+    bad_time: Čas v updated_since ni veljaven.
+    base_missing: Manjka različica, iz katere je nastala nova.
+    note_too_long: "Opomba je predolga. Največ je {limit} znakov."
+    upload_broken: Datoteka ni prispela v celoti. Poskusi znova.
+    crew_not_yours: Te ekipe ni mogoče izbrati.
+    no_crew: V nobeni ekipi nimaš pravice urejanja.
+    may_not_share: Tvoj račun tega ne more deliti z vsemi.
+    unknown_visibility: Ta vidnost ne obstaja.
 error:
     title_403: Tega ne moreš narediti
     text_403: Tvoj račun nima te pravice. Če misliš, da bi jo moral imeti, se obrni na skrbnika sistema.

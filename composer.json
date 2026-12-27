@@ -20,6 +20,7 @@
         "drenso/symfony-oidc-bundle": "^4.6",
         "easycorp/easyadmin-bundle": "^5.12",
         "league/commonmark": "^2.11",
+        "league/oauth2-server-bundle": "^2.1",
         "nelmio/security-bundle": "^3.9",
         "symfony/asset": "7.4.*",
         "symfony/asset-mapper": "7.4.*",
@@ -83,6 +84,7 @@
     "require-dev": {
         "dama/doctrine-test-bundle": "^8.8",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "league/openapi-psr7-validator": "^0.24.0",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-doctrine": "^2.1",

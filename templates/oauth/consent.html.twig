@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'oauth.title'|trans({app: app_name}) }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{# Opened as a page of its own, because this one has a different Content-Security-Policy. #}
+{% block head %}<meta name="turbo-visit-control" content="reload">{% endblock %}
+
+{% block site_header %}
+    <header class="site-header fly">{{ include('_wordmark.html.twig') }}</header>
+{% endblock %}
+
+{% block body %}
+    <h1>{{ 'oauth.title'|trans({app: app_name}) }}</h1>
+    <p>{{ 'oauth.signed_in_as'|trans({name: app.user.name, email: app.user.email}) }}</p>
+    <h2>{{ 'oauth.may'|trans }}</h2>
+    <ul class="prose">
+        {% for scope in scopes %}<li>{{ ('oauth.scope.' ~ scope|replace({'library.': ''}))|trans }}</li>{% endfor %}
+    </ul>
+    <p>{{ 'oauth.explain'|trans }}</p>
+    <form method="post" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+        <div class="form-actions">
+            <button type="submit" name="decision" value="allow" class="button button-primary">{{ 'oauth.allow'|trans }}</button>
+            <button type="submit" name="decision" value="deny" class="button button-secondary">{{ 'oauth.deny'|trans }}</button>
+        </div>
+    </form>
+{% endblock %}

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Form\ChangePasswordType;
+use App\OAuth\DeviceRegistry;
 use App\Security\LocalLoginGuard;
 use App\Security\Oidc\OidcSettings;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class AccountController extends AppController
 {
     #[Route('/account', name: 'app_account', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $entityManager, OidcSettings $oidc, LocalLoginGuard $localLogin, Security $security): Response
+    public function __invoke(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $entityManager, OidcSettings $oidc, LocalLoginGuard $localLogin, Security $security, DeviceRegistry $devices): Response
     {
         $user = $this->currentUser();
         $form = null;
@@ -30,7 +31,8 @@ final class AccountController extends AppController
                 \assert(\is_string($password));
                 $user->setPasswordHash($hasher->hashPassword($user, $password));
                 $entityManager->flush();
-                // Other sessions end, because the password they were opened with is gone. This one goes on.
+                $devices->disconnectAll($user);
+                // Other sessions end as well, because the password they were opened with is gone. This one goes on.
                 $security->login($user, 'form_login');
                 $this->addFlash('success', 'account.password_changed');
 
@@ -40,6 +42,7 @@ final class AccountController extends AppController
 
         return $this->render('account/show.html.twig', [
             'form' => $form,
+            'devices' => $devices->devicesOf($user),
             'oidc' => $oidc,
             'local_login' => $localLogin->isEnabled(),
         ]);

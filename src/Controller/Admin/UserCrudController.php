@@ -8,6 +8,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Form\PasswordRules;
+use App\OAuth\DeviceRegistry;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -38,6 +39,7 @@ final class UserCrudController extends AbstractCrudController
         private readonly UserRepository $users,
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
+        private readonly DeviceRegistry $devices,
     ) {
     }
 
@@ -102,6 +104,16 @@ final class UserCrudController extends AbstractCrudController
         }
 
         return $result;
+    }
+
+    /** A new password ends the user's sessions, and phones go with them. */
+    public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $before = $entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance)['passwordHash'] ?? null;
+        parent::updateEntity($entityManager, $entityInstance);
+        if ($entityInstance->getPassword() !== $before) {
+            $this->devices->disconnectAll($entityInstance);
+        }
     }
 
     /** @return FormBuilderInterface<mixed> */

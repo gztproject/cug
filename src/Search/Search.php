@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Api\Cursor;
 use App\Entity\User;
 use App\Security\ScopePolicy;
 use Doctrine\DBAL\ArrayParameterType;
@@ -15,7 +16,14 @@ use Doctrine\DBAL\Connection;
 final readonly class Search
 {
     public const LIMIT = 50;
+    /** What page() can list. */
+    public const string VENUES = 'venues';
+    public const string SHOWS = 'shows';
     private const MAX_WORDS = 8;
+    private const string VENUE_TEXT = "concat_ws(' ', v.name, v.address, v.city, v.website, v.access, v.remarks, (
+                    SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ')
+                    FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL))";
+    private const string SHOW_TEXT = "concat_ws(' ', sh.title, sh.company, sh.description, sh.remarks)";
 
     public function __construct(
         private Connection $connection,
@@ -25,8 +33,8 @@ final readonly class Search
 
     public function find(string $query, User $user): SearchResults
     {
-        $words = preg_split('/\s+/u', trim($query), self::MAX_WORDS, \PREG_SPLIT_NO_EMPTY);
-        if (false === $words || [] === $words) {
+        $words = self::words($query);
+        if ([] === $words) {
             return new SearchResults();
         }
 
@@ -35,9 +43,7 @@ final readonly class Search
                 'v.id, v.name, v.city, v.country',
                 'venue v',
                 'v.archived_at IS NULL',
-                "concat_ws(' ', v.name, v.address, v.city, v.website, v.access, v.remarks, (
-                    SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ')
-                    FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL))",
+                self::VENUE_TEXT,
                 'v.name', ['v'], $words, $user,
             ),
             $this->select(
@@ -52,7 +58,7 @@ final readonly class Search
                 'sh.id, sh.title, sh.company, sh.archived_at',
                 'show sh',
                 'TRUE',
-                "concat_ws(' ', sh.title, sh.company, sh.description, sh.remarks)",
+                self::SHOW_TEXT,
                 'sh.title', ['sh'], $words, $user,
             ),
             $this->select(
@@ -73,6 +79,68 @@ final readonly class Search
     }
 
     /**
+     * Venues or shows for an app, by name. An empty query finds all of them.
+     *
+     * Archived shows are included, as in find(). Archived venues only are when somebody asks for changes:
+     * an app that keeps a copy has to hear that they are gone.
+     *
+     * @param self::VENUES|self::SHOWS $what
+     * @param ?\DateTimeImmutable      $since of the last change to the record itself
+     * @param ?Cursor                  $after the last one that the app already has
+     *
+     * @return list<Cursor>
+     */
+    public function page(string $what, string $query, User $user, ?\DateTimeImmutable $since, ?Cursor $after, int $limit): array
+    {
+        [$table, $alias, $name, $text] = self::VENUES === $what ? ['venue', 'v', 'v.name', self::VENUE_TEXT] : ['show', 'sh', 'sh.title', self::SHOW_TEXT];
+        [$scope, $parameters] = $this->policy->toSql($alias, $user);
+        [$conditions, $values] = self::matches($text, self::words($query));
+        $conditions[] = $scope;
+        if (null !== $since) {
+            $conditions[] = $alias.'.updated_at >= :since';
+            $values['since'] = $since->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s');
+        } elseif (self::VENUES === $what) {
+            $conditions[] = 'v.archived_at IS NULL';
+        }
+        if (null !== $after) {
+            $conditions[] = \sprintf('(%s, %s.id) > (:after_name, :after_id)', $name, $alias);
+            $values += ['after_name' => $after->name, 'after_id' => $after->id];
+        }
+
+        /** @var list<array{name: string, id: string}> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %1$s AS name, %2$s.id FROM %3$s %2$s WHERE %4$s ORDER BY %1$s, %2$s.id LIMIT %5$d', $name, $alias, $table, implode(' AND ', $conditions), $limit),
+            [...$parameters, ...$values],
+            ['scope_crews' => ArrayParameterType::STRING],
+        );
+
+        return array_map(static fn (array $row): Cursor => new Cursor($row['name'], $row['id']), $rows);
+    }
+
+    /** @return list<string> */
+    private static function words(string $query): array
+    {
+        return preg_split('/\s+/u', trim($query), self::MAX_WORDS, \PREG_SPLIT_NO_EMPTY) ?: [];
+    }
+
+    /**
+     * @param list<string> $words
+     *
+     * @return array{list<string>, array<string, string>} conditions and their parameters
+     */
+    private static function matches(string $text, array $words): array
+    {
+        $conditions = [];
+        $parameters = [];
+        foreach ($words as $index => $word) {
+            $conditions[] = \sprintf('unaccent(lower(%s)) LIKE unaccent(lower(:word%d))', $text, $index);
+            $parameters['word'.$index] = '%'.addcslashes($word, '%_\\').'%';
+        }
+
+        return [$conditions, $parameters];
+    }
+
+    /**
      * @param non-empty-list<string> $scoped the aliases of all records that the user has to see
      * @param list<string>           $words
      *
@@ -85,14 +153,11 @@ final readonly class Search
         foreach ($scoped as $alias) {
             [$conditions[], $parameters] = $this->policy->toSql($alias, $user);
         }
-        foreach ($words as $index => $word) {
-            $conditions[] = \sprintf('unaccent(lower(%s)) LIKE unaccent(lower(:word%d))', $text, $index);
-            $parameters['word'.$index] = '%'.addcslashes($word, '%_\\').'%';
-        }
+        [$matches, $values] = self::matches($text, $words);
 
         return $this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s LIMIT %d', $columns, $from, implode(' AND ', $conditions), $order, self::LIMIT),
-            $parameters,
+            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s LIMIT %d', $columns, $from, implode(' AND ', [...$conditions, ...$matches]), $order, self::LIMIT),
+            [...$parameters, ...$values],
             ['scope_crews' => ArrayParameterType::STRING],
         );
     }

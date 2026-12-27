@@ -9,4 +9,16 @@ esac
 # Room for the other form fields around the file.
 export POST_MAX_MB="$((MAX_UPLOAD_MB + 16))"
 
+# The key that signs the short-lived tokens of the phone app. It is not in the backup: with a new
+# one, a phone only has to ask for its next token early.
+oauth=/var/lib/cug/oauth
+if [ ! -d "$oauth" ]; then
+    new="$(mktemp -d "$oauth.XXXXXX")"
+    openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$new/private.pem"
+    openssl pkey -in "$new/private.pem" -pubout -out "$new/public.pem"
+    chmod 600 "$new/private.pem" "$new/public.pem"
+    # Another container may have been faster. Its pair stays then.
+    mv -T "$new" "$oauth" 2> /dev/null || rm -rf "$new"
+fi
+
 exec "$@"
