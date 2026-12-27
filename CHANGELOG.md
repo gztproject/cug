@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - An API for apps, with sign-in through the browser and a list of connected devices. The Unbound 512 app doesn't use it yet.
 - Crews with their own page, where whoever leads one invites people and sets their rights. Everybody is in at least one.
 - Invitations by mail, with a personal note, or as a link to pass on.
+- A test email for site administrators, which says why a mail server refused it and what to check.
 - A crew can claim a venue as its own. After a site administrator confirms it, only that crew changes it.
 - Contacts can be linked with users.
 - Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.
@@ -31,4 +32,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- A mistake in `MAILER_DSN`, such as an unescaped `#` or `/` in the password, broke the invitation page.
 - A venue that only its owner sees could not be edited once it had a contact or file that a crew keeps.

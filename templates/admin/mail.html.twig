@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'mail_check.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% macro explain(problem) %}
+    <h2>{{ ('mail_check.problem.' ~ problem.value ~ '.title')|trans }}</h2>
+    <p>{{ ('mail_check.problem.' ~ problem.value ~ '.advice')|trans }}</p>
+{% endmacro %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('admin') }}">{{ 'account.administration'|trans }}</a></p>
+    <h1>{{ 'mail_check.title'|trans }}</h1>
+    {% if problem %}
+        <div class="notice notice-stacked" role="status">{{ _self.explain(problem) }}</div>
+    {% else %}
+        {% if result %}
+            <div class="notice notice-stacked" role="status">
+                {% if result.problem %}
+                    {{ _self.explain(result.problem) }}
+                {% else %}
+                    <h2>{{ 'mail_check.accepted'|trans({email: result.to}) }}</h2>
+                    <p>{{ 'mail_check.accepted_help'|trans }}</p>
+                {% endif %}
+                {% if result.answer %}
+                    <p>{{ 'mail_check.answer'|trans }}</p>
+                    <pre class="transcript">{{ result.answer }}</pre>
+                {% endif %}
+                {% if result.conversation %}
+                    <details>
+                        <summary>{{ 'mail_check.conversation'|trans }}</summary>
+                        <pre class="transcript">{{ result.conversation|join("\n") }}</pre>
+                    </details>
+                {% endif %}
+            </div>
+        {% endif %}
+        <p>{{ 'mail_check.help'|trans }}</p>
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <div class="form-actions"><button type="submit" class="button button-primary">{{ 'mail_check.send'|trans }}</button></div>
+        {{ form_end(form) }}
+        <section>
+            <h2>{{ 'mail_check.settings'|trans }}</h2>
+            <dl class="facts">
+                <div><dt>{{ 'mail_check.server'|trans }}</dt><dd>{{ settings.server }}</dd></div>
+                {% if settings.encrypted is not null %}<div><dt>{{ 'mail_check.encryption'|trans }}</dt><dd>{{ (settings.encrypted ? 'mail_check.encrypted' : 'mail_check.starttls')|trans }}</dd></div>{% endif %}
+                <div><dt>{{ 'mail_check.username'|trans }}</dt><dd>{{ settings.username ?: 'mail_check.no_username'|trans }}</dd></div>
+                <div><dt>{{ 'mail_check.from'|trans }}</dt><dd>{{ settings.from }}</dd></div>
+            </dl>
+            <p>{{ 'mail_check.settings_help'|trans }}</p>
+        </section>
+    {% endif %}
+{% endblock %}

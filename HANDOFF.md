@@ -83,7 +83,7 @@ The owner added these after writing it:
 
 ## Not verified
 
-- **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. Whether they reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
+- **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. *Preizkus pošte* in Administration tests the real one, and says why it refuses. Whether letters reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
 - **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.

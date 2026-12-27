@@ -131,11 +131,9 @@ Users are switched off, not deleted, so that it stays clear who wrote what. Cont
 
 ## Mail
 
-CUG sends two kinds of letters: invitations, and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env`, run `docker compose up --detach`, and send yourself a test:
+CUG sends two kinds of letters: invitations, and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
 
-```bash
-docker compose exec app php bin/console mailer:test you@example.org --from=cug@example.org
-```
+Then send yourself a test: switch on the administrator view and choose *Administration*, *Preizkus pošte* (Test email). If the mail server refuses the letter, the page shows its answer, says what to check, and has the whole conversation with the server without the password. A letter that was taken can still end up as spam or come back later. The page can't know that.
 
 Without these settings nothing is lost. The link of an invitation is shown on the crew's page, and ideas are kept in Administration.
 
@@ -147,7 +145,7 @@ Without these settings nothing is lost. The link of an invitation is shown on th
 - **DMARC:** a `_dmarc` record in the DNS says what to do with letters that fail. `v=DMARC1; p=none` is enough to begin with.
 - **`MAIL_FROM` is an address that exists,** at the same domain that SPF and DKIM are for. An address at Gmail or another provider doesn't work here unless you send through that provider.
 
-To check it, send a test to an account at Gmail or Outlook and look at the original of the letter: SPF, DKIM and DMARC should all say *pass*. No setting can promise the inbox, so ask the first few people whether the letter came.
+To check it, send the test to an account at Gmail or Outlook and look at the original of the letter: SPF, DKIM and DMARC should all say *pass*. No setting can promise the inbox, so ask the first few people whether the letter came.
 
 The letters themselves are short plain text with one link. An invitation greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
 

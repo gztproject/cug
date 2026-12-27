@@ -531,6 +531,48 @@ crew:
     none_title: Nisi v nobeni ekipi
     none_help: CUG uporabljajo ekipe. Prosi vodjo svoje ekipe, naj ti pošlje povabilo. Vse, kar je tvoje, te čaka.
     none_help_admin: Kot skrbnik sistema lahko vklopiš skrbniški pogled in ustvariš ekipo ali se dodaš v katero od obstoječih.
+mail_check:
+    title: Preizkus pošte
+    help: Pošlji pismo na svoj naslov. Če ga poštni strežnik ne prevzame, tu piše, kaj je odgovoril in kaj lahko preveriš.
+    to: Naslov prejemnika
+    send: Pošlji preizkusno pismo
+    why: Preizkusi pošto
+    accepted: "Strežnik je prevzel pismo za {email}."
+    accepted_help: To še ne pomeni, da je prišlo v nabiralnik. Poglej tudi med neželeno pošto. V izvirniku pisma naj pri SPF, DKIM in DMARC piše pass. Če pisma ni nikjer, ga po spodnjem odgovoru poišči v dnevniku poštnega strežnika.
+    answer: "Odgovor strežnika ali napaka pri povezavi:"
+    conversation: Celoten pogovor s strežnikom, brez gesla
+    settings: Nastavitve
+    settings_help: "MAILER_DSN in MAIL_FROM sta v datoteki .env na strežniku. Po spremembi zaženi: docker compose up --detach"
+    server: Poštni strežnik
+    encryption: Šifriranje
+    encrypted: od začetka povezave
+    starttls: če ga strežnik ponudi (STARTTLS)
+    username: Uporabniško ime
+    no_username: brez prijave
+    from: Pošiljatelj
+    mail_subject: Preizkus pošte iz CUG-a
+    mail_text: To je preizkusno pismo iz CUG-a. Če ga bereš, pošta deluje.
+    mail_original: "Če je prišlo med neželeno pošto, odpri izvirnik pisma in poglej vrstice SPF, DKIM in DMARC. Pri vseh naj piše pass."
+    problem:
+        missing: { title: Pošta še ni nastavljena., advice: "V datoteki .env na strežniku nastavi MAILER_DSN in MAIL_FROM, nato zaženi: docker compose up --detach" }
+        settings: { title: Nastavitve MAILER_DSN ni mogoče prebrati., advice: "Oblika je smtp://uporabnik:geslo@posta.example.org:587. Najpogostejši vzrok je poseben znak v geslu. Zapiši ga kot %XX, na primer # kot %23, / kot %2F, @ kot %40 in $ kot %24." }
+        from: { title: Nastavitev MAIL_FROM ni veljaven naslov., advice: "Oblika je CUG <cug@example.org>." }
+        unknown_server: { title: Poštnega strežnika s tem imenom ni mogoče najti., advice: "Preveri ime strežnika v MAILER_DSN in DNS na računalniku, kjer teče CUG." }
+        connection_refused: { title: Na teh vratih ni poštnega strežnika., advice: "Preveri ime in vrata v MAILER_DSN. Vrata so navadno 587 ali 465." }
+        no_answer: { title: Strežnik ne odgovarja., advice: "Preveri ime in vrata v MAILER_DSN ter požarni zid. Ponudniki gostovanja pogosto zaprejo vrata 25, zato poskusi s 587 ali 465." }
+        closed: { title: Strežnik je prekinil povezavo ali pa ni poštni strežnik., advice: "Preveri vrata v MAILER_DSN. Za vrata 465 uporabi smtps://, za 587 pa smtp://." }
+        certificate: { title: Potrdilo strežnika ni veljavno., advice: "V MAILER_DSN uporabi ime, za katero je potrdilo izdano, in ne naslova IP. Če je poteklo ali ga je strežnik izdal sam, ga je treba zamenjati na poštnem strežniku." }
+        encryption: { title: Šifrirana povezava ni uspela., advice: "Za vrata 465 uporabi v MAILER_DSN smtps://, za 587 pa smtp://." }
+        login: { title: Strežnik ni sprejel uporabniškega imena ali gesla., advice: "Preveri ju v MAILER_DSN. Posebne znake v geslu zapiši kot %XX, na primer @ kot %40, % kot %25 in $ kot %24. Nekateri ponudniki zahtevajo posebno geslo za aplikacije." }
+        login_needed: { title: Strežnik zahteva prijavo., advice: "V MAILER_DSN dodaj uporabniško ime in geslo. Če sta že tam, strežnik prijavo morda ponuja samo prek šifrirane povezave ali drugih vrat." }
+        sender: { title: Strežnik ne dovoli tega pošiljatelja., advice: "Naslov v MAIL_FROM mora obstajati, uporabnik iz MAILER_DSN pa mora smeti pošiljati z njega. Najpreprosteje je, da gre za isti naslov." }
+        recipient: { title: Strežnik ni sprejel prejemnika., advice: "Preveri naslov, na katerega pošiljaš. Morda ne obstaja ali pa je nabiralnik poln." }
+        relay: { title: Strežnik ne pošilja pošte na druge domene., advice: "Navadno to dovoli šele po prijavi. Preveri uporabniško ime in geslo v MAILER_DSN." }
+        unproven: { title: "Strežnik ne verjame, da pismo pošilja ta domena.", advice: "Uredi zapise SPF, DKIM in DMARC domene iz MAIL_FROM in pošiljaj prek njenega poštnega strežnika." }
+        machine: { title: Strežnik zavrača pošto s tega računalnika., advice: "Njegov naslov IP je morda na seznamu neželenih ali pa nima imena v DNS. Pošiljaj prek poštnega strežnika svoje domene, z uporabniškim imenom in geslom." }
+        letter: { title: Strežnik je zavrnil samo pismo., advice: "Vzrok piše v odgovoru. Pogosto je pismo prepoznal kot neželeno pošto." }
+        later: { title: Strežnik pisma zdaj ne sprejme., advice: "Zavrnitev je začasna, zato poskusi čez nekaj minut. Če se ponavlja, vzrok piše v odgovoru." }
+        other: { title: Strežnik pisma ni prevzel., advice: Vzrok piše v odgovoru. }
 invitation:
     new: Povabi v ekipo
     plural: Odprta povabila

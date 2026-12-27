@@ -60,7 +60,7 @@ final class SiteTest extends AppTestCase
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
                 '/venues/map', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
-                '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/ideas/new',
+                '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/admin/mail', '/ideas/new',
                 $consent, $refused,
             ] as $path) {
                 $page = $this->get($path);

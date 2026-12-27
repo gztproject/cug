@@ -48,7 +48,7 @@
             <h2>{{ 'invitation.plural'|trans }}</h2>
             {% if new_link %}
                 <div class="notice notice-stacked">
-                    <p>{{ (new_link.sent ? 'invitation.sent' : 'invitation.not_sent')|trans({email: new_link.email}) }}</p>
+                    <p>{{ (new_link.sent ? 'invitation.sent' : 'invitation.not_sent')|trans({email: new_link.email}) }}{% if not new_link.sent and is_granted('ADMIN_VIEW') %} <a href="{{ path('app_admin_mail') }}">{{ 'mail_check.why'|trans }}</a>{% endif %}</p>
                     <div class="field">
                         <label for="invitation-link">{{ 'invitation.link'|trans }}</label>
                         <input type="text" id="invitation-link" value="{{ new_link.link }}" readonly>
