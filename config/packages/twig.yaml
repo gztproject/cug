@@ -1,0 +1,16 @@
+twig:
+    file_name_pattern: '*.twig'
+    form_themes: ['form/theme.html.twig']
+    date:
+        timezone: '%env(APP_TIMEZONE)%'
+    globals:
+        enabled_locales: '%kernel.enabled_locales%'
+        app_version: '%env(APP_VERSION)%'
+        source_code_url: '%env(SOURCE_CODE_URL)%'
+        max_upload_mb: '%env(int:MAX_UPLOAD_MB)%'
+
+when@dev: &strict
+    twig:
+        strict_variables: true
+
+when@test: *strict

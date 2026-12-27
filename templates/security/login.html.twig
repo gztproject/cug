@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'login.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'login.title'|trans }}</h1>
+
+    {% for message in app.flashes('error') %}<p class="flash flash-error" role="alert">{{ message|trans }}</p>{% endfor %}
+    {% if error %}
+        {# Our own messages are in "messages", Symfony's in "security". #}
+        <p class="flash flash-error" role="alert">{{ error.messageKey starts with 'login.' ? error.messageKey|trans(error.messageData) : error.messageKey|trans(error.messageData, 'security') }}</p>
+    {% endif %}
+
+    {% if oidc.enabled %}
+        <p><a class="button button-primary button-wide" href="{{ path('app_oidc_start') }}" data-turbo="false">{{ 'login.with_provider'|trans({provider: oidc.label ?: 'login.single_sign_on'|trans}) }}</a></p>
+    {% endif %}
+
+    {% if local_login %}
+        {% if oidc.enabled %}<h2>{{ 'login.with_password'|trans }}</h2>{% endif %}
+        <form method="post" action="{{ path('app_login') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <div class="field">
+                <label for="username">{{ 'login.email'|trans }}</label>
+                <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required{{ oidc.enabled ? '' : ' autofocus' }}>
+            </div>
+            <div class="field">
+                <label for="password">{{ 'login.password'|trans }}</label>
+                <input type="password" id="password" name="_password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="button {{ oidc.enabled ? 'button-secondary' : 'button-primary' }} button-wide">{{ 'login.submit'|trans }}</button>
+        </form>
+    {% elseif not oidc.enabled %}
+        <p>{{ 'login.none_enabled'|trans }}</p>
+    {% endif %}
+{% endblock %}

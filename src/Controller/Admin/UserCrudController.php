@@ -1,0 +1,126 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Entity\User;
+use App\Form\PasswordRules;
+use App\Repository\UserRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/** @extends AbstractCrudController<User> */
+final class UserCrudController extends AbstractCrudController
+{
+    public function __construct(
+        private readonly UserPasswordHasherInterface $hasher,
+        private readonly UserRepository $users,
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
+    public static function getEntityFqcn(): string
+    {
+        return User::class;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('admin.user')
+            ->setEntityLabelInPlural('admin.users')
+            ->setDefaultSort(['name' => 'ASC'])
+            ->setSearchFields(['name', 'email'])
+            ->setHelp(Crud::PAGE_EDIT, 'admin.user_help');
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        // Disabled rather than deleted: records keep pointing at whoever made them.
+        return $actions->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL);
+    }
+
+    public function configureFields(string $pageName): iterable
+    {
+        yield TextField::new('name', 'admin.name');
+        yield EmailField::new('email', 'admin.email');
+        yield BooleanField::new('admin', 'admin.is_admin')->renderAsSwitch(false)->setHelp('admin.is_admin_help');
+        yield BooleanField::new('active', 'admin.is_active')->renderAsSwitch(false)->setHelp('admin.is_active_help');
+        yield BooleanField::new('linkedToOidc', 'admin.linked')->renderAsSwitch(false)->hideOnForm();
+        yield DateTimeField::new('lastLoginAt', 'admin.last_login')->hideOnForm();
+        yield TextField::new('newPassword', 'admin.password')
+            ->onlyOnForms()
+            ->setFormType(PasswordType::class)
+            ->setFormTypeOptions([
+                'mapped' => false,
+                'required' => Crud::PAGE_NEW === $pageName,
+                'constraints' => Crud::PAGE_NEW === $pageName ? PasswordRules::constraints() : \array_slice(PasswordRules::constraints(), 1),
+                'attr' => ['autocomplete' => 'new-password'],
+            ])
+            ->setHelp(Crud::PAGE_NEW === $pageName ? 'account.password_help' : 'admin.password_keep');
+        if (Crud::PAGE_EDIT === $pageName) {
+            yield BooleanField::new('unlink', 'admin.unlink')->onlyOnForms()->setFormTypeOptions(['mapped' => false, 'required' => false])->setHelp('admin.unlink_help');
+        }
+    }
+
+    public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
+    {
+        return $this->withAccountRules(parent::createNewFormBuilder($entityDto, $formOptions, $context));
+    }
+
+    public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
+    {
+        return $this->withAccountRules(parent::createEditFormBuilder($entityDto, $formOptions, $context));
+    }
+
+    /**
+     * @param FormBuilderInterface<mixed> $builder
+     *
+     * @return FormBuilderInterface<mixed>
+     */
+    private function withAccountRules(FormBuilderInterface $builder): FormBuilderInterface
+    {
+        return $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+            $form = $event->getForm();
+            $user = $event->getData();
+            if (!$user instanceof User || !$form->has('newPassword')) {
+                return;
+            }
+
+            $password = $form->get('newPassword')->getData();
+            if (\is_string($password) && '' !== $password && $form->get('newPassword')->isValid()) {
+                $user->setPasswordHash($this->hasher->hashPassword($user, $password));
+            }
+            if ($form->has('unlink') && true === $form->get('unlink')->getData()) {
+                $user->unlinkOidc();
+            }
+
+            $sameAddress = null === $user->getPassword() ? null : $this->users->findLocalByEmail($user->getEmail());
+            if (null !== $sameAddress && !$sameAddress->getId()->equals($user->getId())) {
+                $form->get('email')->addError(new FormError($this->translator->trans('user.email_taken', domain: 'validators')));
+            }
+            if (!($user->isAdmin() && $user->isActive()) && !$this->users->hasOtherActiveAdmin($user)) {
+                $form->get('admin')->addError(new FormError($this->translator->trans('user.last_admin', domain: 'validators')));
+            }
+        });
+    }
+}

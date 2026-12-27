@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = contact ? 'contact.edit_title'|trans({name: contact.name}) : 'contact.add'|trans %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    {% if venue %}<p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a></p>{% endif %}
+    <h1>{{ heading }}</h1>
+    {% if venue %}<p><a href="{{ path('app_venue_contact_add', {id: venue.id}) }}">{{ 'contact.pick_existing'|trans }}</a></p>{% endif %}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ (contact ? 'form.save' : 'contact.add')|trans }}</button>
+            <a class="button-plain" href="{{ venue ? path('app_venue_show', {id: venue.id}) : (contact ? path('app_contact_show', {id: contact.id}) : path('app_contact_index')) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ (archived ? 'venue.archived_title' : 'nav.venues')|trans }}{% endblock %}
+
+{% block body %}
+    <div class="title-row">
+        <h1>{{ (archived ? 'venue.archived_title' : 'nav.venues')|trans }}</h1>
+        {% if not archived %}<a class="button button-primary" href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a>{% endif %}
+    </div>
+
+    {% if venues is empty %}
+        <p class="empty">{{ (archived ? 'venue.archived_empty' : 'venue.empty')|trans }}</p>
+    {% else %}
+        <ul class="rows">
+            {% for venue in venues %}
+                <li>
+                    <a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}">
+                        <span class="row-title">{{ venue.name }}</span>
+                        <span class="row-detail">{{ ui.place(venue.city, venue.country) }}</span>
+                        <span class="row-side">
+                            {%- if not venue.visibleToEveryone %}<span class="tag">{{ venue.crew ? venue.crew.name : 'scope.only_me'|trans }}</span>{% endif -%}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if page > 1 or has_next %}
+        <nav class="pager" aria-label="{{ 'nav.pages'|trans }}">
+            {% if page > 1 %}<a class="button button-secondary" rel="prev" href="{{ path('app_home', {page: page - 1, archived: archived ? 1 : null}) }}">{{ 'nav.previous'|trans }}</a>{% endif %}
+            {% if has_next %}<a class="button button-secondary" rel="next" href="{{ path('app_home', {page: page + 1, archived: archived ? 1 : null}) }}">{{ 'nav.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+
+    <p class="aside-link">
+        {% if archived %}<a href="{{ path('app_home') }}">{{ 'venue.back_to_all'|trans }}</a>
+        {% else %}<a href="{{ path('app_home', {archived: 1}) }}">{{ 'venue.show_archived'|trans }}</a>{% endif %}
+    </p>
+{% endblock %}

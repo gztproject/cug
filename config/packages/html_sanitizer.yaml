@@ -1,0 +1,27 @@
+framework:
+    html_sanitizer:
+        sanitizers:
+            # Output of Markdown in remarks. No images: they would tell another server who reads the page.
+            app.remarks:
+                allow_elements:
+                    p: []
+                    br: []
+                    strong: []
+                    em: []
+                    ul: []
+                    ol: ['start']
+                    li: []
+                    blockquote: []
+                    code: []
+                    pre: []
+                    hr: []
+                    h1: []
+                    h2: []
+                    h3: []
+                    h4: []
+                    a: ['href']
+                allowed_link_schemes: ['http', 'https', 'mailto', 'tel']
+                allow_relative_links: false
+                force_attributes:
+                    a:
+                        rel: 'noopener noreferrer'

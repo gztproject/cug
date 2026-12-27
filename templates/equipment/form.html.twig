@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% set heading = is_new ? 'equipment.add'|trans : item.fullName %}
+{% block title %}{{ heading }}, {{ item.venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: item.venue.id, _fragment: 'equipment'}) }}">{{ item.venue.name }}</a></p>
+    <h1>{{ heading }}</h1>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <datalist id="equipment-categories">
+            {% for category in form.vars.categories %}<option value="{{ category }}"></option>{% endfor %}
+        </datalist>
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ (is_new ? 'equipment.add' : 'form.save')|trans }}</button>
+            {% if is_new %}<button type="submit" name="save_and_add" value="1" class="button button-secondary">{{ 'equipment.add_another'|trans }}</button>{% endif %}
+            <a class="button-plain" href="{{ path('app_venue_show', {id: item.venue.id, _fragment: 'equipment'}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+    {% if not is_new %}
+        <footer class="record-foot">
+            <p>
+                {%- if item.lastCheckedAt -%}
+                    {{ 'venue.last_checked'|trans({date: item.lastCheckedAt|format_date('medium'), name: item.lastCheckedBy ? item.lastCheckedBy.name : 'record.somebody'|trans}) }}
+                {%- else -%}
+                    {{ 'venue.never_checked'|trans }}
+                {%- endif -%}
+            </p>
+            <div class="actions">
+                {{ ui.action(path('app_equipment_checked', {id: item.id}), 'equipment.mark_checked'|trans) }}
+                {{ item.archived ? ui.action(path('app_record_restore', {type: 'equipment', id: item.id}), 'record.restore'|trans, 'button-plain') : ui.action(path('app_record_archive', {type: 'equipment', id: item.id}), 'record.archive'|trans, 'button-plain') }}
+                {{ ui.delete_link('equipment', item) }}
+            </div>
+        </footer>
+    {% endif %}
+{% endblock %}

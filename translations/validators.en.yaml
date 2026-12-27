@@ -1,0 +1,10 @@
+crew.slug_taken: Another crew already has this short name.
+crew.slug_format: Use small letters, digits and single hyphens.
+membership.exists: This user is already in that crew.
+venue.coordinates_incomplete: Give both latitude and longitude, or neither.
+venue.others_have_records: Others keep contacts or files of their own at this venue and would lose sight of them. Leave it visible to everyone, or ask them to move those first.
+venue_contact.exists: This contact is already at the venue.
+attachment.file_missing: Choose a file.
+password.mismatch: The two passwords differ.
+user.email_taken: Another account with a password already uses this address.
+user.last_admin: There has to be at least one active administrator.

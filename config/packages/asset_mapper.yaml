@@ -1,0 +1,7 @@
+framework:
+    asset_mapper:
+        paths:
+            - assets/
+        missing_import_mode: strict
+        # The polyfill would be loaded from a CDN; every current browser has import maps.
+        importmap_polyfill: false

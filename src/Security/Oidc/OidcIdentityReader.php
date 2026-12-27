@@ -1,0 +1,69 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Security\Oidc;
+
+use Drenso\OidcBundle\OidcClientInterface;
+use Drenso\OidcBundle\OidcJwtHelper;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+
+/** The conversation with the identity provider. */
+#[Lazy]
+class OidcIdentityReader
+{
+    public function __construct(
+        // Lazy: the client can't be made while OIDC is not configured.
+        #[Autowire(lazy: true)]
+        private readonly OidcClientInterface $client,
+        private readonly OidcSettings $settings,
+    ) {
+    }
+
+    public function startSignIn(): RedirectResponse
+    {
+        return $this->client->generateAuthorizationRedirect(scopes: $this->settings->scopes);
+    }
+
+    /** Exchanges the code and validates the tokens, then reads who it is. */
+    public function readCallback(Request $request): OidcIdentity
+    {
+        $tokens = $this->client->authenticate($request);
+        $claims = OidcJwtHelper::parseToken($tokens->getIdToken())->claims()->all();
+
+        // Providers may keep the ID token small and leave the rest to the userinfo endpoint.
+        if (!isset($claims[$this->settings->groupClaim])) {
+            $userInfo = $this->client->retrieveUserInfo($tokens);
+            if ($userInfo->getSub() !== $claims['sub']) {
+                throw new \UnexpectedValueException('The userinfo endpoint answered about somebody else.');
+            }
+            foreach ([$this->settings->groupClaim, 'name', 'preferred_username', 'email'] as $claim) {
+                $claims[$claim] ??= $userInfo->getUserData(\sprintf('[%s]', $claim)) ?? $userInfo->getUserData($claim);
+            }
+        }
+
+        $email = self::text($claims, 'email');
+        $groups = $claims[$this->settings->groupClaim] ?? [];
+
+        return new OidcIdentity(
+            self::text($claims, 'iss'),
+            self::text($claims, 'sub'),
+            self::text($claims, 'name') ?: self::text($claims, 'preferred_username') ?: $email ?: self::text($claims, 'sub'),
+            $email,
+            array_values(array_filter(\is_array($groups) ? $groups : [$groups], is_string(...))),
+        );
+    }
+
+    /** @param array<string, mixed> $claims */
+    private static function text(array $claims, string $claim): string
+    {
+        $value = $claims[$claim] ?? '';
+
+        return \is_string($value) ? trim($value) : '';
+    }
+}

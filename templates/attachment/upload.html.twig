@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = (kind.value == 'photo' ? 'attachment.add_photos' : 'attachment.add')|trans %}
+{% block title %}{{ heading }}, {{ venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a></p>
+    <h1>{{ heading }}</h1>
+    {% if kind.value == 'photo' %}<p>{{ 'attachment.location_warning'|trans }}</p>{% endif %}
+    {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans}}) }}
+        {{ form_widget(form) }}
+        <ul class="upload-list" data-upload-target="list" hidden></ul>
+        <div class="form-actions">
+            <button type="submit" class="button button-primary" data-upload-target="button">{{ 'attachment.upload'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_venue_show', {id: venue.id}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

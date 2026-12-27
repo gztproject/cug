@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'delete.title'|trans({name: name}) }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'delete.title'|trans({name: name}) }}</h1>
+    <p>{{ ('delete.about_' ~ type)|trans({files: file_count ?? 0}) }}</p>
+    <p><strong>{{ 'delete.no_undo'|trans }}</strong></p>
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete') }}">
+        {% if type == 'venue' %}
+            <div class="field{{ mismatch ? ' field-invalid' }}">
+                <label for="confirm">{{ 'delete.type_name'|trans({name: name}) }}</label>
+                <input type="text" id="confirm" name="confirm" autocomplete="off" required>
+                {% if mismatch %}<p class="form-error" role="alert">{{ 'delete.name_differs'|trans }}</p>{% endif %}
+            </div>
+        {% endif %}
+        <div class="form-actions">
+            <button type="submit" class="button button-danger">{{ 'record.delete_permanently'|trans }}</button>
+            <a class="button button-secondary" href="{{ back }}">{{ 'delete.keep'|trans }}</a>
+        </div>
+    </form>
+{% endblock %}

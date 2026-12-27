@@ -1,0 +1,30 @@
+{# The stage to scale, seen from above, with a grid of one metre. Audience at the bottom, as on a plan. #}
+{% import '_macros.html.twig' as ui %}
+{% set w = space.stageWidth * 1 %}
+{% set d = space.stageDepth * 1 %}
+{% if w > 0 and d > 0 %}
+    {% set k = min(320 / w, 260 / d) %}
+    {% set W = (w * k)|round(1) %}
+    {% set D = (d * k)|round(1) %}
+    {% set grid = 'grid-' ~ space.id %}
+    <figure class="ground-plan">
+        <svg viewBox="0 0 {{ W + 84 }} {{ D + 62 }}" width="{{ W + 84 }}" role="img" aria-label="{{ 'space.plan_label'|trans({width: ui.metres(w), depth: ui.metres(d)}) }}">
+            <defs>
+                <pattern id="{{ grid }}" width="{{ k|round(3) }}" height="{{ k|round(3) }}" patternUnits="userSpaceOnUse">
+                    <path class="plan-grid" d="M {{ k|round(3) }} 0 L 0 0 0 {{ k|round(3) }}"/>
+                </pattern>
+            </defs>
+            <g transform="translate(76 4)">
+                <rect class="plan-floor" width="{{ W }}" height="{{ D }}"/>
+                <rect fill="url(#{{ grid }})" width="{{ W }}" height="{{ D }}"/>
+                <rect class="plan-walls" width="{{ W }}" height="{{ D }}"/>
+                <line class="plan-edge" x1="0" y1="{{ D }}" x2="{{ W }}" y2="{{ D }}"/>
+                <path class="plan-measure" d="M 0 {{ D + 14 }} H {{ W }} M 0 {{ D + 9 }} v 10 M {{ W }} {{ D + 9 }} v 10"/>
+                <text x="{{ W / 2 }}" y="{{ D + 34 }}" text-anchor="middle">{{ ui.metres(w) }}</text>
+                <path class="plan-measure" d="M -14 0 V {{ D }} M -19 0 h 10 M -19 {{ D }} h 10"/>
+                <text x="-22" y="{{ D / 2 + 5 }}" text-anchor="end">{{ ui.metres(d) }}</text>
+                <text class="plan-note" x="{{ W / 2 }}" y="{{ D + 54 }}" text-anchor="middle">{{ 'space.plan_audience'|trans }}</text>
+            </g>
+        </svg>
+    </figure>
+{% endif %}

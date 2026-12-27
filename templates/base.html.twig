@@ -1,0 +1,63 @@
+{% import '_macros.html.twig' as ui %}
+{% set theme = app.request.cookies.get('theme') == 'light' ? 'light' : 'dark' %}
+<!DOCTYPE html>
+<html lang="{{ app.locale }}" data-theme="{{ theme }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="{{ theme }}">
+        <meta name="theme-color" content="{{ theme == 'light' ? '#f2f5fa' : '#16203a' }}">
+        <meta name="robots" content="noindex">
+        <meta name="csp-nonce" content="{{ csp_nonce('script') }}">
+        <title>{% block title %}{% endblock %}, Venuebook</title>
+        <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
+        <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/atkinson-hyperlegible-next/index.css') }}" data-turbo-track="reload">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}" data-turbo-track="reload">
+        {% block importmap %}{{ importmap('app', {nonce: csp_nonce('script')}) }}{% endblock %}
+    </head>
+    <body{% if app.user %} class="signed-in"{% endif %}>
+        <a class="skip-link" href="#content">{{ 'nav.skip'|trans }}</a>
+        <header class="site-header">
+            <a class="brand" href="{{ path('app_home') }}">Venuebook</a>
+            {% if app.user %}
+                <form class="site-search" action="{{ path('app_search') }}" role="search">
+                    <label class="visually-hidden" for="site-search">{{ 'search.label'|trans }}</label>
+                    <input type="search" id="site-search" name="q" value="{% block search_value %}{% endblock %}" placeholder="{{ 'search.placeholder'|trans }}" autocomplete="off" required>
+                    <button type="submit">{{ 'search.button'|trans }}</button>
+                </form>
+                {% set route = app.request.attributes.get('_route')|default('') %}
+                <nav class="site-nav" aria-label="{{ 'nav.main'|trans }}">
+                    <a href="{{ path('app_home') }}"{% if route starts with 'app_home' or route starts with 'app_venue_' %} aria-current="true"{% endif %}>{{ 'nav.venues'|trans }}</a>
+                    <a href="{{ path('app_contact_index') }}"{% if route starts with 'app_contact' %} aria-current="true"{% endif %}>{{ 'nav.contacts'|trans }}</a>
+                    <a href="{{ path('app_account') }}"{% if route == 'app_account' %} aria-current="true"{% endif %}>{{ 'nav.account'|trans }}</a>
+                </nav>
+            {% endif %}
+        </header>
+
+        <main id="content" class="{% block main_class %}{% endblock %}">
+            {% for type, messages in app.user ? app.flashes : [] %}
+                {% for message in messages %}
+                    <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="preferences">
+                {% for locale in enabled_locales %}
+                    {{ ui.preference('language', locale, locale|locale_name(locale)|capitalize, app.locale == locale) }}
+                {% endfor %}
+                {{ ui.preference('theme', theme == 'light' ? 'dark' : 'light', (theme == 'light' ? 'nav.theme_dark' : 'nav.theme_light')|trans, false) }}
+            </div>
+            <p>
+                Venuebook {{ app_version }}.
+                {% if source_code_url %}
+                    <a href="{{ source_code_url }}" rel="noreferrer">{{ 'nav.source_code'|trans }}</a>
+                {% elseif is_granted('ROLE_ADMIN') %}
+                    {{ 'nav.source_code_missing'|trans }}
+                {% endif %}
+            </p>
+        </footer>
+    </body>
+</html>

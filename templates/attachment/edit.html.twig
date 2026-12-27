@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ attachment.title }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_attachment_show', {id: attachment.id}) }}">{{ attachment.title }}</a></p>
+    <h1>{{ 'attachment.edit_title'|trans }}</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_attachment_show', {id: attachment.id}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

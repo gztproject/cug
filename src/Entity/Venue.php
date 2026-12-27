@@ -1,0 +1,260 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Entity;
+
+use App\Entity\Contract\Archivable;
+use App\Entity\Contract\Scoped;
+use App\Entity\Contract\Tracked;
+use App\Entity\Trait\ArchivableTrait;
+use App\Entity\Trait\ScopedTrait;
+use App\Entity\Trait\TrackedTrait;
+use App\Repository\VenueRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: VenueRepository::class)]
+#[ORM\Index(name: 'idx_venue_name', fields: ['name'])]
+class Venue implements Scoped, Tracked, Archivable
+{
+    use ArchivableTrait;
+    use ScopedTrait;
+    use TrackedTrait;
+
+    public const DEFAULT_SPACE_NAME = 'Main hall';
+
+    #[ORM\Id]
+    #[ORM\Column(type: UuidType::NAME)]
+    private Uuid $id;
+
+    #[ORM\Column(length: 160)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 160)]
+    private string $name = '';
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $address = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Assert\Length(max: 120)]
+    private ?string $city = null;
+
+    /** ISO 3166-1 alpha-2. */
+    #[ORM\Column(length: 2, nullable: true)]
+    #[Assert\Country]
+    private ?string $country = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\Range(min: -90, max: 90)]
+    private ?float $latitude = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\Range(min: -180, max: 180)]
+    private ?float $longitude = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    #[Assert\Url(protocols: ['http', 'https'], requireTld: false)]
+    private ?string $website = null;
+
+    /** Getting in: load-in door, parking, lift, stairs. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Assert\Length(max: 20000)]
+    private ?string $access = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Assert\Length(max: 20000)]
+    private ?string $remarks = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastCheckedAt = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $lastCheckedBy = null;
+
+    /** @var Collection<int, Space> */
+    #[ORM\OneToMany(targetEntity: Space::class, mappedBy: 'venue', cascade: ['persist'])]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    private Collection $spaces;
+
+    public function __construct(User $owner, Scope $scope)
+    {
+        $this->id = Uuid::v7();
+        $this->owner = $owner;
+        $this->setScope($scope);
+        $this->spaces = new ArrayCollection();
+        $this->spaces->add(new Space($this, self::DEFAULT_SPACE_NAME));
+    }
+
+    public function getId(): Uuid
+    {
+        return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
+    }
+
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+
+    public function setAddress(?string $address): static
+    {
+        $this->address = $address;
+
+        return $this;
+    }
+
+    public function getCity(): ?string
+    {
+        return $this->city;
+    }
+
+    public function setCity(?string $city): static
+    {
+        $this->city = $city;
+
+        return $this;
+    }
+
+    public function getCountry(): ?string
+    {
+        return $this->country;
+    }
+
+    public function setCountry(?string $country): static
+    {
+        $this->country = $country;
+
+        return $this;
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude(?float $latitude): static
+    {
+        $this->latitude = $latitude;
+
+        return $this;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude(?float $longitude): static
+    {
+        $this->longitude = $longitude;
+
+        return $this;
+    }
+
+    public function getWebsite(): ?string
+    {
+        return $this->website;
+    }
+
+    public function setWebsite(?string $website): static
+    {
+        $this->website = $website;
+
+        return $this;
+    }
+
+    public function getAccess(): ?string
+    {
+        return $this->access;
+    }
+
+    public function setAccess(?string $access): static
+    {
+        $this->access = $access;
+
+        return $this;
+    }
+
+    public function getRemarks(): ?string
+    {
+        return $this->remarks;
+    }
+
+    public function setRemarks(?string $remarks): static
+    {
+        $this->remarks = $remarks;
+
+        return $this;
+    }
+
+    public function getLastCheckedAt(): ?\DateTimeImmutable
+    {
+        return $this->lastCheckedAt;
+    }
+
+    public function getLastCheckedBy(): ?User
+    {
+        return $this->lastCheckedBy;
+    }
+
+    #[Assert\IsTrue(message: 'venue.coordinates_incomplete')]
+    public function hasCompleteCoordinates(): bool
+    {
+        return (null === $this->latitude) === (null === $this->longitude);
+    }
+
+    public function markChecked(\DateTimeImmutable $at, User $by): void
+    {
+        $this->lastCheckedAt = $at;
+        $this->lastCheckedBy = $by;
+    }
+
+    /** @return Collection<int, Space> */
+    public function getSpaces(): Collection
+    {
+        return $this->spaces;
+    }
+
+    /** @return list<Space> */
+    public function getActiveSpaces(): array
+    {
+        return array_values($this->spaces->filter(static fn (Space $space): bool => !$space->isArchived())->toArray());
+    }
+
+    /** The pages keep quiet about spaces until a venue has more than one. */
+    public function hasSeveralSpaces(): bool
+    {
+        return \count($this->getActiveSpaces()) > 1;
+    }
+
+    public function getActivityLabel(): string
+    {
+        return $this->name;
+    }
+
+    public function getActivityScope(): Scoped
+    {
+        return $this;
+    }
+}

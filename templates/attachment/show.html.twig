@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ attachment.title }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    {% set latest = attachment.latestRevision %}
+    {% set venue = attachment.homeVenue %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: attachment.kind.value == 'photo' ? 'photos' : 'files'}) }}">{{ venue.name }}</a></p>
+    <div class="title-row">
+        <h1>{{ attachment.title }}</h1>
+        {% if is_granted('EDIT', attachment) %}<a class="button button-secondary" href="{{ path('app_attachment_edit', {id: attachment.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+    </div>
+    {% if attachment.archived %}
+        <div class="notice">
+            <p>{{ 'record.archived_on'|trans({date: attachment.archivedAt|format_date('medium')}) }}</p>
+            {% if is_granted('EDIT', attachment) %}{{ ui.action(path('app_record_restore', {type: 'file', id: attachment.id}), 'record.restore'|trans) }}{% endif %}
+        </div>
+    {% endif %}
+
+    {% if latest.image %}
+        <a class="photo-large" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'view'}) }}" data-turbo="false" target="_blank">
+            <img src="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'thumbnail'}) }}" alt="{{ attachment.title }}">
+        </a>
+        <p class="hint">{{ 'attachment.original_keeps_metadata'|trans }}</p>
+    {% endif %}
+    <div class="reach">
+        {% if latest.canBeShownInline %}<a class="button button-primary" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'view'}) }}" data-turbo="false" target="_blank">{{ 'attachment.open'|trans }}</a>{% endif %}
+        <a class="button {{ latest.canBeShownInline ? 'button-secondary' : 'button-primary' }}" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'download'}) }}" data-turbo="false">{{ 'attachment.download'|trans({size: latest.size|file_size}) }}</a>
+    </div>
+
+    <section>
+        <h2>{{ 'attachment.revisions'|trans }}</h2>
+        <ol class="rows" reversed>
+            {% for revision in attachment.revisions %}
+                <li class="contact-row">
+                    <div>
+                        <span class="row-title">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>
+                        <span class="row-detail">{{ 'attachment.revision_by'|trans({date: revision.createdAt|format_datetime('medium', 'short'), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) }}</span>
+                        <span class="row-note">{{ revision.originalFilename }}, {{ revision.size|file_size }}</span>
+                        {% if revision.note %}<span class="row-note">{{ revision.note }}</span>{% endif %}
+                    </div>
+                    <div class="reach"><a class="button button-secondary" href="{{ path('app_attachment_file', {id: attachment.id, number: revision.number, mode: 'download'}) }}" data-turbo="false" aria-label="{{ 'attachment.download_revision'|trans({number: revision.number}) }}">{{ 'attachment.download_short'|trans }}</a></div>
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    {% if form and not attachment.archived %}
+        <section>
+            <h2>{{ 'attachment.upload_revision'|trans }}</h2>
+            <p>{{ 'attachment.upload_revision_help'|trans }}</p>
+            {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans}}) }}
+                {{ form_widget(form) }}
+                <ul class="upload-list" data-upload-target="list" hidden></ul>
+                <div class="form-actions"><button type="submit" class="button button-primary" data-upload-target="button">{{ 'attachment.upload'|trans }}</button></div>
+            {{ form_end(form) }}
+        </section>
+    {% endif %}
+
+    <footer class="record-foot">
+        <p>{{ ui.scope(attachment) }}</p>
+        <div class="actions">
+            {% if is_granted('EDIT', attachment) and not attachment.archived %}{{ ui.action(path('app_record_archive', {type: 'file', id: attachment.id}), 'record.archive'|trans, 'button-plain') }}{% endif %}
+            {{ ui.delete_link('file', attachment) }}
+        </div>
+    </footer>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'feedback.no'|trans }}, {{ venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a></p>
+    <h1>{{ 'feedback.what_changed'|trans }}</h1>
+    <p>{{ 'feedback.goes_to'|trans({keeper: venue.crew ? venue.crew.name : venue.owner.name}) }}</p>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'feedback.send'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_venue_show', {id: venue.id}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

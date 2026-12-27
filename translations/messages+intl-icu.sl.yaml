@@ -1,0 +1,316 @@
+nav:
+    skip: Skoči na vsebino
+    main: Glavno
+    pages: Strani
+    on_this_page: Na tej strani
+    venues: Prizorišča
+    contacts: Kontakti
+    account: Račun
+    previous: Prejšnja stran
+    next: Naslednja stran
+    theme_dark: Temna tema
+    theme_light: Svetla tema
+    source_code: Izvorna koda
+    source_code_missing: SOURCE_CODE_URL ni nastavljen, zato tu ni povezave do izvorne kode.
+form:
+    save: Shrani spremembe
+    cancel: Prekliči
+    not_set: Ni določeno
+    markdown_help: "Uporabiš lahko Markdown: **krepko**, sezname z - in [povezave](https://example.org)."
+flash:
+    saved: Shranjeno.
+    archived: Arhivirano. Kadar koli lahko obnoviš.
+    restored: Obnovljeno.
+    deleted: Trajno izbrisano.
+record:
+    edit: Uredi
+    archive: Arhiviraj
+    restore: Obnovi
+    delete_permanently: Trajno izbriši
+    archived_on: "arhivirano {date}"
+    updated: "Zadnja sprememba: {date}, {name}."
+    somebody: nekdo, ki nima več računa
+scope:
+    legend: Kdo to vidi
+    keeper: Skrbnik
+    keeper_help: Skrbnik lahko vnos spreminja.
+    keeper_me: Samo jaz
+    everyone: Vidijo vsi prijavljeni
+    everyone_help: Sicer vidi vnos samo skrbnik.
+    only_me: samo jaz
+    kept_by_crew: "Skrbnik: {crew}. Vidi samo ta ekipa."
+    kept_by_crew_everyone: "Skrbnik: {crew}. Vidijo vsi prijavljeni."
+    kept_by_user: "Skrbnik: {user}. Nihče drug tega ne vidi."
+    kept_by_user_everyone: "Skrbnik: {user}. Vidijo vsi prijavljeni."
+role:
+    viewer: lahko bere
+    editor: lahko bere in spreminja
+search:
+    label: Išči prizorišča, kontakte in opremo
+    placeholder: Prizorišče, oseba, oprema
+    button: Išči
+    title: "Iskanje: {query}"
+    nothing: Ni zadetkov. Najti je treba vse besede, zato poskusi z manj besedami ali s krajšimi.
+    more: "Prikazanih je samo prvih {limit} zadetkov vsake vrste. Dodaj besedo, da iskanje zožiš."
+venue:
+    name: Ime
+    address: Naslov
+    city: Kraj
+    country: Država
+    latitude: Zemljepisna širina
+    longitude: Zemljepisna dolžina
+    website: Spletna stran
+    access: Dostop in razkladanje
+    access_help: Vrata, klančina ali stopnice, velikost dvigala, parkiranje, kdo odpre.
+    remarks: Opombe
+    everyone_help: "Druge ekipe potem vidijo naslov, oder, opremo in opombe. Kontakti in datoteke imajo svojo nastavitev."
+    add: Dodaj prizorišče
+    edit: Uredi prizorišče
+    edit_title: "Uredi: {name}"
+    created: Prizorišče je dodano. Spodaj vpiši oder, kontakte in opremo.
+    empty: Prizorišč še ni. Dodaj prvo, v katerem si delal_a.
+    show_archived: Arhivirana prizorišča
+    archived_title: Arhivirana prizorišča
+    archived_empty: V arhivu ni ničesar.
+    back_to_all: Nazaj na vsa prizorišča
+    archive: Arhiviraj to prizorišče
+    archived_items: Arhivirani vnosi
+    archived_items_empty: Na tem prizorišču ni arhiviranih vnosov.
+    is_archived: "To prizorišče je arhivirano od {date}."
+    on_map: Pokaži na zemljevidu
+    last_checked: "Nazadnje potrjeno {date}, {name}."
+    never_checked: Tega še nihče ni potrdil.
+space:
+    title: Oder
+    plural: Prostori
+    default_name: Velika dvorana
+    name: Ime prostora
+    name_help: Na primer velika dvorana, mali oder, dvorišče.
+    whole_venue: Celotno prizorišče
+    add: Dodaj še en prostor
+    add_help: To potrebuješ, kadar ima prizorišče več odrov. Sedanji se imenuje »Velika dvorana«, dokler ga ne preimenuješ.
+    empty: O odru še ni podatkov.
+    stage_width: Širina (m)
+    stage_depth: Globina (m)
+    stage_height: Višina (m)
+    capacity: Sedeži
+    power: Elektrika
+    power_help: Priključki, jakost toka, kje je razdelilna omara.
+    dmx_points: Priključki DMX
+    dmx_points_help: Kje so in kateremu univerzumu ali liniji pripadajo.
+    rigging: Obešanje
+    rigging_help: Cevi in vlečki, višine, nosilnost, način premikanja.
+    remarks: Opombe
+    plan_label: "Oder od zgoraj, širina {width}, globina {depth}"
+    plan_audience: Občinstvo
+    last_one: Prizorišče ima vedno vsaj en prostor.
+contact:
+    name: Ime
+    organisation: Organizacija
+    phone: Telefon
+    email: E-pošta
+    remarks: Opombe
+    role: Vloga na tem prizorišču
+    role_help: Na primer hišni tehnik, vodja dvorane, program.
+    add: Dodaj kontakt
+    edit_title: "Uredi: {name}"
+    existing: Kontakt
+    choose: Izberi kontakt
+    pick_existing: Uporabi kontakt, ki ga že imaš
+    write: E-pošta
+    change_role: Spremeni vlogo
+    empty: Kontaktov še ni.
+    empty_at_venue: Ni kontaktov, ki bi jih videl_a. Dodaj osebo, ki je odprla vrata.
+    everyone_help: Kontakti so osebni podatki. Deli jih samo, če bi oseba to pričakovala.
+    export: Izvozi vse o tej osebi
+    unlink: Odstrani s tega prizorišča
+    unlink_help: Sam kontakt ostane.
+    unlinked: Odstranjeno s prizorišča. Sam kontakt ostane.
+equipment:
+    title: Oprema
+    category: Vrsta
+    category_help: Na primer profilni reflektorji, gibljive glave, dimerji, mešalne mize.
+    quantity: Količina
+    manufacturer: Proizvajalec
+    model: Model
+    space: Prostor
+    location: Kje je
+    location_help: Na primer cev 2, dimerska soba, skladišče.
+    condition: Stanje
+    condition_unknown: Ni znano
+    condition_good: Dobro
+    condition_worn: Obrabljeno
+    condition_faulty: V okvari
+    remarks: Opombe
+    add: Dodaj opremo
+    add_another: Shrani in dodaj naslednjo
+    empty: Oprema še ni popisana.
+    mark_checked: Danes preverjeno
+    checked: Označeno kot preverjeno.
+attachment:
+    files_title: Načrti in datoteke
+    photos_title: Fotografije
+    files: Datoteke
+    files_help: "Vsaka do {size} MB."
+    new_file: Nova datoteka
+    kind: Vrsta
+    kind_plan: Načrt
+    kind_3d: Datoteka 3D
+    kind_photo: Fotografija
+    kind_show_file: Datoteka predstave
+    kind_document: Dokument
+    kind_other: Drugo
+    title: Naslov
+    title_help: Če pustiš prazno, se uporabi ime datoteke.
+    target: Spada k
+    note: Opomba
+    note_help: Kaj je tokrat drugače?
+    everyone_help: Sicer lahko datoteko vidi in prenese samo skrbnik.
+    add: Dodaj datoteke
+    add_photos: Dodaj fotografije
+    upload: Naloži
+    uploaded: Naloženo.
+    upload_failed: Ni poslano. Preveri povezavo in poskusi znova.
+    upload_storing: Shranjevanje
+    empty_files: Ni načrtov ali datotek, ki bi jih videl_a.
+    empty_photos: Ni fotografij, ki bi jih videl_a.
+    open: Odpri
+    download: "Prenesi ({size})"
+    download_short: Prenesi
+    download_revision: "Prenesi različico {number}"
+    revisions: Različice
+    revision_n: "Različica {number}"
+    revision_by: "{date}, {name}"
+    revision_added: Nova različica je shranjena. Prejšnje so še vedno tu.
+    upload_revision: Naloži novo različico
+    upload_revision_help: Prejšnje različice ostanejo in jih je še vedno mogoče prenesti.
+    edit_title: Uredi podatke
+    original_keeps_metadata: Izvirna datoteka ohrani vse, kar je vanjo zapisal fotoaparat, tudi morebitni kraj posnetka. Pomanjšana slika tega nima.
+    location_warning: Fotografije se shranijo takšne, kot so. Kdor fotografijo vidi, lahko prenese izvirnik z vsem, kar je vanj zapisal fotoaparat, tudi z morebitnim krajem posnetka.
+feedback:
+    question: Ali to še drži?
+    yes: Da, še drži
+    no: Nekaj je drugače
+    what_changed: Kaj se je spremenilo?
+    goes_to: "Sporočilo bo videl skrbnik ({keeper}), ki lahko popravi podatke o prizorišču."
+    topic: Na kaj se nanaša?
+    topic_none: Nekaj drugega
+    topic_address: Naslov
+    topic_access: Dostop in razkladanje
+    topic_stage: Oder
+    topic_power: Elektrika
+    topic_rigging: Obešanje
+    topic_equipment: Oprema
+    topic_contacts: Kontakti
+    topic_other: Nekaj drugega
+    message: Kaj je zdaj drugače?
+    message_help: To lahko prebere vsak, ki vidi prizorišče.
+    send: Pošlji
+    thanks_current: "Hvala, zabeleženo je, da podatki še držijo."
+    thanks_changed: Hvala. Sporočilo bo vidno ob prizorišču, dokler ne bo urejeno.
+    open_title: "{count, plural, one {# sporočena sprememba} two {# sporočeni spremembi} few {# sporočene spremembe} other {# sporočenih sprememb}}"
+    reported: "{name}, {date}:"
+    reported_topic: "{name}, {date}, {topic}:"
+    accept: Urejeno, podatki držijo
+    dismiss: Zavrni
+    accepted: Označeno kot urejeno.
+    dismissed: Zavrnjeno.
+    already_settled: To je uredil že nekdo drug.
+delete:
+    title: "Trajno izbrišem: {name}?"
+    no_undo: Tega ni mogoče razveljaviti.
+    about_venue: "S prizoriščem se izbrišejo tudi prostori, oprema, sporočene spremembe in {files, plural, =0 {povezave s kontakti} one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, tudi tisto, kar so dodale druge ekipe. Če ga želiš samo skriti, ga raje arhiviraj."
+    about_space: Izbrišejo se prostor in vse datoteke, ki spadajo k njemu. Oprema ostane pri prizorišču.
+    about_equipment: Vnos se izbriše. Če ga želiš samo skriti, ga raje arhiviraj.
+    about_contact: Izbriše se vse o tej osebi, na vseh prizoriščih. Kopije v varnostnih kopijah ostanejo, dokler teh ne izbrišeš.
+    about_file: Datoteka se izbriše z vsemi različicami. Če jo želiš samo skriti, jo raje arhiviraj.
+    type_name: "Za potrditev vpiši ime: {name}"
+    name_differs: To ni ime prizorišča.
+    keep: Obdrži
+login:
+    title: Prijava
+    email: E-pošta
+    password: Geslo
+    submit: Prijava
+    with_provider: "Prijava: {provider}"
+    with_password: Ali z geslom
+    single_sign_on: enotna prijava
+    none_enabled: Prijava je izklopljena. Skrbnik sistema lahko na strežniku pripravi povezavo za prijavo.
+    account_disabled: Ta račun je onemogočen. Obrni se na skrbnika sistema.
+    local_disabled: Prijava z geslom je tu izklopljena.
+    oidc_failed: Prijava prek ponudnika ni uspela. Poskusi znova; če se ponavlja, obvesti skrbnika sistema.
+    oidc_no_access: Nobena od tvojih skupin nima dostopa do Venuebooka. Obrni se na skrbnika sistema.
+    oidc_unreachable: Ponudnik prijave trenutno ni dosegljiv.
+account:
+    administration: Upravljanje
+    sign_out: Odjava
+    crews: Tvoje ekipe
+    no_crew: Nisi v nobeni ekipi. Vidiš, kar je na voljo vsem, in lahko vodiš svoja prizorišča in kontakte.
+    password_title: Geslo
+    password_unused: Prijava z geslom je tu trenutno izklopljena.
+    password_current: Trenutno geslo
+    password_new: Novo geslo
+    password_repeat: Še enkrat novo geslo
+    password_help: Vsaj 12 znakov. Dobro deluje nekaj nepovezanih besed.
+    password_change: Spremeni geslo
+    password_changed: Geslo je spremenjeno. Povsod drugje te je odjavilo.
+    oidc_title: "{provider}"
+    oidc_is_linked: "Ta račun je povezan ({provider}). Ob vsaki takšni prijavi se ekipe in pravice nastavijo po tamkajšnjih skupinah."
+    oidc_link_help: "Poveži račun, da se boš lahko prijavil_a tudi tako: {provider}. Ob vsaki takšni prijavi se ekipe in pravice nastavijo po tamkajšnjih skupinah."
+    oidc_link: "Poveži: {provider}"
+    oidc_unlink: Odstrani povezavo
+    oidc_linked: Povezano.
+    oidc_unlinked: Povezava je odstranjena. Odslej se prijavi z geslom.
+    oidc_taken: Ta identiteta že pripada drugemu računu. Skrbnik sistema jo lahko tam odstrani.
+    oidc_only_way_in: Tu nimaš gesla, zato je ta povezava tvoja edina možnost prijave.
+error:
+    title_403: Tega ne moreš narediti
+    text_403: Tvoj račun nima te pravice. Če misliš, da bi jo moral imeti, se obrni na skrbnika sistema.
+    title_404: Ni najdeno
+    text_404: Na tem naslovu ni ničesar ali pa vnos ni v skupni rabi s tabo.
+    title_other: Ni uspelo
+    text_other: Na strežniku je šlo nekaj narobe. Poskusi znova; če se ponavlja, obvesti skrbnika sistema.
+    home: Na prizorišča
+activity:
+    created: ustvarjeno
+    changed: spremenjeno
+    published: objavljeno
+    archived: arhivirano
+    restored: obnovljeno
+    deleted: izbrisano
+admin:
+    back: Nazaj v Venuebook
+    user: uporabnik
+    users: Uporabniki
+    crew: ekipa
+    crews: Ekipe
+    membership: član ekipe
+    memberships: Člani ekip
+    activity: Dejavnost
+    activity_help: Imena so navedena samo pri vnosih, ki jih vidijo vsi. Kontakti niso nikoli poimenovani.
+    name: Ime
+    email: E-pošta
+    is_admin: Skrbnik sistema
+    is_admin_help: Upravlja uporabnike in ekipe ter lahko trajno briše. Zasebnih vnosov drugih ekip ne vidi.
+    is_active: Dejaven
+    is_active_help: Brez tega se uporabnik ne more prijaviti. Njegovi vnosi ostanejo.
+    linked: Enotna prijava
+    last_login: Zadnja prijava
+    password: Geslo
+    password_keep: Pusti prazno, če naj geslo ostane, kot je.
+    unlink: Odstrani povezavo z enotno prijavo
+    unlink_help: Identiteto je potem mogoče povezati z drugim računom.
+    user_help: "Uporabnikom, ki se prijavljajo prek ponudnika, se ime, e-pošta in pravica skrbnika nastavijo ob vsaki prijavi."
+    slug: Kratko ime
+    slug_help: "Uporablja se v OIDC_ROLE_MAP, na primer editor@kratko-ime. Male črke, števke in vezaji."
+    role: Pravica
+    role_help: Članstva, ki pridejo od ponudnika, se nastavijo ob vsaki prijavi.
+    source: Nastavil
+    source_manual: skrbnik sistema
+    source_oidc: ponudnik
+    when: Kdaj
+    who: Kdo
+    what: Kaj
+    type: Vrsta
+    record: Vnos
+    fields: Polja

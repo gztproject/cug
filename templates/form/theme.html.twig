@@ -1,0 +1,50 @@
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' field' ~ (errors|length ? ' field-invalid' : ''))|trim}) -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        {{- form_help(form) -}}
+        {%- set help_attr = help is empty ? {} : {attr: {'aria-describedby': id ~ '_help'}} -%}
+        {{- form_widget(form, help_attr) -}}
+        {{- form_errors(form) -}}
+    </div>
+{% endblock %}
+
+{% block checkbox_row %}
+    <div class="field field-checkbox{{ errors|length ? ' field-invalid' }}">
+        {{- form_widget(form, help is empty ? {} : {attr: {'aria-describedby': id ~ '_help'}}) -}}
+        <div>
+            {{- form_label(form) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scope_row %}
+    <fieldset class="field-group" id="{{ id }}">
+        <legend>{{ 'scope.legend'|trans }}</legend>
+        {{- form_errors(form) -}}
+        {{- form_widget(form) -}}
+    </fieldset>
+{% endblock %}
+
+{% block form_help %}
+    {%- if help is not empty -%}
+        <p id="{{ id }}_help" class="help-text">{{ help|trans(help_translation_parameters, translation_domain) }}</p>
+    {%- endif -%}
+{% endblock %}
+
+{% block form_errors %}
+    {%- for error in errors -%}
+        <p class="form-error" role="alert">{{ error.message }}</p>
+    {%- endfor -%}
+{% endblock %}
+
+{% block form_label %}
+    {%- if label is not same as(false) and not required and not compound and 'checkbox' not in block_prefixes and 'choice' not in block_prefixes -%}
+        {%- set label_attr = label_attr|merge({class: 'optional'}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{% endblock %}

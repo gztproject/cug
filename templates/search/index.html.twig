@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'search.title'|trans({query: query}) }}{% endblock %}
+{% block search_value %}{{ query }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'search.title'|trans({query: query}) }}</h1>
+    {% if results.count == 0 %}<p class="empty">{{ 'search.nothing'|trans }}</p>{% endif %}
+
+    {% if results.venues is not empty %}
+        <section>
+            <h2>{{ 'nav.venues'|trans }}</h2>
+            <ul class="rows">
+                {% for venue in results.venues %}
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}"><span class="row-title">{{ venue.name }}</span><span class="row-detail">{{ ui.place(venue.city, venue.country) }}</span><span class="row-side"></span></a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if results.contacts is not empty %}
+        <section>
+            <h2>{{ 'nav.contacts'|trans }}</h2>
+            <ul class="rows">
+                {% for contact in results.contacts %}
+                    <li><a class="row-link" href="{{ path('app_contact_show', {id: contact.id}) }}"><span class="row-title">{{ contact.name }}</span><span class="row-detail">{{ contact.organisation }}</span><span class="row-side">{{ contact.phone }}</span></a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if results.equipment is not empty %}
+        <section>
+            <h2>{{ 'equipment.title'|trans }}</h2>
+            <ul class="rows equipment">
+                {% for item in results.equipment %}
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: item.venue_id, _fragment: 'equipment'}) }}"><span class="quantity">{{ item.quantity }}</span><span class="row-title">{{ item.name }}</span><span class="row-detail">{{ item.venue_name }}</span><span class="row-side">{{ item.category }}</span></a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if max(results.venues|length, results.contacts|length, results.equipment|length) >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
+{% endblock %}

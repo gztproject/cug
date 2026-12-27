@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ contact.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <div class="title-row">
+        <h1>{{ contact.name }}</h1>
+        {% if is_granted('EDIT', contact) %}<a class="button button-secondary" href="{{ path('app_contact_edit', {id: contact.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+    </div>
+    {% if contact.organisation %}<p class="lead">{{ contact.organisation }}</p>{% endif %}
+    <div class="reach">
+        {% if contact.phone %}<a class="button button-primary" href="tel:{{ contact.phone|replace({' ': '', '/': '', '-': '', '(': '', ')': ''}) }}">{{ contact.phone }}</a>{% endif %}
+        {% if contact.email %}<a class="button button-secondary" href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}
+    </div>
+    {% if contact.remarks %}<section><h2>{{ 'contact.remarks'|trans }}</h2><div class="prose">{{ contact.remarks|remarks }}</div></section>{% endif %}
+    {% if venues is not empty %}
+        <section>
+            <h2>{{ 'nav.venues'|trans }}</h2>
+            <ul class="rows">
+                {% for link in venues %}
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: link.venue.id}) }}">
+                        <span class="row-title">{{ link.venue.name }}</span><span class="row-detail">{{ link.role }}</span><span class="row-side"></span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    <footer class="record-foot">
+        <p>{{ ui.scope(contact) }}</p>
+        <div class="actions">
+            <a class="button-plain" href="{{ path('app_contact_export', {id: contact.id}) }}" data-turbo="false">{{ 'contact.export'|trans }}</a>
+            {{ ui.delete_link('contact', contact) }}
+        </div>
+    </footer>
+{% endblock %}

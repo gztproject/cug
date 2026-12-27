@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Development and CI, on its own: docker compose -f compose.dev.yaml up
+# The values below are for throwaway local use only.
+name: venuebook-dev
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    image: venuebook-dev
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DEV_PORT:-8081}:8080"
+    environment:
+      APP_SECRET: development-only
+      DATABASE_URL: postgresql://venuebook:development-only@db:5432/venuebook?serverVersion=18&charset=utf8
+      DEFAULT_URI: http://localhost:${DEV_PORT:-8081}
+      OIDC_ENABLED: ${OIDC_ENABLED:-false}
+      OIDC_LABEL: ${OIDC_LABEL:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
+    volumes:
+      - .:/app
+      - files:/var/lib/venuebook
+      - composer:/home/app/.composer
+
+  db:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_USER: venuebook
+      POSTGRES_DB: venuebook
+      POSTGRES_PASSWORD: development-only
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=venuebook", "--dbname=venuebook"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  files:
+  composer:

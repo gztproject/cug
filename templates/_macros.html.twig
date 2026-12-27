@@ -1,0 +1,35 @@
+{# A button that changes something: always a form with a token, never a link. #}
+{% macro action(url, label, class = 'button-secondary') %}
+    <form method="post" action="{{ url }}" class="inline-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <button type="submit" class="button {{ class }}">{{ label }}</button>
+    </form>
+{% endmacro %}
+
+{% macro preference(name, value, label, current) %}
+    <form method="post" action="{{ path('app_preference', {name: name, value: value}) }}" class="inline-form" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token('preference') }}">
+        <input type="hidden" name="target" value="{{ app.request.requestUri }}">
+        <button type="submit" class="button-plain"{% if current %} aria-current="true"{% endif %}{% if name == 'language' %} lang="{{ value }}"{% endif %}>{{ label }}</button>
+    </form>
+{% endmacro %}
+
+{% macro scope(record) %}
+    {%- if record.crew -%}
+        {{ (record.visibleToEveryone ? 'scope.kept_by_crew_everyone' : 'scope.kept_by_crew')|trans({crew: record.crew.name}) }}
+    {%- else -%}
+        {{ (record.visibleToEveryone ? 'scope.kept_by_user_everyone' : 'scope.kept_by_user')|trans({user: record.owner.name}) }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro date(value) %}<time datetime="{{ value|date('c') }}">{{ value|format_date('medium') }}</time>{% endmacro %}
+
+{% macro metres(value) %}{{ value|format_number({max_fraction_digit: 2}) }} m{% endmacro %}
+
+{% macro place(city, country) %}{{ [city, country ? country|country_name : null]|filter(v => v)|join(', ') }}{% endmacro %}
+
+{% macro delete_link(type, record) %}
+    {% if is_granted('DELETE', record) %}
+        <a class="danger-link" href="{{ path('app_record_delete', {type: type, id: record.id}) }}">{{ 'record.delete_permanently'|trans }}</a>
+    {% endif %}
+{% endmacro %}

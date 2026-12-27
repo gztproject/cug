@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% set kind = status_code in [403, 404] ? status_code : 'other' %}
+{% block title %}{{ ('error.title_' ~ kind)|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block importmap %}{% endblock %}
+
+{% block body %}
+    <h1>{{ ('error.title_' ~ kind)|trans }}</h1>
+    <p>{{ ('error.text_' ~ kind)|trans }}</p>
+    <p><a class="button button-primary" href="{{ path('app_home') }}">{{ 'error.home'|trans }}</a></p>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% import '_macros.html.twig' as ui %}
+{% if open_feedback|default([]) is not empty %}
+    <section class="reports" aria-labelledby="reports-title">
+        <h2 id="reports-title">{{ 'feedback.open_title'|trans({count: open_feedback|length}) }}</h2>
+        {% for feedback in open_feedback %}
+            <article>
+                <p class="report-by">
+                    {{- (feedback.topic ? 'feedback.reported_topic' : 'feedback.reported')|trans({name: feedback.createdBy ? feedback.createdBy.name : 'record.somebody'|trans, topic: feedback.topic ? ('feedback.topic_' ~ feedback.topic.value)|trans : '', date: feedback.createdAt|format_date('medium')}) -}}
+                </p>
+                <p class="report-text">{{ feedback.message|nl2br }}</p>
+                {% if is_granted('EDIT', feedback) %}
+                    <div class="actions">
+                        {% if app.request.attributes.get('_route') != 'app_venue_edit' %}<a class="button button-secondary" href="{{ path('app_venue_edit', {id: feedback.venue.id}) }}">{{ 'venue.edit'|trans }}</a>{% endif %}
+                        {{ ui.action(path('app_feedback_resolve', {id: feedback.id, decision: 'accept'}), 'feedback.accept'|trans) }}
+                        {{ ui.action(path('app_feedback_resolve', {id: feedback.id, decision: 'dismiss'}), 'feedback.dismiss'|trans) }}
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </section>
+{% endif %}

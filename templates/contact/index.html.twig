@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'nav.contacts'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="title-row">
+        <h1>{{ 'nav.contacts'|trans }}</h1>
+        <a class="button button-primary" href="{{ path('app_contact_new') }}">{{ 'contact.add'|trans }}</a>
+    </div>
+    {% if contacts is empty %}
+        <p class="empty">{{ 'contact.empty'|trans }}</p>
+    {% else %}
+        <ul class="rows">
+            {% for contact in contacts %}
+                <li><a class="row-link" href="{{ path('app_contact_show', {id: contact.id}) }}">
+                    <span class="row-title">{{ contact.name }}</span>
+                    <span class="row-detail">{{ contact.organisation }}</span>
+                    <span class="row-side">{{ contact.phone }}</span>
+                </a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+# Only used when OIDC_ENABLED is true; see App\Security\Oidc\OidcSettings.
+drenso_oidc:
+    clients:
+        default:
+            well_known_url: '%env(oidc_discovery:OIDC_ISSUER)%'
+            well_known_parser: App\Security\Oidc\DiscoveryGuard
+            additional_token_constraints_provider: App\Security\Oidc\IdTokenConstraints
+            client_id: '%env(OIDC_CLIENT_ID)%'
+            client_secret: '%env(OIDC_CLIENT_SECRET)%'
+            redirect_route: app_oidc_callback
+            code_challenge_method: S256
+            token_leeway_seconds: 60

@@ -1,0 +1,31 @@
+nelmio_security:
+    clickjacking:
+        paths:
+            '^/.*': DENY
+    content_type:
+        nosniff: true
+    referrer_policy:
+        enabled: true
+        policies: ['same-origin']
+    permissions_policy:
+        enabled: true
+        policies:
+            camera: []
+            microphone: []
+            payment: []
+    csp:
+        enabled: true
+        hosts: []
+        content_types: []
+        enforce:
+            level1_fallback: false
+            default-src: ['none']
+            script-src: ['self']
+            style-src: ['self']
+            img-src: ['self', 'data:']
+            font-src: ['self']
+            connect-src: ['self']
+            manifest-src: ['self']
+            frame-ancestors: ['none']
+            base-uri: ['self']
+            form-action: ['self']

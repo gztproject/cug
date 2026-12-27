@@ -1,0 +1,24 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+    default_locale: '%env(DEFAULT_LOCALE)%'
+    # To add a language: put its files in translations/ and add its code here.
+    enabled_locales: ['en', 'sl']
+    set_content_language_from_locale: true
+
+    session:
+        name: venuebook
+        save_path: '%app.data_dir%/sessions'
+        handler_id: session.handler.native_file
+        # "auto" marks the cookie Secure on HTTPS. Behind a proxy that needs TRUSTED_PROXIES.
+        cookie_secure: auto
+        cookie_samesite: lax
+        cookie_httponly: true
+        gc_maxlifetime: '%env(int:SESSION_LIFETIME)%'
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

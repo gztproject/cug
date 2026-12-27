@@ -1,0 +1,10 @@
+crew.slug_taken: To kratko ime ima že druga ekipa.
+crew.slug_format: Uporabi male črke, števke in posamezne vezaje.
+membership.exists: Ta uporabnik je že v tej ekipi.
+venue.coordinates_incomplete: Vpiši širino in dolžino ali pa nobene.
+venue.others_have_records: Drugi imajo na tem prizorišču svoje kontakte ali datoteke in jih potem ne bi več videli. Pusti ga vidnega vsem ali jih prosi, naj svoje vnose najprej premaknejo.
+venue_contact.exists: Ta kontakt je že na prizorišču.
+attachment.file_missing: Izberi datoteko.
+password.mismatch: Gesli se razlikujeta.
+user.email_taken: Ta naslov že uporablja drug račun z geslom.
+user.last_admin: Ostati mora vsaj en dejaven skrbnik sistema.

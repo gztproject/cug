@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The app and its database. Put your own HTTPS reverse proxy in front of it.
+# Settings come from .env; start from .env.example.
+name: venuebook
+
+services:
+  app:
+    build:
+      context: .
+      target: prod
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    image: venuebook:${APP_VERSION:-dev}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:8080}:8080"
+    environment: &app-environment
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
+      DATABASE_URL: postgresql://venuebook:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@db:5432/venuebook?serverVersion=18&charset=utf8
+      DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8080}
+      DEFAULT_LOCALE: ${DEFAULT_LOCALE:-en}
+      APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-43200}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-500}
+      SOURCE_CODE_URL: ${SOURCE_CODE_URL:-}
+      LOCAL_LOGIN_ENABLED: ${LOCAL_LOGIN_ENABLED:-true}
+      OIDC_ENABLED: ${OIDC_ENABLED:-false}
+      OIDC_LABEL: ${OIDC_LABEL:-}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email}
+      OIDC_GROUP_CLAIM: ${OIDC_GROUP_CLAIM:-groups}
+      OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
+    volumes:
+      - files:/var/lib/venuebook
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  db:
+    image: postgres:18.7-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: venuebook
+      POSTGRES_DB: venuebook
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=venuebook", "--dbname=venuebook"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database:
+  files:

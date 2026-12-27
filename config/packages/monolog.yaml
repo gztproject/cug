@@ -1,0 +1,33 @@
+monolog:
+    channels: [deprecation]
+
+when@dev:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: '%kernel.logs_dir%/%kernel.environment%.log'
+                level: debug
+                channels: ['!event']
+
+when@test:
+    monolog:
+        handlers:
+            main:
+                type: stream
+                path: '%kernel.logs_dir%/%kernel.environment%.log'
+                level: warning
+                channels: ['!event', '!deprecation']
+
+when@prod:
+    monolog:
+        handlers:
+            # Warnings and errors only, and deliberately no "fingers_crossed" handler: that
+            # one writes the debug lines before an error too, and those hold request
+            # addresses (search terms) and SQL parameters (contact details).
+            main:
+                type: stream
+                path: php://stderr
+                level: warning
+                channels: ['!event', '!deprecation']
+                formatter: monolog.formatter.json

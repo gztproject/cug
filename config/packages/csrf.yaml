@@ -1,0 +1,9 @@
+# Tokens kept in the session. Symfony's stateless tokens compare the Origin header
+# with the address the app thinks it has, which breaks every form when the proxy
+# settings are slightly off; everybody here has a session anyway.
+framework:
+    form:
+        csrf_protection:
+            enabled: true
+    csrf_protection:
+        enabled: true

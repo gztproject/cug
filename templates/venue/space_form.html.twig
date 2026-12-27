@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% set heading = space is null ? 'space.add'|trans : (venue.hasSeveralSpaces ? space.name : 'space.title'|trans) %}
+{% block title %}{{ heading }}, {{ venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a></p>
+    <h1>{{ heading }}</h1>
+    {% if space is null and not venue.hasSeveralSpaces %}<p>{{ 'space.add_help'|trans }}</p>{% endif %}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% if form.name is defined %}{{ form_row(form.name) }}{% endif %}
+        <div class="field-pair field-triple">
+            {{ form_row(form.stageWidth) }}
+            {{ form_row(form.stageDepth) }}
+            {{ form_row(form.stageHeight) }}
+        </div>
+        {{ form_rest(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_venue_show', {id: venue.id}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+    {% if space and venue.hasSeveralSpaces %}
+        <footer class="record-foot"><div class="actions">
+            {{ ui.action(path('app_record_archive', {type: 'space', id: space.id}), 'record.archive'|trans, 'button-plain') }}
+            {{ ui.delete_link('space', space) }}
+        </div></footer>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,316 @@
+nav:
+    skip: Skip to the content
+    main: Main
+    pages: Pages
+    on_this_page: On this page
+    venues: Venues
+    contacts: Contacts
+    account: Account
+    previous: Previous page
+    next: Next page
+    theme_dark: Dark theme
+    theme_light: Light theme
+    source_code: Source code
+    source_code_missing: SOURCE_CODE_URL is not set, so there is no link to the source code here.
+form:
+    save: Save changes
+    cancel: Cancel
+    not_set: Not set
+    markdown_help: "You can use Markdown: **bold**, lists with -, and [links](https://example.org)."
+flash:
+    saved: Saved.
+    archived: Archived. It can be brought back at any time.
+    restored: Brought back.
+    deleted: Deleted permanently.
+record:
+    edit: Edit
+    archive: Archive
+    restore: Bring back
+    delete_permanently: Delete permanently
+    archived_on: "archived {date}"
+    updated: "Last changed {date} by {name}."
+    somebody: somebody who no longer has an account
+scope:
+    legend: Who can see this
+    keeper: Kept by
+    keeper_help: Whoever keeps it can change it.
+    keeper_me: Only me
+    everyone: Visible to everyone who is signed in
+    everyone_help: Otherwise only whoever keeps it can see it.
+    only_me: only me
+    kept_by_crew: "Kept by {crew}. Only this crew can see it."
+    kept_by_crew_everyone: "Kept by {crew}. Everyone who is signed in can see it."
+    kept_by_user: "Kept by {user}. Nobody else can see it."
+    kept_by_user_everyone: "Kept by {user}. Everyone who is signed in can see it."
+role:
+    viewer: can read
+    editor: can read and change
+search:
+    label: Search venues, contacts and equipment
+    placeholder: Venue, person, equipment
+    button: Search
+    title: "Search: {query}"
+    nothing: Nothing found. Every word has to appear, so try fewer or shorter ones.
+    more: "Only the first {limit} of each are shown. Add a word to narrow it down."
+venue:
+    name: Name
+    address: Address
+    city: City
+    country: Country
+    latitude: Latitude
+    longitude: Longitude
+    website: Website
+    access: Access and load-in
+    access_help: Door, ramp or stairs, lift size, parking, who opens.
+    remarks: Remarks
+    everyone_help: "Other crews then see the address, stage, equipment and remarks. Contacts and files have a setting of their own."
+    add: Add venue
+    edit: Edit venue
+    edit_title: "Edit {name}"
+    created: Venue added. Fill in the stage, contacts and equipment below.
+    empty: No venues yet. Add the first one you worked in.
+    show_archived: Archived venues
+    archived_title: Archived venues
+    archived_empty: Nothing is archived.
+    back_to_all: Back to all venues
+    archive: Archive this venue
+    archived_items: Archived items
+    archived_items_empty: Nothing at this venue is archived.
+    is_archived: "This venue was archived on {date}."
+    on_map: Show on map
+    last_checked: "Last confirmed {date} by {name}."
+    never_checked: Nobody has confirmed this yet.
+space:
+    title: Stage
+    plural: Spaces
+    default_name: Main hall
+    name: Name of the space
+    name_help: For example main hall, studio, courtyard.
+    whole_venue: The whole venue
+    add: Add another space
+    add_help: Do this when the venue has more than one stage. The one you have now is called "Main hall" until you rename it.
+    empty: Nothing about the stage yet.
+    stage_width: Width (m)
+    stage_depth: Depth (m)
+    stage_height: Height (m)
+    capacity: Seats
+    power: Power
+    power_help: Connections, amperage, where the distribution board is.
+    dmx_points: DMX points
+    dmx_points_help: Where they are and which universe or line they belong to.
+    rigging: Rigging
+    rigging_help: Bars, heights, load limits, how they move.
+    remarks: Remarks
+    plan_label: "Stage from above, {width} wide and {depth} deep"
+    plan_audience: Audience
+    last_one: A venue always has at least one space.
+contact:
+    name: Name
+    organisation: Organisation
+    phone: Phone
+    email: Email
+    remarks: Remarks
+    role: Role at this venue
+    role_help: For example house technician, front of house, booking.
+    add: Add contact
+    edit_title: "Edit {name}"
+    existing: Contact
+    choose: Choose a contact
+    pick_existing: Use a contact you already have
+    write: Email
+    change_role: Change role
+    empty: No contacts yet.
+    empty_at_venue: No contacts that you can see. Add whoever let you in.
+    everyone_help: Contacts are personal data. Share one only if the person would expect it.
+    export: Export everything about this person
+    unlink: Remove from this venue
+    unlink_help: The contact itself stays.
+    unlinked: Removed from the venue. The contact itself is still there.
+equipment:
+    title: Equipment
+    category: Category
+    category_help: For example profiles, moving lights, dimmers, consoles.
+    quantity: Quantity
+    manufacturer: Manufacturer
+    model: Model
+    space: Space
+    location: Where it is
+    location_help: For example bar 2, dimmer room, store.
+    condition: Condition
+    condition_unknown: Not known
+    condition_good: Good
+    condition_worn: Worn
+    condition_faulty: Faulty
+    remarks: Remarks
+    add: Add equipment
+    add_another: Save and add another
+    empty: No equipment listed yet.
+    mark_checked: I checked this today
+    checked: Marked as checked.
+attachment:
+    files_title: Plans and files
+    photos_title: Photos
+    files: Files
+    files_help: "Up to {size} MB each."
+    new_file: New file
+    kind: Kind
+    kind_plan: Plan
+    kind_3d: 3D file
+    kind_photo: Photo
+    kind_show_file: Show file
+    kind_document: Document
+    kind_other: Other
+    title: Title
+    title_help: Left empty, the file name is used.
+    target: Belongs to
+    note: Note
+    note_help: What is different this time?
+    everyone_help: Otherwise only whoever keeps it can see and download it.
+    add: Add files
+    add_photos: Add photos
+    upload: Upload
+    uploaded: Uploaded.
+    upload_failed: Not sent. Check the connection and try again.
+    upload_storing: Storing
+    empty_files: No plans or files that you can see.
+    empty_photos: No photos that you can see.
+    open: Open
+    download: "Download ({size})"
+    download_short: Download
+    download_revision: "Download version {number}"
+    revisions: Versions
+    revision_n: "Version {number}"
+    revision_by: "{date} by {name}"
+    revision_added: New version stored. The earlier ones are still there.
+    upload_revision: Upload a new version
+    upload_revision_help: Earlier versions stay and can still be downloaded.
+    edit_title: Edit details
+    original_keeps_metadata: The original file keeps everything the camera wrote into it, which can include where it was taken. The small preview does not.
+    location_warning: Photos are stored as they are. Anyone who can see one can download the original, with everything the camera wrote into it, which can include where it was taken.
+feedback:
+    question: Is this still current?
+    yes: Yes, still current
+    no: Something changed
+    what_changed: What changed?
+    goes_to: "{keeper} will see this and can update the venue."
+    topic: What is it about?
+    topic_none: Something else
+    topic_address: Address
+    topic_access: Access and load-in
+    topic_stage: Stage
+    topic_power: Power
+    topic_rigging: Rigging
+    topic_equipment: Equipment
+    topic_contacts: Contacts
+    topic_other: Something else
+    message: What is different now?
+    message_help: Everyone who can see the venue can read this.
+    send: Send
+    thanks_current: "Thank you, noted that it is still current."
+    thanks_changed: Thank you. It shows on the venue until it has been dealt with.
+    open_title: "{count, plural, one {Reported change} other {# reported changes}}"
+    reported: "{name}, {date}:"
+    reported_topic: "{name} about {topic}, {date}:"
+    accept: Done, it is up to date
+    dismiss: Dismiss
+    accepted: Marked as dealt with.
+    dismissed: Dismissed.
+    already_settled: Somebody else has already dealt with this.
+delete:
+    title: "Delete {name} permanently?"
+    no_undo: This can't be undone.
+    about_venue: "This deletes the venue with its spaces, equipment, reported changes and {files, plural, =0 {all links to contacts} one {# file} other {# files}}, including anything other crews added here. To only hide it, archive it instead."
+    about_space: This deletes the space and every file that belongs to it. Its equipment stays with the venue.
+    about_equipment: This deletes the item. To only hide it, archive it instead.
+    about_contact: This deletes everything about this person, at every venue. Copies in backups stay until those are deleted.
+    about_file: This deletes the file with all its versions. To only hide it, archive it instead.
+    type_name: "To confirm, type the name: {name}"
+    name_differs: That isn't the name of the venue.
+    keep: Keep it
+login:
+    title: Sign in
+    email: Email
+    password: Password
+    submit: Sign in
+    with_provider: "Sign in with {provider}"
+    with_password: Or with a password
+    single_sign_on: single sign-on
+    none_enabled: Signing in is switched off. An administrator can make a sign-in link on the server.
+    account_disabled: This account is disabled. Ask an administrator.
+    local_disabled: Signing in with a password is switched off here.
+    oidc_failed: Signing in through the provider did not work. Try again, or tell an administrator if it keeps happening.
+    oidc_no_access: None of your groups gives access to Venuebook. Ask an administrator.
+    oidc_unreachable: The sign-in provider can't be reached at the moment.
+account:
+    administration: Administration
+    sign_out: Sign out
+    crews: Your crews
+    no_crew: You are not in a crew. You can see what is shared with everyone and keep venues and contacts of your own.
+    password_title: Password
+    password_unused: Signing in with a password is switched off here at the moment.
+    password_current: Current password
+    password_new: New password
+    password_repeat: New password again
+    password_help: At least 12 characters. A few unrelated words work well.
+    password_change: Change password
+    password_changed: Password changed. You have been signed out everywhere else.
+    oidc_title: "{provider}"
+    oidc_is_linked: "This account is linked. Whenever you sign in with {provider}, your crews and rights follow your groups there."
+    oidc_link_help: "Link this account to sign in with {provider} as well. Your crews and rights then follow your groups there whenever you sign in that way."
+    oidc_link: "Link with {provider}"
+    oidc_unlink: Remove the link
+    oidc_linked: Linked.
+    oidc_unlinked: The link is removed. Sign in with your password from now on.
+    oidc_taken: That identity already belongs to another account here. An administrator can remove it from there.
+    oidc_only_way_in: You have no password here, so this link is your only way in.
+error:
+    title_403: You can't do that
+    text_403: Your account doesn't have the right to. If you think it should, ask an administrator.
+    title_404: Not found
+    text_404: There is nothing at this address, or it isn't shared with you.
+    title_other: That didn't work
+    text_other: Something went wrong on the server. Try again, and tell an administrator if it keeps happening.
+    home: To the venues
+activity:
+    created: created
+    changed: changed
+    published: published
+    archived: archived
+    restored: brought back
+    deleted: deleted
+admin:
+    back: Back to Venuebook
+    user: user
+    users: Users
+    crew: crew
+    crews: Crews
+    membership: crew member
+    memberships: Crew members
+    activity: Activity
+    activity_help: Names appear only for records that everyone can see. Contacts are never named.
+    name: Name
+    email: Email
+    is_admin: Administrator
+    is_admin_help: Looks after users and crews, and can delete permanently. Doesn't see other crews' private records.
+    is_active: Active
+    is_active_help: Without this they can't sign in. Their records stay.
+    linked: Single sign-on
+    last_login: Last sign-in
+    password: Password
+    password_keep: Leave empty to keep the password as it is.
+    unlink: Remove the single sign-on link
+    unlink_help: The identity can then be linked to another account.
+    user_help: "For users who sign in through the provider, name, email and administrator right are set again at every sign-in."
+    slug: Short name
+    slug_help: "Used in OIDC_ROLE_MAP, for example editor@short-name. Small letters, digits and hyphens."
+    role: Right
+    role_help: Crews that come from the provider are set again at every sign-in.
+    source: Set by
+    source_manual: administrator
+    source_oidc: provider
+    when: When
+    who: Who
+    what: What
+    type: Kind
+    record: Record
+    fields: Fields
