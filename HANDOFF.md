@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestone 1 is built and waits for review.** Nothing was pushed or published.
+State on 27 December 2026: **milestones 1 and 2 are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). There is no release yet.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -19,7 +19,7 @@ The owner added these after writing it:
 ## Milestones
 
 1. **Venues.** Done, waits for review.
-2. **Shows.** Shows, performances, and the cross-references both ways.
+2. **Shows.** Shows, performances, and the cross-references both ways. Done, waits for review.
 3. **Patches and API.** As in the brief.
 4. **App integration.** In the Unbound 512 repository, as its own task.
 5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export.
@@ -28,15 +28,12 @@ The owner added these after writing it:
 
 ## Notes for the next steps
 
-**Shows** touch these places:
+**Patches:**
 
-- `chk_attachment_one_target` in the database, and `Attachment`, have to accept a show and a performance.
-- Contacts need a link to shows, like `VenueContact`.
-- `VenueScopeGuard` has to count other crews' performances before a venue becomes private.
-- Search has to include shows, and `PermissionTest` needs the new records in its list.
-- A show uses the same scope as a venue. On a shared venue, other crews see only the performances of shows that are shared.
-
-**Patches:** ask the owner for the current version of the venue file and a few samples first.
+- Ask the owner for the current version of the venue file and a few samples first.
+- A patch belongs to a space. `Performance` gets an optional link to the version of the patch that was used, and its form a choice of those at that space.
+- `PermanentDeleter` has to remove the patches' files, and `backup.sh` has to check them. Both only know `attachment_revision` now.
+- `ScopeGuard` lists what other crews keep at a venue, and patches belong in that list. `PermissionTest` fails for every new address that changes something until it is covered there.
 
 ## Not verified
 

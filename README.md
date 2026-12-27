@@ -4,11 +4,11 @@
 
 *Vse visi na cugu.*
 
-Where a small theatre or lighting crew keeps what it knows about venues: the stage, power and rigging, the people to call, the equipment, plans and photos. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
+Where a small theatre or lighting crew keeps what it knows about venues and the shows it did there: the stage, power and rigging, the people to call, the equipment, plans and photos, and for each show where it played and what went wrong. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
 
 A *cug* is what Slovenian stage crews call a fly bar.
 
-Everybody has to sign in; nothing is public. Each venue, contact and file is visible to everyone who is signed in, to one crew, or only to the person who made it. Shows, lighting patches and the connection to the Unbound 512 app are still to come, see [HANDOFF.md](HANDOFF.md).
+Everybody has to sign in; nothing is public. Each venue, show, contact and file is visible to everyone who is signed in, to one crew, or only to the person who made it. Lighting patches and the connection to the Unbound 512 app are still to come, see [HANDOFF.md](HANDOFF.md).
 
 - [Install](#install)
 - [Behind your HTTPS proxy](#behind-your-https-proxy)
@@ -110,7 +110,7 @@ Administration is in the account page, for administrators only.
 | | |
 |---|---|
 | **Viewer** in a crew | Sees what the crew has. Can keep private records and answer "Is this still current?" |
-| **Editor** in a crew | Also adds and changes the crew's venues, contacts, equipment and files, and can delete its contacts |
+| **Editor** in a crew | Also adds and changes the crew's venues, shows, contacts, equipment and files, and can delete its contacts |
 | **Administrator** | Looks after users and crews, and deletes permanently. Not a member of any crew because of it, and doesn't see other crews' private records |
 
 One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.

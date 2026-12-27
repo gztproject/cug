@@ -13,7 +13,7 @@ The letters hang from a fly bar, the U lower and lit. Colours have one job each:
 
 ## Who may do what
 
-A record is a venue, a contact or a file. Each has an owner, who made it, and belongs either to a crew or to its owner alone. Whoever it belongs to is its *keeper*. Separately, it is either shared with everyone who is signed in, or not. That gives the three choices in the forms: everyone, one crew, or only me.
+A record is a venue, a show, a contact or a file. Each has an owner, who made it, and belongs either to a crew or to its owner alone. Whoever it belongs to is its *keeper*. Separately, it is either shared with everyone who is signed in, or not. That gives the three choices in the forms: everyone, one crew, or only me.
 
 | The record | Sees it | Changes it | Deletes it for good |
 |---|---|---|---|
@@ -23,12 +23,23 @@ A record is a venue, a contact or a file. Each has an owner, who made it, and be
 | One person's, not shared | that person | that person | that person |
 
 - **Contacts are the exception:** whoever may change a contact may also delete it. They are personal data, and a crew without an administrator would otherwise have no way to remove somebody.
-- Spaces and equipment are part of their venue and follow its rules. A file or contact at a venue has its own keeper, so your crew can add its own private plans to a venue that another crew keeps. A file is never visible to somebody who can't see its venue.
+- Spaces and equipment are part of their venue and follow its rules. A file or contact at a venue or show has its own keeper, so your crew can add its own private plans to a venue that another crew keeps. A file is never visible to somebody who can't see what it belongs to.
 - **Administrators don't see other crews' private records.** They can add themselves to a crew, and the activity log shows it.
 - Viewers can do two things besides reading: keep records that only they see, and answer "Is this still current?". They can't change anything that somebody else sees.
-- A venue can't be made private while others keep contacts or files there. They would lose sight of their own records.
+- A venue or show can't be made private while others keep something there: contacts, files, or shows that played at the venue. They would lose sight of their own records.
 
 The rule is in one class, `App\Security\ScopePolicy`, once for objects and once for queries. `RecordVoter` applies it. `ScopePolicyTest` checks this table and `PermissionTest` sends the requests directly.
+
+## Shows and performances
+
+A performance is one show in one space, on a day or a run of days. It is the link between the two: the show lists where it played, the venue lists what played there, and both lists lead to the same page.
+
+- **A performance belongs to its show.** Whoever may change the show may change it. To see it, you have to see the show *and* the venue. On a shared venue, other crews don't learn that a private show played there; on a shared show, they don't learn about a private venue.
+- That includes *what went wrong*. If other crews should know something about the venue itself, it belongs in the venue's remarks, or in the answer to "Is this still current?".
+- **A show can only play where everybody who keeps it sees the venue.** Otherwise part of a crew would miss some of its own performances. For the same reason, a show can't move to a crew that can't see every venue where it played.
+- A new show starts with the crew, not shared. A new venue starts shared.
+- The brief's three states are *planned*, *playing* and *archived*. The last one is the same archive that every record has, so it also has a date and can be undone. An archived show stays in the venue's list and in the search, marked, because old shows are what people look up.
+- Which lighting patch was used is added to a performance together with the patches.
 
 ## Feedback instead of approval
 
@@ -59,9 +70,11 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 
 ## Database
 
-Rules that must never break are also in the database: a file has exactly one place, visibility and crew fit together, coordinates come in pairs, version numbers don't repeat.
+Rules that must never break are also in the database: a file has exactly one place, visibility and crew fit together, coordinates come in pairs, version numbers don't repeat, a performance doesn't end before it starts.
 
-Venues, spaces, equipment and files are archived. Users are switched off and crews stay. The last space of a venue can't be removed.
+Deleting a venue for good takes its performances and their files with it, also those of other crews; the shows stay. The page that asks for confirmation says how many there are, but not whose. Deleting a show does the same the other way round.
+
+Venues, spaces, equipment, shows, performances and files are archived. Users are switched off and crews stay. The last space of a venue can't be removed.
 
 ## Logs and activity
 
