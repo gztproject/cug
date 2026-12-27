@@ -9,10 +9,12 @@ namespace App\Tests\Functional;
 use App\Entity\Attachment;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\AttachmentKind;
 use App\Enum\CrewRole;
 use App\Storage\FileStorage;
 use App\Tests\Support\SampleFiles;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\DomCrawler\Crawler;
 
 final class AttachmentTest extends AppTestCase
 {
@@ -71,8 +73,10 @@ final class AttachmentTest extends AppTestCase
             self::assertStringStartsWith('attachment;', (string) $headers->get('Content-Disposition'));
             self::assertSame('nosniff', $headers->get('X-Content-Type-Options'));
         }
-        $this->get('/files/'.$file->getId().'/1/thumbnail');
-        self::assertResponseStatusCodeSame(404);
+        foreach (['thumbnail', 'large'] as $mode) {
+            $this->get('/files/'.$file->getId().'/1/'.$mode);
+            self::assertResponseStatusCodeSame(404);
+        }
     }
 
     public function testPhotosAndPdfsOpenInTheBrowser(): void
@@ -80,7 +84,7 @@ final class AttachmentTest extends AppTestCase
         $photo = $this->attachment($this->venue, $this->editor, 'sever', false, 'Fotografija', SampleFiles::upload('a.jpg', SampleFiles::photo()));
         $plan = $this->attachment($this->venue, $this->editor, 'sever', false);
 
-        foreach ([[$photo, 'view', 'image/jpeg'], [$photo, 'thumbnail', 'image/webp'], [$plan, 'view', 'application/pdf']] as [$file, $mode, $type]) {
+        foreach ([[$photo, 'view', 'image/jpeg'], [$photo, 'thumbnail', 'image/webp'], [$photo, 'large', 'image/webp'], [$plan, 'view', 'application/pdf']] as [$file, $mode, $type]) {
             $this->download('/files/'.$file->getId().'/1/'.$mode);
             $headers = $this->client->getResponse()->headers;
             self::assertSame($type, $headers->get('Content-Type'));
@@ -114,6 +118,65 @@ final class AttachmentTest extends AppTestCase
         }
         self::assertStringStartsWith('RIFF', $this->download($path.'/1/thumbnail'));
         self::assertSame(SampleFiles::heic(), $this->download($path.'/1/download'));
+    }
+
+    /** Photos from before the galleries only have a thumbnail, and nothing but the original is in a backup. */
+    public function testAMissingLargeCopyIsMadeAgain(): void
+    {
+        $photo = $this->photo('Oder');
+        $large = static::getContainer()->get(FileStorage::class)->largePath($photo->getLatestRevision()->getStorageKey());
+        self::assertNotNull($large);
+        unlink($large);
+
+        self::assertStringStartsWith('RIFF', $this->download('/files/'.$photo->getId().'/1/large'));
+        self::assertFileExists($large);
+        self::assertSame([], glob($large.'.*'));
+    }
+
+    public function testTheGalleryGoesFromPhotoToPhoto(): void
+    {
+        $photos = array_map($this->photo(...), ['Oder 10', 'Oder 9', 'čelna lestev', 'Avla']);
+        $this->attachment($this->venue, $this->editor, 'sever', false, 'Oder 9a');
+
+        $page = $this->get('/venues/'.$this->venue->getId());
+        self::assertSame(['Avla', 'čelna lestev', 'Oder 9', 'Oder 10'], $page->filter('.photos li')->each(static fn (Crawler $photo): string => $photo->text()));
+        self::assertCount(1, $page->filter('#photos dialog'));
+        self::assertSame('/files/'.$photos[3]->getId().'/1/large', $page->filter('.photos a')->first()->attr('data-large'));
+
+        $seen = [];
+        $page = $this->get('/files/'.$photos[3]->getId());
+        self::assertCount(0, $page->filter('a[rel="prev"]'));
+        while (true) {
+            $seen[] = $page->filter('.photo-steps span')->text().' '.$page->filter('h1')->text();
+            if (0 === $page->filter('a[rel="next"]')->count()) {
+                break;
+            }
+            $page = $this->client->click($page->filter('a[rel="next"]')->link());
+        }
+        self::assertSame(['1 od 4 Avla', '2 od 4 čelna lestev', '3 od 4 Oder 9', '4 od 4 Oder 10'], $seen);
+        self::assertSame('/files/'.$photos[1]->getId(), $page->filter('a[rel="prev"]')->attr('href'));
+    }
+
+    public function testTheGalleryLeavesOutWhatOneMayNotSee(): void
+    {
+        $shared = $this->photo('Avla', true);
+        $this->photo('Zaodrje');
+        $second = $this->photo('Balkon', true);
+        $this->signIn($this->user('tine', ['jug' => CrewRole::Viewer]));
+
+        $page = $this->get('/files/'.$shared->getId());
+        self::assertSame('1 od 2', $page->filter('.photo-steps span')->text());
+        self::assertSame('/files/'.$second->getId(), $page->filter('a[rel="next"]')->attr('href'));
+        self::assertStringNotContainsString('Zaodrje', $this->get('/venues/'.$this->venue->getId())->filter('main')->html());
+    }
+
+    private function photo(string $title, bool $everyone = false): Attachment
+    {
+        $photo = $this->attachment($this->venue, $this->editor, 'sever', $everyone, $title, SampleFiles::upload('a.jpg', SampleFiles::photo()));
+        $photo->setKind(AttachmentKind::Photo);
+        $this->em()->flush();
+
+        return $photo;
     }
 
     /** What assets/controllers/upload_controller.js relies on. */

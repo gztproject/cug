@@ -81,7 +81,8 @@ class AttachmentRepository extends ServiceEntityRepository
             ->leftJoin('a.space', 's')
             ->leftJoin('a.crew', 'crew')
             ->where($archived ? 'a.archivedAt IS NOT NULL' : 'a.archivedAt IS NULL')
-            ->orderBy('a.title', 'ASC')
+            ->orderBy('a.createdAt', 'ASC')
+            ->addOrderBy('a.id', 'ASC')
             ->addOrderBy('r.number', 'DESC');
     }
 
@@ -90,6 +91,10 @@ class AttachmentRepository extends ServiceEntityRepository
     {
         /** @var list<Attachment> $attachments */
         $attachments = $this->policy->restrict($query, 'a', $user)->getQuery()->getResult();
+        // "Oder 10" comes after "Oder 9". Photos that were added together are numbered like this.
+        $order = new \Collator('sl');
+        $order->setAttribute(\Collator::NUMERIC_COLLATION, \Collator::ON);
+        usort($attachments, static fn (Attachment $a, Attachment $b): int => (int) $order->compare($a->getTitle(), $b->getTitle()));
 
         return $attachments;
     }

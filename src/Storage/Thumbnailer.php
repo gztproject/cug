@@ -10,13 +10,14 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Makes small WebP copies of photos. GD writes the pixels only, so location and
- * other metadata of the original never end up in a thumbnail. A HEIC photo also gets
- * a JPEG copy in full size, because most browsers can't show the original.
+ * Makes two WebP copies of a photo: a thumbnail for lists, and a larger one that fills a screen without
+ * loading the original. GD writes the pixels only, so location and other metadata of the original never end
+ * up in them. A HEIC photo also gets a JPEG copy in full size, because most browsers can't show the original.
  */
 final readonly class Thumbnailer
 {
-    private const MAX_SIDE = 640;
+    private const THUMBNAIL_SIDE = 640;
+    private const LARGE_SIDE = 1920;
 
     /** Small files can claim enormous dimensions. This much takes about 200 MB to decode. */
     private const MAX_PIXELS = 50_000_000;
@@ -62,6 +63,11 @@ final readonly class Thumbnailer
         return $this->directory.'/'.FileStorage::assertKey($key).'.webp';
     }
 
+    public function largePath(string $key): string
+    {
+        return $this->directory.'/'.FileStorage::assertKey($key).'.large.webp';
+    }
+
     /** Where the JPEG copy of a HEIC photo is. Other photos have none. */
     public function copyPath(string $key): string
     {
@@ -70,7 +76,7 @@ final readonly class Thumbnailer
 
     public function remove(string $key): void
     {
-        $this->filesystem->remove([$this->path($key), $this->copyPath($key)]);
+        $this->filesystem->remove([$this->path($key), $this->largePath($key), $this->copyPath($key)]);
     }
 
     private function shrink(string $source, string $key): bool
@@ -85,23 +91,41 @@ final readonly class Thumbnailer
             return false;
         }
 
-        $scale = min(1, self::MAX_SIDE / max($info[0], $info[1]));
-        $width = max(1, (int) round($info[0] * $scale));
-        $height = max(1, (int) round($info[1] * $scale));
-        $small = imagecreatetruecolor($width, $height);
-        imagealphablending($small, false);
-        imagesavealpha($small, true);
-        imagecopyresampled($small, $image, 0, 0, 0, 0, $width, $height, $info[0], $info[1]);
+        // The thumbnail comes from the larger copy, so the original is decoded and scaled only once.
+        $large = self::scale($image, self::LARGE_SIDE);
         unset($image);
-
         if (\IMAGETYPE_JPEG === $info[2]) {
-            $small = $this->upright($small, $source);
+            $large = $this->upright($large, $source);
         }
 
-        $target = $this->path($key);
-        $this->filesystem->mkdir(\dirname($target), 0o750);
+        return $this->write($large, $this->largePath($key)) && $this->write(self::scale($large, self::THUMBNAIL_SIDE), $this->path($key));
+    }
 
-        return imagewebp($small, $target, 80);
+    private static function scale(\GdImage $image, int $longestSide): \GdImage
+    {
+        [$width, $height] = [imagesx($image), imagesy($image)];
+        $scale = min(1, $longestSide / max($width, $height));
+        $scaled = imagecreatetruecolor(max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)));
+        imagealphablending($scaled, false);
+        imagesavealpha($scaled, true);
+        imagecopyresampled($scaled, $image, 0, 0, 0, 0, imagesx($scaled), imagesy($scaled), $width, $height);
+
+        return $scaled;
+    }
+
+    /** Somebody else may ask for the same copy while it is being written, so it only gets its name once it is whole. */
+    private function write(\GdImage $image, string $target): bool
+    {
+        $this->filesystem->mkdir(\dirname($target), 0o750);
+        $unfinished = $target.'.'.bin2hex(random_bytes(6));
+        if (!imagewebp($image, $unfinished, 80)) {
+            $this->filesystem->remove($unfinished);
+
+            return false;
+        }
+        $this->filesystem->rename($unfinished, $target, true);
+
+        return true;
     }
 
     /** Phones store photos sideways and note the turn in the metadata, which the thumbnail won't have. */

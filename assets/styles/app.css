@@ -294,7 +294,19 @@ section > h4 + .rows { margin-top: .375rem; }
 .photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: var(--raised); }
 .photos span { display: block; margin-top: .375rem; font-size: .9375rem; }
 .photo-large { display: block; width: fit-content; }
-.photo-large img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.photo-large img { display: block; max-width: 100%; max-height: 85vh; height: auto; border-radius: 6px; }
+.photo-steps { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+
+/* One photo over the whole screen. Dark in both themes, so that nothing outshines the photo. */
+.viewer { --text: #efe9dc; --quiet: #b4bac3; --raised: #2a2f36; --edge: #7e8692; --cue: #5aa9e6; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 max(.75rem, env(safe-area-inset-bottom)); border: 0; background: #0e1013; color: var(--text); }
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: .75rem; }
+.viewer img { width: 100%; height: 100%; object-fit: contain; }
+.viewer-text { padding-inline: 1rem; text-align: center; font-weight: 650; }
+.viewer-text .hint { font-weight: 400; }
+.viewer-text .hint:empty { display: none; }
+.viewer-tools { display: flex; align-items: center; justify-content: center; gap: .5rem 1rem; flex-wrap: wrap; padding-inline: 1rem; font-variant-numeric: tabular-nums; }
+.viewer-tools :disabled { opacity: .4; cursor: default; }
+html:has(.viewer[open]) { overflow: hidden; }
 
 .record-foot { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--quiet); }
 .record-foot > * + * { margin-top: .5rem; }

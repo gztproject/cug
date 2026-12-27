@@ -341,6 +341,11 @@ attachment:
     edit_title: Uredi podatke
     original_keeps_metadata: Izvirna datoteka ohrani vse, kar je vanjo zapisal fotoaparat, tudi morebitni kraj posnetka. Pomanjšana slika tega nima.
     shown_as_jpeg: Ta fotografija je v zapisu HEIC, ki ga večina brskalnikov ne zna pokazati, zato se odpre kot kopija JPEG. Preneseš izvirnik.
+    photo_previous: Prejšnja
+    photo_next: Naslednja
+    photo_position: "{number} od {count}"
+    photo_page: Podrobnosti
+    photo_close: Zapri
     location_warning: Fotografije se shranijo takšne, kot so. Kdor fotografijo vidi, lahko prenese izvirnik z vsem, kar je vanj zapisal fotoaparat, tudi z morebitnim krajem posnetka.
 patch:
     plural: Patchi

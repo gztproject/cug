@@ -21,8 +21,15 @@
     {% if latest.image %}
         <div class="half">
         <a class="photo-large" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'view'}) }}" data-turbo="false" target="_blank">
-            <img src="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'thumbnail'}) }}" alt="{{ attachment.title }}">
+            <img src="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'large'}) }}" alt="{{ attachment.title }}">
         </a>
+        {% if neighbours %}
+            <nav class="photo-steps" aria-label="{{ 'attachment.photos_title'|trans }}">
+                {% if neighbours.previous %}<a class="button button-secondary" rel="prev" href="{{ path('app_attachment_show', {id: neighbours.previous.id}) }}">{{ 'attachment.photo_previous'|trans }}</a>{% endif %}
+                <span>{{ 'attachment.photo_position'|trans({number: neighbours.position, count: neighbours.count}) }}</span>
+                {% if neighbours.next %}<a class="button button-secondary" rel="next" href="{{ path('app_attachment_show', {id: neighbours.next.id}) }}">{{ 'attachment.photo_next'|trans }}</a>{% endif %}
+            </nav>
+        {% endif %}
         <p class="hint">{{ 'attachment.original_keeps_metadata'|trans }}{% if latest.heif %} {{ 'attachment.shown_as_jpeg'|trans }}{% endif %}</p>
     {% endif %}
     <div class="reach">

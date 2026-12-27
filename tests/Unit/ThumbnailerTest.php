@@ -76,7 +76,7 @@ final class ThumbnailerTest extends TestCase
         $exif = exif_read_data($copy);
         self::assertIsArray($exif);
         self::assertSame(1, $exif['Orientation'] ?? 1);
-        self::assertSame(['ab', 'ab/'.basename($copy), 'ab/'.basename($copy, '.jpg').'.webp', 'source'], $this->leftBehind());
+        self::assertSame(['ab', 'ab/'.basename($copy), 'ab/'.basename($copy, '.jpg').'.large.webp', 'ab/'.basename($copy, '.jpg').'.webp', 'source'], $this->leftBehind());
 
         $this->thumbnailer()->remove(self::KEY);
         self::assertSame(['ab', 'source'], $this->leftBehind());
@@ -117,17 +117,22 @@ final class ThumbnailerTest extends TestCase
         self::assertStringContainsString("Exif\0\0", $photo);
         $this->thumbnail($photo);
 
-        $bytes = (string) file_get_contents($this->thumbnailer()->path(self::KEY));
-        self::assertStringStartsWith('RIFF', $bytes);
-        self::assertStringNotContainsStringIgnoringCase('exif', $bytes);
-        self::assertStringNotContainsString('XMP', $bytes);
+        foreach ([$this->thumbnailer()->path(self::KEY), $this->thumbnailer()->largePath(self::KEY)] as $path) {
+            $bytes = (string) file_get_contents($path);
+            self::assertStringStartsWith('RIFF', $bytes);
+            self::assertStringNotContainsStringIgnoringCase('exif', $bytes);
+            self::assertStringNotContainsString('XMP', $bytes);
+        }
     }
 
     public function testLimitsTheSize(): void
     {
-        $image = $this->thumbnail(SampleFiles::photo(1600, 1200));
+        $image = $this->thumbnail(SampleFiles::photo(2400, 1200, orientation: 6));
+        $large = imagecreatefromwebp($this->thumbnailer()->largePath(self::KEY));
 
-        self::assertSame([640, 480], [imagesx($image), imagesy($image)]);
+        self::assertSame([320, 640], [imagesx($image), imagesy($image)]);
+        self::assertInstanceOf(\GdImage::class, $large);
+        self::assertSame([960, 1920], [imagesx($large), imagesy($large)]);
     }
 
     public function testOnlyTakesWhatItCanDecode(): void

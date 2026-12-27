@@ -1,6 +1,6 @@
 {# The files and photos of a venue, show or performance. Needs: type, place, attachments, can_add. #}
-{% set photos = attachments|filter(a => a.kind.value == 'photo' and a.latestRevision.image) %}
-{% set files = attachments|filter(a => not (a.kind.value == 'photo' and a.latestRevision.image)) %}
+{% set photos = attachments|filter(a => a.photo) %}
+{% set files = attachments|filter(a => not a.photo) %}
 <section id="files" class="half">
     <div class="title-row">
         <h2>{{ (type == 'venue' ? 'attachment.files_title' : 'attachment.show_files_title')|trans }}</h2>
@@ -33,13 +33,31 @@
     {% if photos is empty %}
         <p class="empty">{{ 'attachment.empty_photos'|trans }}</p>
     {% else %}
-        <ul class="photos">
-            {% for photo in photos %}
-                <li><a href="{{ path('app_attachment_show', {id: photo.id}) }}">
-                    <img src="{{ path('app_attachment_file', {id: photo.id, number: photo.latestRevision.number, mode: 'thumbnail'}) }}" alt="" loading="lazy">
-                    <span>{{ photo.title }}</span>
-                </a></li>
-            {% endfor %}
-        </ul>
+        <div data-controller="gallery" data-gallery-position-value="{{ 'attachment.photo_position'|trans({number: '#number', count: '#count'}) }}" data-action="turbo:before-cache@document->gallery#close">
+            <ul class="photos">
+                {% for photo in photos %}
+                    {% set revision = photo.latestRevision %}
+                    {% set part = type == 'venue' and place.hasSeveralSpaces and photo.space ? photo.space.name : (type == 'show' and photo.performance ? photo.performance|where_and_when : null) %}
+                    <li><a href="{{ path('app_attachment_show', {id: photo.id}) }}" data-gallery-target="photo" data-action="gallery#open" data-title="{{ photo.title }}" data-detail="{{ [part, revision.note]|filter(v => v)|join(', ') }}" data-large="{{ path('app_attachment_file', {id: photo.id, number: revision.number, mode: 'large'}) }}">
+                        <img src="{{ path('app_attachment_file', {id: photo.id, number: revision.number, mode: 'thumbnail'}) }}" alt="" loading="lazy">
+                        <span>{{ photo.title }}</span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+            <dialog class="viewer" aria-label="{{ 'attachment.photos_title'|trans }}" data-gallery-target="viewer" data-action="close->gallery#closed keydown->gallery#key touchstart->gallery#touch:passive touchend->gallery#swipe:passive">
+                <img data-gallery-target="image" alt="">
+                <div class="viewer-text">
+                    <p data-gallery-target="title"></p>
+                    <p class="hint" data-gallery-target="detail"></p>
+                </div>
+                <div class="viewer-tools">
+                    <button type="button" class="button button-secondary" data-gallery-target="step" data-action="gallery#step" data-gallery-by-param="-1">{{ 'attachment.photo_previous'|trans }}</button>
+                    <span data-gallery-target="position" role="status"></span>
+                    <button type="button" class="button button-secondary" data-gallery-target="step" data-action="gallery#step" data-gallery-by-param="1">{{ 'attachment.photo_next'|trans }}</button>
+                    <a class="button-plain" data-gallery-target="page">{{ 'attachment.photo_page'|trans }}</a>
+                    <button type="button" class="button button-secondary" data-action="gallery#close" autofocus>{{ 'attachment.photo_close'|trans }}</button>
+                </div>
+            </dialog>
+        </div>
     {% endif %}
 </section>

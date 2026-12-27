@@ -63,6 +63,14 @@ final readonly class FileStorage
         return is_file($path) || $this->thumbnailer->make($this->path($key), $key) ? $path : null;
     }
 
+    /** The copy that fills a screen. Photos from before the galleries get theirs the first time somebody looks. */
+    public function largePath(string $key): ?string
+    {
+        $path = $this->thumbnailer->largePath($key);
+
+        return is_file($path) || $this->thumbnailer->make($this->path($key), $key) ? $path : null;
+    }
+
     /** The JPEG copy of a HEIC photo. Not in the backup either. */
     public function copyPath(string $key): ?string
     {

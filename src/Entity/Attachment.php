@@ -137,6 +137,12 @@ class Attachment implements Attached, Tracked, Archivable
         return $this->venue ?? $this->space ?? $this->show ?? $this->performance ?? throw new \LogicException('An attachment always belongs to something.');
     }
 
+    /** One that the galleries show. A photo that the server can't decode stays among the files. */
+    public function isPhoto(): bool
+    {
+        return AttachmentKind::Photo === $this->kind && $this->getLatestRevision()->isImage();
+    }
+
     public function getHomes(): array
     {
         $target = $this->getTarget();

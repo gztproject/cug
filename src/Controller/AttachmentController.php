@@ -16,6 +16,7 @@ use App\Enum\AttachmentKind;
 use App\Enum\PreviewType;
 use App\Form\AttachmentType;
 use App\Form\RevisionType;
+use App\Repository\AttachmentRepository;
 use App\Repository\PerformanceRepository;
 use App\Security\Permission;
 use App\Service\AttachmentManager;
@@ -40,6 +41,7 @@ final class AttachmentController extends AppController
         private readonly AttachmentManager $manager,
         private readonly FileStorage $storage,
         private readonly PerformanceRepository $performances,
+        private readonly AttachmentRepository $attachments,
         private readonly RecordPresenter $presenter,
     ) {
     }
@@ -90,7 +92,11 @@ final class AttachmentController extends AppController
             throw $this->createAccessDeniedException();
         }
 
-        return $this->render('attachment/show.html.twig', ['attachment' => $attachment, 'form' => $form]);
+        return $this->render('attachment/show.html.twig', [
+            'attachment' => $attachment,
+            'form' => $form,
+            'neighbours' => $this->neighbours($attachment),
+        ]);
     }
 
     #[Route('/files/{id:attachment}/edit', name: 'app_attachment_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
@@ -108,7 +114,7 @@ final class AttachmentController extends AppController
         return $this->render('attachment/edit.html.twig', ['form' => $form, 'attachment' => $attachment]);
     }
 
-    #[Route('/files/{id}/{number}/{mode}', name: 'app_attachment_file', requirements: ['id' => Requirement::UUID, 'number' => '[1-9]\d{0,8}', 'mode' => 'download|view|thumbnail'], methods: ['GET'])]
+    #[Route('/files/{id}/{number}/{mode}', name: 'app_attachment_file', requirements: ['id' => Requirement::UUID, 'number' => '[1-9]\d{0,8}', 'mode' => 'download|view|large|thumbnail'], methods: ['GET'])]
     public function serve(Request $request, string $id, int $number, string $mode): Response
     {
         $revision = $this->entityManager->getRepository(AttachmentRevision::class)->findOneBy(['attachment' => $id, 'number' => $number]);
@@ -116,10 +122,11 @@ final class AttachmentController extends AppController
             throw $this->createNotFoundException();
         }
 
-        if ('thumbnail' === $mode) {
-            $path = $revision->isImage() ? $this->storage->thumbnailPath($revision->getStorageKey()) : null;
+        if ('thumbnail' === $mode || 'large' === $mode) {
+            $key = $revision->isImage() ? $revision->getStorageKey() : throw $this->createNotFoundException();
+            $path = 'large' === $mode ? $this->storage->largePath($key) : $this->storage->thumbnailPath($key);
 
-            return StoredFileResponse::make($request, $path ?? throw $this->createNotFoundException(), 'image/webp', 'thumbnail.webp', 't'.$revision->getSha256(), HeaderUtils::DISPOSITION_INLINE);
+            return StoredFileResponse::make($request, $path ?? throw $this->createNotFoundException(), 'image/webp', $mode.'.webp', $mode[0].$revision->getSha256(), HeaderUtils::DISPOSITION_INLINE);
         }
 
         if ('view' === $mode && $revision->isHeif()) {
@@ -165,6 +172,34 @@ final class AttachmentController extends AppController
         }
 
         return $this->render('attachment/upload.html.twig', ['form' => $form, 'place' => $place, 'kind' => $draft->getKind()]);
+    }
+
+    /**
+     * The photos before and after this one, in the order in which the page of the venue, show or performance has them.
+     *
+     * @return ?array{position: int, count: int, previous: ?Attachment, next: ?Attachment} null when there is nothing to go through
+     */
+    private function neighbours(Attachment $attachment): ?array
+    {
+        if (!$attachment->isPhoto() || $attachment->isArchived()) {
+            return null;
+        }
+        $user = $this->currentUser();
+        $target = $attachment->getTarget();
+        $photos = array_values(array_filter(match (true) {
+            $target instanceof Venue => $this->attachments->findAtVenue($target, $user),
+            $target instanceof Space => $this->attachments->findAtVenue($target->getVenue(), $user),
+            $target instanceof Show => $this->attachments->findOfShow($target, $this->performances->findOfShow($target, $user), $user),
+            $target instanceof Performance => $this->attachments->findOfPerformance($target, $user),
+        }, static fn (Attachment $other): bool => $other->isPhoto()));
+        $index = array_search($attachment, $photos, true);
+
+        return false === $index || 1 === \count($photos) ? null : [
+            'position' => $index + 1,
+            'count' => \count($photos),
+            'previous' => $photos[$index - 1] ?? null,
+            'next' => $photos[$index + 1] ?? null,
+        ];
     }
 
     /** @return list<Venue|Space|Show|Performance> what the file could hang on instead */
