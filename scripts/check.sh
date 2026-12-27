@@ -63,7 +63,7 @@ check translations app php bin/console lint:translations
 check schema app php bin/console doctrine:schema:validate
 check style app vendor/bin/php-cs-fixer fix --dry-run --diff
 check phpstan app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-check tests-unit app vendor/bin/phpunit --testsuite unit --do-not-cache-result
+check tests-unit app vendor/bin/phpunit --testsuite unit --do-not-record-test-run-history
 check tests-functional app vendor/bin/phpunit --testsuite functional
 
 failed=0
