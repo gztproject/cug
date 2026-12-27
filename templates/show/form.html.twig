@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = show ? 'show.edit_title'|trans({name: show.title}) : 'show.add'|trans %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ heading }}</h1>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ (show ? 'form.save' : 'show.add')|trans }}</button>
+            <a class="button-plain" href="{{ show ? path('app_show_show', {id: show.id}) : path('app_show_index') }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

@@ -8,12 +8,12 @@ namespace App\Controller;
 
 use App\Entity\Space;
 use App\Entity\Venue;
-use App\Enum\AttachmentKind;
 use App\Form\SpaceType;
 use App\Form\VenueType;
 use App\Repository\AttachmentRepository;
 use App\Repository\ContactRepository;
 use App\Repository\EquipmentItemRepository;
+use App\Repository\PerformanceRepository;
 use App\Repository\VenueFeedbackRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
@@ -72,18 +72,9 @@ final class VenueController extends AppController
         ContactRepository $contacts,
         EquipmentItemRepository $equipment,
         AttachmentRepository $attachments,
+        PerformanceRepository $performances,
         VenueFeedbackRepository $feedback,
     ): Response {
-        $photos = [];
-        $files = [];
-        foreach ($attachments->findAtVenue($venue, $this->currentUser()) as $attachment) {
-            if (AttachmentKind::Photo === $attachment->getKind() && $attachment->getLatestRevision()->isImage()) {
-                $photos[] = $attachment;
-            } else {
-                $files[] = $attachment;
-            }
-        }
-
         $equipmentByCategory = [];
         foreach ($equipment->findAtVenue($venue) as $item) {
             $equipmentByCategory[$item->getCategory()][] = $item;
@@ -91,10 +82,10 @@ final class VenueController extends AppController
 
         return $this->render('venue/show.html.twig', [
             'venue' => $venue,
-            'contacts' => $contacts->findAtVenue($venue, $this->currentUser()),
+            'contacts' => $contacts->findAt($venue, $this->currentUser()),
             'equipment' => $equipmentByCategory,
-            'files' => $files,
-            'photos' => $photos,
+            'performances' => $performances->findAtVenue($venue, $this->currentUser()),
+            'attachments' => $attachments->findAtVenue($venue, $this->currentUser()),
             'open_feedback' => $feedback->findOpen($venue),
         ]);
     }
@@ -122,11 +113,13 @@ final class VenueController extends AppController
     #[IsGranted(Permission::EDIT, subject: 'venue')]
     public function archived(Venue $venue, EquipmentItemRepository $equipment, AttachmentRepository $attachments): Response
     {
-        return $this->render('venue/archived.html.twig', [
-            'venue' => $venue,
-            'spaces' => $venue->getSpaces()->filter(static fn (Space $space): bool => $space->isArchived()),
-            'equipment' => $equipment->findAtVenue($venue, archived: true),
-            'attachments' => $attachments->findAtVenue($venue, $this->currentUser(), archived: true),
+        return $this->render('record/archived.html.twig', [
+            'record' => $venue,
+            'groups' => [
+                ['title' => 'space.plural', 'type' => 'space', 'items' => $venue->getSpaces()->filter(static fn (Space $space): bool => $space->isArchived())],
+                ['title' => 'equipment.title', 'type' => 'equipment', 'items' => $equipment->findAtVenue($venue, archived: true)],
+                ['title' => 'attachment.files_title', 'type' => 'file', 'items' => $attachments->findAtVenue($venue, $this->currentUser(), archived: true)],
+            ],
         ]);
     }
 

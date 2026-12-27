@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = (archived ? 'show.archived_title' : 'nav.shows')|trans %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block body %}
+    <div class="title-row">
+        <h1>{{ heading }}</h1>
+        {% if not archived %}<a class="button button-primary" href="{{ path('app_show_new') }}">{{ 'show.add'|trans }}</a>{% endif %}
+    </div>
+    {% if shows is empty %}
+        <p class="empty">{{ (archived ? 'show.archived_empty' : 'show.empty')|trans }}</p>
+    {% else %}
+        <ul class="rows">
+            {% for show in shows %}
+                <li><a class="row-link" href="{{ path('app_show_show', {id: show.id}) }}">
+                    <span class="row-title">{{ show.title }}</span>
+                    <span class="row-detail">{{ [show.company, show.crew ? show.crew.name : (show.visibleToEveryone ? null : 'scope.only_me'|trans)]|filter(v => v)|join(', ') }}</span>
+                    <span class="row-side">{% if not archived %}<span class="tag">{{ ('show.status_' ~ show.status.value)|trans }}</span>{% endif %}</span>
+                </a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if page > 1 or has_next %}
+        <nav class="pager" aria-label="{{ 'nav.pages'|trans }}">
+            {% if page > 1 %}<a class="button button-secondary" rel="prev" href="{{ path('app_show_index', {page: page - 1, archived: archived ? 1 : null}) }}">{{ 'nav.previous'|trans }}</a>{% endif %}
+            {% if has_next %}<a class="button button-secondary" rel="next" href="{{ path('app_show_index', {page: page + 1, archived: archived ? 1 : null}) }}">{{ 'nav.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+    <p class="aside-link">{% if archived %}<a href="{{ path('app_show_index') }}">{{ 'show.back_to_all'|trans }}</a>{% else %}<a href="{{ path('app_show_index', {archived: 1}) }}">{{ 'show.archived_title'|trans }}</a>{% endif %}</p>
+{% endblock %}

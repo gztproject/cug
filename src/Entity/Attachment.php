@@ -23,9 +23,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * A file with its history. It hangs on exactly one record, which a CHECK
- * constraint in the database enforces; shows and performances join in milestone 2.
+ * constraint in the database enforces.
  *
- * It is seen by whoever can see both the venue and the file itself.
+ * It is seen by whoever can see the file itself and everything in getHomes().
  */
 #[ORM\Entity(repositoryClass: AttachmentRepository::class)]
 class Attachment implements Scoped, Tracked, Archivable
@@ -46,6 +46,14 @@ class Attachment implements Scoped, Tracked, Archivable
     #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     private ?Space $space = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?Show $show = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?Performance $performance = null;
+
     #[ORM\Column(length: 10, enumType: AttachmentKind::class)]
     private AttachmentKind $kind = AttachmentKind::Document;
 
@@ -59,7 +67,7 @@ class Attachment implements Scoped, Tracked, Archivable
     #[ORM\OrderBy(['number' => 'DESC'])]
     private Collection $revisions;
 
-    public function __construct(Venue|Space $target, User $owner, Scope $scope)
+    public function __construct(Venue|Space|Show|Performance $target, User $owner, Scope $scope)
     {
         $this->id = Uuid::v7();
         $this->owner = $owner;
@@ -81,6 +89,16 @@ class Attachment implements Scoped, Tracked, Archivable
     public function getSpace(): ?Space
     {
         return $this->space;
+    }
+
+    public function getShow(): ?Show
+    {
+        return $this->show;
+    }
+
+    public function getPerformance(): ?Performance
+    {
+        return $this->performance;
     }
 
     public function getKind(): AttachmentKind
@@ -107,23 +125,29 @@ class Attachment implements Scoped, Tracked, Archivable
         return $this;
     }
 
-    public function moveTo(Venue|Space $target): void
+    public function moveTo(Venue|Space|Show|Performance $target): void
     {
         $this->venue = $target instanceof Venue ? $target : null;
         $this->space = $target instanceof Space ? $target : null;
+        $this->show = $target instanceof Show ? $target : null;
+        $this->performance = $target instanceof Performance ? $target : null;
     }
 
-    public function getTarget(): Venue|Space
+    public function getTarget(): Venue|Space|Show|Performance
     {
-        return $this->venue ?? $this->space ?? throw new \LogicException('An attachment always belongs to something.');
+        return $this->venue ?? $this->space ?? $this->show ?? $this->performance ?? throw new \LogicException('An attachment always belongs to something.');
     }
 
-    /** The venue this file is about, also when it hangs on one of its spaces. */
-    public function getHomeVenue(): Venue
+    /** @return non-empty-list<Venue|Show> what somebody has to see before they can see this file */
+    public function getHomes(): array
     {
         $target = $this->getTarget();
 
-        return $target instanceof Space ? $target->getVenue() : $target;
+        return match (true) {
+            $target instanceof Space => [$target->getVenue()],
+            $target instanceof Performance => [$target->getShow(), $target->getVenue()],
+            default => [$target],
+        };
     }
 
     /** @return Collection<int, AttachmentRevision> newest first */

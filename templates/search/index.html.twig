@@ -18,6 +18,16 @@
             </ul>
         </section>
     {% endif %}
+    {% if results.shows is not empty %}
+        <section>
+            <h2>{{ 'nav.shows'|trans }}</h2>
+            <ul class="rows">
+                {% for show in results.shows %}
+                    <li><a class="row-link" href="{{ path('app_show_show', {id: show.id}) }}"><span class="row-title">{{ show.title }}</span><span class="row-detail">{{ show.company }}</span><span class="row-side">{% if show.archived_at %}<span class="tag">{{ 'show.archived_tag'|trans }}</span>{% endif %}</span></a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
     {% if results.contacts is not empty %}
         <section>
             <h2>{{ 'nav.contacts'|trans }}</h2>
@@ -38,5 +48,5 @@
             </ul>
         </section>
     {% endif %}
-    {% if max(results.venues|length, results.contacts|length, results.equipment|length) >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
+    {% if max(results.venues|length, results.shows|length, results.contacts|length, results.equipment|length) >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
 {% endblock %}

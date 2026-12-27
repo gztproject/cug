@@ -27,6 +27,18 @@
             </ul>
         </section>
     {% endif %}
+    {% if shows is not empty %}
+        <section>
+            <h2>{{ 'nav.shows'|trans }}</h2>
+            <ul class="rows">
+                {% for link in shows %}
+                    <li><a class="row-link" href="{{ path('app_show_show', {id: link.show.id}) }}">
+                        <span class="row-title">{{ link.show.title }}</span><span class="row-detail">{{ link.role }}</span><span class="row-side"></span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
     <footer class="record-foot">
         <p>{{ ui.scope(contact) }}</p>
         <div class="actions">

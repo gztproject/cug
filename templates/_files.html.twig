@@ -1,0 +1,45 @@
+{# The files and photos of a venue, show or performance. Needs: type, place, attachments, can_add. #}
+{% set photos = attachments|filter(a => a.kind.value == 'photo' and a.latestRevision.image) %}
+{% set files = attachments|filter(a => not (a.kind.value == 'photo' and a.latestRevision.image)) %}
+<section id="files">
+    <div class="title-row">
+        <h2>{{ (type == 'venue' ? 'attachment.files_title' : 'attachment.show_files_title')|trans }}</h2>
+        {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_attachment_new', {id: place.id}) }}">{{ 'attachment.add'|trans }}</a>{% endif %}
+    </div>
+    {% if files is empty %}
+        <p class="empty">{{ 'attachment.empty_files'|trans }}</p>
+    {% else %}
+        <ul class="rows">
+            {% for file in files %}
+                {% set revision = file.latestRevision %}
+                {% set part = type == 'venue' and place.hasSeveralSpaces and file.space ? file.space.name : (type == 'show' and file.performance ? file.performance|where_and_when : null) %}
+                <li>
+                    <a class="row-link" href="{{ path('app_attachment_show', {id: file.id}) }}">
+                        <span class="row-title">{{ file.title }}</span>
+                        <span class="row-detail">{{ [('attachment.kind_' ~ file.kind.value)|trans, revision.extension, part, revision.size|file_size, revision.createdAt|format_date('medium')]|filter(v => v)|join(', ') }}</span>
+                        <span class="row-side">{% if revision.number > 1 %}<span class="tag">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>{% endif %}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<section id="photos">
+    <div class="title-row">
+        <h2>{{ 'attachment.photos_title'|trans }}</h2>
+        {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'}) }}">{{ 'attachment.add_photos'|trans }}</a>{% endif %}
+    </div>
+    {% if photos is empty %}
+        <p class="empty">{{ 'attachment.empty_photos'|trans }}</p>
+    {% else %}
+        <ul class="photos">
+            {% for photo in photos %}
+                <li><a href="{{ path('app_attachment_show', {id: photo.id}) }}">
+                    <img src="{{ path('app_attachment_file', {id: photo.id, number: photo.latestRevision.number, mode: 'thumbnail'}) }}" alt="" loading="lazy">
+                    <span>{{ photo.title }}</span>
+                </a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>

@@ -7,12 +7,16 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Contact;
+use App\Entity\ContactLink;
+use App\Entity\Show;
+use App\Entity\ShowContact;
 use App\Entity\Venue;
 use App\Entity\VenueContact;
+use App\Form\ContactLinkType;
 use App\Form\ContactType;
-use App\Form\VenueContactType;
 use App\Repository\ContactRepository;
 use App\Security\Permission;
+use App\Service\RecordPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +31,7 @@ final class ContactController extends AppController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ContactRepository $contacts,
+        private readonly RecordPresenter $presenter,
     ) {
     }
 
@@ -49,7 +54,7 @@ final class ContactController extends AppController
             return $this->redirectToRoute('app_contact_show', ['id' => $contact->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => null, 'venue' => null]);
+        return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => null, 'place' => null]);
     }
 
     #[Route('/contacts/{id:contact}', name: 'app_contact_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
@@ -59,6 +64,7 @@ final class ContactController extends AppController
         return $this->render('contact/show.html.twig', [
             'contact' => $contact,
             'venues' => $this->contacts->findVenuesOf($contact, $this->currentUser()),
+            'shows' => $this->contacts->findShowsOf($contact, $this->currentUser()),
         ]);
     }
 
@@ -74,7 +80,7 @@ final class ContactController extends AppController
             return $this->redirectToRoute('app_contact_show', ['id' => $contact->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => $contact, 'venue' => null]);
+        return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => $contact, 'place' => null]);
     }
 
     /** Everything held about a person that the user can see, to hand over on request. */
@@ -92,6 +98,10 @@ final class ContactController extends AppController
                 'venue' => $link->getVenue()->getName(),
                 'role' => $link->getRole(),
             ], $this->contacts->findVenuesOf($contact, $this->currentUser())),
+            'shows' => array_map(static fn (ShowContact $link): array => [
+                'show' => $link->getShow()->getTitle(),
+                'role' => $link->getRole(),
+            ], $this->contacts->findShowsOf($contact, $this->currentUser())),
             'kept_by' => $contact->getCrew()?->getName() ?? $contact->getOwner()->getName(),
             'visibility' => $contact->getVisibility()->value,
             'created' => $contact->getCreatedAt()->format(\DateTimeInterface::ATOM),
@@ -108,19 +118,7 @@ final class ContactController extends AppController
     #[IsGranted(Permission::CONTRIBUTE, subject: 'venue')]
     public function newAtVenue(Request $request, Venue $venue): Response
     {
-        $contact = new Contact($this->currentUser(), $this->defaultScope(everyone: false));
-        $form = $this->createForm(ContactType::class, $contact, ['with_role' => true])->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $role = $form->get('role')->getData();
-            $this->entityManager->persist($contact);
-            $this->entityManager->persist(new VenueContact($venue, $contact)->setRole(\is_string($role) ? $role : null));
-            $this->entityManager->flush();
-            $this->addFlash('success', 'flash.saved');
-
-            return $this->redirectToVenue($venue);
-        }
-
-        return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => null, 'venue' => $venue]);
+        return $this->newAt($request, $venue);
     }
 
     #[Route('/venues/{id:venue}/contacts/add', name: 'app_venue_contact_add', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
@@ -128,14 +126,12 @@ final class ContactController extends AppController
     #[IsGranted(Permission::CONTRIBUTE, subject: 'venue')]
     public function addToVenue(Request $request, Venue $venue): Response
     {
-        $link = new VenueContact($venue);
-
-        return $this->handleLink($request, $link, true);
+        return $this->handleLink($request, new VenueContact($venue), true);
     }
 
     #[Route('/venue-contacts/{id:link}/edit', name: 'app_venue_contact_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::EDIT, subject: 'link')]
-    public function editLink(Request $request, VenueContact $link): Response
+    public function editVenueLink(Request $request, VenueContact $link): Response
     {
         return $this->handleLink($request, $link, false);
     }
@@ -143,31 +139,90 @@ final class ContactController extends AppController
     #[Route('/venue-contacts/{id:link}/remove', name: 'app_venue_contact_remove', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     #[IsGranted(Permission::EDIT, subject: 'link')]
     #[IsCsrfTokenValid(self::ACTION_TOKEN)]
-    public function removeLink(VenueContact $link): Response
+    public function removeVenueLink(VenueContact $link): Response
     {
-        $this->entityManager->remove($link);
-        $this->entityManager->flush();
-        $this->addFlash('success', 'contact.unlinked');
-
-        return $this->redirectToVenue($link->getVenue());
+        return $this->removeLink($link);
     }
 
-    private function handleLink(Request $request, VenueContact $link, bool $new): Response
+    #[Route('/shows/{id:show}/contacts/new', name: 'app_show_contact_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
+    public function newAtShow(Request $request, Show $show): Response
     {
-        $form = $this->createForm(VenueContactType::class, $link, ['with_contact' => $new])->handleRequest($request);
+        return $this->newAt($request, $show);
+    }
+
+    #[Route('/shows/{id:show}/contacts/add', name: 'app_show_contact_add', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
+    public function addToShow(Request $request, Show $show): Response
+    {
+        return $this->handleLink($request, new ShowContact($show), true);
+    }
+
+    #[Route('/show-contacts/{id:link}/edit', name: 'app_show_contact_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::EDIT, subject: 'link')]
+    public function editShowLink(Request $request, ShowContact $link): Response
+    {
+        return $this->handleLink($request, $link, false);
+    }
+
+    #[Route('/show-contacts/{id:link}/remove', name: 'app_show_contact_remove', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[IsGranted(Permission::EDIT, subject: 'link')]
+    #[IsCsrfTokenValid(self::ACTION_TOKEN)]
+    public function removeShowLink(ShowContact $link): Response
+    {
+        return $this->removeLink($link);
+    }
+
+    private function newAt(Request $request, Venue|Show $place): Response
+    {
+        $contact = new Contact($this->currentUser(), $this->defaultScope(everyone: false));
+        $form = $this->createForm(ContactType::class, $contact, ['role_at' => $place])->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $role = $form->get('role')->getData();
+            $this->entityManager->persist($contact);
+            $this->entityManager->persist(ContactLink::between($place, $contact)->setRole(\is_string($role) ? $role : null));
+            $this->entityManager->flush();
+            $this->addFlash('success', 'flash.saved');
+
+            return $this->redirectToContactsOf($place);
+        }
+
+        return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => null, 'place' => $place, 'type' => self::typeOf($place)]);
+    }
+
+    private function handleLink(Request $request, ContactLink $link, bool $new): Response
+    {
+        $form = $this->createForm(ContactLinkType::class, $link, ['with_contact' => $new])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($link);
             $this->entityManager->flush();
             $this->addFlash('success', 'flash.saved');
 
-            return $this->redirectToVenue($link->getVenue());
+            return $this->redirectToContactsOf($link->getPlace());
         }
 
-        return $this->render('contact/link_form.html.twig', ['form' => $form, 'link' => $link, 'is_new' => $new]);
+        return $this->render('contact/link_form.html.twig', ['form' => $form, 'link' => $link, 'is_new' => $new, 'type' => self::typeOf($link->getPlace())]);
     }
 
-    private function redirectToVenue(Venue $venue): Response
+    private function removeLink(ContactLink $link): Response
     {
-        return $this->redirectToRoute('app_venue_show', ['id' => $venue->getId(), '_fragment' => 'contacts'], Response::HTTP_SEE_OTHER);
+        $this->entityManager->remove($link);
+        $this->entityManager->flush();
+        $this->addFlash('success', 'contact.unlinked_from_'.self::typeOf($link->getPlace()));
+
+        return $this->redirectToContactsOf($link->getPlace());
+    }
+
+    private function redirectToContactsOf(Venue|Show $place): Response
+    {
+        return $this->redirect($this->presenter->url($place, 'contacts'), Response::HTTP_SEE_OTHER);
+    }
+
+    /** As in the names of routes and texts. */
+    private static function typeOf(Venue|Show $place): string
+    {
+        return $place instanceof Venue ? 'venue' : 'show';
     }
 }

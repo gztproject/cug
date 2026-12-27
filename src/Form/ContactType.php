@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Contact;
+use App\Entity\Show;
+use App\Entity\Venue;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
@@ -22,10 +24,11 @@ final class ContactType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('name', TextType::class, ['label' => 'contact.name', 'empty_data' => '']);
-        if (true === $options['with_role']) {
+        if (null !== $options['role_at']) {
+            $place = $options['role_at'] instanceof Venue ? 'venue' : 'show';
             $builder->add('role', TextType::class, [
-                'label' => 'contact.role',
-                'help' => 'contact.role_help',
+                'label' => 'contact.role_at_'.$place,
+                'help' => 'contact.role_help_at_'.$place,
                 'required' => false,
                 'mapped' => false,
                 'constraints' => [new Length(max: 120)],
@@ -41,7 +44,7 @@ final class ContactType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Contact::class, 'with_role' => false]);
-        $resolver->setAllowedTypes('with_role', 'bool');
+        $resolver->setDefaults(['data_class' => Contact::class, 'role_at' => null]);
+        $resolver->setAllowedTypes('role_at', ['null', Venue::class, Show::class]);
     }
 }

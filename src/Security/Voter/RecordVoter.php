@@ -6,12 +6,14 @@ declare(strict_types=1);
 
 namespace App\Security\Voter;
 
+use App\Entity\ContactLink;
 use App\Entity\Contract\Scoped;
 use App\Entity\EquipmentItem;
+use App\Entity\Performance;
+use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
-use App\Entity\VenueContact;
 use App\Entity\VenueFeedback;
 use App\Security\Permission;
 use App\Security\ScopePolicy;
@@ -19,7 +21,7 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-/** @extends Voter<string, Scoped|Space|EquipmentItem|VenueContact|VenueFeedback> */
+/** @extends Voter<string, Scoped|Space|EquipmentItem|Performance|ContactLink|VenueFeedback> */
 final class RecordVoter extends Voter
 {
     public function __construct(private readonly ScopePolicy $policy)
@@ -32,7 +34,8 @@ final class RecordVoter extends Voter
             && ($subject instanceof Scoped
                 || $subject instanceof Space
                 || $subject instanceof EquipmentItem
-                || $subject instanceof VenueContact
+                || $subject instanceof Performance
+                || $subject instanceof ContactLink
                 || $subject instanceof VenueFeedback);
     }
 
@@ -43,13 +46,20 @@ final class RecordVoter extends Voter
             return false;
         }
 
-        // A contact at a venue takes both: seeing the venue, and rights on the contact.
-        if ($subject instanceof VenueContact) {
+        // A contact somewhere takes both: seeing the place, and rights on the contact.
+        if ($subject instanceof ContactLink) {
             $contact = $subject->getContact();
 
             return null !== $contact
-                && $this->policy->canView($subject->getVenue(), $user)
+                && $this->policy->canView($subject->getPlace(), $user)
                 && $this->decide($attribute, $contact, $user);
+        }
+
+        // A performance is part of its show, but it also says something about the venue.
+        if ($subject instanceof Performance) {
+            return $this->policy->canView($subject->getVenue(), $user)
+                && $this->decide($attribute, $subject->getShow(), $user)
+                && !(Permission::CONTRIBUTE === $attribute && $subject->isArchived());
         }
 
         // Spaces, equipment and feedback are part of their venue.
@@ -62,7 +72,7 @@ final class RecordVoter extends Voter
             Permission::VIEW => $this->policy->canView($record, $user),
             Permission::EDIT => $this->policy->canEdit($record, $user),
             Permission::DELETE => $this->policy->canDelete($record, $user),
-            Permission::CONTRIBUTE => $record instanceof Venue
+            Permission::CONTRIBUTE => ($record instanceof Venue || $record instanceof Show)
                 && $this->policy->canView($record, $user)
                 && !$record->isArchived(),
             default => false,

@@ -7,8 +7,9 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Contact;
+use App\Entity\ContactLink;
 use App\Entity\User;
-use App\Entity\VenueContact;
+use App\Entity\Venue;
 use App\Repository\ContactRepository;
 use App\Security\ScopePolicy;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -18,8 +19,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/** @extends AbstractType<VenueContact> */
-final class VenueContactType extends AbstractType
+/** @extends AbstractType<ContactLink> */
+final class ContactLinkType extends AbstractType
 {
     public function __construct(
         private readonly Security $security,
@@ -42,12 +43,15 @@ final class VenueContactType extends AbstractType
                 'choice_translation_domain' => false,
             ]);
         }
-        $builder->add('role', TextType::class, ['label' => 'contact.role', 'help' => 'contact.role_help', 'required' => false]);
+        $link = $builder->getData();
+        \assert($link instanceof ContactLink);
+        $place = $link->getPlace() instanceof Venue ? 'venue' : 'show';
+        $builder->add('role', TextType::class, ['label' => 'contact.role_at_'.$place, 'help' => 'contact.role_help_at_'.$place, 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => VenueContact::class, 'with_contact' => true]);
+        $resolver->setDefaults(['data_class' => ContactLink::class, 'with_contact' => true]);
         $resolver->setAllowedTypes('with_contact', 'bool');
     }
 }

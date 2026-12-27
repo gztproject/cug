@@ -9,6 +9,8 @@ namespace App\Service;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\EquipmentItem;
+use App\Entity\Performance;
+use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Repository\AttachmentRepository;
@@ -29,13 +31,12 @@ final readonly class PermanentDeleter
     ) {
     }
 
-    public function delete(Venue|Space|EquipmentItem|Contact|Attachment $record): void
+    public function delete(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): void
     {
         $attachments = match (true) {
-            $record instanceof Venue => $this->attachments->findAllAtVenue($record),
-            $record instanceof Space => $this->attachments->findBy(['space' => $record]),
             $record instanceof Attachment => [$record],
-            default => [],
+            $record instanceof Contact, $record instanceof EquipmentItem => [],
+            default => $this->attachments->findAllUnder($record),
         };
 
         $keys = [];

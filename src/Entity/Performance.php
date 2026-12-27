@@ -1,0 +1,156 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Entity;
+
+use App\Entity\Contract\Archivable;
+use App\Entity\Contract\Scoped;
+use App\Entity\Contract\Tracked;
+use App\Entity\Trait\ArchivableTrait;
+use App\Entity\Trait\TrackedTrait;
+use App\Repository\PerformanceRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Validator\Constraints as Assert;
+
+/**
+ * One show in one space, on a day or a run of days. It is what connects shows and venues.
+ *
+ * Part of its show, so whoever may change the show may change it. It is seen by
+ * whoever can see both the show and the venue.
+ */
+#[ORM\Entity(repositoryClass: PerformanceRepository::class)]
+#[ORM\Index(name: 'idx_performance_starts_on', fields: ['startsOn'])]
+class Performance implements Tracked, Archivable
+{
+    use ArchivableTrait;
+    use TrackedTrait;
+
+    #[ORM\Id]
+    #[ORM\Column(type: UuidType::NAME)]
+    private Uuid $id;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private Show $show;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull(message: 'performance.space_missing')]
+    private ?Space $space; // @phpstan-ignore doctrine.associationType (only null while the form is open)
+
+    #[ORM\Column(type: 'date_immutable')]
+    #[Assert\NotNull(message: 'performance.date_missing')]
+    private ?\DateTimeImmutable $startsOn = null; // @phpstan-ignore doctrine.columnType (the same)
+
+    /** Only for a run of several days. */
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'startsOn', message: 'performance.ends_before_start')]
+    private ?\DateTimeImmutable $endsOn = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Assert\Length(max: 20000)]
+    private ?string $notes = null;
+
+    /** What went wrong. Shown at the venue, where it helps whoever goes there next. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Assert\Length(max: 20000)]
+    private ?string $problems = null;
+
+    public function __construct(Show $show, ?Space $space = null)
+    {
+        $this->id = Uuid::v7();
+        $this->show = $show;
+        $this->space = $space;
+    }
+
+    public function getId(): Uuid
+    {
+        return $this->id;
+    }
+
+    public function getShow(): Show
+    {
+        return $this->show;
+    }
+
+    public function getSpace(): ?Space
+    {
+        return $this->space;
+    }
+
+    public function setSpace(?Space $space): static
+    {
+        $this->space = $space;
+
+        return $this;
+    }
+
+    public function getVenue(): Venue
+    {
+        return $this->space?->getVenue() ?? throw new \LogicException('A saved performance always has a space.');
+    }
+
+    public function getStartsOn(): ?\DateTimeImmutable
+    {
+        return $this->startsOn;
+    }
+
+    public function setStartsOn(?\DateTimeImmutable $startsOn): static
+    {
+        $this->startsOn = $startsOn;
+
+        return $this;
+    }
+
+    public function getEndsOn(): ?\DateTimeImmutable
+    {
+        return $this->endsOn;
+    }
+
+    public function setEndsOn(?\DateTimeImmutable $endsOn): static
+    {
+        $this->endsOn = $endsOn;
+
+        return $this;
+    }
+
+    public function getNotes(): ?string
+    {
+        return $this->notes;
+    }
+
+    public function setNotes(?string $notes): static
+    {
+        $this->notes = $notes;
+
+        return $this;
+    }
+
+    public function getProblems(): ?string
+    {
+        return $this->problems;
+    }
+
+    public function setProblems(?string $problems): static
+    {
+        $this->problems = $problems;
+
+        return $this;
+    }
+
+    /** Without the venue: that may be hidden from people who can see the show. */
+    public function getActivityLabel(): string
+    {
+        return \sprintf('%s, %s', $this->show->getTitle(), $this->startsOn?->format('Y-m-d'));
+    }
+
+    public function getActivityScope(): Scoped
+    {
+        return $this->show;
+    }
+}

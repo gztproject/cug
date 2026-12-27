@@ -5,11 +5,11 @@
 
 {% block body %}
     <h1>{{ 'delete.title'|trans({name: name}) }}</h1>
-    <p>{{ ('delete.about_' ~ type)|trans({files: file_count ?? 0}) }}</p>
+    <p>{{ ('delete.about_' ~ type)|trans({files: file_count, performances: performance_count}) }}</p>
     <p><strong>{{ 'delete.no_undo'|trans }}</strong></p>
     <form method="post">
         <input type="hidden" name="_token" value="{{ csrf_token('delete') }}">
-        {% if type == 'venue' %}
+        {% if type_name %}
             <div class="field{{ mismatch ? ' field-invalid' }}">
                 <label for="confirm">{{ 'delete.type_name'|trans({name: name}) }}</label>
                 <input type="text" id="confirm" name="confirm" autocomplete="off" required>

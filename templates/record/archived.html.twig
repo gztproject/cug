@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'record.archived_items'|trans }}, {{ record_name(record) }}{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ record_url(record) }}">{{ record_name(record) }}</a></p>
+    <h1>{{ 'record.archived_items'|trans }}</h1>
+    {% for group in groups|filter(group => group.items is not empty) %}
+        <section>
+            <h2>{{ group.title|trans }}</h2>
+            <ul class="rows">
+                {% for item in group.items %}
+                    {% set name = group.type == 'performance' ? item|where_and_when : record_name(item) %}
+                    <li class="contact-row">
+                        <div>
+                            {% if group.type in ['performance', 'file'] %}<a class="row-title" href="{{ record_url(item) }}">{{ name }}</a>{% else %}<span class="row-title">{{ name }}</span>{% endif %}
+                            <span class="row-detail">{{ 'record.archived_on'|trans({date: item.archivedAt|format_date('medium')}) }}</span>
+                        </div>
+                        <div class="reach">
+                            {% if is_granted('EDIT', item) %}{{ ui.action(path('app_record_restore', {type: group.type, id: item.id}), 'record.restore'|trans) }}{% endif %}
+                            {{ ui.delete_link(group.type, item) }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% else %}
+        <p class="empty">{{ 'record.archived_items_empty'|trans }}</p>
+    {% endfor %}
+{% endblock %}

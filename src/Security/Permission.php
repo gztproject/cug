@@ -11,7 +11,7 @@ final class Permission
 {
     public const VIEW = 'VIEW';
     public const EDIT = 'EDIT';
-    /** Add contacts or files of one's own to a venue, also to one that another crew keeps. */
+    /** Add contacts or files of one's own to a venue or show, also to one that another crew keeps. */
     public const CONTRIBUTE = 'CONTRIBUTE';
     /** Permanently, as opposed to archiving, which is an edit. */
     public const DELETE = 'DELETE';

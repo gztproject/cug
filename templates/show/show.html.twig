@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ show.title }}{% endblock %}
+
+{% block body %}
+    {% set can_edit = is_granted('EDIT', show) %}
+    {% set can_add = is_granted('CONTRIBUTE', show) %}
+    <header class="venue-head">
+        <div class="title-row">
+            <h1>{{ show.title }}</h1>
+            {% if can_edit %}<a class="button button-secondary" href="{{ path('app_show_edit', {id: show.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+        </div>
+        <p class="lead">{% if show.company %}{{ show.company }} {% endif %}{% if not show.archived %}<span class="tag">{{ ('show.status_' ~ show.status.value)|trans }}</span>{% endif %}</p>
+    </header>
+
+    {% if show.archived %}
+        <div class="notice">
+            <p>{{ 'show.is_archived'|trans({date: show.archivedAt|format_date('medium')}) }}</p>
+            {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'show', id: show.id}), 'record.restore'|trans) }}{% endif %}
+        </div>
+    {% endif %}
+
+    <nav class="jump-nav" aria-label="{{ 'nav.on_this_page'|trans }}">
+        <a href="#performances">{{ 'performance.plural'|trans }}</a>
+        <a href="#contacts">{{ 'nav.contacts'|trans }}</a>
+        <a href="#files">{{ 'attachment.show_files_title'|trans }}</a>
+        <a href="#photos">{{ 'attachment.photos_title'|trans }}</a>
+    </nav>
+
+    {% if show.description or show.remarks %}
+        <section class="columns">
+            {% if show.description %}<div><h2>{{ 'show.description'|trans }}</h2><div class="prose">{{ show.description|remarks }}</div></div>{% endif %}
+            {% if show.remarks %}<div><h2>{{ 'show.remarks'|trans }}</h2><div class="prose">{{ show.remarks|remarks }}</div></div>{% endif %}
+        </section>
+    {% endif %}
+
+    <section id="performances">
+        <div class="title-row">
+            <h2>{{ 'performance.plural'|trans }}</h2>
+            {% if can_edit and can_add %}<a class="button button-secondary" href="{{ path('app_performance_new', {id: show.id}) }}">{{ 'performance.add'|trans }}</a>{% endif %}
+        </div>
+        {% if performances is empty %}
+            <p class="empty">{{ 'performance.empty_of_show'|trans }}</p>
+        {% else %}
+            <ul class="rows dated">
+                {% for performance in performances %}
+                    {% set venue = performance.venue %}
+                    <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
+                        <span class="row-title">{{ venue.name }}</span>
+                        <span class="row-detail">{{ [venue.city, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
+                        <span class="row-side">{{ performance|dates }}</span>
+                        {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}
+                    </a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {{ include('_contacts.html.twig', {type: 'show', place: show}) }}
+    {{ include('_files.html.twig', {type: 'show', place: show}) }}
+
+    <footer class="record-foot">
+        <p>{{ ui.scope(show) }}</p>
+        <p>{{ 'record.updated'|trans({date: show.updatedAt|format_date('medium'), name: show.updatedBy ? show.updatedBy.name : 'record.somebody'|trans}) }}</p>
+        {% if can_edit or is_granted('DELETE', show) %}
+            <div class="actions">
+                {% if can_edit %}
+                    <a class="button-plain" href="{{ path('app_show_archived', {id: show.id}) }}">{{ 'record.archived_items'|trans }}</a>
+                    {% if not show.archived %}{{ ui.action(path('app_record_archive', {type: 'show', id: show.id}), 'show.archive'|trans, 'button-plain') }}{% endif %}
+                {% endif %}
+                {{ ui.delete_link('show', show) }}
+            </div>
+        {% endif %}
+    </footer>
+{% endblock %}

@@ -7,6 +7,9 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Contact;
+use App\Entity\ContactLink;
+use App\Entity\Show;
+use App\Entity\ShowContact;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueContact;
@@ -43,20 +46,25 @@ class ContactRepository extends ServiceEntityRepository
         return $contacts;
     }
 
-    /** @return list<VenueContact> */
-    public function findAtVenue(Venue $venue, User $user): array
+    /** @return list<ContactLink> the contacts there that the user can see */
+    public function findAt(Venue|Show $place, User $user): array
     {
-        $query = $this->getEntityManager()->createQueryBuilder()
-            ->select('link', 'c', 'crew')
-            ->from(VenueContact::class, 'link')
-            ->join('link.contact', 'c')
+        $query = $this->linksAt($place)
+            ->addSelect('crew')
             ->leftJoin('c.crew', 'crew')
-            ->where('link.venue = :venue')
-            ->setParameter('venue', $venue)
             ->orderBy('c.name', 'ASC');
 
-        /** @var list<VenueContact> $links */
+        /** @var list<ContactLink> $links */
         $links = $this->policy->restrict($query, 'c', $user)->getQuery()->getResult();
+
+        return $links;
+    }
+
+    /** @return list<ContactLink> every one, whoever keeps the contact */
+    public function findAllAt(Venue|Show $place): array
+    {
+        /** @var list<ContactLink> $links */
+        $links = $this->linksAt($place)->getQuery()->getResult();
 
         return $links;
     }
@@ -76,5 +84,32 @@ class ContactRepository extends ServiceEntityRepository
         $links = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
 
         return $links;
+    }
+
+    /** @return list<ShowContact> the shows of a contact that the user can see */
+    public function findShowsOf(Contact $contact, User $user): array
+    {
+        $query = $this->getEntityManager()->createQueryBuilder()
+            ->select('link', 'sh')
+            ->from(ShowContact::class, 'link')
+            ->join('link.show', 'sh')
+            ->where('link.contact = :contact')
+            ->setParameter('contact', $contact)
+            ->orderBy('sh.title', 'ASC');
+
+        /** @var list<ShowContact> $links */
+        $links = $this->policy->restrict($query, 'sh', $user)->getQuery()->getResult();
+
+        return $links;
+    }
+
+    private function linksAt(Venue|Show $place): QueryBuilder
+    {
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('link', 'c')
+            ->from($place instanceof Venue ? VenueContact::class : ShowContact::class, 'link')
+            ->join('link.contact', 'c')
+            ->where($place instanceof Venue ? 'link.venue = :place' : 'link.show = :place')
+            ->setParameter('place', $place);
     }
 }

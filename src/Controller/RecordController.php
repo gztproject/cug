@@ -10,11 +10,15 @@ use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\Contract\Archivable;
 use App\Entity\EquipmentItem;
+use App\Entity\Performance;
+use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Repository\AttachmentRepository;
+use App\Repository\PerformanceRepository;
 use App\Security\Permission;
 use App\Service\PermanentDeleter;
+use App\Service\RecordPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +28,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
 /** Archiving, bringing back and permanent deletion, which work the same for every kind of record. */
-#[Route('/records/{type}/{id}', requirements: ['type' => 'venue|space|equipment|contact|file', 'id' => Requirement::UUID])]
+#[Route('/records/{type}/{id}', requirements: ['type' => 'venue|space|equipment|contact|file|show|performance', 'id' => Requirement::UUID])]
 final class RecordController extends AppController
 {
     private const TYPES = [
@@ -33,11 +37,14 @@ final class RecordController extends AppController
         'equipment' => EquipmentItem::class,
         'contact' => Contact::class,
         'file' => Attachment::class,
+        'show' => Show::class,
+        'performance' => Performance::class,
     ];
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
+        private readonly RecordPresenter $presenter,
     ) {
     }
 
@@ -81,7 +88,7 @@ final class RecordController extends AppController
     }
 
     #[Route('/delete', name: 'app_record_delete', methods: ['GET', 'POST'])]
-    public function delete(Request $request, string $type, string $id, PermanentDeleter $deleter, AttachmentRepository $attachments): Response
+    public function delete(Request $request, string $type, string $id, PermanentDeleter $deleter, AttachmentRepository $attachments, PerformanceRepository $performances): Response
     {
         $record = $this->find($type, $id);
         $this->denyAccessUnlessGranted(Permission::DELETE, $record);
@@ -91,14 +98,15 @@ final class RecordController extends AppController
             return $this->backTo($record);
         }
 
-        $name = $this->nameOf($record);
+        $name = $this->presenter->name($record);
+        // A venue or show takes other crews' files with it, so its name has to be typed.
+        $typeName = $record instanceof Venue || $record instanceof Show;
         $mismatch = false;
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('delete', $request->request->getString('_token'))) {
                 throw $this->createAccessDeniedException();
             }
-            // A venue takes other crews' files with it, so its name has to be typed.
-            $mismatch = $record instanceof Venue && trim($request->request->getString('confirm')) !== $name;
+            $mismatch = $typeName && trim($request->request->getString('confirm')) !== $name;
             if (!$mismatch) {
                 $target = $this->afterDeleting($record);
                 $deleter->delete($record);
@@ -112,13 +120,19 @@ final class RecordController extends AppController
             'record' => $record,
             'type' => $type,
             'name' => $name,
+            'type_name' => $typeName,
             'mismatch' => $mismatch,
-            'file_count' => $record instanceof Venue ? \count($attachments->findAllAtVenue($record)) : null,
-            'back' => $this->urlOf($record),
+            'file_count' => $typeName ? \count($attachments->findAllUnder($record)) : 0,
+            'performance_count' => match (true) {
+                $record instanceof Venue, $record instanceof Space => \count($performances->findAllAt($record)),
+                $record instanceof Show => $performances->count(['show' => $record]),
+                default => 0,
+            },
+            'back' => $this->presenter->url($record),
         ], new Response(status: $mismatch ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    private function find(string $type, string $id): Venue|Space|EquipmentItem|Contact|Attachment
+    private function find(string $type, string $id): Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance
     {
         $record = $this->entityManager->find(self::TYPES[$type], $id);
         if (null === $record || !$this->isGranted(Permission::VIEW, $record)) {
@@ -133,36 +147,19 @@ final class RecordController extends AppController
         return $record instanceof Space && [$record] === $record->getVenue()->getActiveSpaces();
     }
 
-    private function nameOf(Venue|Space|EquipmentItem|Contact|Attachment $record): string
+    private function backTo(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): Response
     {
-        return match (true) {
-            $record instanceof EquipmentItem => $record->getFullName(),
-            $record instanceof Attachment => $record->getTitle(),
-            default => $record->getName(),
-        };
+        return $this->redirect($this->presenter->url($record), Response::HTTP_SEE_OTHER);
     }
 
-    private function urlOf(Venue|Space|EquipmentItem|Contact|Attachment $record): string
-    {
-        return match (true) {
-            $record instanceof Venue => $this->generateUrl('app_venue_show', ['id' => $record->getId()]),
-            $record instanceof Contact => $this->generateUrl('app_contact_show', ['id' => $record->getId()]),
-            $record instanceof Attachment => $this->generateUrl('app_attachment_show', ['id' => $record->getId()]),
-            default => $this->generateUrl('app_venue_show', ['id' => $record->getVenue()->getId()]),
-        };
-    }
-
-    private function backTo(Venue|Space|EquipmentItem|Contact|Attachment $record): Response
-    {
-        return $this->redirect($this->urlOf($record), Response::HTTP_SEE_OTHER);
-    }
-
-    private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment $record): Response
+    private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment|Show|Performance $record): Response
     {
         return match (true) {
             $record instanceof Venue => $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER),
             $record instanceof Contact => $this->redirectToRoute('app_contact_index', status: Response::HTTP_SEE_OTHER),
-            $record instanceof Attachment => $this->backTo($record->getHomeVenue()),
+            $record instanceof Show => $this->redirectToRoute('app_show_index', status: Response::HTTP_SEE_OTHER),
+            $record instanceof Attachment => $this->backTo($record->getTarget()),
+            $record instanceof Performance => $this->backTo($record->getShow()),
             default => $this->backTo($record->getVenue()),
         };
     }

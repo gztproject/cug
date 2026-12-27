@@ -1,0 +1,121 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Entity\Contract\Scoped;
+use App\Entity\Performance;
+use App\Entity\Show;
+use App\Entity\Space;
+use App\Entity\Venue;
+use App\Form\PerformanceType;
+use App\Repository\AttachmentRepository;
+use App\Repository\ShowRepository;
+use App\Repository\VenueRepository;
+use App\Security\Permission;
+use App\Security\ScopePolicy;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+/** Which show played where. Entered from the show or from the venue, and shown on both. */
+final class PerformanceController extends AppController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly VenueRepository $venues,
+        private readonly AttachmentRepository $attachments,
+        private readonly ScopePolicy $policy,
+    ) {
+    }
+
+    /** From a venue, the first step is to say which show it was. */
+    #[Route('/venues/{id:venue}/performances/new', name: 'app_performance_pick', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'venue', statusCode: 404)]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'venue')]
+    public function pick(Venue $venue, ShowRepository $shows): Response
+    {
+        return $this->render('performance/pick.html.twig', ['venue' => $venue, 'shows' => $shows->findPlayableAt($venue, $this->currentUser())]);
+    }
+
+    #[Route('/shows/{id:show}/performances/new', name: 'app_performance_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
+    #[IsGranted(Permission::EDIT, subject: 'show')]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
+    public function new(Request $request, Show $show, #[MapQueryParameter] ?string $venue = null): Response
+    {
+        $performance = new Performance($show);
+        $spaces = $this->spacesFor($performance);
+        $performance->setSpace(array_find($spaces, static fn (Space $space): bool => $space->getVenue()->getId()->toRfc4122() === $venue));
+
+        return $this->handle($request, $performance, $spaces, true, null !== $venue && null === $performance->getSpace());
+    }
+
+    #[Route('/performances/{id:performance}', name: 'app_performance_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
+    public function show(Performance $performance): Response
+    {
+        return $this->render('performance/show.html.twig', [
+            'performance' => $performance,
+            'attachments' => $this->attachments->findOfPerformance($performance, $this->currentUser()),
+        ]);
+    }
+
+    #[Route('/performances/{id:performance}/edit', name: 'app_performance_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::EDIT, subject: 'performance')]
+    public function edit(Request $request, Performance $performance): Response
+    {
+        return $this->handle($request, $performance, $this->spacesFor($performance), false);
+    }
+
+    /**
+     * @param list<Space> $spaces
+     * @param bool        $venueHidden the venue asked for is not among them
+     */
+    private function handle(Request $request, Performance $performance, array $spaces, bool $new, bool $venueHidden = false): Response
+    {
+        $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces])->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->persist($performance);
+            $this->entityManager->flush();
+            $this->addFlash('success', 'flash.saved');
+
+            // A tour is entered faster when the empty form comes straight back.
+            return $new && $request->request->has('save_and_add')
+                ? $this->redirectToRoute('app_performance_new', ['id' => $performance->getShow()->getId()], Response::HTTP_SEE_OTHER)
+                : $this->redirectToRoute('app_performance_show', ['id' => $performance->getId()], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('performance/form.html.twig', ['form' => $form, 'performance' => $performance, 'is_new' => $new, 'venue_hidden' => $venueHidden]);
+    }
+
+    /**
+     * Only venues that everybody sees who keeps the show or a file of this performance. Elsewhere they
+     * would lose sight of it.
+     *
+     * @return list<Space>
+     */
+    private function spacesFor(Performance $performance): array
+    {
+        /** @var list<Scoped> $records */
+        $records = [$performance->getShow(), ...$this->attachments->findAllUnder($performance)];
+        $spaces = [];
+        foreach ($this->venues->findAllVisibleTo($this->currentUser()) as $venue) {
+            if (array_all($records, fn (Scoped $record): bool => $this->policy->keeperSees($record, $venue->getScope(), $venue->getOwner()))) {
+                array_push($spaces, ...$venue->getActiveSpaces());
+            }
+        }
+
+        // The one it has stays possible, also after it was archived.
+        $current = $performance->getSpace();
+
+        return null === $current || \in_array($current, $spaces, true) ? $spaces : [$current, ...$spaces];
+    }
+}

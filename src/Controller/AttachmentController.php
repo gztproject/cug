@@ -8,13 +8,18 @@ namespace App\Controller;
 
 use App\Entity\Attachment;
 use App\Entity\AttachmentRevision;
+use App\Entity\Performance;
+use App\Entity\Show;
+use App\Entity\Space;
 use App\Entity\Venue;
 use App\Enum\AttachmentKind;
 use App\Enum\PreviewType;
 use App\Form\AttachmentType;
 use App\Form\RevisionType;
+use App\Repository\PerformanceRepository;
 use App\Security\Permission;
 use App\Service\AttachmentManager;
+use App\Service\RecordPresenter;
 use App\Storage\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
@@ -35,39 +40,33 @@ final class AttachmentController extends AppController
         private readonly EntityManagerInterface $entityManager,
         private readonly AttachmentManager $manager,
         private readonly FileStorage $storage,
+        private readonly PerformanceRepository $performances,
+        private readonly RecordPresenter $presenter,
     ) {
     }
 
-    #[Route('/venues/{id:venue}/files/new', name: 'app_attachment_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[Route('/venues/{id:venue}/files/new', name: 'app_venue_attachment_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::VIEW, subject: 'venue', statusCode: 404)]
     #[IsGranted(Permission::CONTRIBUTE, subject: 'venue')]
-    public function new(Request $request, Venue $venue, #[MapQueryParameter] AttachmentKind $kind = AttachmentKind::Plan): Response
+    public function newAtVenue(Request $request, Venue $venue, #[MapQueryParameter] AttachmentKind $kind = AttachmentKind::Plan): Response
     {
-        $draft = new Attachment($venue, $this->currentUser(), $this->defaultScope(everyone: false));
-        $draft->setKind($kind);
-        $form = $this->createForm(AttachmentType::class, $draft, ['with_files' => true])->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var list<UploadedFile> $files */
-            $files = $form->get('files')->getData();
-            $title = $form->get('title')->getData();
-            $note = $form->get('note')->getData();
-            foreach ($files as $index => $file) {
-                $attachment = new Attachment($draft->getTarget(), $this->currentUser(), $draft->getScope());
-                $attachment->setKind($draft->getKind());
-                $attachment->setTitle($this->title(\is_string($title) ? $title : '', $file, $index, \count($files)));
-                $this->manager->create($attachment, $file, \is_string($note) ? $note : null);
-            }
+        return $this->newAt($request, $venue, $kind);
+    }
 
-            return $this->uploaded($request, 'attachment.uploaded', $this->generateUrl('app_venue_show', [
-                'id' => $venue->getId(),
-                '_fragment' => AttachmentKind::Photo === $draft->getKind() ? 'photos' : 'files',
-            ]));
-        }
-        if ($form->isSubmitted() && $request->isXmlHttpRequest()) {
-            return $this->refused($form);
-        }
+    #[Route('/shows/{id:show}/files/new', name: 'app_show_attachment_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
+    public function newAtShow(Request $request, Show $show, #[MapQueryParameter] AttachmentKind $kind = AttachmentKind::ShowFile): Response
+    {
+        return $this->newAt($request, $show, $kind);
+    }
 
-        return $this->render('attachment/upload.html.twig', ['form' => $form, 'venue' => $venue, 'kind' => $draft->getKind()]);
+    #[Route('/performances/{id:performance}/files/new', name: 'app_performance_attachment_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'performance')]
+    public function newAtPerformance(Request $request, Performance $performance, #[MapQueryParameter] AttachmentKind $kind = AttachmentKind::ShowFile): Response
+    {
+        return $this->newAt($request, $performance, $kind);
     }
 
     #[Route('/files/{id:attachment}', name: 'app_attachment_show', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
@@ -99,7 +98,7 @@ final class AttachmentController extends AppController
     #[IsGranted(Permission::EDIT, subject: 'attachment')]
     public function edit(Request $request, Attachment $attachment): Response
     {
-        $form = $this->createForm(AttachmentType::class, $attachment)->handleRequest($request);
+        $form = $this->createForm(AttachmentType::class, $attachment, ['targets' => $this->targetsFor($attachment)])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->flush();
             $this->addFlash('success', 'flash.saved');
@@ -135,6 +134,43 @@ final class AttachmentController extends AppController
             $inline ? HeaderUtils::DISPOSITION_INLINE : HeaderUtils::DISPOSITION_ATTACHMENT,
             $revision->getSha256(),
         );
+    }
+
+    private function newAt(Request $request, Venue|Show|Performance $place, AttachmentKind $kind): Response
+    {
+        $draft = new Attachment($place, $this->currentUser(), $this->defaultScope(everyone: false));
+        $draft->setKind($kind);
+        $form = $this->createForm(AttachmentType::class, $draft, ['with_files' => true, 'targets' => $this->targetsFor($draft)])->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var list<UploadedFile> $files */
+            $files = $form->get('files')->getData();
+            $title = $form->get('title')->getData();
+            $note = $form->get('note')->getData();
+            foreach ($files as $index => $file) {
+                $attachment = new Attachment($draft->getTarget(), $this->currentUser(), $draft->getScope());
+                $attachment->setKind($draft->getKind());
+                $attachment->setTitle($this->title(\is_string($title) ? $title : '', $file, $index, \count($files)));
+                $this->manager->create($attachment, $file, \is_string($note) ? $note : null);
+            }
+
+            return $this->uploaded($request, 'attachment.uploaded', $this->presenter->url($place, AttachmentKind::Photo === $draft->getKind() ? 'photos' : 'files'));
+        }
+        if ($form->isSubmitted() && $request->isXmlHttpRequest()) {
+            return $this->refused($form);
+        }
+
+        return $this->render('attachment/upload.html.twig', ['form' => $form, 'place' => $place, 'kind' => $draft->getKind()]);
+    }
+
+    /** @return list<Venue|Space|Show|Performance> what the file could hang on instead */
+    private function targetsFor(Attachment $attachment): array
+    {
+        $current = $attachment->getTarget();
+        $home = $attachment->getHomes()[0];
+        $targets = [$home, ...$home instanceof Show ? $this->performances->findOfShow($home, $this->currentUser()) : ($home->hasSeveralSpaces() ? $home->getActiveSpaces() : [])];
+
+        // The one it has stays possible, also after it was archived.
+        return \in_array($current, $targets, true) ? $targets : [...$targets, $current];
     }
 
     /** assets/controllers/upload_controller.js sends files one by one and moves on when all have arrived. */

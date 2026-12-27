@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\Crew;
+use App\Entity\ShowContact;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueContact;
@@ -31,7 +32,12 @@ final class PermissionTest extends AppTestCase
         'app_contact_new' => 'the same for contacts',
         'app_venue_contact_new' => 'the same for contacts',
         'app_venue_contact_add' => 'only contacts they may change, see testNobodyLinksAContactThatIsNotTheirs',
-        'app_attachment_new' => 'the same for files',
+        'app_venue_attachment_new' => 'the same for files',
+        'app_show_new' => 'the same for shows',
+        'app_show_contact_new' => 'as at a venue, see testNobodyPutsAnythingAtAShowTheyCannotSee',
+        'app_show_contact_add' => 'as at a venue',
+        'app_show_attachment_new' => 'as at a venue',
+        'app_performance_attachment_new' => 'as at a venue',
     ];
 
     #[TestWith(['viewer of the crew'])]
@@ -117,10 +123,33 @@ final class PermissionTest extends AppTestCase
         $this->signIn($this->user('tine', ['jug' => CrewRole::Editor]));
 
         $this->get('/venues/'.$shared->getId().'/contacts/add');
-        $this->submit('venue_contact', ['contact' => $contact->getId()->toRfc4122(), 'role' => 'Ponaredek']);
+        $this->submit('contact_link', ['contact' => $contact->getId()->toRfc4122(), 'role' => 'Ponaredek']);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->rows('venue_contact', "role = 'Ponaredek'"));
+    }
+
+    /** Files and contacts of one's own are welcome at a shared show or performance, but nowhere else. */
+    public function testNobodyPutsAnythingAtAShowTheyCannotSee(): void
+    {
+        [$editor, $shared, $private] = $this->records();
+        $open = $this->show($editor, 'sever', true);
+        $closed = $this->show($editor, 'sever', false);
+        $paths = [
+            '/shows/'.$closed->getId() => 404,
+            '/performances/'.$this->performance($closed, $shared)->getId() => 404,
+            '/performances/'.$this->performance($open, $private)->getId() => 404,
+            '/shows/'.$open->getId() => 200,
+            '/performances/'.$this->performance($open, $shared)->getId() => 200,
+        ];
+        $this->signIn($this->user('tine', ['jug' => CrewRole::Editor]));
+
+        foreach ($paths as $path => $status) {
+            foreach (str_starts_with($path, '/shows') ? ['', '/files/new', '/contacts/new', '/contacts/add'] : ['', '/files/new'] as $page) {
+                $this->get($path.$page);
+                self::assertResponseStatusCodeSame($status, $path.$page);
+            }
+        }
     }
 
     public function testAnEditorCannotHandARecordToAnotherCrew(): void
@@ -178,7 +207,7 @@ final class PermissionTest extends AppTestCase
     public function testNothingIsVisibleWithoutSigningIn(): void
     {
         [, $shared] = $this->records();
-        foreach (['/', '/venues/'.$shared->getId(), '/contacts', '/search?q=a', '/account', '/admin'] as $path) {
+        foreach (['/', '/venues/'.$shared->getId(), '/shows', '/contacts', '/search?q=a', '/account', '/admin'] as $path) {
             $this->get($path);
             self::assertResponseRedirects('http://localhost/login', 302, $path);
         }
@@ -203,6 +232,11 @@ final class PermissionTest extends AppTestCase
         $this->em()->persist($feedback);
         $this->em()->flush();
         \assert(null !== $link);
+        $show = $this->show($editor, 'sever', $venue->isVisibleToEveryone(), 'Gledališče Primer');
+        $performance = $this->performance($show, $venue);
+        $showContact = $this->contact($editor, 'sever', false, $show);
+        $showLink = $this->em()->getRepository(ShowContact::class)->findOneBy(['contact' => $showContact]);
+        \assert(null !== $showLink);
 
         $targets = [
             ['app_venue_edit', '/venues/'.$venue->getId().'/edit'],
@@ -214,12 +248,17 @@ final class PermissionTest extends AppTestCase
             ['app_contact_edit', '/contacts/'.$contact->getId().'/edit'],
             ['app_venue_contact_edit', '/venue-contacts/'.$link->getId().'/edit'],
             ['app_venue_contact_remove', '/venue-contacts/'.$link->getId().'/remove'],
+            ['app_show_edit', '/shows/'.$show->getId().'/edit'],
+            ['app_show_contact_edit', '/show-contacts/'.$showLink->getId().'/edit'],
+            ['app_show_contact_remove', '/show-contacts/'.$showLink->getId().'/remove'],
+            ['app_performance_new', '/shows/'.$show->getId().'/performances/new'],
+            ['app_performance_edit', '/performances/'.$performance->getId().'/edit'],
             ['app_attachment_show', '/files/'.$file->getId()],
             ['app_attachment_edit', '/files/'.$file->getId().'/edit'],
             ['app_feedback_resolve', '/feedback/'.$feedback->getId().'/accept'],
             ['app_feedback_resolve', '/feedback/'.$feedback->getId().'/dismiss'],
         ];
-        foreach (['venue' => $venue, 'space' => $venue->getActiveSpaces()[0], 'equipment' => $item, 'contact' => $contact, 'file' => $file] as $type => $record) {
+        foreach (['venue' => $venue, 'space' => $venue->getActiveSpaces()[0], 'equipment' => $item, 'contact' => $contact, 'file' => $file, 'show' => $show, 'performance' => $performance] as $type => $record) {
             foreach (['archive', 'restore', 'delete'] as $action) {
                 $targets[] = ['app_record_'.$action, '/records/'.$type.'/'.$record->getId().'/'.$action];
             }

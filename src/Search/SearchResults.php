@@ -11,17 +11,19 @@ final readonly class SearchResults
     /**
      * @param list<array<string, mixed>> $venues
      * @param list<array<string, mixed>> $contacts
+     * @param list<array<string, mixed>> $shows
      * @param list<array<string, mixed>> $equipment
      */
     public function __construct(
         public array $venues = [],
         public array $contacts = [],
+        public array $shows = [],
         public array $equipment = [],
     ) {
     }
 
     public function count(): int
     {
-        return \count($this->venues) + \count($this->contacts) + \count($this->equipment);
+        return \count($this->venues) + \count($this->contacts) + \count($this->shows) + \count($this->equipment);
     }
 }

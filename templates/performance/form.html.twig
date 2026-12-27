@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% set show = performance.show %}
+{% set heading = (is_new ? 'performance.add' : 'performance.edit')|trans %}
+{% set back = is_new ? path('app_show_show', {id: show.id, _fragment: 'performances'}) : path('app_performance_show', {id: performance.id}) %}
+{% block title %}{{ heading }}, {{ show.title }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_show_show', {id: show.id}) }}">{{ show.title }}</a></p>
+    <h1>{{ heading }}</h1>
+    {% if venue_hidden %}<p class="notice">{{ 'performance.venue_hidden'|trans }}</p>{% endif %}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.space) }}
+        <p class="hint aside-link">{{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a></p>
+        <div class="field-pair">
+            {{ form_row(form.startsOn) }}
+            {{ form_row(form.endsOn) }}
+        </div>
+        {{ form_row(form.problems) }}
+        {{ form_row(form.notes) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ (is_new ? 'performance.add' : 'form.save')|trans }}</button>
+            {% if is_new %}<button type="submit" name="save_and_add" value="1" class="button button-secondary">{{ 'performance.add_another'|trans }}</button>{% endif %}
+            <a class="button-plain" href="{{ back }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

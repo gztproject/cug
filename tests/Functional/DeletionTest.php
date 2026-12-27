@@ -91,6 +91,60 @@ final class DeletionTest extends AppTestCase
         self::assertFileDoesNotExist($thumbnail);
     }
 
+    public function testAShowIsDeletedWithItsPerformancesAndFiles(): void
+    {
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true);
+        $show = $this->show($editor, 'sever', true, 'Zadnja predstava');
+        $this->contact($editor, 'sever', false, $show);
+        $kept = $this->path($this->attachment($venue, $editor, 'sever', true));
+        $gone = [
+            $this->path($this->attachment($show, $editor, 'sever', true)),
+            $this->path($this->attachment($this->performance($show, $venue), $editor, 'sever', true)),
+        ];
+        $this->signIn($this->user('alma', admin: true));
+
+        $path = '/records/show/'.$show->getId().'/delete';
+        $page = $this->get($path);
+        self::assertStringContainsString('izvedbe (1), datoteke (2)', $page->filter('main')->text());
+        $token = $page->filter('main input[name="_token"]')->attr('value');
+        $this->client->request('POST', $path, ['_token' => $token, 'confirm' => 'Predzadnja predstava']);
+        self::assertResponseStatusCodeSame(422);
+        $this->client->request('POST', $path, ['_token' => $token, 'confirm' => 'Zadnja predstava']);
+        self::assertResponseRedirects('/shows', 303);
+
+        self::assertSame([0, 0, 0, 1, 1, 1], array_map($this->rows(...), ['show', 'performance', 'show_contact', 'attachment', 'venue', 'contact']));
+        self::assertFileExists($kept);
+        array_map(self::assertFileDoesNotExist(...), $gone);
+    }
+
+    /** A show survives its venue; what happened there doesn't. */
+    public function testAVenueTakesThePerformancesAndTheirFilesWithIt(): void
+    {
+        $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $venue = $this->venue($editor, 'sever', true, 'Stara dvorana');
+        $show = $this->show($editor, 'sever', false);
+        $kept = $this->path($this->attachment($show, $editor, 'sever', false));
+        $gone = $this->path($this->attachment($this->performance($show, $venue), $editor, 'sever', false));
+        $this->signIn($this->user('alma', admin: true));
+
+        $path = '/records/venue/'.$venue->getId().'/delete';
+        $page = $this->get($path);
+        self::assertStringContainsString('1 izvedba in 1 datoteka', $page->filter('main')->text());
+        self::assertStringNotContainsString('Izmišljena predstava', $page->text(), 'It is not shared, so not even an administrator reads its title.');
+        $this->client->request('POST', $path, ['_token' => $page->filter('main input[name="_token"]')->attr('value'), 'confirm' => 'Stara dvorana']);
+        self::assertResponseRedirects('/', 303);
+
+        self::assertSame([1, 0, 1], array_map($this->rows(...), ['show', 'performance', 'attachment']));
+        self::assertFileExists($kept);
+        self::assertFileDoesNotExist($gone);
+    }
+
+    private function path(Attachment $attachment): string
+    {
+        return static::getContainer()->get(FileStorage::class)->path($attachment->getLatestRevision()->getStorageKey());
+    }
+
     public function testTheLogNamesOnlyWhatEverybodySees(): void
     {
         $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
@@ -99,10 +153,15 @@ final class DeletionTest extends AppTestCase
         $this->contact($editor, 'sever', true, $shared, 'Neka Oseba');
         $this->attachment($secret, $editor, 'sever', true, 'Skrivni načrt');
         $this->equipment($secret, 'Skrivna luč');
+        $show = $this->show($editor, 'sever', true, 'Skupna predstava');
+        $this->performance($show, $secret);
+        $this->attachment($this->performance($show, $secret), $editor, 'sever', true, 'Skrivni posnetek');
+        $this->performance($this->show($editor, 'sever', false, 'Skrivna predstava'), $shared);
 
         $log = implode("\n", $this->column('SELECT subject_label FROM activity_entry'));
 
         self::assertStringContainsString('Skupna dvorana', $log);
+        self::assertStringContainsString('Skupna predstava, 2026-03-12', $log);
         self::assertStringNotContainsString('Skriv', $log);
         self::assertStringNotContainsString('Neka Oseba', $log);
     }

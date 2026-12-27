@@ -5,6 +5,7 @@ nav:
     pages: Pages
     on_this_page: On this page
     venues: Venues
+    shows: Shows
     contacts: Contacts
     account: Account
     previous: Previous page
@@ -31,6 +32,8 @@ record:
     archived_on: "archived {date}"
     updated: "Last changed {date} by {name}."
     somebody: somebody who no longer has an account
+    archived_items: Archived items
+    archived_items_empty: Nothing here is archived.
 scope:
     legend: Who can see this
     keeper: Kept by
@@ -47,8 +50,8 @@ role:
     viewer: can read
     editor: can read and change
 search:
-    label: Search venues, contacts and equipment
-    placeholder: Venue, person, equipment
+    label: Search venues, shows, contacts and equipment
+    placeholder: Venue, show, person
     button: Search
     title: "Search: {query}"
     nothing: Nothing found. Every word has to appear, so try fewer or shorter ones.
@@ -64,7 +67,7 @@ venue:
     access: Access and load-in
     access_help: Door, ramp or stairs, lift size, parking, who opens.
     remarks: Remarks
-    everyone_help: "Other crews then see the address, stage, equipment and remarks. Contacts and files have a setting of their own."
+    everyone_help: "Other crews then see the address, stage, equipment and remarks. Shows, contacts and files have a setting of their own."
     add: Add venue
     edit: Edit venue
     edit_title: "Edit {name}"
@@ -75,8 +78,6 @@ venue:
     archived_empty: Nothing is archived.
     back_to_all: Back to all venues
     archive: Archive this venue
-    archived_items: Archived items
-    archived_items_empty: Nothing at this venue is archived.
     is_archived: "This venue was archived on {date}."
     on_map: Show on map
     last_checked: "Last confirmed {date} by {name}."
@@ -108,14 +109,63 @@ space:
     plan_label: "Stage from above, {width} wide and {depth} deep"
     plan_audience: Audience
     last_one: A venue always has at least one space.
+show:
+    title: Title
+    company: Company
+    status: Status
+    status_planned: Planned
+    status_active: Playing
+    description: Description
+    description_help: What the show is about, how many of us it needs, how long the fit-up takes.
+    remarks: Remarks
+    everyone_help: "Other crews then see the description, remarks and performances at venues that they can see too. Contacts and files have their own setting."
+    add: Add show
+    edit_title: "Edit {name}"
+    created: The show is added. Below, enter where and when it plays, and add its files.
+    created_for_venue: The show is added. Now enter when it was here.
+    empty: No shows yet. Add the first one your crew works on.
+    archived_title: Archived shows
+    archived_empty: Nothing is archived.
+    archived_tag: Archived
+    back_to_all: Back to all shows
+    archive: Archive this show
+    is_archived: "This show was archived on {date}."
+    whole_show: The whole show
+performance:
+    plural: Performances
+    shows_here: Shows here
+    add: Add performance
+    add_show_here: Add show
+    add_another: Save and add another
+    edit: Edit performance
+    pick_title: Which show?
+    pick_empty: You have no show yet that you could enter here. Add it first.
+    space: Venue
+    space_help: You can choose venues that whoever keeps the show can see.
+    choose_space: Choose a venue
+    venue_missing: The venue isn't listed?
+    venue_hidden: Not everyone who keeps the show can see this venue, so it can't be chosen. Edit the venue so that the same crew or everyone can see it.
+    to_venue: Venue page
+    starts_on: Day
+    ends_on: Last day
+    ends_on_help: Only if it took several days.
+    notes: Notes
+    problems: What went wrong
+    problems_short: "What went wrong: {text}"
+    problems_help: Also shown at the venue, so that it doesn't happen again. Seen by whoever can see the show.
+    empty_of_show: No performances that you can see. Add the first one, even if it is only planned.
+    empty_at_venue: No shows that you can see.
+    nothing_noted: No notes yet. What would help next time?
 contact:
     name: Name
     organisation: Organisation
     phone: Phone
     email: Email
     remarks: Remarks
-    role: Role at this venue
-    role_help: For example house technician, front of house, booking.
+    role_at_venue: Role at this venue
+    role_help_at_venue: For example house technician, front of house, booking.
+    role_at_show: Role in this show
+    role_help_at_show: For example lighting designer, director, stage manager.
     add: Add contact
     edit_title: "Edit {name}"
     existing: Contact
@@ -125,11 +175,14 @@ contact:
     change_role: Change role
     empty: No contacts yet.
     empty_at_venue: No contacts that you can see. Add whoever let you in.
+    empty_at_show: No contacts that you can see. Add the people who work on the show.
     everyone_help: Contacts are personal data. Share one only if the person would expect it.
     export: Export everything about this person
-    unlink: Remove from this venue
+    unlink_from_venue: Remove from this venue
+    unlink_from_show: Remove from this show
     unlink_help: The contact itself stays.
-    unlinked: Removed from the venue. The contact itself is still there.
+    unlinked_from_venue: Removed from the venue. The contact itself is still there.
+    unlinked_from_show: Removed from the show. The contact itself is still there.
 equipment:
     title: Equipment
     category: Category
@@ -153,6 +206,7 @@ equipment:
     checked: Marked as checked.
 attachment:
     files_title: Plans and files
+    show_files_title: Files
     photos_title: Photos
     files: Files
     files_help: "Up to {size} MB each."
@@ -222,13 +276,15 @@ feedback:
 delete:
     title: "Delete {name} permanently?"
     no_undo: This can't be undone.
-    about_venue: "This deletes the venue with its spaces, equipment, reported changes and {files, plural, =0 {all links to contacts} one {# file} other {# files}}, including anything other crews added here. To only hide it, archive it instead."
-    about_space: This deletes the space and every file that belongs to it. Its equipment stays with the venue.
+    about_venue: "This deletes the venue with its spaces, equipment, reported changes{performances, plural, =0 {} one {, # performance} other {, # performances}} and {files, plural, =0 {all links to contacts} one {# file} other {# files}}, including anything other crews added here. To only hide it, archive it instead."
+    about_space: "This deletes the space, every file that belongs to it{performances, plural, =0 {} one {, and # performance that was here} other {, and # performances that were here}}. Its equipment stays with the venue."
     about_equipment: This deletes the item. To only hide it, archive it instead.
-    about_contact: This deletes everything about this person, at every venue. Copies in backups stay until those are deleted.
+    about_contact: This deletes everything about this person, at every venue and show. Copies in backups stay until those are deleted.
     about_file: This deletes the file with all its versions. To only hide it, archive it instead.
+    about_show: "This deletes the show with its performances ({performances}), files ({files}) and links to contacts, including anything other crews added here. To only hide it, archive it instead."
+    about_performance: This deletes the performance with its notes and files. The show and the venue stay. To only hide it, archive it instead.
     type_name: "To confirm, type the name: {name}"
-    name_differs: That isn't the name of the venue.
+    name_differs: The name you typed doesn't match.
     keep: Keep it
 login:
     title: Sign in
@@ -248,7 +304,7 @@ account:
     administration: Administration
     sign_out: Sign out
     crews: Your crews
-    no_crew: You are not in a crew. You can see what is shared with everyone and keep venues and contacts of your own.
+    no_crew: You are not in a crew. You can see what is shared with everyone and keep venues, shows and contacts of your own.
     password_title: Password
     password_unused: Signing in with a password is switched off here at the moment.
     password_current: Current password
@@ -281,6 +337,9 @@ activity:
         Contact: 'Contact'
         VenueContact: 'Contact at a venue'
         EquipmentItem: 'Equipment'
+        Show: 'Show'
+        Performance: 'Performance'
+        ShowContact: 'Contact in a show'
         Attachment: 'File'
         AttachmentRevision: 'Revision of a file'
         VenueFeedback: 'Answer to "Is this still current?"'

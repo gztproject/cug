@@ -19,8 +19,10 @@ final class ScopePolicy
 {
     public function canView(Scoped $record, User $user): bool
     {
-        if ($record instanceof Attachment && !$this->canView($record->getHomeVenue(), $user)) {
-            return false;
+        foreach ($record instanceof Attachment ? $record->getHomes() : [] as $home) {
+            if (!$this->canView($home, $user)) {
+                return false;
+            }
         }
 
         return Visibility::Everyone === $record->getVisibility() || $this->isKeeper($record, $user);
@@ -71,7 +73,7 @@ final class ScopePolicy
         return null === $crew ? $record->getOwner()->isMemberOf($scope->crew) : $crew->getId()->equals($scope->crew->getId());
     }
 
-    /** The same rule as canView(), without the part about an attachment's venue. */
+    /** The same rule as canView(), without the part about where an attachment hangs. */
     public function restrict(QueryBuilder $query, string $alias, User $user): QueryBuilder
     {
         return $query

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use App\Entity\ActivityEntry;
+use App\Entity\Attachment;
 use App\Entity\AttachmentRevision;
 use App\Entity\Contract\Archivable;
 use App\Entity\Contract\Scoped;
@@ -107,11 +108,9 @@ final readonly class TrackChangesListener
 
     private function isVisibleToEveryone(Scoped $scope): bool
     {
-        if ($scope instanceof \App\Entity\Attachment && Visibility::Everyone !== $scope->getHomeVenue()->getVisibility()) {
-            return false;
-        }
+        $scopes = $scope instanceof Attachment ? [$scope, ...$scope->getHomes()] : [$scope];
 
-        return Visibility::Everyone === $scope->getVisibility();
+        return array_all($scopes, static fn (Scoped $scope): bool => Visibility::Everyone === $scope->getVisibility());
     }
 
     private function recompute(EntityManagerInterface $entityManager, Tracked $entity): void

@@ -24,6 +24,10 @@ final class SiteTest extends AppTestCase
         $contact = $this->contact($user, 'sever', false, $venue);
         $item = $this->equipment($venue);
         $file = $this->attachment($venue, $user, 'sever', false);
+        $show = $this->show($user, 'sever', false);
+        $performance = $this->performance($show, $venue, problems: 'Dimer 4 je izpadel.');
+        $this->contact($user, 'sever', false, $show);
+        $this->attachment($performance, $user, 'sever', false);
         $this->signIn($user);
 
         $titles = [];
@@ -34,7 +38,11 @@ final class SiteTest extends AppTestCase
             $this->client->getCookieJar()->set(new Cookie('language', $locale));
             foreach ([
                 '/', '/?archived=1', '/venues/new', '/account', '/contacts', '/contacts/new', '/search?q=a', '/search', '/no-such-page',
-                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo']),
+                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
+                '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
+                ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x']),
+                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new']),
+                '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
@@ -43,7 +51,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame('/no-such-page' === $path ? 404 : 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|attachment|contact|equipment|feedback|flash|form|login|nav|record|role|scope|search|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|attachment|contact|equipment|feedback|flash|form|login|nav|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount('/no-such-page' === $path ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }
@@ -106,13 +114,21 @@ final class SiteTest extends AppTestCase
     #[TestWith(["UPDATE venue SET visibility = 'public'"])]
     #[TestWith(['UPDATE attachment SET venue_id = NULL'])]
     #[TestWith(['UPDATE attachment SET space_id = (SELECT id FROM space LIMIT 1)'])]
+    #[TestWith(['UPDATE attachment SET show_id = (SELECT id FROM show LIMIT 1)'])]
+    #[TestWith(['UPDATE attachment SET performance_id = (SELECT id FROM performance LIMIT 1)'])]
+    #[TestWith(["UPDATE show SET visibility = 'crew', crew_id = NULL"])]
+    #[TestWith(["UPDATE show SET visibility = 'owner'"])]
+    #[TestWith(['UPDATE performance SET ends_on = starts_on - 1'])]
+    #[TestWith(['UPDATE performance SET space_id = NULL'])]
     #[TestWith(['INSERT INTO attachment_revision SELECT gen_random_uuid(), attachment_id, number, storage_key, original_filename, mime_type, size, sha256, preview_type, note FROM attachment_revision'])]
     #[TestWith(["UPDATE app_user SET email = 'isti@example.org'"])]
     public function testTheDatabaseRefuses(string $sql): void
     {
         $user = $this->user('nina', ['sever' => CrewRole::Editor]);
         $this->user('drago');
-        $this->attachment($this->venue($user, 'sever', true), $user, 'sever', false);
+        $venue = $this->venue($user, 'sever', true);
+        $this->attachment($venue, $user, 'sever', false);
+        $this->performance($this->show($user, 'sever', false), $venue);
 
         if (str_starts_with($sql, 'INSERT INTO attachment_revision')) {
             // The same number twice, with every other column copied as it is.

@@ -51,4 +51,21 @@ class VenueRepository extends ServiceEntityRepository
 
         return $venues;
     }
+
+    /** @return list<Venue> with their spaces, by name */
+    public function findAllVisibleTo(User $user): array
+    {
+        $query = $this->createQueryBuilder('v')
+            ->addSelect('s')
+            ->join('v.spaces', 's')
+            ->where('v.archivedAt IS NULL')
+            ->orderBy('v.name', 'ASC')
+            ->addOrderBy('v.id', 'ASC')
+            ->addOrderBy('s.createdAt', 'ASC');
+
+        /** @var list<Venue> $venues */
+        $venues = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+
+        return $venues;
+    }
 }

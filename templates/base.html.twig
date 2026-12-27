@@ -31,6 +31,7 @@
                 {% set route = app.request.attributes.get('_route')|default('') %}
                 <nav class="site-nav" aria-label="{{ 'nav.main'|trans }}">
                     <a href="{{ path('app_home') }}"{% if route starts with 'app_home' or route starts with 'app_venue_' %} aria-current="true"{% endif %}>{{ 'nav.venues'|trans }}</a>
+                    <a href="{{ path('app_show_index') }}"{% if route starts with 'app_show_' or route starts with 'app_performance_' %} aria-current="true"{% endif %}>{{ 'nav.shows'|trans }}</a>
                     <a href="{{ path('app_contact_index') }}"{% if route starts with 'app_contact' %} aria-current="true"{% endif %}>{{ 'nav.contacts'|trans }}</a>
                     <a href="{{ path('app_account') }}"{% if route == 'app_account' %} aria-current="true"{% endif %}>{{ 'nav.account'|trans }}</a>
                 </nav>

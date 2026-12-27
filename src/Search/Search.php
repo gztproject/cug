@@ -47,6 +47,14 @@ final readonly class Search
                 "concat_ws(' ', c.name, c.organisation, c.phone, replace(c.phone, ' ', ''), c.email, c.remarks)",
                 'c.name', 'c', $words, $user,
             ),
+            // An archived show is over, not gone, and an old one is what people look for.
+            $this->select(
+                'sh.id, sh.title, sh.company, sh.archived_at',
+                'show sh',
+                'TRUE',
+                "concat_ws(' ', sh.title, sh.company, sh.description, sh.remarks)",
+                'sh.title', 'sh', $words, $user,
+            ),
             $this->select(
                 "e.id, e.quantity, e.category, concat_ws(' ', e.manufacturer, e.model) AS name, v.id AS venue_id, v.name AS venue_name",
                 'equipment_item e JOIN venue v ON v.id = e.venue_id',

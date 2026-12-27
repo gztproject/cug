@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ record_name(performance) }}{% endblock %}
+
+{% block body %}
+    {% set show = performance.show %}
+    {% set venue = performance.venue %}
+    {% set can_edit = is_granted('EDIT', performance) %}
+    <p class="crumb"><a href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ show.title }}</a></p>
+    <div class="title-row">
+        <h1>{{ venue.name }}, {{ performance|dates }}</h1>
+        {% if can_edit %}<a class="button button-secondary" href="{{ path('app_performance_edit', {id: performance.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+    </div>
+    <p class="venue-links">
+        <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ 'performance.to_venue'|trans }}</a>
+        {% if venue.hasSeveralSpaces %}<span>{{ performance.space.name }}</span>{% endif %}
+    </p>
+
+    {% if performance.archived %}
+        <div class="notice">
+            <p>{{ 'record.archived_on'|trans({date: performance.archivedAt|format_date('medium')}) }}</p>
+            {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'performance', id: performance.id}), 'record.restore'|trans) }}{% endif %}
+        </div>
+    {% endif %}
+
+    {% if performance.problems or performance.notes %}
+        <section class="columns">
+            {% if performance.problems %}<div><h2>{{ 'performance.problems'|trans }}</h2><div class="prose">{{ performance.problems|remarks }}</div></div>{% endif %}
+            {% if performance.notes %}<div><h2>{{ 'performance.notes'|trans }}</h2><div class="prose">{{ performance.notes|remarks }}</div></div>{% endif %}
+        </section>
+    {% elseif can_edit %}
+        <p class="empty">{{ 'performance.nothing_noted'|trans }}</p>
+    {% endif %}
+
+    {{ include('_files.html.twig', {type: 'performance', place: performance, can_add: is_granted('CONTRIBUTE', performance)}) }}
+
+    <footer class="record-foot">
+        <p>{{ ui.scope(show) }}</p>
+        <p>{{ 'record.updated'|trans({date: performance.updatedAt|format_date('medium'), name: performance.updatedBy ? performance.updatedBy.name : 'record.somebody'|trans}) }}</p>
+        <div class="actions">
+            {% if can_edit and not performance.archived %}{{ ui.action(path('app_record_archive', {type: 'performance', id: performance.id}), 'record.archive'|trans, 'button-plain') }}{% endif %}
+            {{ ui.delete_link('performance', performance) }}
+        </div>
+    </footer>
+{% endblock %}

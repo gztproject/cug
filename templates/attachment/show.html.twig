@@ -6,8 +6,7 @@
 
 {% block body %}
     {% set latest = attachment.latestRevision %}
-    {% set venue = attachment.homeVenue %}
-    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: attachment.kind.value == 'photo' ? 'photos' : 'files'}) }}">{{ venue.name }}</a></p>
+    <p class="crumb"><a href="{{ record_url(attachment.target, attachment.kind.value == 'photo' ? 'photos' : 'files') }}">{{ attachment.space ? attachment.space.venue.name : record_name(attachment.target) }}</a></p>
     <div class="title-row">
         <h1>{{ attachment.title }}</h1>
         {% if is_granted('EDIT', attachment) %}<a class="button button-secondary" href="{{ path('app_attachment_edit', {id: attachment.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}

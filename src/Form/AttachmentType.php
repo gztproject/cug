@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Attachment;
+use App\Entity\Performance;
+use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Enum\AttachmentKind;
+use App\Service\RecordPresenter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -36,6 +39,7 @@ final class AttachmentType extends AbstractType
         #[Autowire(env: 'int:MAX_UPLOAD_MB')]
         private readonly int $maxUploadMb,
         private readonly TranslatorInterface $translator,
+        private readonly RecordPresenter $presenter,
     ) {
     }
 
@@ -43,7 +47,6 @@ final class AttachmentType extends AbstractType
     {
         $attachment = $builder->getData();
         \assert($attachment instanceof Attachment);
-        $venue = $attachment->getHomeVenue();
         $withFiles = true === $options['with_files'];
 
         if ($withFiles) {
@@ -70,15 +73,21 @@ final class AttachmentType extends AbstractType
                 'empty_data' => '',
                 'constraints' => [new Length(max: 200)],
             ]);
-        if ($venue->hasSeveralSpaces()) {
+        \assert(\is_array($options['targets']));
+        if (\count($options['targets']) > 1) {
             $builder->add('target', ChoiceType::class, [
                 'label' => 'attachment.target',
-                'choices' => [$venue, ...$venue->getActiveSpaces()],
-                'choice_value' => static fn (Venue|Space|null $target): string => $target?->getId()->toRfc4122() ?? '',
-                'choice_label' => fn (Venue|Space $target): string => $target instanceof Space ? $target->getName() : $this->translator->trans('space.whole_venue'),
-                // Names of spaces are not translation keys.
+                'choices' => $options['targets'],
+                'choice_value' => static fn (Venue|Space|Show|Performance|null $target): string => $target?->getId()->toRfc4122() ?? '',
+                'choice_label' => fn (Venue|Space|Show|Performance $target): string => match (true) {
+                    $target instanceof Venue => $this->translator->trans('space.whole_venue'),
+                    $target instanceof Show => $this->translator->trans('show.whole_show'),
+                    $target instanceof Performance => $this->presenter->whereAndWhen($target),
+                    default => $target->getName(),
+                },
+                // Names are not translation keys.
                 'choice_translation_domain' => false,
-                'setter' => static function (Attachment $attachment, Venue|Space|null $target): void {
+                'setter' => static function (Attachment $attachment, Venue|Space|Show|Performance|null $target): void {
                     if (null !== $target) {
                         $attachment->moveTo($target);
                     }
@@ -96,9 +105,12 @@ final class AttachmentType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Attachment::class,
             'with_files' => false,
+            // Where the file can hang, when there is a choice.
+            'targets' => [],
             // An upload takes its title from the file name, so only the edit form insists on one.
             'validation_groups' => static fn (FormInterface $form): array => true === $form->getConfig()->getOption('with_files') ? ['Default'] : ['Default', 'details'],
         ]);
         $resolver->setAllowedTypes('with_files', 'bool');
+        $resolver->setAllowedTypes('targets', 'array');
     }
 }

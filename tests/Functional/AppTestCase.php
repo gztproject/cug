@@ -8,13 +8,16 @@ namespace App\Tests\Functional;
 
 use App\Entity\Attachment;
 use App\Entity\Contact;
+use App\Entity\ContactLink;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
 use App\Entity\EquipmentItem;
+use App\Entity\Performance;
 use App\Entity\Scope;
+use App\Entity\Show;
+use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
-use App\Entity\VenueContact;
 use App\Enum\AttachmentKind;
 use App\Enum\CrewRole;
 use App\Service\AttachmentManager;
@@ -127,13 +130,13 @@ abstract class AppTestCase extends WebTestCase
         return $venue;
     }
 
-    protected function contact(User $owner, ?string $crew, bool $everyone, ?Venue $venue = null, string $name = 'Izmišljena Oseba'): Contact
+    protected function contact(User $owner, ?string $crew, bool $everyone, Venue|Show|null $place = null, string $name = 'Izmišljena Oseba'): Contact
     {
         $contact = new Contact($owner, new Scope(null === $crew ? null : $this->crew($crew), $everyone));
         $contact->setName($name)->setPhone('+386 40 000 111');
         $this->em()->persist($contact);
-        if (null !== $venue) {
-            $this->em()->persist(new VenueContact($venue, $contact)->setRole('Hišni tehnik'));
+        if (null !== $place) {
+            $this->em()->persist(ContactLink::between($place, $contact)->setRole('Hišni tehnik'));
         }
         $this->em()->flush();
 
@@ -149,9 +152,29 @@ abstract class AppTestCase extends WebTestCase
         return $item;
     }
 
-    protected function attachment(Venue $venue, User $owner, ?string $crew, bool $everyone, string $title = 'Lučni načrt', ?UploadedFile $file = null): Attachment
+    protected function show(User $owner, ?string $crew, bool $everyone, string $title = 'Izmišljena predstava'): Show
     {
-        $attachment = new Attachment($venue, $owner, new Scope(null === $crew ? null : $this->crew($crew), $everyone));
+        $show = new Show($owner, new Scope(null === $crew ? null : $this->crew($crew), $everyone));
+        $show->setTitle($title)->setCompany('Gledališče Izmislek');
+        $this->em()->persist($show);
+        $this->em()->flush();
+
+        return $show;
+    }
+
+    protected function performance(Show $show, Venue|Space $place, string $from = '2026-03-12', ?string $to = null, ?string $problems = null): Performance
+    {
+        $performance = new Performance($show, $place instanceof Venue ? $place->getActiveSpaces()[0] : $place);
+        $performance->setStartsOn(new \DateTimeImmutable($from))->setEndsOn(null === $to ? null : new \DateTimeImmutable($to))->setProblems($problems);
+        $this->em()->persist($performance);
+        $this->em()->flush();
+
+        return $performance;
+    }
+
+    protected function attachment(Venue|Space|Show|Performance $place, User $owner, ?string $crew, bool $everyone, string $title = 'Lučni načrt', ?UploadedFile $file = null): Attachment
+    {
+        $attachment = new Attachment($place, $owner, new Scope(null === $crew ? null : $this->crew($crew), $everyone));
         $attachment->setKind(AttachmentKind::Plan)->setTitle($title);
         static::getContainer()->get(AttachmentManager::class)->create($attachment, $file ?? SampleFiles::upload('nacrt.pdf', SampleFiles::pdf()));
 
@@ -226,7 +249,7 @@ abstract class AppTestCase extends WebTestCase
     {
         return implode(',', array_map(
             fn (string $table): string => $table.':'.$this->rows($table),
-            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'venue_feedback', 'app_user', 'crew', 'crew_membership'],
+            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'app_user', 'crew', 'crew_membership'],
         ));
     }
 }

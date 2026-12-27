@@ -10,7 +10,9 @@ use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
+use App\Entity\Performance;
 use App\Entity\Scope;
+use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
@@ -99,6 +101,46 @@ final class ScopePolicyTest extends TestCase
         self::assertFalse($policy->canView(new Attachment($private, $editor, new Scope($north, true)), $stranger));
         self::assertFalse($policy->canEdit(new Attachment($private, $stranger, new Scope($south)), $stranger));
         self::assertTrue($policy->canView(new Attachment($private, $editor, new Scope($north)), $editor));
+    }
+
+    /** The venue may be hidden from people who see the show, and the other way round. */
+    public function testAFileOfAPerformanceTakesBothTheShowAndTheVenue(): void
+    {
+        $north = new Crew()->setName('Sever')->setSlug('sever');
+        $editor = self::member($north, CrewRole::Editor);
+        $stranger = self::member(new Crew()->setName('Jug')->setSlug('jug'), CrewRole::Editor);
+        $policy = new ScopePolicy();
+
+        foreach ([[true, true, true], [true, false, false], [false, true, false]] as [$showShared, $venueShared, $visible]) {
+            $performance = new Performance(new Show($editor, new Scope($north, $showShared)), new Venue($editor, new Scope($north, $venueShared))->getActiveSpaces()[0]);
+            $file = new Attachment($performance, $editor, new Scope($north, true));
+
+            self::assertSame($visible, $policy->canView($file, $stranger));
+            self::assertTrue($policy->canView($file, $editor));
+        }
+    }
+
+    /** @return iterable<string, array{string, string, bool}> who keeps the record, who sees the place, whether they all do */
+    public static function keepers(): iterable
+    {
+        yield 'a place for everyone' => ['south', 'everyone', true];
+        yield 'the same crew' => ['north', 'north', true];
+        yield 'another crew' => ['south', 'north', false];
+        yield 'a crew, at somebody\'s own place' => ['north', 'owner', false];
+        yield 'a person, at their own place' => ['owner', 'owner', true];
+        yield 'a person, at their crew\'s place' => ['owner', 'north', true];
+        yield 'a person, at another crew\'s place' => ['owner', 'south', false];
+        yield 'a person, at somebody else\'s own place' => ['stranger', 'owner', false];
+    }
+
+    #[DataProvider('keepers')]
+    public function testWhetherAKeeperSeesAPlace(string $keeper, string $place, bool $sees): void
+    {
+        $crews = ['north' => new Crew()->setName('Sever')->setSlug('sever'), 'south' => new Crew()->setName('Jug')->setSlug('jug')];
+        $owner = self::member($crews['north'], CrewRole::Viewer);
+        $record = new Show('stranger' === $keeper ? new User() : $owner, new Scope($crews[$keeper] ?? null));
+
+        self::assertSame($sees, new ScopePolicy()->keeperSees($record, new Scope($crews[$place] ?? null, 'everyone' === $place), $owner));
     }
 
     private static function member(Crew $crew, CrewRole $role): User

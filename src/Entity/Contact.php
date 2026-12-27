@@ -11,8 +11,6 @@ use App\Entity\Contract\Tracked;
 use App\Entity\Trait\ScopedTrait;
 use App\Entity\Trait\TrackedTrait;
 use App\Repository\ContactRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -52,16 +50,11 @@ class Contact implements Scoped, Tracked
     #[Assert\Length(max: 20000)]
     private ?string $remarks = null;
 
-    /** @var Collection<int, VenueContact> */
-    #[ORM\OneToMany(targetEntity: VenueContact::class, mappedBy: 'contact', cascade: ['persist'])]
-    private Collection $venueLinks;
-
     public function __construct(User $owner, Scope $scope)
     {
         $this->id = Uuid::v7();
         $this->owner = $owner;
         $this->setScope($scope);
-        $this->venueLinks = new ArrayCollection();
     }
 
     public function getId(): Uuid
@@ -127,12 +120,6 @@ class Contact implements Scoped, Tracked
         $this->remarks = $remarks;
 
         return $this;
-    }
-
-    /** @return Collection<int, VenueContact> */
-    public function getVenueLinks(): Collection
-    {
-        return $this->venueLinks;
     }
 
     public function getActivityLabel(): ?string

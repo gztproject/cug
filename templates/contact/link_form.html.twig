@@ -2,23 +2,23 @@
 {% import '_macros.html.twig' as ui %}
 
 {% set heading = is_new ? 'contact.pick_existing'|trans : link.contact.name %}
-{% block title %}{{ heading }}, {{ link.venue.name }}{% endblock %}
+{% block title %}{{ heading }}, {{ record_name(link.place) }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 
 {% block body %}
-    <p class="crumb"><a href="{{ path('app_venue_show', {id: link.venue.id}) }}">{{ link.venue.name }}</a></p>
+    <p class="crumb"><a href="{{ record_url(link.place) }}">{{ record_name(link.place) }}</a></p>
     <h1>{{ heading }}</h1>
     {{ form_start(form) }}
         {{ form_widget(form) }}
         <div class="form-actions">
             <button type="submit" class="button button-primary">{{ (is_new ? 'contact.add' : 'form.save')|trans }}</button>
-            <a class="button-plain" href="{{ path('app_venue_show', {id: link.venue.id}) }}">{{ 'form.cancel'|trans }}</a>
+            <a class="button-plain" href="{{ record_url(link.place) }}">{{ 'form.cancel'|trans }}</a>
         </div>
     {{ form_end(form) }}
     {% if not is_new %}
         <footer class="record-foot">
             <p>{{ 'contact.unlink_help'|trans }}</p>
-            <div class="actions">{{ ui.action(path('app_venue_contact_remove', {id: link.id}), 'contact.unlink'|trans, 'button-plain') }}</div>
+            <div class="actions">{{ ui.action(path('app_' ~ type ~ '_contact_remove', {id: link.id}), ('contact.unlink_from_' ~ type)|trans, 'button-plain') }}</div>
         </footer>
     {% endif %}
 {% endblock %}
