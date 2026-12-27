@@ -71,7 +71,7 @@ address { font-style: normal; }
 .brand { font-weight: 750; font-size: 1.1875rem; color: var(--text); text-decoration: none; min-height: 3rem; display: inline-flex; align-items: center; }
 .site-search { display: flex; flex: 1 1 14rem; max-width: 30rem; }
 .site-search input { border-radius: 6px 0 0 6px; border-right: 0; }
-.site-search button { min-height: 3rem; padding-inline: 1rem; border: 1px solid var(--line); border-radius: 0 6px 6px 0; background: var(--raised); color: var(--text); font: inherit; cursor: pointer; }
+.site-search button { flex: none; white-space: nowrap; min-height: 3rem; padding-inline: 1rem; border: 1px solid var(--line); border-radius: 0 6px 6px 0; background: var(--raised); color: var(--text); font: inherit; cursor: pointer; }
 .site-nav { display: flex; gap: .25rem; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: .875rem; color: var(--text); text-decoration: none; border-bottom: 3px solid transparent; }
 .site-nav a:hover { border-color: var(--line); }
@@ -101,7 +101,9 @@ section > * + * { margin-top: 1rem; }
 /* Headings with something to do beside them */
 
 .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
-.title-row > h1, .title-row > h2 { flex: 1 1 14rem; }
+.title-row > h1 { flex: 1 1 14rem; }
+.title-row > h2 { flex: 1 1 auto; max-width: 100%; }
+section > .title-row { margin-bottom: .75rem; }
 .lead { color: var(--quiet); font-size: 1.1875rem; }
 .crumb { margin-bottom: -.75rem; }
 .crumb a, .aside-link a { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -115,6 +117,7 @@ section > * + * { margin-top: 1rem; }
     min-height: 3rem; padding: .5rem 1.125rem;
     border: 1px solid transparent; border-radius: 6px;
     font: inherit; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer;
+    overflow-wrap: normal;
 }
 .button-primary { background: var(--lamp); color: var(--on-lamp); }
 .button-secondary { border-color: var(--line); background: var(--raised); color: var(--text); }
@@ -144,6 +147,7 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .contact-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .75rem; min-height: 3.5rem; }
 .contact-row > :first-child { flex: 1 1 14rem; }
 .contact-row .row-title { margin-right: .5rem; }
+.contact-row a.row-title { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .tag { display: inline-block; padding: .125rem .625rem; border: 1px solid var(--line); border-radius: 4px; font-size: .9375rem; color: var(--quiet); }
 .tag-faulty { border-color: var(--bad); color: var(--bad); }
 

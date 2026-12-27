@@ -68,7 +68,7 @@ venue:
     edit: Uredi prizorišče
     edit_title: "Uredi: {name}"
     created: Prizorišče je dodano. Spodaj vpiši oder, kontakte in opremo.
-    empty: Prizorišč še ni. Dodaj prvo, v katerem si delal_a.
+    empty: Prizorišč še ni. Dodaj prvo, na katerem je tvoja ekipa že delala.
     show_archived: Arhivirana prizorišča
     archived_title: Arhivirana prizorišča
     archived_empty: V arhivu ni ničesar.
@@ -93,6 +93,9 @@ space:
     stage_width: Širina (m)
     stage_depth: Globina (m)
     stage_height: Višina (m)
+    width: Širina
+    depth: Globina
+    height: Višina
     capacity: Sedeži
     power: Elektrika
     power_help: Priključki, jakost toka, kje je razdelilna omara.
@@ -120,7 +123,7 @@ contact:
     write: E-pošta
     change_role: Spremeni vlogo
     empty: Kontaktov še ni.
-    empty_at_venue: Ni kontaktov, ki bi jih videl_a. Dodaj osebo, ki je odprla vrata.
+    empty_at_venue: Zate tu ni vidnih kontaktov. Dodaj osebo, ki je odprla vrata.
     everyone_help: Kontakti so osebni podatki. Deli jih samo, če bi oseba to pričakovala.
     export: Izvozi vse o tej osebi
     unlink: Odstrani s tega prizorišča
@@ -172,8 +175,8 @@ attachment:
     uploaded: Naloženo.
     upload_failed: Ni poslano. Preveri povezavo in poskusi znova.
     upload_storing: Shranjevanje
-    empty_files: Ni načrtov ali datotek, ki bi jih videl_a.
-    empty_photos: Ni fotografij, ki bi jih videl_a.
+    empty_files: Zate tu ni vidnih načrtov ali datotek.
+    empty_photos: Zate tu ni vidnih fotografij.
     open: Odpri
     download: "Prenesi ({size})"
     download_short: Prenesi
@@ -256,7 +259,7 @@ account:
     password_changed: Geslo je spremenjeno. Povsod drugje te je odjavilo.
     oidc_title: "{provider}"
     oidc_is_linked: "Ta račun je povezan ({provider}). Ob vsaki takšni prijavi se ekipe in pravice nastavijo po tamkajšnjih skupinah."
-    oidc_link_help: "Poveži račun, da se boš lahko prijavil_a tudi tako: {provider}. Ob vsaki takšni prijavi se ekipe in pravice nastavijo po tamkajšnjih skupinah."
+    oidc_link_help: "Poveži račun in prijava bo mogoča tudi tako: {provider}. Ob vsaki takšni prijavi se ekipe in pravice nastavijo po tamkajšnjih skupinah."
     oidc_link: "Poveži: {provider}"
     oidc_unlink: Odstrani povezavo
     oidc_linked: Povezano.

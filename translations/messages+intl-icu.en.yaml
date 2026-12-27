@@ -93,6 +93,9 @@ space:
     stage_width: Width (m)
     stage_depth: Depth (m)
     stage_height: Height (m)
+    width: Width
+    depth: Depth
+    height: Height
     capacity: Seats
     power: Power
     power_help: Connections, amperage, where the distribution board is.

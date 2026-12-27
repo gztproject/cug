@@ -97,6 +97,14 @@ class AttachmentRevision implements Tracked
         return $this->originalFilename;
     }
 
+    /** As a label only. What the file really is, the server decides from its contents. */
+    public function getExtension(): ?string
+    {
+        $extension = pathinfo($this->originalFilename, \PATHINFO_EXTENSION);
+
+        return 1 === preg_match('/^[\p{L}\p{N}]{1,10}$/Du', $extension) ? mb_strtoupper($extension) : null;
+    }
+
     public function getMimeType(): string
     {
         return $this->mimeType;

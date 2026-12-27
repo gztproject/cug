@@ -1,8 +1,8 @@
 {% import '_macros.html.twig' as ui %}
 {% set facts = [
-    [space.stageHeight ? 'space.stage_height' : null, space.stageHeight ? ui.metres(space.stageHeight) : null],
-    [space.stageWidth and not space.stageDepth ? 'space.stage_width' : null, space.stageWidth ? ui.metres(space.stageWidth) : null],
-    [space.stageDepth and not space.stageWidth ? 'space.stage_depth' : null, space.stageDepth ? ui.metres(space.stageDepth) : null],
+    [space.stageHeight ? 'space.height' : null, space.stageHeight ? ui.metres(space.stageHeight) : null],
+    [space.stageWidth and not space.stageDepth ? 'space.width' : null, space.stageWidth ? ui.metres(space.stageWidth) : null],
+    [space.stageDepth and not space.stageWidth ? 'space.depth' : null, space.stageDepth ? ui.metres(space.stageDepth) : null],
     [space.capacity is not null ? 'space.capacity' : null, space.capacity is not null ? space.capacity|format_number : null],
 ]|filter(fact => fact[0]) %}
 {% set texts = {'space.power': space.power, 'space.dmx_points': space.dmxPoints, 'space.rigging': space.rigging, 'space.remarks': space.remarks}|filter(text => text) %}

@@ -8,6 +8,8 @@
         <meta name="color-scheme" content="{{ theme }}">
         <meta name="theme-color" content="{{ theme == 'light' ? '#f2f5fa' : '#16203a' }}">
         <meta name="robots" content="noindex">
+        {# Turbo puts this on the style element of its progress bar, so allow it for styles too. #}
+        {% do csp_nonce('style') %}
         <meta name="csp-nonce" content="{{ csp_nonce('script') }}">
         <title>{% block title %}{% endblock %}, Venuebook</title>
         <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">

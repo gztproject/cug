@@ -145,7 +145,7 @@
                     <li>
                         <a class="row-link" href="{{ path('app_attachment_show', {id: file.id}) }}">
                             <span class="row-title">{{ file.title }}</span>
-                            <span class="row-detail">{{ ('attachment.kind_' ~ file.kind.value)|trans }}{% if venue.hasSeveralSpaces and file.space %}, {{ file.space.name }}{% endif %}, {{ revision.size|file_size }}, {{ revision.createdAt|format_date('medium') }}</span>
+                            <span class="row-detail">{{ ('attachment.kind_' ~ file.kind.value)|trans }}{% if revision.extension %}, {{ revision.extension }}{% endif %}{% if venue.hasSeveralSpaces and file.space %}, {{ file.space.name }}{% endif %}, {{ revision.size|file_size }}, {{ revision.createdAt|format_date('medium') }}</span>
                             <span class="row-side">{% if revision.number > 1 %}<span class="tag">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>{% endif %}</span>
                         </a>
                     </li>
