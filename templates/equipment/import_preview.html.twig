@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'import.preview_title'|trans }}, {{ venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    {% set added = plan.added %}
+    {% set changed = plan.changed %}
+    {% set nothing = added is empty and changed is empty %}
+    <p class="crumb"><a href="{{ path('app_equipment_import', {id: venue.id}) }}">{{ 'equipment.table_import'|trans }}</a></p>
+    <h1>{{ 'import.preview_title'|trans }}</h1>
+    <p>{{ venue.name }}{% if venue.city %}, {{ venue.city }}{% endif %}</p>
+    {% if error %}<p class="form-error" role="alert">{{ error|trans }}</p>{% endif %}
+
+    {% if plan.rows.problems is not empty %}
+        <section>
+            <h2>{{ 'equipment.table_problems'|trans }}</h2>
+            <p>{{ 'equipment.table_problems_help'|trans }}</p>
+            <ul class="import-problems">
+                {% for problem in plan.rows.problems %}
+                    <li>{{ 'equipment.table_row'|trans({number: problem.position}) }}, {{ problem.field|trans }}: {{ problem.message|trans(problem.parameters) }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if plan.rows.ignored is not empty %}<p class="hint">{{ 'equipment.table_ignored'|trans({names: plan.rows.ignored|join(', ')}) }}</p>{% endif %}
+
+    {% if nothing %}
+        <p>{{ 'equipment.table_nothing'|trans }}</p>
+        <div class="form-actions"><a class="button button-secondary" href="{{ path('app_venue_show', {id: venue.id, _fragment: 'equipment'}) }}">{{ 'equipment.table_back'|trans }}</a></div>
+    {% else %}
+        <form method="post" action="{{ path('app_equipment_import_save', {id: venue.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+            <input type="hidden" name="table" value="{{ table }}">
+            <input type="hidden" name="seen" value="{{ plan.fingerprint }}">
+            {% if changed is not empty %}
+                <section>
+                    <h2>{{ 'equipment.table_changed'|trans({count: changed|length}) }}</h2>
+                    {{ include('venue/_changes.html.twig', {changes: changed, name: 'keys[]', chosen: keys ?? changed|keys}) }}
+                </section>
+            {% endif %}
+            {% if added is not empty %}
+                <section>
+                    <h2>{{ 'equipment.table_added'|trans({count: added|length}) }}</h2>
+                    {{ include('venue/_changes.html.twig', {changes: added, name: 'keys[]', chosen: keys ?? added|keys}) }}
+                </section>
+            {% endif %}
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">{{ 'equipment.table_save'|trans }}</button>
+                <a class="button-plain" href="{{ path('app_venue_show', {id: venue.id, _fragment: 'equipment'}) }}">{{ 'form.cancel'|trans }}</a>
+            </div>
+            {# Has to stay the last field, see EquipmentTableController::save(). #}
+            <input type="hidden" name="complete" value="1">
+        </form>
+    {% endif %}
+{% endblock %}

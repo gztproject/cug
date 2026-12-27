@@ -65,7 +65,7 @@ final class SiteTest extends AppTestCase
             $this->client->getCookieJar()->set(new Cookie('language', $locale));
             foreach ([
                 '/', '/?archived=1', '/venues/new', '/account', '/contacts', '/contacts/new', '/search?q=a', '/search', '/no-such-page',
-                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/sheet', '/sheet?chosen=1&parts[]=patches&parts[]=photos', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
+                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/sheet', '/equipment/import', '/sheet?chosen=1&parts[]=patches&parts[]=photos', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x']),
                 ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),

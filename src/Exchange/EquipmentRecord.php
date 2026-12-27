@@ -18,7 +18,8 @@ final readonly class EquipmentRecord
         public ?string $category,
         public ?string $manufacturer,
         public string $model,
-        public int $quantity,
+        /** Null when nobody said. */
+        public ?int $quantity,
         public ?string $location,
         public EquipmentCondition $condition,
         public ?string $remarks,

@@ -307,6 +307,31 @@ equipment:
     empty: No equipment listed yet.
     mark_checked: I checked this today
     checked: Marked as checked.
+    table_export: Download as a CSV table
+    table_import: Import from a CSV table
+    table_id: CUG id
+    table_file: CSV table
+    table_help: "Download the table, edit it in Excel, LibreOffice or Google Sheets, and save it as CSV. You see every change before anything is saved."
+    table_rule_new: A new row adds a new item. Leave its CUG id empty.
+    table_rule_empty: An empty cell changes nothing. Equipment that is not in the table stays.
+    table_rule_needed: The first row has the names of the columns. Only the column Model is needed.
+    table_values: Allowed values
+    table_problems: These rows can't be imported
+    table_problems_help: Correct them in the table and upload it again, or go on without them.
+    table_row: "Row {number}"
+    table_ignored: "CUG doesn't know these columns and leaves them out: {names}."
+    table_nothing: The table brings nothing new.
+    table_back: Back to the equipment
+    table_changed: "{count, plural, one {# change} other {# changes}}"
+    table_added: "{count, plural, one {# new item} other {# new items}}"
+    table_save: Save what is ticked
+    table_saved: "{count, plural, =0 {Nothing was ticked, so nothing has changed.} one {# change saved.} other {# changes saved.}}"
+    table_changed_meanwhile: The equipment has changed in the meantime. Nothing is saved yet. Look at it again.
+    table_refused:
+        no_headings: "The first row has no column {model}. It needs the names of the columns, as in the downloaded table."
+        empty: The table only has the first row with the names of the columns.
+        too_many: "There are too many rows. One table can have at most {limit}."
+        workbook: "This is an Excel or LibreOffice document. Choose Save as and the format CSV in that program, then upload that file."
 attachment:
     files_title: Plans and files
     show_files_title: Files
@@ -532,6 +557,9 @@ import:
         too_many: "are too many. The limit is {limit}."
         half_a_location: takes both latitude and longitude.
         unknown_space: this space isn't in the file.
+        unknown_value: "{value} is not one of the choices."
+        archived_item: this item is in the archive. Restore it first.
+        repeated_row: appears twice. If the row is new, delete its id.
 feedback:
     question: Is this still current?
     yes: Yes, still current

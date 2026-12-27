@@ -307,6 +307,31 @@ equipment:
     empty: Oprema še ni popisana.
     mark_checked: Danes preverjeno
     checked: Označeno kot preverjeno.
+    table_export: Prenesi kot tabelo CSV
+    table_import: Uvozi iz tabele CSV
+    table_id: Oznaka CUG
+    table_file: Tabela CSV
+    table_help: "Prenesi tabelo, jo uredi v Excelu, LibreOfficeu ali Google Preglednicah in jo shrani kot CSV. Preden se karkoli shrani, vidiš vse spremembe."
+    table_rule_new: Nova vrstica doda nov kos opreme. Oznako CUG pri njej pusti prazno.
+    table_rule_empty: Prazna celica ne spremeni ničesar. Oprema, ki je v tabeli ni, ostane.
+    table_rule_needed: Prva vrstica so imena stolpcev. Obvezen je samo stolpec Model.
+    table_values: Dovoljene vrednosti
+    table_problems: Teh vrstic ni mogoče uvoziti
+    table_problems_help: Popravi jih v tabeli in jo naloži znova, ali pa nadaljuj brez njih.
+    table_row: "{number}. vrstica"
+    table_ignored: "Teh stolpcev CUG ne pozna, zato jih izpusti: {names}."
+    table_nothing: Tabela ne prinaša ničesar novega.
+    table_back: Nazaj na opremo
+    table_changed: "{count, plural, one {# sprememba} two {# spremembi} few {# spremembe} other {# sprememb}}"
+    table_added: "{count, plural, one {# nov kos opreme} two {# nova kosa opreme} few {# novi kosi opreme} other {# novih kosov opreme}}"
+    table_save: Shrani označeno
+    table_saved: "{count, plural, =0 {Nič ni bilo označeno, zato ni spremenjeno nič.} one {Shranjena je # sprememba.} two {Shranjeni sta # spremembi.} few {Shranjene so # spremembe.} other {Shranjenih je # sprememb.}}"
+    table_changed_meanwhile: Oprema se je medtem spremenila. Nič še ni shranjeno. Preglej znova.
+    table_refused:
+        no_headings: "V prvi vrstici ni stolpca {model}. Biti morajo imena stolpcev, kakršna ima prenesena tabela."
+        empty: V tabeli je samo prva vrstica z imeni stolpcev.
+        too_many: "Vrstic je preveč. V eni tabeli jih je lahko največ {limit}."
+        workbook: "To je Excelov ali LibreOfficeov dokument. V programu izberi Shrani kot in obliko CSV, potem naloži to datoteko."
 attachment:
     files_title: Načrti in datoteke
     show_files_title: Datoteke
@@ -532,6 +557,9 @@ import:
         too_many: "je preveč. Največ je {limit}."
         half_a_location: potrebni sta širina in dolžina.
         unknown_space: tega prostora ni v datoteki.
+        unknown_value: "vrednosti {value} ni med možnostmi."
+        archived_item: ta kos je v arhivu. Najprej ga obnovi.
+        repeated_row: se ponovi. Če je vrstica nova, oznako pobriši.
 feedback:
     question: Ali to še drži?
     yes: Da, še drži

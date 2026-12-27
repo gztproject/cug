@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'equipment.table_import'|trans }}, {{ venue.name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'equipment'}) }}">{{ venue.name }}</a></p>
+    <h1>{{ 'equipment.table_import'|trans }}</h1>
+    <p>{{ 'equipment.table_help'|trans }}</p>
+    <p><a class="button button-secondary" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a></p>
+    <ul>
+        <li>{{ 'equipment.table_rule_new'|trans }}</li>
+        <li>{{ 'equipment.table_rule_empty'|trans }}</li>
+        <li>{{ 'equipment.table_rule_needed'|trans }}</li>
+    </ul>
+    <details>
+        <summary>{{ 'equipment.table_values'|trans }}</summary>
+        <dl class="facts">
+            <div><dt>{{ 'equipment.kind'|trans }}</dt><dd>{{ kinds|map(kind => kind.label|trans)|join(', ') }}</dd></div>
+            <div><dt>{{ 'equipment.condition'|trans }}</dt><dd>{{ conditions|map(condition => ('equipment.condition_' ~ condition.value)|trans)|join(', ') }}</dd></div>
+            {% if venue.hasSeveralSpaces %}<div><dt>{{ 'equipment.space'|trans }}</dt><dd>{{ venue.activeSpaces|map(space => space.name)|join(', ') }}</dd></div>{% endif %}
+        </dl>
+    </details>
+    {# Not through Turbo: it wants a redirect, and the preview is the answer itself. #}
+    {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
+        {{ form_errors(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'import.look'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_venue_show', {id: venue.id, _fragment: 'equipment'}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

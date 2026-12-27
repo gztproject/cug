@@ -1,0 +1,18 @@
+{# Changes from a file, each with a box to tick. Needs: changes, name (of the field), chosen (keys). Everything is escaped. #}
+<ul class="changes">
+    {% for key, change in changes %}
+        <li>
+            <label class="choice">
+                <input type="checkbox" name="{{ name }}" value="{{ key }}"{{ key in chosen ? ' checked' }}>
+                <span>{{ change.label|trans }}{% if change.context %} ({{ change.context }}){% endif %}</span>
+            </label>
+            <dl>
+                {% if not change.fills %}<div><dt>{{ 'import.before'|trans }}</dt><dd>{{ include('venue/_change_value.html.twig', {value: change.before, type: change.type}, with_context = false) }}</dd></div>{% endif %}
+                <div><dt>{{ (change.fills ? 'import.adds' : 'import.after')|trans }}</dt><dd>
+                    {{- include('venue/_change_value.html.twig', {value: change.after, type: change.type}, with_context = false) -}}
+                    {% for detail in change.details %}<br>{{ detail.label|trans }}: {{ include('venue/_change_value.html.twig', {value: detail.after, type: detail.type}, with_context = false) }}{% endfor -%}
+                </dd></div>
+            </dl>
+        </li>
+    {% endfor %}
+</ul>

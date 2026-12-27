@@ -19,6 +19,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final readonly class VenueComparer
 {
+    /** The label of a change that adds a piece of equipment. */
+    public const string NEW_EQUIPMENT = 'import.new_equipment';
+
     public function __construct(private TranslatorInterface $translator)
     {
     }
@@ -52,7 +55,7 @@ final readonly class VenueComparer
             $comparison->add($change);
         }
         $this->compareSpaces($comparison, $record, $venue, $known);
-        $this->compareEquipment($comparison, $record, $venue, $equipment, $known);
+        $this->compareEquipment($comparison, $record->equipment, $venue, $equipment, $known);
         $this->compareLinks($comparison, $record, $venue);
 
         return $comparison;
@@ -124,10 +127,11 @@ final readonly class VenueComparer
     }
 
     /**
-     * @param list<EquipmentItem>   $equipment
-     * @param array<string, string> $known
+     * @param list<EquipmentRecord> $records
+     * @param list<EquipmentItem>   $equipment what the venue has
+     * @param array<string, string> $known     which of our items each of theirs is
      */
-    private function compareEquipment(Comparison $comparison, VenueRecord $record, Venue $venue, array $equipment, array $known): void
+    public function compareEquipment(Comparison $comparison, array $records, Venue $venue, array $equipment, array $known): void
     {
         $ours = [];
         $free = [];
@@ -139,7 +143,7 @@ final readonly class VenueComparer
                 $free[self::itemKey($item->getCategory() ?? $item->getKind()?->value, $item->getFullName())][] = $item;
             }
         }
-        foreach ($record->equipment as $theirs) {
+        foreach ($records as $theirs) {
             $fullName = trim($theirs->manufacturer.' '.$theirs->model);
             $same = self::itemKey($theirs->category ?? $theirs->kind?->value, $fullName);
             $item = $ours[$known[$theirs->id] ?? ''] ?? (isset($free[$same]) ? array_shift($free[$same]) : null);
@@ -150,9 +154,9 @@ final readonly class VenueComparer
                 }
                 continue;
             }
-            $item = new EquipmentItem($venue)->setCategory($theirs->category)->setManufacturer($theirs->manufacturer)->setModel($theirs->model)->setQuantity($theirs->quantity);
+            $item = new EquipmentItem($venue)->setCategory($theirs->category)->setManufacturer($theirs->manufacturer)->setModel($theirs->model)->setQuantity($theirs->quantity ?? 1);
             $facts = self::itemFacts($comparison, $theirs, $item);
-            $comparison->add(new Change('equipment:'.$theirs->id, 'import.new_equipment', null, \sprintf('%d × %s', $theirs->quantity, implode(', ', array_filter([$fullName, $theirs->category]))), static function () use ($comparison, $theirs, $item, $facts): void {
+            $comparison->add(new Change('equipment:'.$theirs->id, self::NEW_EQUIPMENT, null, \sprintf('%d × %s', $item->getQuantity(), implode(', ', array_filter([$fullName, $theirs->category]))), static function () use ($comparison, $theirs, $item, $facts): void {
                 self::applyAll($facts);
                 $item->setSpace($comparison->space($theirs->spaceId));
                 $comparison->isItem($theirs->id, $item, new: true);
@@ -169,7 +173,7 @@ final readonly class VenueComparer
             self::text($key.'category', 'equipment.category', $item->getCategory(), $theirs->category, static fn (string $value) => $item->setCategory($value), $context),
             self::text($key.'manufacturer', 'equipment.manufacturer', $item->getManufacturer(), $theirs->manufacturer, static fn (string $value) => $item->setManufacturer($value), $context),
             self::text($key.'model', 'equipment.model', $item->getModel(), $theirs->model, static fn (string $value) => $item->setModel($value), $context),
-            self::text($key.'quantity', 'equipment.quantity', self::whole($item->getQuantity()), self::whole($theirs->quantity), static fn () => $item->setQuantity($theirs->quantity), $context),
+            self::text($key.'quantity', 'equipment.quantity', self::whole($item->getQuantity()), self::whole($theirs->quantity), static fn (string $value) => $item->setQuantity((int) $value), $context),
             self::text($key.'location', 'equipment.location', $item->getLocation(), $theirs->location, static fn (string $value) => $item->setLocation($value), $context),
             self::text(
                 $key.'condition',

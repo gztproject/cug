@@ -61,24 +61,7 @@
                                         <p class="hint">{{ 'import.no_changes'|trans }}</p>
                                     {% else %}
                                         <label class="choice"><input type="radio" name="{{ name }}[choice]" value="update:{{ candidate.id }}"{{ choice == 'update:' ~ candidate.id ? ' checked' }}> {{ 'import.update'|trans({name: venue.name}) }}</label>
-                                        <ul class="changes">
-                                            {% for key, change in changes %}
-                                                {% set ticked = decision and decision.venueId == candidate.id ? key in decision.keys : change.fills %}
-                                                <li>
-                                                    <label class="choice">
-                                                        <input type="checkbox" name="{{ name }}[keys][{{ candidate.id }}][]" value="{{ key }}"{{ ticked ? ' checked' }}>
-                                                        <span>{{ change.label|trans }}{% if change.context %} ({{ change.context }}){% endif %}</span>
-                                                    </label>
-                                                    <dl>
-                                                        {% if not change.fills %}<div><dt>{{ 'import.before'|trans }}</dt><dd>{{ include('venue/_change_value.html.twig', {value: change.before, type: change.type}, with_context = false) }}</dd></div>{% endif %}
-                                                        <div><dt>{{ (change.fills ? 'import.adds' : 'import.after')|trans }}</dt><dd>
-                                                            {{- include('venue/_change_value.html.twig', {value: change.after, type: change.type}, with_context = false) -}}
-                                                            {% for detail in change.details %}<br>{{ detail.label|trans }}: {{ include('venue/_change_value.html.twig', {value: detail.after, type: detail.type}, with_context = false) }}{% endfor -%}
-                                                        </dd></div>
-                                                    </dl>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
+                                        {{ include('venue/_changes.html.twig', {name: name ~ '[keys][' ~ candidate.id ~ '][]', chosen: decision and decision.venueId == candidate.id ? decision.keys : changes|filter(change => change.fills)|keys}) }}
                                     {% endif %}
                                     {% if candidate.comparison is not null and not candidate.known %}
                                         <label class="choice"><input type="radio" name="{{ name }}[choice]" value="link:{{ candidate.id }}"{{ choice == 'link:' ~ candidate.id ? ' checked' }}> {{ 'import.link'|trans({name: venue.name}) }}</label>

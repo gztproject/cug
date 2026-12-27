@@ -138,6 +138,12 @@
             {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
             {{ include('equipment/_rows.html.twig', {items: equipment.unsorted}) }}
         {% endif %}
+        {% if can_edit or not equipment.empty %}
+            <div class="actions">
+                {% if not equipment.empty %}<a class="button-plain" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a>{% endif %}
+                {% if can_edit %}<a class="button-plain" href="{{ path('app_equipment_import', {id: venue.id}) }}">{{ 'equipment.table_import'|trans }}</a>{% endif %}
+            </div>
+        {% endif %}
     </section>
 
     <section id="shows">

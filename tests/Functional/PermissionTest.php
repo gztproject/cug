@@ -290,6 +290,8 @@ final class PermissionTest extends AppTestCase
             ['app_venue_import_cancel', '/venues/import/'.$import->getId().'/cancel'],
             ['app_space_new', '/venues/'.$venue->getId().'/spaces/new'],
             ['app_space_edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit'],
+            ['app_equipment_import', '/venues/'.$venue->getId().'/equipment/import'],
+            ['app_equipment_import_save', '/venues/'.$venue->getId().'/equipment/import/save'],
             ['app_equipment_new', '/venues/'.$venue->getId().'/equipment/new'],
             ['app_equipment_edit', '/equipment/'.$item->getId().'/edit'],
             ['app_equipment_checked', '/equipment/'.$item->getId().'/checked'],

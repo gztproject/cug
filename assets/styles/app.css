@@ -426,6 +426,8 @@ main > :is(p, .notice) + .rows { margin-top: 1.25rem; }
 .import-candidate { padding: .75rem 1rem; background: var(--raised); border-radius: 8px; }
 .import-venue summary, .origin summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--cue); cursor: pointer; }
 .changes { list-style: none; margin: 0 0 .5rem; padding: 0 0 0 1rem; border-left: 3px solid var(--line); }
+form > section { margin-top: 2rem; }
+h2 + .changes { margin-top: .75rem; }
 .changes dl { margin: 0 0 .5rem 2.25rem; }
 .changes dl > div { display: flex; flex-wrap: wrap; gap: 0 .625rem; }
 .changes dt, .import-facts dt { color: var(--quiet); }
