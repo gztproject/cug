@@ -13,3 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Search, activity log, administration, dark and light theme. Slovenian first, with English as the second language.
 - Backup and restore of the database and files together.
 - Images for version tags, with the channels `latest`, `rc`, `beta` and `dev`.
+
+### Fixed
+
+- A venue that only its owner sees could not be edited once it had a contact or file that a crew keeps.

@@ -116,6 +116,20 @@ final class VisibilityTest extends AppTestCase
         self::assertFalse($this->again($venue)->isVisibleToEveryone());
     }
 
+    /** A crew's contact at somebody's own venue was never seen by the crew, so it is no reason to refuse other changes. */
+    public function testAPrivateVenueWithACrewsContactCanBeEdited(): void
+    {
+        $venue = $this->venue($this->north, null, false);
+        $this->contact($this->north, 'sever', false, $venue);
+        $this->signIn($this->north);
+
+        $this->get('/venues/'.$venue->getId().'/edit');
+        $this->submit('venue', ['name' => 'Novo ime']);
+
+        self::assertResponseStatusCodeSame(303);
+        self::assertSame('Novo ime', $this->again($venue)->getName());
+    }
+
     public function testSearchIgnoresAccentsAndCaseAndWantsEveryWord(): void
     {
         $venue = $this->venue($this->north, 'sever', true, 'Kino Šiška');

@@ -17,7 +17,7 @@ use App\Repository\EquipmentItemRepository;
 use App\Repository\VenueFeedbackRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
-use App\Service\VenueScopeGuard;
+use App\Service\ScopeGuard;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
@@ -101,10 +101,11 @@ final class VenueController extends AppController
 
     #[Route('/venues/{id:venue}/edit', name: 'app_venue_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::EDIT, subject: 'venue')]
-    public function edit(Request $request, Venue $venue, VenueScopeGuard $scopeGuard, VenueFeedbackRepository $feedback, TranslatorInterface $translator): Response
+    public function edit(Request $request, Venue $venue, ScopeGuard $scopeGuard, VenueFeedbackRepository $feedback, TranslatorInterface $translator): Response
     {
+        $scope = $venue->getScope();
         $form = $this->createForm(VenueType::class, $venue)->handleRequest($request);
-        if ($form->isSubmitted() && !$scopeGuard->allows($venue)) {
+        if ($form->isSubmitted() && !$scopeGuard->allows($venue, $scope)) {
             $form->get('scope')->addError(new FormError($translator->trans('venue.others_have_records', domain: 'validators')));
         }
         if ($form->isSubmitted() && $form->isValid()) {

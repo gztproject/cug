@@ -9,6 +9,7 @@ namespace App\Security;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\Contract\Scoped;
+use App\Entity\Scope;
 use App\Entity\User;
 use App\Enum\Visibility;
 use Doctrine\ORM\QueryBuilder;
@@ -53,6 +54,21 @@ final class ScopePolicy
         return $user->isAdmin()
             || (Visibility::Owner === $record->getVisibility() && $this->owns($record, $user))
             || ($record instanceof Contact && $this->canEdit($record, $user));
+    }
+
+    /** Whether everybody who keeps $record also sees a place of $owner with this $scope. */
+    public function keeperSees(Scoped $record, Scope $scope, User $owner): bool
+    {
+        if ($scope->everyone) {
+            return true;
+        }
+
+        $crew = $record->getCrew();
+        if (null === $scope->crew) {
+            return null === $crew && $record->getOwner()->getId()->equals($owner->getId());
+        }
+
+        return null === $crew ? $record->getOwner()->isMemberOf($scope->crew) : $crew->getId()->equals($scope->crew->getId());
     }
 
     /** The same rule as canView(), without the part about an attachment's venue. */
