@@ -1,0 +1,121 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Entity\Crew;
+use App\Entity\User;
+use App\Enum\CrewRole;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+final class AdministrationTest extends AppTestCase
+{
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->admin = $this->user('admin', admin: true);
+        $this->signIn($this->admin);
+    }
+
+    public function testEveryPageOpensInBothLanguages(): void
+    {
+        $this->venue($this->user('nina', ['north' => CrewRole::Editor]), 'north', true);
+        foreach (['en', 'sl'] as $locale) {
+            $this->again($this->admin)->setLocale($locale);
+            $this->em()->flush();
+            foreach (['/admin/user', '/admin/user/new', '/admin/user/'.$this->admin->getId().'/edit', '/admin/crew', '/admin/crew/new', '/admin/crew-membership', '/admin/crew-membership/new', '/admin/activity-entry'] as $path) {
+                $page = $this->get($path);
+                self::assertResponseIsSuccessful($path);
+                self::assertSame($locale, $page->filter('html')->attr('lang'));
+                self::assertDoesNotMatchRegularExpression('/\b(admin|activity|role|account|crew|user)\.[a-z_]+/', $page->filter('body')->text(), $path);
+            }
+        }
+    }
+
+    public function testMakingACrewAndItsFirstEditor(): void
+    {
+        $this->get('/admin/crew/new');
+        $this->submit('Crew', ['name' => 'Ekipa Jug', 'slug' => 'ekipa jug']);
+        self::assertResponseStatusCodeSame(422, 'A short name has no spaces.');
+        $this->submit('Crew', ['name' => 'Ekipa Jug', 'slug' => 'ekipa-jug']);
+        self::assertResponseRedirects();
+
+        $this->get('/admin/user/new');
+        $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'newPassword' => 'short']);
+        self::assertResponseStatusCodeSame(422);
+        $this->submit('User', ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'active' => '1', 'newPassword' => self::PASSWORD]);
+        self::assertResponseRedirects();
+        $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'jure@example.org']);
+        $crew = $this->em()->getRepository(Crew::class)->findOneBy(['slug' => 'ekipa-jug']);
+        self::assertNotNull($user);
+        self::assertNotNull($crew);
+        self::assertFalse($user->isAdmin());
+        self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, self::PASSWORD));
+
+        $this->get('/admin/crew-membership/new');
+        $role = $this->client->getCrawler()->filter('select[name="CrewMembership[role]"] option')->reduce(static fn ($option): bool => 'can read and change' === $option->text())->attr('value');
+        $this->submit('CrewMembership', ['user' => $user->getId()->toRfc4122(), 'crew' => $crew->getId()->toRfc4122(), 'role' => $role]);
+        self::assertResponseRedirects();
+        self::assertTrue($this->again($user)->isEditorOf($this->again($crew)));
+    }
+
+    public function testTheLastAdministratorStays(): void
+    {
+        $edit = '/admin/user/'.$this->admin->getId().'/edit';
+        foreach (['admin', 'active'] as $box) {
+            $form = $this->get($edit)->filter('form[name="User"]')->form();
+            $data = $form->getPhpValues();
+            unset($data['User'][$box]);
+            $this->client->request('POST', $form->getUri(), $data);
+            self::assertResponseStatusCodeSame(422, $box);
+        }
+        self::assertTrue($this->again($this->admin)->isAdmin());
+        self::assertTrue($this->again($this->admin)->isActive());
+
+        $this->user('second', admin: true);
+        $form = $this->get($edit)->filter('form[name="User"]')->form();
+        $data = $form->getPhpValues();
+        unset($data['User']['admin']);
+        $this->client->request('POST', $form->getUri(), $data);
+        self::assertResponseRedirects();
+        self::assertFalse($this->again($this->admin)->isAdmin());
+    }
+
+    public function testTwoLocalAccountsCannotShareAnAddress(): void
+    {
+        $this->user('nina');
+        $this->get('/admin/user/new');
+        $this->submit('User', ['name' => 'Another', 'email' => 'NINA@example.org', 'newPassword' => self::PASSWORD]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(2, $this->em()->getRepository(User::class)->count());
+    }
+
+    public function testThePasswordStaysWhenLeftEmpty(): void
+    {
+        $user = $this->user('nina');
+        $hash = $user->getPassword();
+        $this->get('/admin/user/'.$user->getId().'/edit');
+        $this->submit('User', ['name' => 'Nina Nova', 'newPassword' => '']);
+        self::assertResponseRedirects();
+
+        $user = $this->again($user);
+        self::assertSame(['Nina Nova', $hash], [$user->getName(), $user->getPassword()]);
+    }
+
+    public function testUsersAndCrewsAreNeverDeleted(): void
+    {
+        $before = $this->fingerprint();
+        foreach (['user' => $this->admin, 'crew' => $this->crew('north')] as $type => $record) {
+            $before = $this->fingerprint();
+            $this->client->request('POST', '/admin/'.$type.'/'.$record->getId().'/delete');
+            self::assertResponseStatusCodeSame(403);
+        }
+        self::assertSame($before, $this->fingerprint());
+    }
+}

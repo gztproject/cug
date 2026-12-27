@@ -22,3 +22,8 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+        # Nothing cached survives a request. What the login throttling counts has to, so AppTestCase clears that.
+        cache:
+            app: cache.adapter.array
+            pools:
+                cache.rate_limiter: { adapter: cache.adapter.filesystem, public: true }

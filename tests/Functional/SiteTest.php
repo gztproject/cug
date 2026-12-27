@@ -1,0 +1,170 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Entity\User;
+use App\Enum\CrewRole;
+use Doctrine\DBAL\Exception\DriverException;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/** What holds on every page, and what the database and the commands guarantee. */
+final class SiteTest extends AppTestCase
+{
+    public function testEveryPageHasItsTextsInBothLanguages(): void
+    {
+        $user = $this->user('nina', ['north' => CrewRole::Editor], admin: true);
+        $venue = $this->venue($user, 'north', true);
+        $contact = $this->contact($user, 'north', false, $venue);
+        $item = $this->equipment($venue);
+        $file = $this->attachment($venue, $user, 'north', false);
+        $this->signIn($user);
+
+        $titles = [];
+        foreach (['en', 'sl'] as $locale) {
+            $this->again($user)->setLocale($locale);
+            $this->em()->flush();
+            // Choosing a language sets both. Pages that don't exist only know the cookie.
+            $this->client->getCookieJar()->set(new Cookie('language', $locale));
+            foreach ([
+                '/', '/?archived=1', '/venues/new', '/account', '/contacts', '/contacts/new', '/search?q=a', '/search', '/no-such-page',
+                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo']),
+                '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
+                '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
+                '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
+            ] as $path) {
+                $page = $this->get($path);
+                self::assertResponseStatusCodeSame('/no-such-page' === $path ? 404 : 200, $path);
+                self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
+                self::assertCount(1, $page->filter('h1'), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|attachment|contact|equipment|feedback|flash|form|login|nav|record|role|scope|search|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertCount('/no-such-page' === $path ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
+                $titles[$path][] = $page->filter('title')->text();
+            }
+        }
+        self::assertNotSame($titles['/contacts'][0], $titles['/contacts'][1]);
+    }
+
+    public function testSecurityHeaders(): void
+    {
+        $this->get('/login');
+        $headers = $this->client->getResponse()->headers;
+        $policy = (string) $headers->get('Content-Security-Policy');
+
+        self::assertStringContainsString("default-src 'none'", $policy);
+        self::assertStringContainsString("form-action 'self'", $policy);
+        self::assertStringContainsString("frame-ancestors 'none'", $policy);
+        self::assertStringNotContainsString('unsafe', $policy);
+        self::assertStringNotContainsString('*', $policy);
+        self::assertSame('nosniff', $headers->get('X-Content-Type-Options'));
+        self::assertSame('DENY', $headers->get('X-Frame-Options'));
+        self::assertNotNull($headers->get('Referrer-Policy'));
+    }
+
+    #[TestWith(['de-DE,sl;q=0.8,en;q=0.5', 'sl'])]
+    #[TestWith(['fr', 'en'])]
+    public function testTheBrowsersLanguageCountsUntilOneIsChosen(string $accept, string $expected): void
+    {
+        $page = $this->client->request('GET', '/login', server: ['HTTP_ACCEPT_LANGUAGE' => $accept]);
+
+        self::assertSame($expected, $page->filter('html')->attr('lang'));
+    }
+
+    #[TestWith(['/contacts', '/contacts'])]
+    #[TestWith(['//evil.example.org', '/'])]
+    #[TestWith(['/\\evil.example.org', '/'])]
+    #[TestWith(['https://evil.example.org', '/'])]
+    #[TestWith(["/a\nb", '/'])]
+    public function testChoosingALanguageStaysOnThisSite(string $target, string $expected): void
+    {
+        $token = $this->get('/login')->filter('form[action="/preferences/language/sl"] input[name="_token"]')->attr('value');
+        $this->client->request('POST', '/preferences/language/sl', ['_token' => $token, 'target' => $target]);
+
+        self::assertResponseRedirects($expected, 303);
+        self::assertSame('sl', $this->get('/login')->filter('html')->attr('lang'));
+    }
+
+    public function testHealth(): void
+    {
+        $this->get('/healthz');
+        self::assertResponseIsSuccessful();
+        self::assertSame("ok\n", $this->client->getResponse()->getContent());
+    }
+
+    /** The rules hold even for something that writes past the entities. */
+    #[TestWith(["UPDATE venue SET visibility = 'crew', crew_id = NULL"])]
+    #[TestWith(["UPDATE venue SET visibility = 'owner'"])]
+    #[TestWith(["UPDATE venue SET visibility = 'public'"])]
+    #[TestWith(['UPDATE attachment SET venue_id = NULL'])]
+    #[TestWith(['UPDATE attachment SET space_id = (SELECT id FROM space LIMIT 1)'])]
+    #[TestWith(['INSERT INTO attachment_revision SELECT gen_random_uuid(), attachment_id, number, storage_key, original_filename, mime_type, size, sha256, preview_type, note FROM attachment_revision'])]
+    #[TestWith(["UPDATE app_user SET email = 'same@example.org'"])]
+    public function testTheDatabaseRefuses(string $sql): void
+    {
+        $user = $this->user('nina', ['north' => CrewRole::Editor]);
+        $this->user('second');
+        $this->attachment($this->venue($user, 'north', true), $user, 'north', false);
+
+        if (str_starts_with($sql, 'INSERT INTO attachment_revision')) {
+            // The same number twice, with every other column copied as it is.
+            $columns = $this->db()->fetchFirstColumn("SELECT column_name FROM information_schema.columns WHERE table_name = 'attachment_revision' AND column_name NOT IN ('id', 'storage_key')");
+            $list = implode(', ', $columns);
+            $sql = "INSERT INTO attachment_revision (id, storage_key, {$list}) SELECT gen_random_uuid(), 'ff/'||repeat('0', 30), {$list} FROM attachment_revision";
+        }
+
+        try {
+            $this->db()->executeStatement($sql);
+        } catch (DriverException $exception) {
+            self::assertStringStartsWith('23', (string) $exception->getSQLState(), 'An integrity rule, not a mistake in the statement.');
+
+            return;
+        }
+        self::fail('The database accepted it.');
+    }
+
+    public function testTheFirstAdministratorComesFromTheConsole(): void
+    {
+        $command = new CommandTester(new Application(self::$kernel ?? throw new \LogicException())->find('app:user:create-admin'));
+        $command->setInputs(['Ana@Example.org', 'Ana Primer', self::PASSWORD, self::PASSWORD, 'Ekipa Šiška']);
+
+        self::assertSame(0, $command->execute([], ['interactive' => true]), $command->getDisplay());
+        self::assertStringNotContainsString(self::PASSWORD, $command->getDisplay());
+        $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'ana@example.org']);
+        self::assertNotNull($user);
+        self::assertTrue($user->isAdmin());
+        self::assertTrue($user->isEditorOf($this->crew('ekipa-siska')));
+    }
+
+    public function testMissingChangedAndStrayFilesAreFound(): void
+    {
+        $user = $this->user('nina', ['north' => CrewRole::Editor]);
+        $venue = $this->venue($user, 'north', true);
+        $storage = static::getContainer()->get(\App\Storage\FileStorage::class);
+        // Files of earlier tests are still there, although their rows are gone.
+        foreach (iterator_to_array($storage->keys(), false) as $key) {
+            $storage->remove($key);
+        }
+        [$good, $changed, $missing] = array_map(
+            fn (string $title): string => $storage->path($this->attachment($venue, $user, 'north', false, $title)->getLatestRevision()->getStorageKey()),
+            ['good', 'changed', 'missing'],
+        );
+        $command = new CommandTester(new Application(self::$kernel ?? throw new \LogicException())->find('app:files:verify'));
+        self::assertSame(0, $command->execute([]), $command->getDisplay());
+
+        file_put_contents($changed, 'x', \FILE_APPEND);
+        unlink($missing);
+        $stray = \dirname($good).'/'.str_repeat('0', 30);
+        file_put_contents($stray, 'x');
+
+        self::assertSame(1, $command->execute(['--delete-stray' => true]));
+        self::assertStringContainsString('3 files checked, 2 missing or changed, 1 stray (deleted)', $command->getDisplay());
+        self::assertFileExists($good);
+        self::assertFileDoesNotExist($stray);
+    }
+}

@@ -1,0 +1,127 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Entity\Attachment;
+use App\Entity\User;
+use App\Entity\Venue;
+use App\Enum\CrewRole;
+use App\Tests\Support\SampleFiles;
+use PHPUnit\Framework\Attributes\TestWith;
+
+final class AttachmentTest extends AppTestCase
+{
+    private User $editor;
+    private Venue $venue;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->editor = $this->user('nina', ['north' => CrewRole::Editor]);
+        $this->venue = $this->venue($this->editor, 'north', true);
+        $this->signIn($this->editor);
+    }
+
+    public function testANewUploadKeepsTheOlderRevision(): void
+    {
+        $file = $this->attachment($this->venue, $this->editor, 'north', false);
+        $path = '/files/'.$file->getId();
+
+        $this->get($path);
+        $this->submit('revision', ['note' => 'Bar 3 moved'], ['file' => SampleFiles::upload('načrt b.pdf', SampleFiles::pdf('rev B'))]);
+        self::assertResponseStatusCodeSame(303);
+
+        $page = $this->get($path)->filter('main')->text();
+        self::assertStringContainsString('Bar 3 moved', $page);
+        self::assertStringContainsString('načrt b.pdf', $page);
+        self::assertSame(SampleFiles::pdf('rev A'), $this->download($path.'/1/download'));
+        self::assertSame(SampleFiles::pdf('rev B'), $this->download($path.'/2/download'));
+        self::assertSame(
+            'attachment; filename=nacrt-b.pdf; filename*=utf-8\'\'na%C4%8Drt%20b.pdf',
+            $this->client->getResponse()->headers->get('Content-Disposition'),
+        );
+        $this->get($path.'/3/download');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[TestWith(['page.html', '<html><script>alert(1)</script></html>'])]
+    #[TestWith(['photo.jpg', '<html><script>alert(1)</script></html>'])]
+    #[TestWith(['logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'])]
+    #[TestWith(['script.php', '<?php phpinfo();'])]
+    #[TestWith(['show.wyg', "\x00\x01binary\xff"])]
+    #[TestWith(['fake.pdf', 'not a PDF at all'])]
+    public function testAnythingElseIsOnlyADownload(string $name, string $contents): void
+    {
+        $this->get('/venues/'.$this->venue->getId().'/files/new?kind=photo');
+        $this->submit('attachment', [], ['files' => [SampleFiles::upload($name, $contents)]]);
+        self::assertResponseStatusCodeSame(303);
+        $file = $this->em()->getRepository(Attachment::class)->findOneBy([]);
+        self::assertNotNull($file);
+
+        foreach (['view', 'download'] as $mode) {
+            self::assertSame($contents, $this->download('/files/'.$file->getId().'/1/'.$mode));
+            $headers = $this->client->getResponse()->headers;
+            self::assertSame('application/octet-stream', $headers->get('Content-Type'));
+            self::assertStringStartsWith('attachment;', (string) $headers->get('Content-Disposition'));
+            self::assertSame('nosniff', $headers->get('X-Content-Type-Options'));
+        }
+        $this->get('/files/'.$file->getId().'/1/thumbnail');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testPhotosAndPdfsOpenInTheBrowser(): void
+    {
+        $photo = $this->attachment($this->venue, $this->editor, 'north', false, 'Photo', SampleFiles::upload('a.jpg', SampleFiles::photo()));
+        $plan = $this->attachment($this->venue, $this->editor, 'north', false);
+
+        foreach ([[$photo, 'view', 'image/jpeg'], [$photo, 'thumbnail', 'image/webp'], [$plan, 'view', 'application/pdf']] as [$file, $mode, $type]) {
+            $this->download('/files/'.$file->getId().'/1/'.$mode);
+            $headers = $this->client->getResponse()->headers;
+            self::assertSame($type, $headers->get('Content-Type'));
+            self::assertStringStartsWith('inline;', (string) $headers->get('Content-Disposition'));
+            self::assertStringContainsString('private', (string) $headers->get('Cache-Control'));
+        }
+        self::assertStringContainsString('The original', $this->get('/files/'.$photo->getId())->filter('.hint')->text());
+    }
+
+    /** What assets/controllers/upload_controller.js relies on. */
+    public function testUploadingByScript(): void
+    {
+        $page = '/venues/'.$this->venue->getId().'/files/new?kind=plan';
+        $form = $this->get($page)->filter('form[name="attachment"]')->form();
+        $headers = ['HTTP_X-Requested-With' => 'XMLHttpRequest', 'HTTP_ACCEPT' => 'application/json'];
+
+        $this->client->request('POST', $page, $form->getPhpValues(), ['attachment' => ['files' => [SampleFiles::upload('a.pdf', SampleFiles::pdf())]]], $headers);
+        self::assertResponseStatusCodeSame(201);
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['location' => '/venues/'.$this->venue->getId().'#files'], $answer);
+
+        $this->client->request('POST', $page, $form->getPhpValues(), [], $headers);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('error', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testATooLargeFileIsRefused(): void
+    {
+        $this->restartWith(['MAX_UPLOAD_MB' => '1']);
+        $this->signIn($this->again($this->editor));
+        $this->get('/venues/'.$this->venue->getId().'/files/new');
+        $this->submit('attachment', [], ['files' => [SampleFiles::upload('big.wyg', str_repeat('x', 1024 * 1024 + 1))]]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $this->em()->getRepository(Attachment::class)->count());
+    }
+
+    private function download(string $path): string
+    {
+        // The test client keeps the output of file responses.
+        $this->client->request('GET', $path);
+        self::assertResponseIsSuccessful();
+
+        return $this->client->getInternalResponse()->getContent();
+    }
+}
