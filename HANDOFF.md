@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestones 1 to 3 are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The first test release, `v0.1.0-beta.1`, has milestones 1 and 2.
+State on 27 December 2026: **milestones 1 to 3 and the round after them, crews and maps, are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The first test release, `v0.1.0-beta.1`, has milestones 1 and 2.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -14,6 +14,12 @@ The owner added these after writing it:
 - **Feedback:** anyone who sees a venue can confirm that it is still current or say what changed.
 - **Slovenian first, English second,** more languages later.
 - **A mobile app (PWA)** that finds the nearest venue and asks whether it is still current.
+- **Crews run themselves.** Whoever leads a crew invites people by mail and sets their rights. Nobody is without a crew. A crew can own a venue, once a site administrator confirms it. Contacts can be linked with users.
+- **Administrators are ordinary users** until they switch on the administrator view.
+- **Maps:** picking a place, looking up an address, what is near.
+- **Ideas:** a link on every page that mails the owner, because the test version will be shown around.
+- **Calendar and board** as modules that each crew turns on for itself, see the milestones.
+- **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. Until then, pages stay plain.
 - **Releases by tag:** a version tag builds the image and moves release channels.
 
 ## Milestones
@@ -21,10 +27,17 @@ The owner added these after writing it:
 1. **Venues.** Done, waits for review.
 2. **Shows.** Shows, performances, and the cross-references both ways. Done, waits for review.
 3. **Patches and API.** Patches with versions and a table of heads, sign-in for the app, the [API](docs/api.md) and a sample script. Done, waits for review.
+   After it, on the owner's wish: **crews and maps**, as listed above. Done, waits for review.
 4. **App integration.** In the Unbound 512 repository, as its own task.
 5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export.
 6. **Seating.** Layouts for export, no ticket sales.
-7. **Mobile.** Installable on a phone, nearest venue by location, "Is this still current?" when it opens. It can come right after the shows if it is wanted sooner. Venues already have coordinates and the feedback exists.
+7. **Mobile.** Installable on a phone, nearest venue by location, "Is this still current?" when it opens. The map page already sorts venues by distance, and the feedback exists.
+8. **Calendar,** a module that each crew turns on for itself, off by default.
+   - Future shows with their place and times, set up by whoever leads the crew, who also assigns people to them. Performances are the start: they have dates but no times and no people.
+   - A private link for each person that Nextcloud, Google and others subscribe to, with what they are assigned to or everything in the crew. It has to be replaceable, because the link is the only key. Google reads such links only every few hours.
+   - To decide: whether people confirm that they can come, and whether changes are mailed.
+9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. To be decided after the calendar.
+10. **Redesign and review of the whole interface,** once the first version has its functions.
 
 ## Notes for the next steps
 
@@ -40,8 +53,13 @@ The owner added these after writing it:
 - `PermissionTest` fails for every new address that changes something until it is covered there, and `SiteTest` has the list of pages.
 - A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
 
+**Calendar and board:** nothing for modules exists yet. The switch belongs on the crew's edit page, and with it off neither the menu nor the crew's page should mention the module.
+
 ## Not verified
 
+- **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. Whether they reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
+- **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
+- "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
 - The publish workflow has run on GitHub for one beta tag. The other channels were only rehearsed with a local registry.
@@ -52,5 +70,6 @@ The owner added these after writing it:
 
 ## Open questions for the owner
 
-1. The Authentik groups and the crews they belong to. Until then: `cug-viewers`, `cug-editors`, `cug-admins`.
+1. The Authentik groups and the crews they belong to, now also for whoever leads each. Until then: `cug-viewers`, `cug-editors`, `cug-admins`.
 2. The largest file to expect. Until then: 500 MB.
+3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.

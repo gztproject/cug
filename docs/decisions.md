@@ -17,18 +17,71 @@ A record is a venue, a show, a patch, a contact or a file. Each has an owner, wh
 
 | The record | Sees it | Changes it | Deletes it for good |
 |---|---|---|---|
-| A crew's, shared | everyone signed in | that crew's editors | administrators |
-| A crew's, not shared | that crew's members | that crew's editors | administrators in that crew |
-| One person's, shared | everyone signed in | that person, while an editor in some crew | administrators |
+| A crew's, shared | everyone signed in | that crew's editors | site administrators |
+| A crew's, not shared | that crew's members | that crew's editors | site administrators in that crew |
+| One person's, shared | everyone signed in | that person, while an editor in some crew | site administrators |
 | One person's, not shared | that person | that person | that person |
 
 - **Contacts are the exception:** whoever may change a contact may also delete it. They are personal data, and a crew without an administrator would otherwise have no way to remove somebody.
 - Spaces and equipment are part of their venue and follow its rules. A file, patch or contact at a venue or show has its own keeper, so your crew can add its own private plans to a venue that another crew keeps. A file is never visible to somebody who can't see what it belongs to.
-- **Administrators don't see other crews' private records.** They can add themselves to a crew, and the activity log shows it.
+- **Site administrators don't see other crews' private records.** They can add themselves to a crew, and the activity log shows it. What they may delete, they may delete only in the administrator view.
 - Viewers can do two things besides reading: keep records that only they see, and answer "Is this still current?". They can't change anything that somebody else sees.
 - A venue or show can't be made private while others keep something there: contacts, files, patches, or shows that played at the venue. They would lose sight of their own records.
 
 The rule is in one class, `App\Security\ScopePolicy`, once for objects and once for queries. `RecordVoter` applies it. `ScopePolicyTest` checks this table and `PermissionTest` sends the requests directly.
+
+## Crews and who leads them
+
+An organisation and a crew are the same thing here. The site calls it *ekipa*.
+
+- **Three rights in a crew:** read, change, lead. Each includes the ones before it. Whoever leads a crew invites people, sets their rights and removes them. That doesn't reach beyond the crew.
+- **Everybody is in a crew.** Somebody who isn't, for example after being removed from their last one, gets one page that says so and their account page. Their own private records come back with the next crew. Apps get the problem `no-crew`.
+- **Somebody always leads a crew.** The last one can't leave or step down until there is another. A site administrator can change that.
+- A right that comes from a group at the provider can't be changed on the crew's page, because the next sign-in would undo it.
+
+## The administrator view
+
+A site administrator usually works in a crew too, and doesn't want everybody else's crews in the way. So being an administrator changes nothing until they switch on their view. In it they see all crews and their members, the claims for venues and Administration, and may delete permanently. A bar at the top shows it all the time. It ends with the session.
+
+It isn't a way into other crews' private records: those stay hidden there too. And what other crews share with everyone is visible without it, because that is what sharing means.
+
+## Invitations
+
+- There is no open registration. An account begins with an invitation, with the provider, or in Administration.
+- **The link is what counts, not the address.** Whoever has it can accept it, once, within 14 days, with any account. People often have another address than the one others know. The database has only a hash of it, so it can't be shown again, only replaced.
+- **It works without mail.** The page shows the link once, and says whether the letter was sent.
+- An invitation never takes a right away from somebody who already has a higher one.
+- The letter greets the person by name, can hold a few personal words, and a reply goes to whoever invites. The words aren't stored. Web addresses are refused in them, because they send letters to the spam folder, and because nobody should be able to send strangers elsewhere in the site's name.
+- A name and address that nobody answered are deleted 30 days after the link ends, and at once when the contact they came from is deleted.
+
+## Venues with an owner
+
+A crew can say that a venue is theirs, and a site administrator confirms it. Then only that crew changes the venue, and the page says so.
+
+- Only a venue that everyone sees can be claimed, and it stays shared while it has an owner. Otherwise an owner could hide a venue in which others keep their records.
+- **Records of other crews stay theirs:** shows, patches, contacts, files. The owner doesn't see the private ones.
+- An open claim changes nothing. Confirming one refuses the others for the same venue.
+- The owner or a site administrator can end it. The crew then still keeps the venue, but others can claim it.
+
+## Contacts who are users
+
+A contact can be linked with a user, and a user can have contacts, but neither needs the other: a house technician without an account is still a contact. The form offers only people from one's own crews. An invitation can start at a contact, and links the two when it is accepted. Deleting the contact doesn't touch the user.
+
+## Maps
+
+- **Leaflet with OpenStreetMap's pictures.** Free, without a key, and any other server with the same scheme can take its place. The library is served from here; only the pictures come from outside. Leaflet 2 is still a beta.
+- **The address lookup goes through the server,** so the public server doesn't see who asks, and its rules are kept in one place: one request a second, answers remembered, no suggestions while typing. When it refuses, it is left alone for 12 hours.
+- If the address isn't found, the name of the house is tried, then only the town. The page then says that the place is rough.
+- **What is near is worked out in the browser.** The person's location is never sent to CUG.
+- Nothing needs the map. The two number fields work without it, and `MAPS_ENABLED=false` removes it.
+
+## Ideas
+
+Every page has a link for sending an idea. It notes the page, without anything after the `?`, because that can be a name somebody searched for. The idea is stored and mailed to `IDEAS_TO`; that is a setting because this code is public.
+
+## Modules for later: calendar and board
+
+The owner wants a calendar and perhaps a board or chat. Agreed so far: each is a module that a crew turns on for itself, off by default, so that a crew that only wants venues sees nothing of it. The calendar comes first. [HANDOFF.md](../HANDOFF.md#milestones) has what it should do.
 
 ## Shows and performances
 
@@ -80,7 +133,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 
 - Somebody who signs in through the provider is known by issuer and subject. An email address never joins two accounts. It is unique only among accounts with a local password.
 - Rights from groups are set at every sign-in. A crew membership that an administrator gave by hand stays, unless the groups name the same crew.
-- `OIDC_ROLE_MAP` names crews, because a right belongs to a crew. The brief's three groups fit one crew; more crews need more groups.
+- `OIDC_ROLE_MAP` names crews, because a right belongs to a crew. `admin` alone means the whole site, `admin@crew` leads one crew. The brief's three groups fit one crew; more crews need more groups.
 - Sessions end 12 hours after sign-in (`SESSION_LIFETIME`), also while in use. This limits how long somebody keeps a right after leaving a group. A new password ends that user's other sessions.
 - The way in when the provider is down is a one-time link from the console, not a permanent emergency account.
 
@@ -93,7 +146,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 
 ## Database
 
-Rules that must never break are also in the database: a file has exactly one place, visibility and crew fit together, coordinates come in pairs, version numbers don't repeat, a performance doesn't end before it starts.
+Rules that must never break are also in the database: a file has exactly one place, visibility and crew fit together, a venue with an owner is shared, coordinates come in pairs, version numbers don't repeat, a performance doesn't end before it starts.
 
 Deleting a venue for good takes its performances and their files with it, also those of other crews; the shows stay. The page that asks for confirmation says how many there are, but not whose. Deleting a show does the same the other way round.
 
@@ -101,7 +154,7 @@ Venues, spaces, equipment, shows, performances and files are archived. Users are
 
 ## Logs and activity
 
-The app logs warnings and errors only, and there is no access log, because addresses contain search terms and those can be names. The activity log has who, when, what kind of record and which fields, but never the values. It names a record only if everyone can see it, and never names a contact.
+The app logs warnings and errors only, and there is no access log, because addresses contain search terms and those can be names. The activity log has who, when, what kind of record and which fields, but never the values. It names a record only if everyone can see it, and never names a contact or somebody who was invited.
 
 ## Backup
 

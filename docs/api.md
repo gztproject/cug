@@ -40,6 +40,8 @@ Everything needs HTTPS. Only `localhost`, `127.0.0.1` and `[::1]` work without, 
 
 Errors are `application/problem+json`. Decide by `type`, which is `urn:cug:problem:` and one of the names in the OpenAPI document. Show `detail` to the user; it follows `Accept-Language`, in Slovenian or English.
 
+`no-crew`, with a 403, means that the user is in no crew at the moment, so nothing else works. Show the text, keep the saved patches, and stay signed in: it ends as soon as a crew takes them in.
+
 Something the user may not see is a 404, the same as something that doesn't exist. Ignore fields you don't know: new ones may appear within version 1.
 
 ## Keeping a copy of the lists

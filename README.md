@@ -4,7 +4,7 @@
 
 *Vse visi na cugu.*
 
-Where a small theatre or lighting crew keeps what it knows about venues and the shows it did there: the stage, power and rigging, the people to call, the equipment, plans, photos and lighting patches, and for each show where it played and what went wrong. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
+Where theatre and lighting crews keep what they know about venues and the shows they did there: the stage, power and rigging, the people to call, the equipment, plans, photos and lighting patches, and for each show where it played and what went wrong. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
 
 A *cug* is what Slovenian stage crews call a fly bar.
 
@@ -15,6 +15,8 @@ Patches are the venue files of Unbound 512, an app for lighting over DMX. You ca
 - [Install](#install)
 - [Behind your HTTPS proxy](#behind-your-https-proxy)
 - [Users and crews](#users-and-crews)
+- [Mail](#mail)
+- [Maps](#maps)
 - [Single sign-on with Authentik](#single-sign-on-with-authentik)
 - [When nobody can sign in](#when-nobody-can-sign-in)
 - [Phones](#phones)
@@ -108,17 +110,60 @@ In other proxies, look for a limit on how long a whole request may take. An uplo
 
 ## Users and crews
 
-Administration is in the account page, for administrators only.
-
 | | |
 |---|---|
 | **Viewer** in a crew | Sees what the crew has. Can keep private records and answer "Is this still current?" |
 | **Editor** in a crew | Also adds and changes the crew's venues, shows, patches, contacts, equipment and files, and can delete its contacts |
-| **Administrator** | Looks after users and crews, and deletes permanently. Not a member of any crew because of it, and doesn't see other crews' private records |
+| **Leads** a crew | Also invites people, sets their rights, renames the crew, and claims venues for it |
+| **Site administrator** | Looks after all users and crews, confirms who owns a venue, and deletes permanently. Doesn't see other crews' private records |
 
-One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.
+Everybody is in at least one crew. Somebody who is in none can only open their account page. One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.
+
+**Adding people.** Whoever leads a crew opens it from the account page and chooses *Povabi v ekipo* (Invite to the crew). The person gets a letter with a link, chooses a password or signs in, and is in. The link works once, for 14 days. It is also shown on the page, so an invitation works without mail.
+
+**The administrator view.** A site administrator sees the site like anybody else. All crews, the claims for venues, and Administration open after switching on the administrator view on the account page. A bar at the top shows that it is on, and turns it off again.
+
+**Venues with an owner.** A house that uses CUG can have its own crew. Whoever leads it opens the venue and chooses *To je naše prizorišče* (This is our venue). After a site administrator confirms it, only that crew changes the venue's details, and everybody still sees them. Shows, patches, contacts and files of other crews stay theirs.
 
 Users are switched off, not deleted, so that it stays clear who wrote what. Contacts can be deleted completely.
+
+## Mail
+
+CUG sends two kinds of letters: invitations, and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env`, run `docker compose up --detach`, and send yourself a test:
+
+```bash
+docker compose exec app php bin/console mailer:test you@example.org --from=cug@example.org
+```
+
+Without these settings nothing is lost. The link of an invitation is shown on the crew's page, and ideas are kept in Administration.
+
+**Staying out of the spam folder** depends mostly on the domain in `MAIL_FROM` and the server that sends for it:
+
+- **Send through the mail server of that domain,** with a user name and password, not straight from the machine that CUG runs on.
+- **SPF:** the domain's DNS lists that server as one that may send for it.
+- **DKIM:** that server signs the letters, and the public key is in the DNS.
+- **DMARC:** a `_dmarc` record in the DNS says what to do with letters that fail. `v=DMARC1; p=none` is enough to begin with.
+- **`MAIL_FROM` is an address that exists,** at the same domain that SPF and DKIM are for. An address at Gmail or another provider doesn't work here unless you send through that provider.
+
+To check it, send a test to an account at Gmail or Outlook and look at the original of the letter: SPF, DKIM and DMARC should all say *pass*. No setting can promise the inbox, so ask the first few people whether the letter came.
+
+The letters themselves are short plain text with one link. An invitation greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
+
+## Maps
+
+Maps come from OpenStreetMap's servers, and so does the address lookup, *Poišči po naslovu* (Find by address). What they get to know:
+
+- **The map server** gets the part of the map that somebody looks at, their IP address and the address of your site, because the browser fetches the pictures itself.
+- **The lookup** gets the address, town and name typed into the form, and the address of your site, but nothing about the person: your server asks. Answers are remembered for 30 days.
+- **"What is near me"** is worked out in the browser. The person's location isn't sent to CUG. The map server can guess it from the part of the map that is shown.
+
+Both public servers are run by volunteers and have rules: [tiles](https://operations.osmfoundation.org/policies/tiles/), [lookup](https://operations.osmfoundation.org/policies/nominatim/). CUG asks only when somebody presses the button, at most once a second, and says who it is with `DEFAULT_URI`, so set that to the real address.
+
+**If the lookup says that it isn't available,** look in `docker compose logs app`. `refuses this site` means that the public server has blocked it. CUG then stops asking for 12 hours, because a block ends only after a time without requests. The map still works, so the place can be picked by hand.
+
+For more than a few crews, use a provider or a server of your own: `MAP_TILE_URL`, `MAP_ATTRIBUTION`, and `GEOCODER_URL` for a Nominatim server. `MAPS_ENABLED=false` turns off both, and nothing leaves your server. Coordinates can still be typed in.
+
+Phones only tell a site where they are over HTTPS.
 
 ## Single sign-on with Authentik
 
@@ -154,7 +199,7 @@ Tested with Authentik 2026.11. Other OpenID Connect providers work the same way 
    OIDC_ROLE_MAP=cug-admins=admin,cug-editors=editor@my-crew,cug-viewers=viewer@my-crew
    ```
 
-   `my-crew` is the short name of the crew, shown in *Administration, Crews*. Somebody in several groups gets all of their rights. Somebody in none gets no access.
+   `my-crew` is the short name of the crew, shown in *Administration, Crews*. `some-group=admin@my-crew` is for whoever leads it. Somebody in several groups gets all of their rights, and the highest one in each crew. Somebody in none gets no access. A right that comes from a group can only be changed there, not on the crew's page.
 
 6. Run `docker compose up --detach`. The login page now has a button for Authentik.
 
@@ -181,7 +226,7 @@ If the provider is down or a password is lost, this prints a link that works onc
 docker compose exec app php bin/console app:user:login-link you@example.org
 ```
 
-Add `--make-admin` if that account should also become an administrator.
+Add `--make-admin` if that account should also become a site administrator.
 
 ## Phones
 
@@ -247,4 +292,4 @@ The second command installs everything that is missing, updates the development 
 
 ## Licence
 
-AGPL-3.0-or-later, see [LICENSE](LICENSE). The typeface Inter comes with its own licence, the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt). If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.
+AGPL-3.0-or-later, see [LICENSE](LICENSE). The typeface Inter and the map library Leaflet come with their own licences, the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt) and the [BSD 2-Clause License](LICENSES/Leaflet-BSD-2-Clause.txt). Map data is © OpenStreetMap contributors. If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.

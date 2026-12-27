@@ -10,12 +10,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Shows with their contacts and files, and performances that link them to venues. A show lists where it played, a venue lists what played there.
 - Lighting patches: venue files of Unbound 512 with all their versions, a table of heads, and a note on each performance of which one was used.
 - An API for apps, with sign-in through the browser and a list of connected devices. The Unbound 512 app doesn't use it yet.
-- Crews. Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
+- Crews with their own page, where whoever leads one invites people and sets their rights. Everybody is in at least one.
+- Invitations by mail, with a personal note, or as a link to pass on.
+- A crew can claim a venue as its own. After a site administrator confirms it, only that crew changes it.
+- Contacts can be linked with users.
+- Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.
+- "I have an idea" on every page, kept in Administration and mailed.
+- Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
 - "Is this still current?" on every venue. The crew that keeps the venue decides about reported changes.
 - Local accounts and single sign-on through OpenID Connect, with rights from groups.
 - Search across venues, shows, patches, contacts and equipment, activity log, administration, dark and light theme. Slovenian first, with English as the second language.
 - Backup and restore of the database and files together.
 - Images for version tags, with the channels `latest`, `rc`, `beta` and `dev`.
+
+### Changed
+
+- Site administrators see the site like anybody else until they switch on the administrator view on their account page.
+- **For existing installations:** somebody who is in no crew can't use the site any more. Put them in one in Administration. Site administrators who were editors in a crew now lead it.
 
 ### Fixed
 
