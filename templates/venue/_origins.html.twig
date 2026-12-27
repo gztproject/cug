@@ -1,0 +1,29 @@
+{# Where imported facts come from. An attribution has to stay visible, whoever keeps the venue. #}
+{% if venue.origins is not empty %}
+    <section id="origins">
+        <h2>{{ 'origin.title'|trans }}</h2>
+        <p class="hint">{{ 'origin.help'|trans }}</p>
+        {% for origin in venue.origins %}
+            <div class="origin">
+                <h3>{{ origin.sourceName }}</h3>
+                {% if origin.importedAt is null %}
+                    <p>{{ 'origin.only_linked'|trans }}</p>
+                {% else %}
+                    <p>
+                        {{ 'origin.imported'|trans({date: origin.importedAt|format_date('medium')}) }}
+                        {% if origin.checkedOn %}{{ 'origin.checked'|trans({date: origin.checkedOn|format_date('medium', timezone: false)}) }}{% endif %}
+                        {% if origin.confidence %}<span class="tag{{ origin.confidence.value == 'low' ? ' tag-uncertain' }}">{{ ('origin.confidence_' ~ origin.confidence.value)|trans }}</span>{% endif %}
+                    </p>
+                    {% if origin.notes %}<div class="prose">{{ origin.notes|remarks }}</div>{% endif %}
+                    {% if origin.sources is not empty %}
+                        <details>
+                            <summary>{{ 'origin.sources_count'|trans({count: origin.sources|length}) }}</summary>
+                            <ul>{% for source in origin.sources %}<li><a href="{{ source }}" rel="noopener noreferrer">{{ source }}</a></li>{% endfor %}</ul>
+                        </details>
+                    {% endif %}
+                {% endif %}
+                {% for line in origin.attribution %}<p class="attribution">{{ line }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+    </section>
+{% endif %}

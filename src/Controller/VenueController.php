@@ -18,6 +18,7 @@ use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\VenueClaimRepository;
 use App\Repository\VenueFeedbackRepository;
+use App\Repository\VenueOriginRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
 use App\Service\ScopeGuard;
@@ -38,13 +39,14 @@ final class VenueController extends AppController
     }
 
     #[Route('/', name: 'app_home', methods: ['GET'])]
-    public function index(VenueRepository $venues, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false): Response
+    public function index(VenueRepository $venues, VenueOriginRepository $origins, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false): Response
     {
         $page = max(1, min($page, 10000));
         $found = $venues->findPage($this->currentUser(), $archived, $page);
 
         return $this->render('venue/index.html.twig', [
-            'venues' => \array_slice($found, 0, VenueRepository::PAGE_SIZE),
+            'venues' => $shown = \array_slice($found, 0, VenueRepository::PAGE_SIZE),
+            'uncertain' => $origins->findUncertain($shown),
             'page' => $page,
             'has_next' => \count($found) > VenueRepository::PAGE_SIZE,
             'archived' => $archived,

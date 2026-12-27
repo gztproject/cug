@@ -275,7 +275,7 @@ abstract class AppTestCase extends WebTestCase
     {
         return implode(',', array_map(
             fn (string $table): string => $table.':'.$this->rows($table),
-            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership'],
+            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'venue_link', 'venue_origin', 'venue_import', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership'],
         ));
     }
 }

@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'export.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb">
+        {%- if single %}<a href="{{ path('app_venue_show', {id: single.id}) }}">{{ single.name }}</a>{% else %}<a href="{{ path('app_home') }}">{{ 'nav.venues'|trans }}</a>{% endif -%}
+    </p>
+    <h1>{{ 'export.title'|trans }}</h1>
+    <p>{{ 'export.help'|trans }}</p>
+    <p class="hint">{{ 'export.left_out'|trans }}</p>
+    {% if shared is empty and private is empty %}
+        <p class="empty">{{ 'venue.empty'|trans }}</p>
+    {% else %}
+        {# The answer is a file, and Turbo would try to show it. #}
+        <form method="post" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('export') }}">
+            {% if error %}<p class="form-error" role="alert">{{ error|trans }}</p>{% endif %}
+            {% if shared is not empty %}
+                <fieldset class="field-group">
+                    <legend>{{ 'export.shared'|trans }}</legend>
+                    {% if not single %}<p><a class="button-plain" href="{{ path('app_venue_export', {all: 1}) }}">{{ 'export.choose_all'|trans }}</a></p>{% endif %}
+                    {% for venue in shared %}
+                        <label class="choice"><input type="checkbox" name="venues[]" value="{{ venue.id }}"{{ venue.id.toRfc4122 in chosen ? ' checked' }}> <span>{{ venue.name }}{% if venue.city %}, {{ venue.city }}{% endif %}</span></label>
+                    {% endfor %}
+                </fieldset>
+            {% endif %}
+            {% if private is not empty %}
+                <fieldset class="field-group">
+                    <legend>{{ 'export.private'|trans }}</legend>
+                    <p class="help-text">{{ 'export.private_help'|trans }}</p>
+                    {% for venue in private %}
+                        <label class="choice"><input type="checkbox" name="venues[]" value="{{ venue.id }}"{{ venue.id.toRfc4122 in chosen ? ' checked' }}> <span>{{ venue.name }}{% if venue.city %}, {{ venue.city }}{% endif %} <span class="tag">{{ venue.crew ? venue.crew.name : 'scope.only_me'|trans }}</span></span></label>
+                    {% endfor %}
+                    <label class="choice choice-apart"><input type="checkbox" name="with_private" value="1"{{ with_private ? ' checked' }}> <span>{{ 'export.with_private'|trans }}</span></label>
+                </fieldset>
+            {% endif %}
+            <div class="form-actions"><button type="submit" class="button button-primary">{{ 'export.download'|trans }}</button></div>
+        </form>
+    {% endif %}
+{% endblock %}

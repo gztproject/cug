@@ -169,6 +169,7 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .contact-row a.row-title { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .tag { display: inline-block; padding: .125rem .625rem; border: 1px solid var(--line); border-radius: 4px; font-size: .9375rem; color: var(--quiet); }
 .tag-faulty { border-color: var(--fault); color: var(--fault); }
+.tag-uncertain { border-color: var(--lamp-line); color: var(--lamp-line); }
 
 .equipment .row-link { grid-template-columns: 3rem minmax(0, 1fr) auto; }
 .equipment .quantity { grid-column: 1; grid-row: 1 / span 2; font-size: 1.25rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
@@ -199,7 +200,7 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 /* A venue */
 
 .venue-head > * + * { margin-top: .5rem; }
-.venue-links { display: flex; gap: 1.5rem; }
+.venue-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .venue-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .current-check, .notice, .reports { padding: 1rem 1.125rem; background: var(--raised); border-radius: 8px; }
 .current-check, .notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
@@ -302,6 +303,34 @@ input[type=file]::file-selector-button { min-height: 2.75rem; margin-right: 1rem
 .field-group { margin: 1.75rem 0 0; padding: 0; border: 0; min-width: 0; }
 .field-group legend { padding: 0; font-size: 1.1875rem; font-weight: 700; }
 .field-group .field { margin-top: .875rem; }
+
+/* One of several, with a target large enough for a thumb. */
+.choice { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.choice input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--lamp); }
+.choice-apart { margin-top: .875rem; font-weight: 650; }
+
+/* The preview of an import */
+
+.import-list { list-style: none; margin: 1.75rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.import-list > li { padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+.import-venue { margin: 0; padding: 0; border: 0; min-width: 0; }
+.import-venue > * + * { margin-top: .5rem; }
+.import-venue legend { padding: 0; font-size: 1.1875rem; font-weight: 700; }
+.import-about { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; color: var(--quiet); }
+.import-problems { margin-bottom: 0; padding-left: 1.375rem; }
+.import-candidate { padding: .75rem 1rem; background: var(--raised); border-radius: 8px; }
+.import-venue summary, .origin summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--cue); cursor: pointer; }
+.changes { list-style: none; margin: 0 0 .5rem; padding: 0 0 0 1rem; border-left: 3px solid var(--line); }
+.changes dl { margin: 0 0 .5rem 2.25rem; }
+.changes dl > div { display: flex; flex-wrap: wrap; gap: 0 .625rem; }
+.changes dt, .import-facts dt { color: var(--quiet); }
+.changes dd, .import-facts dd { margin: 0; white-space: pre-line; min-width: 0; }
+.import-facts { margin: 0; display: grid; gap: .75rem; }
+
+.origin > * + * { margin-top: .5rem; }
+.origin + .origin { padding-top: 1rem; border-top: 1px solid var(--line); }
+.origin ul { margin: 0; padding-left: 1.375rem; }
+.attribution { color: var(--quiet); font-size: .9375rem; }
 
 .flash { padding: .75rem 1rem; border-radius: 6px; background: var(--raised); border-left: 5px solid var(--cue); }
 .flash-error { border-color: var(--fault); }
