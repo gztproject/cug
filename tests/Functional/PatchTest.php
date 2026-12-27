@@ -289,7 +289,7 @@ final class PatchTest extends AppTestCase
         $this->get('/records/venue/'.$this->venue->getId().'/delete');
         self::assertSelectorTextContains('main', '1 patch, 1 izvedba');
         $this->client->submitForm('Trajno izbriši', ['confirm' => 'Gledališče Primer']);
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/venues');
         self::assertFileDoesNotExist($paths[1]);
         self::assertSame(0, $this->rows('patch_revision'));
     }
@@ -300,7 +300,8 @@ final class PatchTest extends AppTestCase
         $this->client->request('POST', '/records/patch/'.$patch->getId().'/archive', ['_token' => $this->actionToken($this->venue)]);
         self::assertResponseRedirects('/patches/'.$patch->getId());
         $this->get('/venues/'.$this->venue->getId());
-        self::assertSelectorTextNotContains('#patches', 'Hišni rig');
+        self::assertSelectorTextNotContains('main', 'Hišni rig');
+        self::assertSelectorTextContains('.missing', 'Dodaj patch');
         $this->client->request('POST', '/patches/'.$patch->getId());
         self::assertResponseStatusCodeSame(403);
 

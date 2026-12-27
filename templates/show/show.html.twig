@@ -9,7 +9,7 @@
     <header class="venue-head">
         <div class="title-row">
             <h1>{{ show.title }}</h1>
-            {% if can_edit %}<a class="button button-secondary" href="{{ path('app_show_edit', {id: show.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+            {% if can_edit %}{{ ui.quiet(path('app_show_edit', {id: show.id}), 'record.edit'|trans, 'edit') }}{% endif %}
         </div>
         <p class="lead">{% if show.company %}{{ show.company }} {% endif %}{% if not show.archived %}<span class="tag">{{ ('show.status_' ~ show.status.value)|trans }}</span>{% endif %}</p>
     </header>
@@ -21,13 +21,17 @@
         </div>
     {% endif %}
 
-    <nav class="jump-nav" aria-label="{{ 'nav.on_this_page'|trans }}">
-        <a href="#performances">{{ 'performance.plural'|trans }}</a>
-        <a href="#contacts">{{ 'nav.contacts'|trans }}</a>
-        <a href="#files">{{ 'attachment.show_files_title'|trans }}</a>
-        <a href="#photos">{{ 'attachment.photos_title'|trans }}</a>
-    </nav>
+    {% set photos = attachments|filter(a => a.photo) %}
+    {% set files = attachments|filter(a => not a.photo) %}
+    {% set performed = performances.coming is not empty or performances.past is not empty %}
+    {{ include('_section_nav.html.twig', {sections: [
+        ['performances', 'performance.plural', performed],
+        ['contacts', 'nav.contacts', contacts is not empty],
+        ['files', 'attachment.show_files_title', files is not empty],
+        ['photos', 'attachment.photos_title', photos is not empty],
+    ]}) }}
 
+    <div class="sections">
     {% if show.description or show.remarks %}
         <section class="columns">
             {% if show.description %}<div><h2>{{ 'show.description'|trans }}</h2><div class="prose">{{ show.description|remarks }}</div></div>{% endif %}
@@ -35,35 +39,50 @@
         </section>
     {% endif %}
 
-    <section id="performances" class="half">
-        <div class="title-row">
-            <h2>{{ 'performance.plural'|trans }}</h2>
-            {% if can_edit and can_add %}
-                <div class="actions">
-                    <a class="button button-secondary" href="{{ path('app_performance_bulk', {id: show.id}) }}">{{ 'performance.add_many'|trans }}</a>
-                    <a class="button button-secondary" href="{{ path('app_performance_new', {id: show.id}) }}">{{ 'performance.add'|trans }}</a>
-                </div>
+    {% if performed %}
+        <section id="performances" class="half">
+            <div class="title-row">
+                <h2>{{ 'performance.plural'|trans }}</h2>
+                {% if can_edit and can_add %}
+                    <div class="actions">
+                        {{ ui.quiet(path('app_performance_new', {id: show.id}), 'performance.add'|trans) }}
+                        {{ ui.quiet(path('app_performance_bulk', {id: show.id}), 'performance.add_many'|trans) }}
+                    </div>
+                {% endif %}
+            </div>
+            {% if performances.coming is not empty %}
+                {% if performances.past is not empty %}<h3>{{ 'performance.coming'|trans }}</h3>{% endif %}
+                {{ include('performance/_agenda.html.twig', {performances: performances.coming, by: 'venue'}) }}
             {% endif %}
-        </div>
-        {% if performances is empty %}
-            <p class="empty">{{ 'performance.empty_of_show'|trans }}</p>
-        {% else %}
-            <ul class="rows dated">
-                {% for performance in performances %}
-                    {% set venue = performance.venue %}
-                    <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
-                        <span class="row-title">{{ venue.name }}</span>
-                        <span class="row-detail">{{ [venue.city, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
-                        <span class="row-side">{{ performance|dates }}</span>
-                        {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}
-                    </a></li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-    </section>
+            {% if performances.past is not empty %}
+                {% if performances.coming is not empty %}<h3>{{ 'performance.past'|trans }}</h3>{% endif %}
+                <ul class="rows dated">
+                    {% for performance in performances.past %}
+                        {% set venue = performance.venue %}
+                        <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
+                            <span class="row-title">{{ venue.name }}</span>
+                            <span class="row-detail">{{ [venue|town_beside, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
+                            <span class="row-side">{{ performance|dates }}</span>
+                            {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}
+                        </a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    {% endif %}
 
     {{ include('_contacts.html.twig', {type: 'show', place: show}) }}
     {{ include('_files.html.twig', {type: 'show', place: show}) }}
+
+    {% set missing = [
+        performed ? null : {title: 'performance.plural'|trans, add: 'performance.add'|trans, url: can_edit and can_add ? path('app_performance_new', {id: show.id}) : null},
+        performed or not (can_edit and can_add) ? null : {title: 'performance.plural'|trans, add: 'performance.add_many'|trans, url: path('app_performance_bulk', {id: show.id})},
+        contacts is not empty ? null : {title: 'nav.contacts'|trans, add: 'contact.add'|trans, url: can_add ? path('app_show_contact_new', {id: show.id}) : null},
+        files is not empty ? null : {title: 'attachment.show_files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_show_attachment_new', {id: show.id}) : null},
+        photos is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, url: can_add ? path('app_show_attachment_new', {id: show.id, kind: 'photo'}) : null},
+    ]|filter(one => one) %}
+    {{ include('_missing.html.twig') }}
+    </div>
 
     <footer class="record-foot">
         <p>{{ ui.scope(show) }}</p>

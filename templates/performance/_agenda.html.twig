@@ -1,0 +1,18 @@
+{# What is still to come, with the day in front. Needs: performances (soonest first), by ("show" or "venue"), and here if the reader is at that venue's page. #}
+<ul class="rows agenda">
+    {% for performance in performances %}
+        {% set venue = performance.venue %}
+        {% set place = [here|default ? performance.show.company : (by == 'show' ? venue|name_and_town : venue|town_beside), venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') %}
+        <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
+            <span class="row-day">
+                {% if performance.run -%}
+                    <b>{{ performance.startsOn|date('j. n.', 'UTC') }} –</b> <b>{{ performance.endsOn|date('j. n.', 'UTC') }}</b>
+                {%- else -%}
+                    <b>{{ performance.startsOn|date('j. n.', 'UTC') }}</b> <span>{{ performance.startsOn|format_date(pattern: 'EEEE', timezone: 'UTC') }}</span>
+                {%- endif %}
+            </span>
+            <span class="row-title">{{ by == 'show' ? performance.show.title : venue.name }}</span>
+            <span class="row-detail">{{ place }}</span>
+        </a></li>
+    {% endfor %}
+</ul>

@@ -19,6 +19,7 @@
     {{ form_start(form, {attr: location|default({})}) }}
         {{ form_errors(form) }}
         {{ form_row(form.name, {attr: {'data-location-target': 'name'}}) }}
+        <h2>{{ 'venue.part_where'|trans }}</h2>
         {{ form_row(form.address, {attr: {'data-location-target': 'address'}}) }}
         <div class="field-pair">
             {{ form_row(form.city, {attr: {'data-location-target': 'city'}}) }}
@@ -34,21 +35,27 @@
                 <div class="map" data-location-target="map"></div>
             </div>
         {% endif %}
-        <div class="field-pair">
-            {{ form_row(form.latitude, {attr: {'data-location-target': 'latitude', 'data-action': 'location#typed'}}) }}
-            {{ form_row(form.longitude, {attr: {'data-location-target': 'longitude', 'data-action': 'location#typed'}}) }}
-        </div>
-        {{ form_row(form.website) }}
+        {# The map fills them in. Few people know them by heart. #}
+        <details class="more-fields"{% if not maps.enabled or form.latitude.vars.errors|length or form.longitude.vars.errors|length %} open{% endif %}>
+            <summary>{{ 'venue.coordinates'|trans }}</summary>
+            <div class="field-pair">
+                {{ form_row(form.latitude, {attr: {'data-location-target': 'latitude', 'data-action': 'location#typed'}}) }}
+                {{ form_row(form.longitude, {attr: {'data-location-target': 'longitude', 'data-action': 'location#typed'}}) }}
+            </div>
+        </details>
+        <h2>{{ 'venue.part_reach'|trans }}</h2>
         <div class="field-pair">
             {{ form_row(form.phone) }}
             {{ form_row(form.email) }}
         </div>
+        {{ form_row(form.website) }}
+        <h2>{{ 'venue.part_know'|trans }}</h2>
         {{ form_row(form.access) }}
         {{ form_row(form.remarks) }}
         {% if form.scope is defined %}{{ form_row(form.scope) }}{% else %}<p class="hint">{{ 'claim.scope_is_fixed'|trans({crew: venue.owningCrew.name}) }}</p>{% endif %}
         <div class="form-actions">
             <button type="submit" class="button button-primary">{{ (venue ? 'form.save' : 'venue.add')|trans }}</button>
-            <a class="button-plain" href="{{ venue ? path('app_venue_show', {id: venue.id}) : path('app_home') }}">{{ 'form.cancel'|trans }}</a>
+            <a class="button-plain" href="{{ venue ? path('app_venue_show', {id: venue.id}) : path('app_venue_index') }}">{{ 'form.cancel'|trans }}</a>
         </div>
     {{ form_end(form) }}
 {% endblock %}

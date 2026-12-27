@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{# Days are dates without a time zone, kept as midnight in UTC. #}
+{% block title %}{{ 'today.title'|trans }}{% endblock %}
+
+{% block body %}
+    <header class="today-head">
+        <h1>{{ 'today.title'|trans }}</h1>
+        <p class="lead">{{ today|format_date(pattern: 'EEEE, d. M. y', timezone: 'UTC') }}</p>
+    </header>
+
+    <div class="half">
+    {% if next %}
+        {% set venue = next.venue %}
+        {% set show = next.show %}
+        {% set days = next.startsOn <= today ? 0 : today.diff(next.startsOn).days %}
+        {% set times = show.crew and show.crew.calendarEnabled ? {call_time: next.callTime, start_time: next.startTime, end_time: next.endTime}|filter(time => time) : {} %}
+        {% set reachable = contacts|filter(link => link.contact.phone)|first %}
+        <section class="next" aria-labelledby="next-title">
+            <p class="next-when">
+                <strong>{{ 'today.in_days'|trans({days: days}) }}</strong>
+                {{ next.run ? next|dates : next.startsOn|format_date(pattern: 'EEEE, d. M.', timezone: 'UTC') }}
+            </p>
+            <h2 id="next-title"><a href="{{ path('app_performance_show', {id: next.id}) }}">{{ show.title }}</a></h2>
+            <p class="next-where"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a>{% if venue|town_beside %}, {{ venue.city }}{% endif %}{% if venue.hasSeveralSpaces %}, {{ next.space.name }}{% endif %}</p>
+            {% if times is not empty %}
+                <dl class="next-times">
+                    {% for what, time in times %}<div><dt>{{ ('performance.' ~ what)|trans }}</dt><dd>{{ time|date('H:i', 'UTC') }}</dd></div>{% endfor %}
+                </dl>
+            {% endif %}
+            {% if has_people %}<p class="next-people">{{ 'calendar.people'|trans }}: {{ people|who_works }}</p>{% endif %}
+            <div class="actions">
+                {% if venue.latitude is not null and venue.longitude is not null %}
+                    <a class="button button-primary" href="https://www.openstreetmap.org/directions?to={{ venue.latitude }}%2C{{ venue.longitude }}" rel="noreferrer">{{ ui.icon('route') }}{{ 'map.directions'|trans }}</a>
+                {% endif %}
+                {% if reachable %}<a class="button button-secondary" href="tel:{{ reachable.contact.phone|tel }}">{{ ui.icon('call') }}{{ 'today.call'|trans({name: reachable.contact.name}) }}</a>{% endif %}
+                <a class="button button-secondary" href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
+            </div>
+        </section>
+    {% else %}
+        <section>
+            <p class="empty">{{ 'today.nothing'|trans }}</p>
+            <div class="actions">
+                <a class="button button-primary" href="{{ path('app_show_index') }}">{{ 'nav.shows'|trans }}</a>
+                <a class="button button-secondary" href="{{ path('app_venue_index') }}">{{ 'nav.venues'|trans }}</a>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if places is not empty %}
+        <section {{ stimulus_controller('nearby', {
+            limit: 3,
+            texts: {searching: 'map.searching'|trans, sorted: 'map.sorted'|trans, denied: 'map.denied'|trans, you: 'map.you'|trans, here: 'map.here_now'|trans, nearest: 'map.nearest'|trans},
+        }) }}>
+            <h2>{{ 'map.nearby'|trans }}</h2>
+            <p class="hint" data-nearby-target="status" role="status">{{ 'today.near_help'|trans }}</p>
+            <button type="button" class="button button-secondary" data-nearby-target="button" data-action="nearby#locate" hidden>{{ 'map.near_me'|trans }}</button>
+            {{ include('venue/_nearest.html.twig') }}
+            {# Sorted in the browser, so that the location stays there. #}
+            <ul class="rows" data-nearby-target="list" hidden>
+                {% for place in places %}
+                    <li data-nearby-target="place" data-latitude="{{ place.latitude }}" data-longitude="{{ place.longitude }}"{% if place.dueForCheck %} data-due{% endif %}>
+                        <a class="row-link" href="{{ path('app_venue_show', {id: place.id}) }}"><span class="row-title">{{ place.name }}</span><span class="row-detail">{{ place.city }}</span><span class="row-side"></span></a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="aside-link"><a href="{{ path('app_venue_map') }}">{{ 'today.whole_map'|trans }}</a></p>
+        </section>
+    {% endif %}
+    </div>
+
+    {% if later is not empty %}
+        <section class="half">
+            <h2>{{ 'today.later'|trans }}</h2>
+            {{ include('performance/_agenda.html.twig', {performances: later, by: 'show'}) }}
+            {% if app.user.calendarCrews is not empty %}<p class="aside-link"><a href="{{ path('app_calendar') }}">{{ 'today.whole_calendar'|trans }}</a></p>{% endif %}
+        </section>
+    {% endif %}
+
+    {% if reports is not empty %}
+        <section>
+            <h2>{{ 'today.reports'|trans }}</h2>
+            <ul class="rows">
+                {% for report in reports %}
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: report.venue.id}) }}">
+                        <span class="row-title">{{ report.venue.name }}</span>
+                        <span class="row-detail">{{ [report.topic ? ('feedback.topic_' ~ report.topic.value)|trans : null, report.createdBy ? report.createdBy.name : 'record.somebody'|trans]|filter(v => v)|join(', ') }}</span>
+                        <span class="row-side">{{ report.createdAt|date }}</span>
+                        <span class="row-note clamp">{{ report.message }}</span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

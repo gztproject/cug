@@ -1,14 +1,13 @@
-{# The files and photos of a venue, show or performance. Needs: type, place, attachments, can_add. #}
+{# The files and photos of a venue, show or performance. Needs: type, place, attachments, can_add. What there is none of has no section, see _missing.html.twig. #}
+{% import '_macros.html.twig' as ui %}
 {% set photos = attachments|filter(a => a.photo) %}
 {% set files = attachments|filter(a => not a.photo) %}
+{% if files is not empty %}
 <section id="files" class="half">
     <div class="title-row">
         <h2>{{ (type == 'venue' ? 'attachment.files_title' : 'attachment.show_files_title')|trans }}</h2>
-        {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_attachment_new', {id: place.id}) }}">{{ 'attachment.add'|trans }}</a>{% endif %}
+        {% if can_add %}{{ ui.quiet(path('app_' ~ type ~ '_attachment_new', {id: place.id}), 'attachment.add'|trans) }}{% endif %}
     </div>
-    {% if files is empty %}
-        <p class="empty">{{ 'attachment.empty_files'|trans }}</p>
-    {% else %}
         <ul class="rows">
             {% for file in files %}
                 {% set revision = file.latestRevision %}
@@ -22,17 +21,15 @@
                 </li>
             {% endfor %}
         </ul>
-    {% endif %}
 </section>
+{% endif %}
 
+{% if photos is not empty %}
 <section id="photos" class="half">
     <div class="title-row">
         <h2>{{ 'attachment.photos_title'|trans }}</h2>
-        {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'}) }}">{{ 'attachment.add_photos'|trans }}</a>{% endif %}
+        {% if can_add %}{{ ui.quiet(path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'}), 'attachment.add_photos'|trans) }}{% endif %}
     </div>
-    {% if photos is empty %}
-        <p class="empty">{{ 'attachment.empty_photos'|trans }}</p>
-    {% else %}
         <div data-controller="gallery" data-gallery-position-value="{{ 'attachment.photo_position'|trans({number: '#number', count: '#count'}) }}" data-action="turbo:before-cache@document->gallery#close">
             <ul class="photos">
                 {% for photo in photos %}
@@ -59,5 +56,5 @@
                 </div>
             </dialog>
         </div>
-    {% endif %}
 </section>
+{% endif %}

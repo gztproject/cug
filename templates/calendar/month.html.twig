@@ -31,10 +31,14 @@
     </div>
 
     <div{% if assignable %} data-controller="crew-menu" data-crew-menu-token-value="{{ csrf_token('action') }}" data-crew-menu-crews-value="{{ assignable|json_encode }}" data-action="pointerdown@window->crew-menu#closeOutside keydown.esc@window->crew-menu#dismiss"{% endif %}>
+    {# On a phone the days are a list, and it should begin with today. Doesn't need JavaScript. #}
+    {% if days|filter(day => day.isToday) is not empty and days|filter(day => day.isPast and day.performances is not empty) is not empty %}
+        <label class="calendar-past choice"><input type="checkbox"> <span>{{ 'calendar.show_past'|trans }}</span></label>
+    {% endif %}
     <div class="calendar-days" aria-hidden="true">{% for day in days|slice(0, 7) %}<span>{{ day.day|format_date(pattern: 'EEE', timezone: 'UTC') }}</span>{% endfor %}</div>
     <ol class="calendar">
         {% for day in days %}
-            <li class="{{ [day.inMonth ? '' : 'is-outside', day.isToday ? 'is-today' : '', day.performances is empty ? 'is-free' : '']|filter(v => v)|join(' ') }}">
+            <li class="{{ [day.inMonth ? '' : 'is-outside', day.isToday ? 'is-today' : '', day.isPast ? 'is-past' : '', day.performances is empty ? 'is-free' : '']|filter(v => v)|join(' ') }}">
                 <time datetime="{{ day.day|date('Y-m-d', 'UTC') }}"{% if day.isToday %} aria-current="date"{% endif %}>
                     <span class="calendar-date">{{ day.day|format_date(pattern: 'EEEE, d. M.', timezone: 'UTC') }}</span>
                     <span class="calendar-number" aria-hidden="true">{{ day.day|date('j', 'UTC') }}</span>
@@ -49,10 +53,10 @@
                         {%- if can_assign %} data-crew-menu-target="entry" data-action="contextmenu->crew-menu#open" data-page="{{ page }}" data-title="{{ record_name(performance) }}" data-crew="{{ crew_id }}" data-working="{{ working(people)|json_encode }}"{% endif %}>
                         <a href="{{ page }}">
                             <strong>{{ performance.show.title }}</strong>
-                            <span>{{ [performance.venue.name, performance.venue.city]|filter(v => v)|join(', ') }}</span>
+                            <span>{{ performance.venue|name_and_town }}</span>
                             {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
                             {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}
-                            {% if not can_assign %}<span class="calendar-people">{{ people|who_works }}</span>{% endif %}
+                            {% if not can_assign and (people is not empty or not day.isPast) %}<span class="calendar-people">{{ people|who_works }}</span>{% endif %}
                         </a>
                         {% if can_assign %}<a class="calendar-people" href="{{ path('app_performance_people', {id: performance.id}) }}" data-action="crew-menu#open"><span class="visually-hidden">{{ 'calendar.assign'|trans }}: </span><span data-names>{{ people|who_works }}</span></a>{% endif %}
                     </div>

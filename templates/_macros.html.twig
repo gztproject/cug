@@ -22,6 +22,36 @@
     {%- endif -%}
 {% endmacro %}
 
+{# Beside a word, never instead of one that can be seen or heard. #}
+{% macro icon(name) %}
+    {%- set paths = {
+        today: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3.5 2',
+        venue: 'M3 4h18v16H3zM3.5 4c5 3 5 9 2.5 13H3M20.5 4c-5 3-5 9-2.5 13h3',
+        show: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14.5 7v2M14.5 11v2M14.5 15v2',
+        calendar: 'M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5',
+        contact: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4 20.5c.8-3.8 3.8-6 8-6s7.2 2.2 8 6',
+        account: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6.5 19c.7-2.6 2.8-4 5.5-4s4.8 1.4 5.5 4',
+        call: 'M6 3.5h3.5l1.7 4.5-2.2 1.6a12 12 0 0 0 5.4 5.4l1.6-2.2 4.5 1.7V18a2.5 2.5 0 0 1-2.5 2.5A15 15 0 0 1 3.5 6A2.5 2.5 0 0 1 6 3.5z',
+        route: 'M12 3l7 17.5-7-4-7 4z',
+        mail: 'M3 6h18v12.5H3zM3.5 6.5L12 13l8.5-6.5',
+        web: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3.5 12h17M12 3c3.2 4 3.2 14 0 18c-3.2-4-3.2-14 0-18',
+        print: 'M7 8.5V3.5h10v5M7 17H3.5V8.5h17V17H17M7 14h10v6.5H7z',
+        plus: 'M12 5v14M5 12h14',
+        edit: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z',
+        search: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L20.5 20.5',
+    } -%}
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}
+
+{# To add or change something beside a heading. Quieter than what the page is there for. #}
+{% macro quiet(url, label, icon = 'plus') %}<a class="button-quiet" href="{{ url }}">{{ _self.icon(icon) }}{{ label }}</a>{% endmacro %}
+
+{# How to get hold of somebody, in a list. #}
+{% macro reach(contact) %}
+    {% if contact.phone %}<a class="button-quiet" href="tel:{{ contact.phone|tel }}">{{ _self.icon('call') }}{{ contact.phone }}</a>{% endif %}
+    {% if contact.email %}<a class="button-quiet" href="mailto:{{ contact.email }}" title="{{ contact.email }}">{{ _self.icon('mail') }}<span class="visually-hidden">{{ 'contact.write'|trans }}: {{ contact.name }}</span></a>{% endif %}
+{% endmacro %}
+
 {% macro date(value) %}<time datetime="{{ value|date('c') }}">{{ value|date }}</time>{% endmacro %}
 
 {% macro metres(value) %}{{ value|format_number({max_fraction_digit: 2}) }} m{% endmacro %}

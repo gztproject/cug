@@ -42,7 +42,7 @@ final readonly class Month
     /**
      * @param list<Performance> $performances
      *
-     * @return list<array{day: \DateTimeImmutable, inMonth: bool, isToday: bool, performances: list<Performance>}>
+     * @return list<array{day: \DateTimeImmutable, inMonth: bool, isToday: bool, isPast: bool, performances: list<Performance>}>
      */
     public function fill(array $performances, \DateTimeImmutable $today): array
     {
@@ -52,6 +52,7 @@ final readonly class Month
                 'day' => $day,
                 'inMonth' => $day->format('Y-m') === $this->first->format('Y-m'),
                 'isToday' => $day->format('Y-m-d') === $today->format('Y-m-d'),
+                'isPast' => $day < $today,
                 'performances' => array_values(array_filter($performances, static fn (Performance $performance): bool => $performance->getStartsOn() <= $day && ($performance->getEndsOn() ?? $performance->getStartsOn()) >= $day)),
             ];
         }

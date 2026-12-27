@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ 'nav.contacts'|trans }}{% endblock %}
 
@@ -12,11 +13,13 @@
     {% else %}
         <ul class="rows">
             {% for contact in contacts %}
-                <li><a class="row-link" href="{{ path('app_contact_show', {id: contact.id}) }}">
-                    <span class="row-title">{{ contact.name }}</span>
-                    <span class="row-detail">{{ contact.organisation }}</span>
-                    <span class="row-side">{{ contact.phone }}</span>
-                </a></li>
+                <li class="contact-row">
+                    <div>
+                        <a class="row-title" href="{{ path('app_contact_show', {id: contact.id}) }}">{{ contact.name }}</a>
+                        <span class="row-detail">{{ contact.organisation }}</span>
+                    </div>
+                    <div class="reach">{{ ui.reach(contact) }}</div>
+                </li>
             {% endfor %}
         </ul>
     {% endif %}

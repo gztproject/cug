@@ -9,7 +9,6 @@
             }) }} hidden></div>
         {% endif %}
         <p class="venue-links">
-            <a href="https://www.openstreetmap.org/directions?to={{ place.latitude }}%2C{{ place.longitude }}" rel="noreferrer">{{ 'map.directions'|trans }}</a>
             <a href="https://www.openstreetmap.org/?mlat={{ place.latitude }}&amp;mlon={{ place.longitude }}#map=17/{{ place.latitude }}/{{ place.longitude }}" rel="noreferrer">{{ 'venue.on_map'|trans }}</a>
         </p>
         {% if nearby is not empty %}

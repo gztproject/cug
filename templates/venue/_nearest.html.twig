@@ -1,0 +1,6 @@
+{# The nearest venue, once the browser knows where this is. For the "nearby" controller. #}
+<a class="nearest" data-nearby-target="nearest" href="{{ path('app_venue_index') }}" hidden>
+    <span data-nearby-target="how"></span>
+    <strong data-nearby-target="name"></strong>
+    <span data-nearby-target="due" hidden>{{ 'map.due'|trans }}</span>
+</a>

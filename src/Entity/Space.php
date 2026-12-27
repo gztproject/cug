@@ -207,4 +207,13 @@ class Space implements Tracked, Archivable
     {
         return $this->venue;
     }
+
+    /** Whether anybody has written anything about it yet, besides the name. */
+    public function isDescribed(): bool
+    {
+        return array_any(
+            [$this->stageWidth, $this->stageDepth, $this->stageHeight, $this->power, $this->dmxPoints, $this->rigging, $this->capacity, $this->remarks],
+            static fn (mixed $fact): bool => null !== $fact && '' !== $fact,
+        );
+    }
 }

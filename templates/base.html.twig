@@ -42,15 +42,21 @@
                 <form class="site-search" action="{{ path('app_search') }}" role="search">
                     <label class="visually-hidden" for="site-search">{{ 'search.label'|trans }}</label>
                     <input type="search" id="site-search" name="q" value="{% block search_value %}{% endblock %}" placeholder="{{ 'search.placeholder'|trans }}" autocomplete="off" required>
-                    <button type="submit">{{ 'search.button'|trans }}</button>
+                    <button type="submit">{{ ui.icon('search') }}<span class="visually-hidden">{{ 'search.button'|trans }}</span></button>
                 </form>
+                {% set entries = [
+                    ['app_home', 'today', 'today.title', ['app_home']],
+                    ['app_venue_index', 'venue', 'nav.venues', ['app_venue_', 'app_space_', 'app_equipment_', 'app_patch_', 'app_seating_', 'app_feedback_']],
+                    ['app_show_index', 'show', 'nav.shows', ['app_show_', 'app_performance_']],
+                    app.user.calendarCrews is empty ? null : ['app_calendar', 'calendar', 'calendar.title', ['app_calendar']],
+                    ['app_contact_index', 'contact', 'nav.contacts', ['app_contact']],
+                ]|filter(entry => entry) %}
                 <nav class="site-nav" aria-label="{{ 'nav.main'|trans }}">
-                    <a href="{{ path('app_home') }}"{% if route starts with 'app_home' or route starts with 'app_venue_' %} aria-current="true"{% endif %}>{{ 'nav.venues'|trans }}</a>
-                    <a href="{{ path('app_show_index') }}"{% if route starts with 'app_show_' or route starts with 'app_performance_' %} aria-current="true"{% endif %}>{{ 'nav.shows'|trans }}</a>
-                    {% if app.user.calendarCrews is not empty %}<a href="{{ path('app_calendar') }}"{% if route starts with 'app_calendar' %} aria-current="true"{% endif %}>{{ 'calendar.title'|trans }}</a>{% endif %}
-                    <a href="{{ path('app_contact_index') }}"{% if route starts with 'app_contact' %} aria-current="true"{% endif %}>{{ 'nav.contacts'|trans }}</a>
-                    <a href="{{ path('app_account') }}"{% if route == 'app_account' or route starts with 'app_crew_' or route starts with 'app_invitation_' or route starts with 'app_membership_' %} aria-current="true"{% endif %}>{{ 'nav.account'|trans }}</a>
+                    {% for entry in entries %}
+                        <a href="{{ path(entry[0]) }}"{% if entry[3]|filter(start => route starts with start) is not empty %} aria-current="true"{% endif %}>{{ ui.icon(entry[1]) }}<span>{{ entry[2]|trans }}</span></a>
+                    {% endfor %}
                 </nav>
+                <a class="site-account" href="{{ path('app_account') }}"{% if route == 'app_account' or route starts with 'app_crew_' or route starts with 'app_invitation_' or route starts with 'app_membership_' %} aria-current="true"{% endif %}>{{ ui.icon('account') }}<span>{{ 'nav.account'|trans }}</span></a>
             {% endif %}
         </header>
         {% endblock %}

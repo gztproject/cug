@@ -1,5 +1,4 @@
 {% extends 'base.html.twig' %}
-{% import '_macros.html.twig' as ui %}
 
 {% block title %}{{ 'search.title'|trans({query: query}) }}{% endblock %}
 {% block search_value %}{{ query }}{% endblock %}
@@ -13,7 +12,7 @@
             <h2>{{ 'nav.venues'|trans }}</h2>
             <ul class="rows">
                 {% for venue in results.venues %}
-                    <li><a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}"><span class="row-title">{{ venue.name }}</span><span class="row-detail">{{ ui.place(venue.city, venue.country) }}</span><span class="row-side"></span></a></li>
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}"><span class="row-title">{{ venue.name }}</span><span class="row-detail">{{ venue.city }}</span><span class="row-side"></span></a></li>
                 {% endfor %}
             </ul>
         </section>

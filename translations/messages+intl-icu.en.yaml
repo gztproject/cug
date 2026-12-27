@@ -14,6 +14,16 @@ nav:
     theme_light: Light theme
     source_code: Source code
     source_code_missing: SOURCE_CODE_URL is not set, so there is no link to the source code here.
+today:
+    title: Today
+    in_days: "{days, plural, =0 {Today} =1 {Tomorrow} other {In # days}}"
+    call: "Call {name}"
+    nothing: Your crews have nothing ahead. Once you add a performance to a show, this page says where and when.
+    later: Soon after
+    whole_calendar: The whole calendar
+    whole_map: Map of all venues
+    near_help: Shows the nearest venues. Your location stays on this device.
+    reports: Reported changes wait for you
 form:
     save: Save changes
     cancel: Cancel
@@ -30,6 +40,7 @@ flash:
     restored: Brought back.
     deleted: Deleted permanently.
 record:
+    missing: Not written down yet
     edit: Edit
     archive: Archive
     restore: Bring back
@@ -57,12 +68,16 @@ role:
     admin: leads the crew
 search:
     label: Search venues, shows, contacts, equipment and patches
-    placeholder: Venue, show, person
+    placeholder: Find anything
     button: Search
     title: "Search: {query}"
     nothing: Nothing found. Every word has to appear, so try fewer or shorter ones.
     more: "Only the first {limit} of each are shown. Add a word to narrow it down."
 venue:
+    part_where: Where it is
+    coordinates: Coordinates
+    part_reach: Phone, email, web
+    part_know: Good to know
     name: Name
     address: Address
     city: City
@@ -99,6 +114,7 @@ venue:
     sheet_refresh: Refresh the sheet
     sheet_printed: "Printed on {date} from CUG: {address}"
 space:
+    describe: Describe the stage
     title: Stage
     plural: Spaces
     default_name: Main hall
@@ -126,6 +142,7 @@ space:
     plan_audience: Audience
     last_one: A venue always has at least one space.
 show:
+    next: "Next {when}, {where}"
     title: Title
     company: Company
     status: Status
@@ -148,6 +165,8 @@ show:
     is_archived: "This show was archived on {date}."
     whole_show: The whole show
 performance:
+    coming: To come
+    past: Past
     plural: Performances
     shows_here: Shows here
     add: Add performance
@@ -188,13 +207,12 @@ performance:
     problems: What went wrong
     problems_short: "What went wrong: {text}"
     problems_help: Also shown at the venue, so that it doesn't happen again. Seen by whoever can see the show.
-    empty_of_show: No performances that you can see. Add the first one, even if it is only planned.
-    empty_at_venue: No shows that you can see.
     nothing_noted: No notes yet. What would help next time?
     patch: Patch used
     patch_help: The patches published at the chosen venue.
     patch_unknown: Not noted
 calendar:
+    show_past: Show past days too
     title: Calendar
     of_crew: The crew's calendar
     enabled: The crew uses the calendar
@@ -267,8 +285,6 @@ contact:
     write: Email
     change_role: Change role
     empty: No contacts yet.
-    empty_at_venue: No contacts that you can see. Add whoever let you in.
-    empty_at_show: No contacts that you can see. Add the people who work on the show.
     everyone_help: Contacts are personal data. Share one only if the person would expect it.
     export: Export everything about this person
     unlink_from_venue: Remove from this venue
@@ -279,7 +295,6 @@ contact:
 seating:
     title: Seating plan
     plural: Seating plans
-    empty: Nobody has entered yet how the seats are arranged.
     add: Add a seating plan
     add_in: "Add a seating plan: {space}"
     edit: Edit the seating plan
@@ -438,8 +453,6 @@ attachment:
     uploaded: Uploaded.
     upload_failed: Not sent. Check the connection and try again.
     upload_storing: Storing
-    empty_files: No plans or files that you can see.
-    empty_photos: No photos that you can see.
     open: Open
     download: "Download ({size})"
     download_short: Download
@@ -474,7 +487,6 @@ patch:
     everyone_help: Otherwise only the keeper can see and download the patch.
     publish: Publish
     published: The patch is published.
-    empty: No patches here that you can see.
     heads: "{count, plural, one {# fixture} other {# fixtures}}"
     universes: "{count, plural, one {universe {list}} other {universes {list}}}"
     revision_by: "Version {number}, {date}, {name}"
@@ -510,7 +522,6 @@ link:
     plural: Documents elsewhere on the web
     add: Add a link
     edit: Edit link
-    empty: No links to plans or other documents yet.
     title: Title
     title_help: For example, ground plan of the main hall.
     url: Web address
@@ -731,7 +742,7 @@ account:
 phone:
     description: Venues and shows for technical crews.
     title: CUG on your phone
-    help: You can put CUG on the home screen. It opens like an app and finds the venue you are at.
+    help: You can put CUG on the home screen. It opens like an app and says where you go next and what is near.
     install: Install CUG
     android: "Android: choose “Install app” or “Add to Home screen” in the browser's menu."
     iphone: "iPhone: press Share and choose “Add to Home Screen”."

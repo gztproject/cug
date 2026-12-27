@@ -35,7 +35,7 @@ final class VisibilityTest extends AppTestCase
             [$this->south, ['Skupna dvorana']],
         ] as [$user, $expected]) {
             $this->signIn($user);
-            foreach (['/', '/search?q=dvorana'] as $path) {
+            foreach (['/venues', '/search?q=dvorana'] as $path) {
                 $page = $this->get($path);
                 self::assertResponseIsSuccessful();
                 $names = $page->filter('main .row-title')->each(static fn ($node): string => $node->text());

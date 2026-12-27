@@ -19,7 +19,7 @@ The owner added these after writing it:
 - **Maps:** picking a place, looking up an address, what is near.
 - **Ideas:** a link on every page that mails the owner, because the test version will be shown around.
 - **Modules** that each crew turns on for itself: the calendar, and perhaps a board.
-- **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. Until then, pages stay plain.
+- **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. A first part of it is built, see milestone 13.
 - **Equipment is sorted into a [tree](docs/decisions.md#sorting-equipment):** sound, light, video and other, with kinds in each and free text beside them. Which kinds there are is a first proposal.
 - **Releases by tag:** a version tag builds the image and moves release channels.
 - **Dates as 27. 12. 2026 and times as 14:30** everywhere, whatever the language.
@@ -55,7 +55,7 @@ The owner added these after writing it:
     - First the heads: number, name, address and universe, adding, copying and removing them, with a warning for addresses that overlap. Then groups.
     - Only what was changed may differ in the file. Everything else stays, unknown fields too, and the result has to pass `VenueFileReader`.
     - A type with `count` has no channel data on purpose. The editor says so and leaves it alone.
-13. **Redesign and review of the whole interface,** once the first version has its functions.
+13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, and the venue form. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
 
 ## Notes for the next steps
 

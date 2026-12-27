@@ -92,7 +92,7 @@ final class VenueImportController extends AppController
         if (null === $result) {
             $this->addFlash('error', 'import.already_saved');
 
-            return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_venue_index', status: Response::HTTP_SEE_OTHER);
         }
         if ([] !== $result->rejected) {
             $form->addError(new FormError($this->translator->trans('import.changed_meanwhile', ['count' => \count($result->rejected)])));
@@ -112,7 +112,7 @@ final class VenueImportController extends AppController
         $this->entityManager->flush();
         $this->addFlash('success', 'import.cancelled');
 
-        return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_venue_index', status: Response::HTTP_SEE_OTHER);
     }
 
     private function onlyMine(VenueImport $import): void
@@ -148,7 +148,7 @@ final class VenueImportController extends AppController
 
         return 1 === \count($venues)
             ? $this->redirectToRoute('app_venue_show', ['id' => $venues[0]->getId()], Response::HTTP_SEE_OTHER)
-            : $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);
+            : $this->redirectToRoute('app_venue_index', status: Response::HTTP_SEE_OTHER);
     }
 
     /**

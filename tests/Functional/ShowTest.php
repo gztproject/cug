@@ -217,6 +217,42 @@ final class ShowTest extends AppTestCase
         self::assertSelectorNotExists('a[href$="/files/new"]');
     }
 
+    /** What is still to come leads, soonest first. */
+    public function testWhatIsStillToComeStandsApart(): void
+    {
+        $show = $this->show($this->editor, 'sever', false, 'Hlapci');
+        foreach (['2021-03-12', '2091-03-12', '2091-01-05'] as $day) {
+            $this->performance($show, $this->venue, $day);
+        }
+        $this->show($this->editor, 'sever', false, 'Brez datumov');
+
+        $page = $this->get('/shows/'.$show->getId());
+        self::assertSame(['5. 1.', '12. 3.'], $page->filter('#performances .agenda b')->each(static fn ($day): string => $day->text()));
+        self::assertSame(['12. 3. 2021'], $page->filter('#performances .dated .row-side')->each(static fn ($day): string => $day->text()));
+        self::assertCount(2, $this->get('/venues/'.$this->venue->getId())->filter('#shows .agenda li'));
+
+        $notes = $this->get('/shows')->filter('.row-note');
+        self::assertSame(['Naslednjič 5. 1. 2091, Kino Šiška, Škofja Loka'], $notes->each(static fn ($note): string => $note->text()));
+    }
+
+    /** One place says what is missing. Whoever may add it gets a link, everybody else only the name. */
+    public function testWhatNobodyHasWrittenDownYet(): void
+    {
+        $show = $this->show($this->editor, 'sever', true, 'Hlapci');
+        $page = $this->get('/shows/'.$show->getId());
+        self::assertCount(0, $page->filter('#performances, #contacts, #files, #photos, .jump-nav'));
+        self::assertSame(
+            ['/performances/new', '/performances/bulk', '/contacts/new', '/files/new', '/files/new?kind=photo'],
+            $page->filter('.missing a')->each(static fn ($link): string => substr((string) $link->attr('href'), \strlen('/shows/'.$show->getId()))),
+        );
+
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->user('gal'));
+        $missing = $this->get('/shows/'.$show->getId())->filter('.missing');
+        self::assertSame('Izvedbe', $missing->filter('.empty')->text());
+        self::assertCount(3, $missing->filter('a'), 'Contacts, files and photos of their own.');
+    }
+
     public function testAnArchivedPerformanceIsOutOfTheWay(): void
     {
         $show = $this->show($this->editor, 'sever', false, 'Hlapci');

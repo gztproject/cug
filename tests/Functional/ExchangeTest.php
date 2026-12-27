@@ -49,7 +49,7 @@ final class ExchangeTest extends AppTestCase
         self::assertSelectorTextContains('#origins', 'The height is from a photo.');
         self::assertSelectorTextContains('#origins', 'The crew that wrote it down first');
         self::assertSame('https://venue.example.org/plan.pdf', $page->filter('#links a.row-title')->attr('href'));
-        self::assertSame('tel:+38610000000', $page->filter('.venue-links a[href^="tel:"]')->attr('href'));
+        self::assertSame('tel:+38610000000', $page->filter('.reach-row a[href^="tel:"]')->attr('href'));
         self::assertSelectorTextContains('.current-check', 'Tega še nihče ni potrdil');
     }
 
@@ -66,7 +66,7 @@ final class ExchangeTest extends AppTestCase
         self::assertCount(0, $page->filter('.changes'));
         $this->send($page);
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/venues');
         self::assertSame($before, $this->fingerprint());
     }
 
@@ -198,13 +198,13 @@ final class ExchangeTest extends AppTestCase
         $this->send($page);
         $venue = $this->only();
 
-        $this->get('/');
+        $this->get('/venues');
         self::assertSelectorTextContains('.rows .tag-uncertain', 'nezanesljivi podatki');
         $page = $this->get('/venues/'.$venue->getId());
         self::assertSelectorTextContains('.current-check .tag-uncertain', 'nezanesljivi podatki');
 
         $this->client->submit($page->filter('form[action$="/still-current"]')->form());
-        self::assertCount(0, $this->get('/')->filter('.tag-uncertain'));
+        self::assertCount(0, $this->get('/venues')->filter('.tag-uncertain'));
         $this->get('/venues/'.$venue->getId());
         self::assertSelectorNotExists('.current-check .tag-uncertain');
         self::assertSelectorTextContains('#origins', 'nezanesljivo');
@@ -268,7 +268,7 @@ final class ExchangeTest extends AppTestCase
         $this->send($page);
 
         $venue = $this->only();
-        foreach (['/', '/venues/'.$venue->getId(), '/venues/export', '/venues/'.$venue->getId().'/edit'] as $path) {
+        foreach (['/', '/venues', '/venues/'.$venue->getId(), '/venues/export', '/venues/'.$venue->getId().'/edit'] as $path) {
             $harmless($this->get($path));
             self::assertResponseIsSuccessful();
         }
@@ -310,7 +310,7 @@ final class ExchangeTest extends AppTestCase
         unset($form['import_keeper[scope][everyone]']);
         $this->client->submit($form, ['import_keeper[scope][keeper]' => $this->crew('sever')->getId()->toRfc4122()]);
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/venues');
         self::assertSame(['crew', 'crew'], $this->column('SELECT visibility FROM venue'));
     }
 
@@ -406,7 +406,7 @@ final class ExchangeTest extends AppTestCase
         self::assertSame(1, $this->rows('venue'), 'All of it or nothing.');
 
         $this->send($this->client->getCrawler(), [1 => 'update:'.$venue->getId()], [1 => ['address']]);
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/venues');
         self::assertSame(['Nova 2'], $this->column("SELECT address FROM venue WHERE name = 'Dom kulture Izmislek'"));
         self::assertSame(2, $this->rows('venue'));
     }

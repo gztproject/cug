@@ -87,7 +87,7 @@ final class OutdatedDatabaseTest extends AppTestCase
 
         self::assertSame("The database was updated, 2 steps.\n", $command->getDisplay(true));
         self::assertSame(0, $command->getStatusCode());
-        self::assertStringContainsString('Gledališče Primer', $this->get('/')->text());
+        self::assertStringContainsString('Gledališče Primer', $this->get('/venues')->text());
         self::assertResponseIsSuccessful();
         $this->get('/healthz');
         self::assertResponseIsSuccessful();

@@ -14,6 +14,16 @@ nav:
     theme_light: Svetla tema
     source_code: Izvorna koda
     source_code_missing: SOURCE_CODE_URL ni nastavljen, zato tu ni povezave do izvorne kode.
+today:
+    title: Danes
+    in_days: "{days, plural, =0 {Danes} =1 {Jutri} =2 {Pojutrišnjem} two {Čez # dni} other {Čez # dni}}"
+    call: "Pokliči: {name}"
+    nothing: Tvoje ekipe nimajo ničesar pred sabo. Ko pri predstavi dodaš izvedbo, se tu pokaže, kam in kdaj.
+    later: Kmalu zatem
+    whole_calendar: Ves koledar
+    whole_map: Zemljevid vseh prizorišč
+    near_help: Pokaže najbližja prizorišča. Tvoja lokacija ostane v tej napravi.
+    reports: Sporočene spremembe čakajo nate
 form:
     save: Shrani spremembe
     cancel: Prekliči
@@ -30,6 +40,7 @@ flash:
     restored: Obnovljeno.
     deleted: Trajno izbrisano.
 record:
+    missing: Še ni vpisano
     edit: Uredi
     archive: Arhiviraj
     restore: Obnovi
@@ -57,12 +68,16 @@ role:
     admin: vodi ekipo
 search:
     label: Išči prizorišča, predstave, kontakte, opremo in patche
-    placeholder: Prizorišče, predstava, oseba
+    placeholder: Kaj iščeš?
     button: Išči
     title: "Iskanje: {query}"
     nothing: Ni zadetkov. Najti je treba vse besede, zato poskusi z manj besedami ali s krajšimi.
     more: "Prikazanih je samo prvih {limit} zadetkov vsake vrste. Dodaj besedo, da iskanje zožiš."
 venue:
+    part_where: Kje je
+    coordinates: Koordinate
+    part_reach: Telefon, e-pošta, splet
+    part_know: Dobro je vedeti
     name: Ime
     address: Naslov
     city: Kraj
@@ -99,6 +114,7 @@ venue:
     sheet_refresh: Osveži list
     sheet_printed: "Natisnjeno {date} iz CUG-a: {address}"
 space:
+    describe: Opiši oder
     title: Oder
     plural: Prostori
     default_name: Velika dvorana
@@ -126,6 +142,7 @@ space:
     plan_audience: Občinstvo
     last_one: Prizorišče ima vedno vsaj en prostor.
 show:
+    next: "Naslednjič {when}, {where}"
     title: Naslov
     company: Gledališče ali skupina
     status: Stanje
@@ -148,6 +165,8 @@ show:
     is_archived: "Ta predstava je arhivirana od {date}."
     whole_show: Celotna predstava
 performance:
+    coming: Prihodnje
+    past: Pretekle
     plural: Izvedbe
     shows_here: Predstave tukaj
     add: Dodaj izvedbo
@@ -188,13 +207,12 @@ performance:
     problems: Kaj je šlo narobe
     problems_short: "Kaj je šlo narobe: {text}"
     problems_help: Pokaže se tudi pri prizorišču, da se naslednjič ne ponovi. Vidi, kdor vidi predstavo.
-    empty_of_show: Zate tu ni vidnih izvedb. Dodaj prvo, tudi če je šele načrtovana.
-    empty_at_venue: Zate tu ni vidnih predstav.
     nothing_noted: Tu še ni zapiskov. Kaj bi pomagalo naslednjič?
     patch: Uporabljeni patch
     patch_help: Na izbiro so patchi, objavljeni pri izbranem prizorišču.
     patch_unknown: Ni zapisano
 calendar:
+    show_past: Pokaži tudi pretekle dni
     title: Koledar
     of_crew: Koledar ekipe
     enabled: Ekipa uporablja koledar
@@ -267,8 +285,6 @@ contact:
     write: E-pošta
     change_role: Spremeni vlogo
     empty: Kontaktov še ni.
-    empty_at_venue: Zate tu ni vidnih kontaktov. Dodaj osebo, ki je odprla vrata.
-    empty_at_show: Zate tu ni vidnih kontaktov. Dodaj ljudi, ki delajo pri predstavi.
     everyone_help: Kontakti so osebni podatki. Deli jih samo, če bi oseba to pričakovala.
     export: Izvozi vse o tej osebi
     unlink_from_venue: Odstrani s tega prizorišča
@@ -279,7 +295,6 @@ contact:
 seating:
     title: Sedežni red
     plural: Sedežni redi
-    empty: Kako so razporejeni sedeži, še ni vpisano.
     add: Dodaj sedežni red
     add_in: "Dodaj sedežni red: {space}"
     edit: Uredi sedežni red
@@ -438,8 +453,6 @@ attachment:
     uploaded: Naloženo.
     upload_failed: Ni poslano. Preveri povezavo in poskusi znova.
     upload_storing: Shranjevanje
-    empty_files: Zate tu ni vidnih načrtov ali datotek.
-    empty_photos: Zate tu ni vidnih fotografij.
     open: Odpri
     download: "Prenesi ({size})"
     download_short: Prenesi
@@ -474,7 +487,6 @@ patch:
     everyone_help: Sicer lahko patch vidi in prenese samo skrbnik.
     publish: Objavi
     published: Patch je objavljen.
-    empty: Zate tu ni vidnih patchev.
     heads: "{count, plural, one {# naprava} two {# napravi} few {# naprave} other {# naprav}}"
     universes: "{count, plural, one {univerzum {list}} two {univerzuma {list}} other {univerzumi {list}}}"
     revision_by: "Različica {number}, {date}, {name}"
@@ -510,7 +522,6 @@ link:
     plural: Dokumenti drugje na spletu
     add: Dodaj povezavo
     edit: Uredi povezavo
-    empty: Povezav do načrtov in drugih dokumentov še ni.
     title: Naslov
     title_help: Na primer tloris velike dvorane.
     url: Spletni naslov
@@ -731,7 +742,7 @@ account:
 phone:
     description: Prizorišča in predstave za tehnične ekipe.
     title: CUG na telefonu
-    help: "CUG lahko namestiš na začetni zaslon. Odpre se kot aplikacija in poišče prizorišče, pri katerem si."
+    help: "CUG lahko namestiš na začetni zaslon. Odpre se kot aplikacija in pove, kam greš naslednjič in kaj je blizu."
     install: Namesti CUG
     android: "Android: v meniju brskalnika izberi »Namesti aplikacijo« ali »Dodaj na začetni zaslon«."
     iphone: "iPhone: pritisni Deli in izberi »Dodaj na začetni zaslon« (Add to Home Screen)."

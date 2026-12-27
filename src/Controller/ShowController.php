@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Calendar\SiteTime;
 use App\Entity\Show;
 use App\Form\ShowType;
 use App\Repository\AttachmentRepository;
@@ -31,13 +32,14 @@ final class ShowController extends AppController
     }
 
     #[Route('/shows', name: 'app_show_index', methods: ['GET'])]
-    public function index(ShowRepository $shows, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false): Response
+    public function index(ShowRepository $shows, PerformanceRepository $performances, SiteTime $time, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false): Response
     {
         $page = max(1, min($page, 10000));
         $found = $shows->findPage($this->currentUser(), $archived, $page);
 
         return $this->render('show/index.html.twig', [
-            'shows' => \array_slice($found, 0, ShowRepository::PAGE_SIZE),
+            'shows' => $shown = \array_slice($found, 0, ShowRepository::PAGE_SIZE),
+            'next' => $archived ? [] : $performances->findNextOf($shown, $this->currentUser(), $time->today()),
             'page' => $page,
             'has_next' => \count($found) > ShowRepository::PAGE_SIZE,
             'archived' => $archived,
@@ -65,13 +67,13 @@ final class ShowController extends AppController
 
     #[Route('/shows/{id:show}', name: 'app_show_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
-    public function show(Show $show, PerformanceRepository $performances, ContactRepository $contacts, AttachmentRepository $attachments): Response
+    public function show(Show $show, PerformanceRepository $performances, ContactRepository $contacts, AttachmentRepository $attachments, SiteTime $time): Response
     {
         $visible = $performances->findOfShow($show, $this->currentUser());
 
         return $this->render('show/show.html.twig', [
             'show' => $show,
-            'performances' => $visible,
+            'performances' => $time->split($visible),
             'contacts' => $contacts->findAt($show, $this->currentUser()),
             'attachments' => $attachments->findOfShow($show, $visible, $this->currentUser()),
         ]);

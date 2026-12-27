@@ -1,0 +1,125 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Calendar\SiteTime;
+use App\Entity\Assignment;
+use App\Entity\Show;
+use App\Entity\User;
+use App\Entity\Venue;
+use App\Entity\VenueFeedback;
+use App\Enum\CrewRole;
+
+final class TodayTest extends AppTestCase
+{
+    private User $leader;
+    private User $member;
+    private Venue $venue;
+    private Show $show;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->leader = $this->user('ana', ['sever' => CrewRole::Administrator]);
+        $this->member = $this->user('vida', ['sever' => CrewRole::Viewer, 'jug' => CrewRole::Editor]);
+        $this->venue = $this->venue($this->leader, 'sever', true);
+        $this->show = $this->show($this->leader, 'sever', false, 'Nevihta');
+    }
+
+    public function testWhereTheCrewIsNext(): void
+    {
+        $this->contact($this->leader, 'sever', false, $this->venue)->setPhone('+386 1 000 00 00');
+        $this->performance($this->show, $this->venue, $this->day(-1));
+        $next = $this->performance($this->show, $this->venue, $this->day(1));
+        $next->setCallTime($this->time('14:00'))->setStartTime($this->time('19:30'));
+        $this->performance($this->show, $this->venue, $this->day(9));
+        $this->at($this->venue, 46.0569, 14.5058);
+        $this->em()->persist(new Assignment($next, $this->crew('sever'), $this->member));
+        $this->em()->flush();
+        $this->signIn($this->member);
+
+        $page = $this->get('/')->filter('.next');
+        self::assertStringContainsString('Jutri', $page->filter('.next-when')->text());
+        self::assertSame('/performances/'.$next->getId(), $page->filter('h2 a')->attr('href'));
+        self::assertStringContainsString('Gledališče Primer', $page->filter('.next-where')->text());
+        self::assertStringContainsString('to=46.0569%2C14.5058', (string) $page->filter('.button-primary')->attr('href'));
+        self::assertSame('tel:+38610000000', $page->filter('a[href^="tel:"]')->attr('href'));
+        self::assertCount(0, $page->filter('.next-times, .next-people'), 'Times and people belong to the calendar.');
+        self::assertCount(1, $this->client->getCrawler()->filter('.agenda li'));
+
+        $this->crew('sever')->setCalendarEnabled(true);
+        $this->em()->flush();
+        $page = $this->get('/')->filter('.next');
+        self::assertSame(['14:00', '19:30'], $page->filter('.next-times dd')->each(static fn ($time): string => $time->text()));
+        self::assertStringContainsString($this->member->getName(), $page->filter('.next-people')->text());
+    }
+
+    public function testARunThatHasBegunIsToday(): void
+    {
+        $this->performance($this->show, $this->venue, $this->day(-2), $this->day(2));
+        $this->signIn($this->member);
+        self::assertStringStartsWith('Danes', $this->get('/')->filter('.next-when')->text());
+    }
+
+    /** What others share is for reading. One doesn't have to be there. */
+    public function testOnlyWhatOnesOwnCrewsHaveOn(): void
+    {
+        $other = $this->user('jan', ['jug' => CrewRole::Editor]);
+        $this->performance($this->show($other, 'jug', true, 'Tuja, a vidna'), $this->venue, $this->day(1));
+        $this->performance($this->show($this->leader, null, false, 'Samo moja'), $this->venue, $this->day(2));
+        $cancelled = $this->show($this->leader, 'sever', false, 'Odpovedana');
+        $this->performance($cancelled, $this->venue, $this->day(1));
+        $cancelled->archive(new \DateTimeImmutable());
+        $this->performance($this->show, $this->venue, $this->day(1))->archive(new \DateTimeImmutable());
+        $this->em()->flush();
+        $this->signIn($this->leader);
+
+        $page = $this->get('/')->filter('main')->text();
+        self::assertStringContainsString('Samo moja', $page);
+        foreach (['Tuja', 'Odpovedana', 'Nevihta'] as $absent) {
+            self::assertStringNotContainsString($absent, $page);
+        }
+
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->again($this->member));
+        $page = $this->get('/')->filter('main')->text();
+        self::assertStringContainsString('Tuja', $page, 'A member of that crew.');
+        self::assertStringNotContainsString('Samo moja', $page);
+    }
+
+    public function testAVenueThatIsHiddenStaysHidden(): void
+    {
+        $this->performance($this->show, $this->venue($this->leader, null, false, 'Skrito'), $this->day(1));
+        $this->signIn($this->member);
+        $page = $this->get('/')->filter('main')->text();
+        self::assertStringNotContainsString('Skrito', $page);
+        self::assertStringContainsString('ničesar pred sabo', $page);
+    }
+
+    /** Reported changes are shown to those who can do something about them. */
+    public function testReportsWaitForWhoeverKeepsTheVenue(): void
+    {
+        $this->em()->persist(VenueFeedback::somethingChanged($this->venue)->setMessage('Rampa je zaprta.'));
+        $this->em()->flush();
+        $this->signIn($this->leader);
+        self::assertStringContainsString('Rampa je zaprta.', $this->get('/')->filter('main')->text());
+
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->again($this->member));
+        self::assertStringNotContainsString('Rampa je zaprta.', $this->get('/')->filter('main')->text());
+    }
+
+    private function day(int $fromToday): string
+    {
+        return self::getContainer()->get(SiteTime::class)->today()->modify($fromToday.' days')->format('Y-m-d');
+    }
+
+    private function time(string $time): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('1970-01-01 '.$time);
+    }
+}

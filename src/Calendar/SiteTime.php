@@ -42,6 +42,22 @@ final readonly class SiteTime
         return $moment->setTimezone($this->zone)->format(DateFormat::DAY);
     }
 
+    /**
+     * @param list<Performance> $performances newest first
+     *
+     * @return array{coming: list<Performance>, past: list<Performance>} what is on or still to come, soonest first, and what is over, newest first
+     */
+    public function split(array $performances): array
+    {
+        $today = $this->today();
+        $isOver = static fn (Performance $performance): bool => ($performance->getEndsOn() ?? $performance->getStartsOn()) < $today;
+
+        return [
+            'coming' => array_reverse(array_values(array_filter($performances, static fn (Performance $performance): bool => !$isOver($performance)))),
+            'past' => array_values(array_filter($performances, $isOver)),
+        ];
+    }
+
     public static function day(string $day): \DateTimeImmutable
     {
         return new \DateTimeImmutable($day.' 00:00', new \DateTimeZone('UTC'));

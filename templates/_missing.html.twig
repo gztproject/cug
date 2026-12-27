@@ -1,0 +1,11 @@
+{# What nobody has written down yet, in one place instead of a heading for each. Needs: missing, a list of {title, add, url}; the last two only for those who may add it. #}
+{% import '_macros.html.twig' as ui %}
+{% if missing is not empty %}
+    {% set to_add = missing|filter(one => one.url|default) %}
+    {% set to_know = missing|filter(one => not one.url|default) %}
+    <section class="missing">
+        <h2>{{ 'record.missing'|trans }}</h2>
+        {% if to_know is not empty %}<p class="empty">{{ to_know|map(one => one.title)|join(', ') }}</p>{% endif %}
+        {% if to_add is not empty %}<p class="actions">{% for one in to_add %}{{ ui.quiet(one.url, one.add) }}{% endfor %}</p>{% endif %}
+    </section>
+{% endif %}

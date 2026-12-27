@@ -1,13 +1,11 @@
 {# Documents on somebody else's site. The browser opens them when somebody asks for it, the server never does. #}
-{% if can_edit or venue.links is not empty %}
-    <section id="links">
+{% import '_macros.html.twig' as ui %}
+{% if venue.links is not empty %}
+    <section id="links" class="half">
         <div class="title-row">
             <h2>{{ 'link.plural'|trans }}</h2>
-            {% if can_edit %}<a class="button button-secondary" href="{{ path('app_venue_link_new', {id: venue.id}) }}">{{ 'link.add'|trans }}</a>{% endif %}
+            {% if can_edit %}{{ ui.quiet(path('app_venue_link_new', {id: venue.id}), 'link.add'|trans) }}{% endif %}
         </div>
-        {% if venue.links is empty %}
-            <p class="empty">{{ 'link.empty'|trans }}</p>
-        {% else %}
             <ul class="rows">
                 {% for link in venue.links %}
                     <li class="contact-row">
@@ -19,6 +17,5 @@
                     </li>
                 {% endfor %}
             </ul>
-        {% endif %}
     </section>
 {% endif %}

@@ -10,11 +10,13 @@
     <p class="crumb"><a href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ show.title }}</a></p>
     <div class="title-row">
         <h1>{{ venue.name }}, {{ performance|dates }}</h1>
-        {% if can_edit %}<a class="button button-secondary" href="{{ path('app_performance_edit', {id: performance.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+        {% if can_edit %}{{ ui.quiet(path('app_performance_edit', {id: performance.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
-    <p class="venue-links">
-        <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ 'performance.to_venue'|trans }}</a>
-        {% if venue.hasSeveralSpaces %}<span>{{ performance.space.name }}</span>{% endif %}
+    {% if venue.hasSeveralSpaces %}<p class="lead">{{ performance.space.name }}</p>{% endif %}
+    <p class="reach-row">
+        <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ ui.icon('venue') }}{{ 'performance.to_venue'|trans }}</a>
+        {% if venue.latitude is not null and venue.longitude is not null %}<a href="https://www.openstreetmap.org/directions?to={{ venue.latitude }}%2C{{ venue.longitude }}" rel="noreferrer">{{ ui.icon('route') }}{{ 'map.directions'|trans }}</a>{% endif %}
+        <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
     </p>
 
     {% if show.crew and show.crew.calendarEnabled and performance|times %}<p class="lead">{{ performance|times|capitalize }}</p>{% endif %}
@@ -39,7 +41,7 @@
         <section id="people">
             <div class="title-row">
                 <h2>{{ 'calendar.people'|trans }}</h2>
-                {% if can_assign %}<a class="button button-secondary" href="{{ path('app_performance_people', {id: performance.id}) }}">{{ 'calendar.assign'|trans }}</a>{% endif %}
+                {% if can_assign %}{{ ui.quiet(path('app_performance_people', {id: performance.id}), 'calendar.assign'|trans, 'edit') }}{% endif %}
             </div>
             {% if people is empty %}
                 <p class="empty">{{ 'calendar.nobody_yet'|trans }}</p>
@@ -70,7 +72,13 @@
         </section>
     {% endif %}
 
-    {{ include('_files.html.twig', {type: 'performance', place: performance, can_add: is_granted('CONTRIBUTE', performance)}) }}
+    {% set can_add = is_granted('CONTRIBUTE', performance) %}
+    {{ include('_files.html.twig', {type: 'performance', place: performance}) }}
+    {% set missing = [
+        attachments|filter(a => not a.photo) is not empty ? null : {title: 'attachment.show_files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_performance_attachment_new', {id: performance.id}) : null},
+        attachments|filter(a => a.photo) is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, url: can_add ? path('app_performance_attachment_new', {id: performance.id, kind: 'photo'}) : null},
+    ]|filter(one => one) %}
+    {{ include('_missing.html.twig') }}
 
     <footer class="record-foot">
         <p>{{ ui.scope(show) }}</p>

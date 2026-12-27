@@ -1,12 +1,11 @@
-{# The contacts of a venue or show. Needs: type, place, contacts (the links), can_add. #}
-<section id="contacts" class="half">
-    <div class="title-row">
-        <h2>{{ 'nav.contacts'|trans }}</h2>
-        {% if can_add %}<a class="button button-secondary" href="{{ path('app_' ~ type ~ '_contact_new', {id: place.id}) }}">{{ 'contact.add'|trans }}</a>{% endif %}
-    </div>
-    {% if contacts is empty %}
-        <p class="empty">{{ ('contact.empty_at_' ~ type)|trans }}</p>
-    {% else %}
+{# The contacts of a venue or show. Needs: type, place, contacts (the links), can_add. Without contacts there is no section, see _missing.html.twig. #}
+{% import '_macros.html.twig' as ui %}
+{% if contacts is not empty %}
+    <section id="contacts" class="half">
+        <div class="title-row">
+            <h2>{{ 'nav.contacts'|trans }}</h2>
+            {% if can_add %}{{ ui.quiet(path('app_' ~ type ~ '_contact_new', {id: place.id}), 'contact.add'|trans) }}{% endif %}
+        </div>
         <ul class="rows">
             {% for link in contacts %}
                 <li class="contact-row">
@@ -15,12 +14,11 @@
                         <span class="row-detail">{{ [link.role, link.contact.organisation]|filter(v => v)|join(', ') }}</span>
                     </div>
                     <div class="reach">
-                        {% if link.contact.phone %}<a class="button button-secondary" href="tel:{{ link.contact.phone|replace({' ': '', '/': '', '-': '', '(': '', ')': ''}) }}">{{ link.contact.phone }}</a>{% endif %}
-                        {% if link.contact.email %}<a class="button button-secondary" href="mailto:{{ link.contact.email }}">{{ 'contact.write'|trans }}</a>{% endif %}
-                        {% if is_granted('EDIT', link) %}<a class="button-plain" href="{{ path('app_' ~ type ~ '_contact_edit', {id: link.id}) }}">{{ 'contact.change_role'|trans }}</a>{% endif %}
+                        {{ ui.reach(link.contact) }}
+                        {% if is_granted('EDIT', link) %}<a class="button-quiet" href="{{ path('app_' ~ type ~ '_contact_edit', {id: link.id}) }}" title="{{ 'contact.change_role'|trans }}">{{ ui.icon('edit') }}<span class="visually-hidden">{{ 'contact.change_role'|trans }}</span></a>{% endif %}
                     </div>
                 </li>
             {% endfor %}
         </ul>
-    {% endif %}
-</section>
+    </section>
+{% endif %}

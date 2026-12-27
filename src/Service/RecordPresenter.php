@@ -111,6 +111,22 @@ final readonly class RecordPresenter
     }
 
     /** "12. 3. 2026", or "12. 3. – 14. 3. 2026" for several days. */
+    /** "Kulturni dom, Krško", but not "Gledališče Krško, Krško". */
+    #[AsTwigFilter('name_and_town')]
+    public function nameAndTown(Venue $venue): string
+    {
+        return implode(', ', array_filter([$venue->getName(), $this->townBeside($venue)]));
+    }
+
+    /** The town, unless the name says it already. */
+    #[AsTwigFilter('town_beside')]
+    public function townBeside(Venue $venue): ?string
+    {
+        $town = $venue->getCity();
+
+        return null === $town || false !== mb_stripos($venue->getName(), $town) ? null : $town;
+    }
+
     #[AsTwigFilter('dates')]
     public function dates(Performance $performance): string
     {

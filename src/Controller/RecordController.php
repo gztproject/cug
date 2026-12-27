@@ -161,7 +161,7 @@ final class RecordController extends AppController
     private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment|Patch|SeatingPlan|Show|Performance $record): Response
     {
         return match (true) {
-            $record instanceof Venue => $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER),
+            $record instanceof Venue => $this->redirectToRoute('app_venue_index', status: Response::HTTP_SEE_OTHER),
             $record instanceof Contact => $this->redirectToRoute('app_contact_index', status: Response::HTTP_SEE_OTHER),
             $record instanceof Show => $this->redirectToRoute('app_show_index', status: Response::HTTP_SEE_OTHER),
             $record instanceof Attachment => $this->backTo($record->getTarget()),

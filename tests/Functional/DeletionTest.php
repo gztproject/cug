@@ -86,7 +86,7 @@ final class DeletionTest extends AppTestCase
         self::assertResponseStatusCodeSame(403, 'Without the token.');
 
         $this->client->request('POST', $path, ['_token' => $token, 'confirm' => 'Kino Šiška']);
-        self::assertResponseRedirects('/', 303);
+        self::assertResponseRedirects('/venues', 303);
         self::assertSame(0, $this->em()->getRepository(Venue::class)->count());
         self::assertSame(0, $this->em()->getRepository(Attachment::class)->count());
         self::assertSame(1, $this->em()->getRepository(Contact::class)->count(), 'Contacts stay; they may belong to other venues too.');
@@ -136,7 +136,7 @@ final class DeletionTest extends AppTestCase
         self::assertStringContainsString('1 izvedba in 1 datoteka', $page->filter('main')->text());
         self::assertStringNotContainsString('Izmišljena predstava', $page->text(), 'It is not shared, so not even an administrator reads its title.');
         $this->client->request('POST', $path, ['_token' => $page->filter('main input[name="_token"]')->attr('value'), 'confirm' => 'Stara dvorana']);
-        self::assertResponseRedirects('/', 303);
+        self::assertResponseRedirects('/venues', 303);
 
         self::assertSame([1, 0, 1], array_map($this->rows(...), ['show', 'performance', 'attachment']));
         self::assertFileExists($kept);

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Calendar\SiteTime;
 use App\Entity\Assignment;
 use App\Entity\CalendarLink;
 use App\Entity\Performance;
@@ -101,6 +102,23 @@ final class CalendarTest extends AppTestCase
         foreach (['', '2031-13', 'x', '9999-01'] as $month) {
             self::assertCount(1, $this->get('/calendar?month='.$month)->filter('.is-today'), $month);
         }
+    }
+
+    /** On a phone the list begins with today, and a tick brings the past back. */
+    public function testPastDaysOfThisMonthAreFolded(): void
+    {
+        $today = self::getContainer()->get(SiteTime::class)->today();
+        // The page begins with the Monday of the week in which the month begins.
+        $monday = $today->modify('first day of this month')->modify('monday this week');
+        $this->performance($this->show, $this->venue, '2021-03-16');
+        $past = $this->performance($this->show, $this->venue, $monday->format('Y-m-d'));
+        $this->signIn($this->leader);
+        self::assertCount($monday < $today ? 1 : 0, $this->get('/calendar')->filter('.calendar-past'));
+        self::assertCount(0, $this->get('/calendar?month=2021-03')->filter('.calendar-past'), 'All of it is over.');
+
+        $this->again($past)->archive($today);
+        $this->em()->flush();
+        self::assertCount(0, $this->get('/calendar')->filter('.calendar-past'), 'Nothing to fold.');
     }
 
     /** Other people's private venues stay private, also here. */

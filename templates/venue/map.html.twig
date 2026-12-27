@@ -4,7 +4,7 @@
 {% block head %}{% if maps.enabled %}<link rel="stylesheet" href="{{ asset('vendor/leaflet/dist/leaflet.min.css') }}">{% endif %}{% endblock %}
 
 {% block body %}
-    <p class="crumb"><a href="{{ path('app_home') }}">{{ 'nav.venues'|trans }}</a></p>
+    <p class="crumb"><a href="{{ path('app_venue_index') }}">{{ 'nav.venues'|trans }}</a></p>
     <div {{ stimulus_controller('nearby', {
         settings: maps.enabled ? {tiles: maps.tiles, attribution: maps.attribution} : null,
         texts: {searching: 'map.searching'|trans, sorted: 'map.sorted'|trans, denied: 'map.denied'|trans, you: 'map.you'|trans, here: 'map.here_now'|trans, nearest: 'map.nearest'|trans},
@@ -14,12 +14,7 @@
             <button type="button" class="button button-primary" data-nearby-target="button" data-action="nearby#locate" hidden>{{ 'map.near_me'|trans }}</button>
         </div>
         <p class="hint" data-nearby-target="status" role="status">{{ 'map.near_me_help'|trans }}</p>
-        {# The nearest one, once the browser knows where this is. #}
-        <a class="nearest" data-nearby-target="nearest" href="{{ path('app_home') }}" hidden>
-            <span data-nearby-target="how"></span>
-            <strong data-nearby-target="name"></strong>
-            <span data-nearby-target="due" hidden>{{ 'map.due'|trans }}</span>
-        </a>
+        {{ include('venue/_nearest.html.twig') }}
         {% if maps.enabled %}<div class="map map-large" data-nearby-target="map" hidden></div>{% endif %}
         {% if places is empty %}
             <p class="empty">{{ 'map.empty'|trans }}</p>

@@ -20,8 +20,8 @@ final class SeatingTest extends AppTestCase
     {
         $venue = $this->venueOfNina();
         $page = $this->get('/venues/'.$venue->getId());
-        self::assertSelectorTextContains('#seating', 'še ni vpisano');
-        $this->client->click($page->filter('#seating a')->link());
+        self::assertCount(0, $page->filter('#seating'));
+        $this->client->click($page->filter('.missing a[href$="/seating/new"]')->link());
         self::assertInputValueSame('seating_plan[name]', 'Običajna postavitev');
         self::assertInputValueSame('seating_plan[sections][0][name]', 'Parter');
 

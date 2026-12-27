@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Calendar\SiteTime;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Equipment\EquipmentTree;
@@ -41,7 +42,7 @@ final class VenueController extends AppController
     {
     }
 
-    #[Route('/', name: 'app_home', methods: ['GET'])]
+    #[Route('/venues', name: 'app_venue_index', methods: ['GET'])]
     public function index(VenueRepository $venues, VenueOriginRepository $origins, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false): Response
     {
         $page = max(1, min($page, 10000));
@@ -87,6 +88,7 @@ final class VenueController extends AppController
         VenueClaimRepository $claims,
         VenueRepository $venues,
         ClockInterface $clock,
+        SiteTime $time,
     ): Response {
         $now = $clock->now();
         $place = null === $venue->getLatitude() ? null : Place::of($venue, $now);
@@ -98,7 +100,7 @@ final class VenueController extends AppController
             'equipment' => EquipmentTree::of($equipment->findAtVenue($venue)),
             'patches' => $patches->findAtVenue($venue, $this->currentUser()),
             'seating' => $seating->findAtVenue($venue),
-            'performances' => $performances->findAtVenue($venue, $this->currentUser()),
+            'performances' => $time->split($performances->findAtVenue($venue, $this->currentUser())),
             'attachments' => $attachments->findAtVenue($venue, $this->currentUser()),
             'open_feedback' => $feedback->findOpen($venue),
             'open_claims' => $claims->findOpenOf($venue, $this->currentUser()),

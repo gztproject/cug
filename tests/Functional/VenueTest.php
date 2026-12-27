@@ -143,14 +143,14 @@ final class VenueTest extends AppTestCase
         $token = $this->actionToken($venue);
 
         $this->client->request('POST', '/records/venue/'.$venue->getId().'/archive', ['_token' => $token]);
-        self::assertStringNotContainsString('Stara dvorana', $this->get('/')->filter('main')->text());
+        self::assertStringNotContainsString('Stara dvorana', $this->get('/venues')->filter('main')->text());
         self::assertCount(0, $this->get('/search?q=stara')->filter('main .row-title'));
-        self::assertStringContainsString('Stara dvorana', $this->get('/?archived=1')->filter('main')->text());
+        self::assertStringContainsString('Stara dvorana', $this->get('/venues?archived=1')->filter('main')->text());
         $this->get('/venues/'.$venue->getId().'/files/new');
         self::assertResponseStatusCodeSame(403, 'Nothing is added to an archived venue.');
 
         $this->client->request('POST', '/records/venue/'.$venue->getId().'/restore', ['_token' => $token]);
-        self::assertStringContainsString('Stara dvorana', $this->get('/')->filter('main')->text());
+        self::assertStringContainsString('Stara dvorana', $this->get('/venues')->filter('main')->text());
     }
 
     public function testTheOnlySpaceStays(): void

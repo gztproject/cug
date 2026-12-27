@@ -20,7 +20,7 @@ final class PhoneTest extends AppTestCase
 
         $manifest = $this->manifest();
         self::assertResponseHeaderSame('Content-Type', 'application/manifest+json');
-        self::assertSame(['CUG', 'sl', 'standalone', '/', '/venues/map'], [$manifest['name'], $manifest['lang'], $manifest['display'], $manifest['scope'], $manifest['start_url']]);
+        self::assertSame(['CUG', 'sl', 'standalone', '/', '/'], [$manifest['name'], $manifest['lang'], $manifest['display'], $manifest['scope'], $manifest['start_url']]);
         /** @var list<array{src: string, sizes: string, type: string, purpose: string}> $icons */
         $icons = $manifest['icons'];
         $found = [];

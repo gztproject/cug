@@ -9,7 +9,7 @@ import { addPlace, createMap, L, pin, whereAmI } from '../map.js';
  */
 export default class extends Controller {
     static targets = ['button', 'status', 'map', 'list', 'place', 'nearest', 'how', 'name', 'due'];
-    static values = { settings: Object, texts: Object };
+    static values = { settings: Object, texts: Object, limit: Number };
 
     async connect() {
         this.buttonTarget.hidden = this.placeTargets.length === 0;
@@ -59,6 +59,12 @@ export default class extends Controller {
         }
         this.listTarget.append(...sorted.map(({ item }) => item));
         this.showNearest(sorted[0], accuracy);
+        if (this.limitValue > 0) {
+            // The first one is shown above the list already.
+            sorted.forEach(({ item }, index) => { item.hidden = index === 0 || index > this.limitValue; });
+            this.listTarget.hidden = sorted.length < 2;
+            this.buttonTarget.hidden = true;
+        }
 
         if (this.map) {
             this.me?.remove();

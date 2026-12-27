@@ -290,9 +290,10 @@ Add `--make-admin` if that account should also become a site administrator.
 
 ## Phones
 
-CUG can be put on the home screen of a phone, from the browser's menu or with the button on the account page. It then opens like an app, on the page with the map.
+CUG can be put on the home screen of a phone, from the browser's menu or with the button on the account page. It then opens like an app, on the page for today.
 
-- **The nearest venue** comes first once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
+- **Today** says where your crews go next, when, with whom, how to get there and whom to call.
+- **The nearest venue** is on the same page once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
 - **"Ali to še drži?"** (Is this still current?) is asked at a venue until somebody confirms it, and then again after 6 months. This counts for everybody, and a change can be reported at any time.
 - **Without a connection** there is a page that says so. Nothing else is kept on the phone, so venues and contacts need a network.
 - **HTTPS is required** for all of this.

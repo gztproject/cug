@@ -121,6 +121,61 @@ class PerformanceRepository extends ServiceEntityRepository
         return $performances;
     }
 
+    /**
+     * What the user's own crews and the user have on from today, also with the calendar turned off. What others only share isn't theirs to go to.
+     *
+     * @return list<Performance> soonest first, at the venues that the user can see
+     */
+    public function findComing(User $user, \DateTimeImmutable $today, int $limit): array
+    {
+        $query = $this->withShowAndVenue()
+            ->addSelect('COALESCE(p.callTime, p.startTime) AS HIDDEN firstTime')
+            ->where('sh.crew IN (:crews) OR (sh.crew IS NULL AND sh.owner = :user)')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('sh.archivedAt IS NULL')
+            ->andWhere('p.startsOn >= :today OR p.endsOn >= :today')
+            ->orderBy('p.startsOn', 'ASC')
+            ->addOrderBy('firstTime', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->setParameter('crews', array_map(static fn (Crew $crew): string => $crew->getId()->toRfc4122(), $user->getCrews()))
+            ->setParameter('user', $user->getId()->toRfc4122())
+            ->setParameter('today', $today, 'date_immutable')
+            ->setMaxResults($limit);
+
+        /** @var list<Performance> $performances */
+        $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+
+        return $performances;
+    }
+
+    /**
+     * The next one of each of these shows, or the one that is on.
+     *
+     * @param list<Show> $shows
+     *
+     * @return array<string, Performance> by the id of the show, at the venues that the user can see
+     */
+    public function findNextOf(array $shows, User $user, \DateTimeImmutable $today): array
+    {
+        $query = $this->withShowAndVenue()
+            ->where('p.show IN (:shows)')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('p.startsOn >= :today OR p.endsOn >= :today')
+            ->orderBy('p.startsOn', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setParameter('shows', array_map(static fn (Show $show): string => $show->getId()->toRfc4122(), $shows))
+            ->setParameter('today', $today, 'date_immutable');
+        /** @var list<Performance> $performances */
+        $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+
+        $next = [];
+        foreach ($performances as $performance) {
+            $next[$performance->getShow()->getId()->toRfc4122()] = $performance;
+        }
+
+        return $next;
+    }
+
     private function withShowAndVenue(): QueryBuilder
     {
         return $this->createQueryBuilder('p')

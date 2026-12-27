@@ -7,22 +7,31 @@
 {% block body %}
     {% set can_edit = is_granted('EDIT', venue) %}
     {% set can_add = is_granted('CONTRIBUTE', venue) %}
+    {% set spaces = venue.activeSpaces %}
+    {% set has_stage = spaces|filter(space => space.described) is not empty or venue.hasSeveralSpaces %}
+    {% set photos = attachments|filter(a => a.photo) %}
+    {% set files = attachments|filter(a => not a.photo) %}
+    {% set performed = performances.coming is not empty or performances.past is not empty %}
+
     <header class="venue-head">
         <div class="title-row">
             <h1>{{ venue.name }}</h1>
-            {% if can_edit %}<a class="button button-secondary" href="{{ path('app_venue_edit', {id: venue.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+            {% if can_edit %}{{ ui.quiet(path('app_venue_edit', {id: venue.id}), 'record.edit'|trans, 'edit') }}{% endif %}
         </div>
         {% if venue.address or venue.city or venue.country %}
             <address>{{ [venue.address, ui.place(venue.city, venue.country)|trim]|filter(v => v)|join(', ') }}</address>
         {% endif %}
         {% if venue.owningCrew %}<p>{{ 'claim.owned_by'|trans({crew: venue.owningCrew.name}) }}</p>{% endif %}
-        <p class="venue-links">
-            {% if place %}<a href="#location">{{ 'map.location'|trans }}</a>{% endif %}
-            {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ 'venue.website'|trans }}</a>{% endif %}
-            {% if venue.phone %}<a href="tel:{{ venue.phone|tel }}">{{ venue.phone }}</a>{% endif %}
-            {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ venue.email }}</a>{% endif %}
-            <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ 'venue.sheet'|trans }}</a>
+        <p class="reach-row">
+            {% if place %}<a href="https://www.openstreetmap.org/directions?to={{ place.latitude }}%2C{{ place.longitude }}" rel="noreferrer">{{ ui.icon('route') }}{{ 'map.directions'|trans }}</a>{% endif %}
+            {% if venue.phone %}<a href="tel:{{ venue.phone|tel }}">{{ ui.icon('call') }}{{ venue.phone }}</a>{% endif %}
+            {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ ui.icon('mail') }}{{ venue.email }}</a>{% endif %}
+            {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ ui.icon('web') }}{{ 'venue.website'|trans }}</a>{% endif %}
+            <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
         </p>
+        {% if not venue.archived and not due_for_check %}
+            <p class="checked">{{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|date, name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }} <a href="{{ path('app_feedback_changed', {id: venue.id}) }}">{{ 'feedback.no'|trans }}</a></p>
+        {% endif %}
     </header>
 
     {% if venue.archived %}
@@ -30,173 +39,187 @@
             <p>{{ 'venue.is_archived'|trans({date: venue.archivedAt|date}) }}</p>
             {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'venue', id: venue.id}), 'record.restore'|trans) }}{% endif %}
         </div>
-    {% elseif due_for_check %}
-        <section class="current-check" aria-labelledby="check-title">
-            <div>
-                <h2 id="check-title">{{ 'feedback.question'|trans }}</h2>
-                <p>
-                    {%- if venue.lastCheckedAt -%}
-                        {{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|date, name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }}
-                    {%- else -%}
-                        {{ 'venue.never_checked'|trans }}
-                    {%- endif -%}
-                </p>
-                {% if venue.uncertain %}<p><a class="tag tag-uncertain" href="#origins">{{ 'origin.uncertain'|trans }}</a> {{ 'origin.uncertain_help'|trans }}</p>{% endif %}
-            </div>
-            <div class="actions">
-                {{ ui.action(path('app_feedback_current', {id: venue.id}), 'feedback.yes'|trans) }}
-                <a class="button button-secondary" href="{{ path('app_feedback_changed', {id: venue.id}) }}">{{ 'feedback.no'|trans }}</a>
-            </div>
-        </section>
-    {% else %}
-        <p class="checked">{{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|date, name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }} <a href="{{ path('app_feedback_changed', {id: venue.id}) }}">{{ 'feedback.no'|trans }}</a></p>
     {% endif %}
 
     {{ include('venue/_open_feedback.html.twig') }}
 
-    <nav class="jump-nav" aria-label="{{ 'nav.on_this_page'|trans }}">
-        <a href="#stage">{{ 'space.title'|trans }}</a>
-        <a href="#patches">{{ 'patch.plural'|trans }}</a>
-        <a href="#contacts">{{ 'nav.contacts'|trans }}</a>
-        <a href="#equipment">{{ 'equipment.title'|trans }}</a>
-        <a href="#shows">{{ 'nav.shows'|trans }}</a>
-        <a href="#files">{{ 'attachment.files_title'|trans }}</a>
-        <a href="#photos">{{ 'attachment.photos_title'|trans }}</a>
-        {% if venue.links is not empty %}<a href="#links">{{ 'link.plural'|trans }}</a>{% endif %}
-    </nav>
+    {{ include('_section_nav.html.twig', {sections: [
+        ['stage', 'space.title', has_stage],
+        ['contacts', 'nav.contacts', contacts is not empty],
+        ['patches', 'patch.plural', patches is not empty],
+        ['equipment', 'equipment.title', not equipment.empty],
+        ['shows', 'nav.shows', performed],
+        ['seating', 'seating.plural', seating is not empty],
+        ['files', 'attachment.files_title', files is not empty],
+        ['photos', 'attachment.photos_title', photos is not empty],
+        ['links', 'link.plural', venue.links is not empty],
+        ['location', 'map.location', place is not null],
+    ]}) }}
 
-    {% if venue.access or venue.remarks %}
-        <section class="columns">
-            {% if venue.access %}<div><h2>{{ 'venue.access'|trans }}</h2><div class="prose">{{ venue.access|remarks }}</div></div>{% endif %}
-            {% if venue.remarks %}<div><h2>{{ 'venue.remarks'|trans }}</h2><div class="prose">{{ venue.remarks|remarks }}</div></div>{% endif %}
-        </section>
-    {% endif %}
-
-    <section id="stage">
-        {% set spaces = venue.activeSpaces %}
-        {% if venue.hasSeveralSpaces %}
-            {% for space in spaces %}
-                <div class="title-row">
-                    <h2>{{ space.name }}</h2>
-                    {% if can_edit %}<a class="button button-secondary" href="{{ path('app_space_edit', {id: space.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
-                </div>
-                {{ include('venue/_space.html.twig') }}
-            {% endfor %}
-        {% elseif spaces is not empty %}
-            <div class="title-row">
-                <h2>{{ 'space.title'|trans }}</h2>
-                {% if can_edit %}<a class="button button-secondary" href="{{ path('app_space_edit', {id: spaces[0].id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
-            </div>
-            {{ include('venue/_space.html.twig', {space: spaces[0]}) }}
+    <div class="sections">
+        {% if venue.access or venue.remarks %}
+            <section class="columns">
+                {% if venue.access %}<div><h2>{{ 'venue.access'|trans }}</h2><div class="prose">{{ venue.access|remarks }}</div></div>{% endif %}
+                {% if venue.remarks %}<div><h2>{{ 'venue.remarks'|trans }}</h2><div class="prose">{{ venue.remarks|remarks }}</div></div>{% endif %}
+            </section>
         {% endif %}
-    </section>
 
-    {% if seating is not empty or can_edit %}
-        <section id="seating">
-            <div class="title-row"><h2>{{ 'seating.plural'|trans }}</h2></div>
-            {% if seating is empty %}<p class="empty">{{ 'seating.empty'|trans }}</p>{% endif %}
-            <ul class="rows">
-                {% for plan in seating %}
-                    <li><a class="row-link" href="{{ path('app_seating_show', {id: plan.id}) }}">
-                        <span class="row-title">{{ plan.name }}</span>
-                        <span class="row-detail">{{ venue.hasSeveralSpaces ? plan.space.name }}</span>
-                        <span class="row-side">{{ 'seating.seats_n'|trans({count: plan.layout.count}) }}</span>
-                    </a></li>
+        {% if has_stage %}
+            <section id="stage">
+                {% for space in spaces %}
+                    <div class="title-row">
+                        <h2>{{ venue.hasSeveralSpaces ? space.name : 'space.title'|trans }}</h2>
+                        {% if can_edit %}{{ ui.quiet(path('app_space_edit', {id: space.id}), 'record.edit'|trans, 'edit') }}{% endif %}
+                    </div>
+                    {{ include('venue/_space.html.twig') }}
                 {% endfor %}
-            </ul>
-            {% if can_edit %}
+            </section>
+        {% endif %}
+
+        {# After what there is to compare with, and before the long lists. #}
+        {% if not venue.archived and due_for_check %}
+            <section class="current-check" aria-labelledby="check-title">
+                <div>
+                    <h2 id="check-title">{{ 'feedback.question'|trans }}</h2>
+                    <p>
+                        {%- if venue.lastCheckedAt -%}
+                            {{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|date, name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }}
+                        {%- else -%}
+                            {{ 'venue.never_checked'|trans }}
+                        {%- endif -%}
+                    </p>
+                    {% if venue.uncertain %}<p><a class="tag tag-uncertain" href="#origins">{{ 'origin.uncertain'|trans }}</a> {{ 'origin.uncertain_help'|trans }}</p>{% endif %}
+                </div>
                 <div class="actions">
-                    {% for space in venue.activeSpaces %}<a class="button-plain" href="{{ path('app_seating_new', {id: space.id}) }}">{{ venue.hasSeveralSpaces ? 'seating.add_in'|trans({space: space.name}) : 'seating.add'|trans }}</a>{% endfor %}
+                    {{ ui.action(path('app_feedback_current', {id: venue.id}), 'feedback.yes'|trans) }}
+                    <a class="button button-secondary" href="{{ path('app_feedback_changed', {id: venue.id}) }}">{{ 'feedback.no'|trans }}</a>
                 </div>
-            {% endif %}
-        </section>
-    {% endif %}
+            </section>
+        {% endif %}
 
-    <section id="patches" class="half">
-        <div class="title-row">
-            <h2>{{ 'patch.plural'|trans }}</h2>
-            {% if can_add %}<a class="button button-secondary" href="{{ path('app_patch_new', {id: venue.id}) }}">{{ 'patch.add'|trans }}</a>{% endif %}
-        </div>
-        {% if patches is empty %}
-            <p class="empty">{{ 'patch.empty'|trans }}</p>
-        {% else %}
-            <ul class="rows">
-                {% for patch in patches %}
-                    {% set revision = patch.latestRevision %}
-                    <li><a class="row-link" href="{{ path('app_patch_show', {id: patch.id}) }}">
-                        <span class="row-title">{{ patch.name }}</span>
-                        <span class="row-detail">
-                            {{- [
-                                venue.hasSeveralSpaces ? patch.space.name : null,
-                                revision.createdAt|date,
-                                revision.headCount is not null ? 'patch.heads'|trans({count: revision.headCount}) : null,
-                                revision.universes ? 'patch.universes'|trans({count: revision.universes|length, list: revision.universes|ranges}) : null,
-                            ]|filter(v => v)|join(', ') -}}
-                        </span>
-                        <span class="row-side">{% if revision.number > 1 %}<span class="tag">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>{% endif %}</span>
-                        {% if revision.note %}<span class="row-note clamp">{{ revision.note }}</span>{% endif %}
-                    </a></li>
+        {{ include('_contacts.html.twig', {type: 'venue', place: venue}) }}
+
+        {% if patches is not empty %}
+            <section id="patches" class="half">
+                <div class="title-row">
+                    <h2>{{ 'patch.plural'|trans }}</h2>
+                    {% if can_add %}{{ ui.quiet(path('app_patch_new', {id: venue.id}), 'patch.add'|trans) }}{% endif %}
+                </div>
+                <ul class="rows">
+                    {% for patch in patches %}
+                        {% set revision = patch.latestRevision %}
+                        <li><a class="row-link" href="{{ path('app_patch_show', {id: patch.id}) }}">
+                            <span class="row-title">{{ patch.name }}</span>
+                            <span class="row-detail">
+                                {{- [
+                                    venue.hasSeveralSpaces ? patch.space.name : null,
+                                    revision.createdAt|date,
+                                    revision.headCount is not null ? 'patch.heads'|trans({count: revision.headCount}) : null,
+                                    revision.universes ? 'patch.universes'|trans({count: revision.universes|length, list: revision.universes|ranges}) : null,
+                                ]|filter(v => v)|join(', ') -}}
+                            </span>
+                            <span class="row-side">{% if revision.number > 1 %}<span class="tag">{{ 'attachment.revision_n'|trans({number: revision.number}) }}</span>{% endif %}</span>
+                            {% if revision.note %}<span class="row-note clamp">{{ revision.note }}</span>{% endif %}
+                        </a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if not equipment.empty %}
+            <section id="equipment">
+                <div class="title-row">
+                    <h2>{{ 'equipment.title'|trans }}</h2>
+                    {% if can_edit %}{{ ui.quiet(path('app_equipment_new', {id: venue.id}), 'equipment.add'|trans) }}{% endif %}
+                </div>
+                {% for group, kinds in equipment.groups %}
+                    <h3 class="tree-group">{{ ('equipment.group_' ~ group)|trans }}</h3>
+                    {% for kind, items in kinds %}
+                        <h4>{{ ('equipment.kind_' ~ kind)|trans }}</h4>
+                        {{ include('equipment/_rows.html.twig') }}
+                    {% endfor %}
                 {% endfor %}
-            </ul>
+                {% if equipment.unsorted is not empty %}
+                    <h3 class="tree-group">{{ 'equipment.unsorted'|trans }}</h3>
+                    {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
+                    {{ include('equipment/_rows.html.twig', {items: equipment.unsorted}) }}
+                {% endif %}
+                <div class="actions">
+                    <a class="button-plain" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a>
+                    {% if can_edit %}<a class="button-plain" href="{{ path('app_equipment_import', {id: venue.id}) }}">{{ 'equipment.table_import'|trans }}</a>{% endif %}
+                </div>
+            </section>
         {% endif %}
-    </section>
 
-    {{ include('_contacts.html.twig', {type: 'venue', place: venue}) }}
-
-    <section id="equipment">
-        <div class="title-row">
-            <h2>{{ 'equipment.title'|trans }}</h2>
-            {% if can_edit %}<a class="button button-secondary" href="{{ path('app_equipment_new', {id: venue.id}) }}">{{ 'equipment.add'|trans }}</a>{% endif %}
-        </div>
-        {% if equipment.empty %}<p class="empty">{{ 'equipment.empty'|trans }}</p>{% endif %}
-        {% for group, kinds in equipment.groups %}
-            <h3 class="tree-group">{{ ('equipment.group_' ~ group)|trans }}</h3>
-            {% for kind, items in kinds %}
-                <h4>{{ ('equipment.kind_' ~ kind)|trans }}</h4>
-                {{ include('equipment/_rows.html.twig') }}
-            {% endfor %}
-        {% endfor %}
-        {% if equipment.unsorted is not empty %}
-            <h3 class="tree-group">{{ 'equipment.unsorted'|trans }}</h3>
-            {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
-            {{ include('equipment/_rows.html.twig', {items: equipment.unsorted}) }}
+        {% if performed %}
+            <section id="shows" class="half">
+                <div class="title-row">
+                    <h2>{{ 'performance.shows_here'|trans }}</h2>
+                    {% if can_add %}{{ ui.quiet(path('app_performance_pick', {id: venue.id}), 'performance.add_show_here'|trans) }}{% endif %}
+                </div>
+                {% if performances.coming is not empty %}
+                    {% if performances.past is not empty %}<h3>{{ 'performance.coming'|trans }}</h3>{% endif %}
+                    {{ include('performance/_agenda.html.twig', {performances: performances.coming, by: 'show', here: true}) }}
+                {% endif %}
+                {% if performances.past is not empty %}
+                    {% if performances.coming is not empty %}<h3>{{ 'performance.past'|trans }}</h3>{% endif %}
+                    <ul class="rows dated">
+                        {% for performance in performances.past %}
+                            <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
+                                <span class="row-title">{{ performance.show.title }}</span>
+                                <span class="row-detail">{{ [performance.show.company, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
+                                <span class="row-side">{{ performance|dates }}</span>
+                                {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}
+                            </a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
         {% endif %}
-        {% if can_edit or not equipment.empty %}
-            <div class="actions">
-                {% if not equipment.empty %}<a class="button-plain" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a>{% endif %}
-                {% if can_edit %}<a class="button-plain" href="{{ path('app_equipment_import', {id: venue.id}) }}">{{ 'equipment.table_import'|trans }}</a>{% endif %}
-            </div>
+
+        {% if seating is not empty %}
+            <section id="seating" class="half">
+                <div class="title-row">
+                    <h2>{{ 'seating.plural'|trans }}</h2>
+                    {% if can_edit and not venue.hasSeveralSpaces %}{{ ui.quiet(path('app_seating_new', {id: spaces[0].id}), 'seating.add'|trans) }}{% endif %}
+                </div>
+                <ul class="rows">
+                    {% for plan in seating %}
+                        <li><a class="row-link" href="{{ path('app_seating_show', {id: plan.id}) }}">
+                            <span class="row-title">{{ plan.name }}</span>
+                            <span class="row-detail">{{ venue.hasSeveralSpaces ? plan.space.name }}</span>
+                            <span class="row-side">{{ 'seating.seats_n'|trans({count: plan.layout.count}) }}</span>
+                        </a></li>
+                    {% endfor %}
+                </ul>
+                {% if can_edit and venue.hasSeveralSpaces %}
+                    <p class="actions">{% for space in spaces %}{{ ui.quiet(path('app_seating_new', {id: space.id}), 'seating.add_in'|trans({space: space.name})) }}{% endfor %}</p>
+                {% endif %}
+            </section>
         {% endif %}
-    </section>
 
-    <section id="shows">
-        <div class="title-row">
-            <h2>{{ 'performance.shows_here'|trans }}</h2>
-            {% if can_add %}<a class="button button-secondary" href="{{ path('app_performance_pick', {id: venue.id}) }}">{{ 'performance.add_show_here'|trans }}</a>{% endif %}
-        </div>
-        {% if performances is empty %}
-            <p class="empty">{{ 'performance.empty_at_venue'|trans }}</p>
-        {% else %}
-            <ul class="rows dated">
-                {% for performance in performances %}
-                    <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
-                        <span class="row-title">{{ performance.show.title }}</span>
-                        <span class="row-detail">{{ [performance.show.company, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
-                        <span class="row-side">{{ performance|dates }}</span>
-                        {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}
-                    </a></li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-    </section>
+        {{ include('_files.html.twig', {type: 'venue', place: venue}) }}
 
-    {{ include('_files.html.twig', {type: 'venue', place: venue}) }}
+        {{ include('venue/_links.html.twig') }}
 
-    {{ include('venue/_links.html.twig') }}
+        {{ include('venue/_location.html.twig') }}
 
-    {{ include('venue/_location.html.twig') }}
+        {% set missing = [
+            has_stage ? null : {title: 'space.title'|trans, add: 'space.describe'|trans, url: can_edit ? path('app_space_edit', {id: spaces[0].id}) : null},
+            contacts is not empty ? null : {title: 'nav.contacts'|trans, add: 'contact.add'|trans, url: can_add ? path('app_venue_contact_new', {id: venue.id}) : null},
+            patches is not empty ? null : {title: 'patch.plural'|trans, add: 'patch.add'|trans, url: can_add ? path('app_patch_new', {id: venue.id}) : null},
+            not equipment.empty ? null : {title: 'equipment.title'|trans, add: 'equipment.add'|trans, url: can_edit ? path('app_equipment_new', {id: venue.id}) : null},
+            not equipment.empty or not can_edit ? null : {title: 'equipment.title'|trans, add: 'equipment.table_import'|trans, url: path('app_equipment_import', {id: venue.id})},
+            performed ? null : {title: 'nav.shows'|trans, add: 'performance.add_show_here'|trans, url: can_add ? path('app_performance_pick', {id: venue.id}) : null},
+            files is not empty ? null : {title: 'attachment.files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_venue_attachment_new', {id: venue.id}) : null},
+            photos is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, url: can_add ? path('app_venue_attachment_new', {id: venue.id, kind: 'photo'}) : null},
+            venue.links is not empty or not can_edit ? null : {title: 'link.plural'|trans, add: 'link.add'|trans, url: path('app_venue_link_new', {id: venue.id})},
+            seating is not empty or not can_edit ? null : {title: 'seating.plural'|trans, add: 'seating.add'|trans, url: path('app_seating_new', {id: spaces[0].id})},
+        ]|filter(one => one) %}
+        {{ include('_missing.html.twig') }}
 
-    {{ include('venue/_origins.html.twig') }}
+        {{ include('venue/_origins.html.twig') }}
+    </div>
 
     <footer class="record-foot">
         <p>{{ ui.scope(venue) }}</p>

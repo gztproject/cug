@@ -5,7 +5,7 @@
 
 {% block body %}
     <p class="crumb">
-        {%- if single %}<a href="{{ path('app_venue_show', {id: single.id}) }}">{{ single.name }}</a>{% else %}<a href="{{ path('app_home') }}">{{ 'nav.venues'|trans }}</a>{% endif -%}
+        {%- if single %}<a href="{{ path('app_venue_show', {id: single.id}) }}">{{ single.name }}</a>{% else %}<a href="{{ path('app_venue_index') }}">{{ 'nav.venues'|trans }}</a>{% endif -%}
     </p>
     <h1>{{ 'export.title'|trans }}</h1>
     <p>{{ 'export.help'|trans }}</p>

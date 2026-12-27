@@ -36,8 +36,7 @@ final class PhoneController extends AbstractController
             'short_name' => 'CUG',
             'description' => $translator->trans('phone.description'),
             'lang' => $request->getLocale(),
-            // Whoever opens the app is probably standing in a venue.
-            'start_url' => $this->generateUrl('app_venue_map'),
+            'start_url' => $this->generateUrl('app_home'),
             'scope' => $this->generateUrl('app_home'),
             'display' => 'standalone',
             'background_color' => $ground,
@@ -50,8 +49,8 @@ final class PhoneController extends AbstractController
                 $icon('icon-maskable-512.png', '512x512', 'image/png', 'maskable'),
             ],
             'shortcuts' => [
-                $shortcut('map.near_me', 'app_venue_map'),
-                $shortcut('nav.venues', 'app_home'),
+                $shortcut('nav.venues', 'app_venue_index'),
+                $shortcut('map.link', 'app_venue_map'),
                 $shortcut('nav.shows', 'app_show_index'),
             ],
         ], headers: ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'no-cache']);

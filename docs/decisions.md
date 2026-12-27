@@ -11,6 +11,19 @@ The project is called **CUG**, with `cug` as the technical name: the word Sloven
 
 The letters hang from a fly bar, the U lower and lit. Colours have one job each: amber for the main action, blue for links and information, red only for faults and mistakes. So a button that deletes for good isn't red; the page around it explains and asks. Amber is too pale for letters and lines on the light theme, so those are `#8a5a00`. Links and mistakes are darker there too. All text has a contrast of at least 4.5 to 1.
 
+What a page is for comes first on it, and everything else is quieter:
+
+- **The first page says where the crew goes next:** the show, the venue, the times, who works, and buttons for the way there and for calling somebody. After that come the next dates, what is near, and reported changes that wait for an answer. It hangs from a bar on two ropes, as the letters do. That is the only ornament.
+- It shows only what the user's own crews and the user have on. What others share is for reading, and nobody has to be there. Times and names belong to the calendar, so without it there are only days.
+- **A part of a page with nothing in it isn't shown.** What is missing is named in one place at the end, with a link for whoever may add it. A new venue is therefore a short page and not eight empty headings.
+- Links to the parts of a long page stay on top and mark the one being read. They only name parts that exist.
+- "Is this still current?" stands after the access, the remarks and the stage, because that is what there is to compare. Reported changes stay at the top.
+- What is still to come and what is over are two lists. The first leads with the day, soonest first.
+- Beside a heading there is a quiet link with a sign. A framed button is for what somebody came to do, and amber only for one thing on a page.
+- A sign always stands beside a word, or has a name that a screen reader says.
+- On a phone the calendar begins with today, and a tick brings back the days before.
+- The country is written in the list of venues only if there is more than one, and a town isn't repeated after a name that contains it.
+
 On a wide screen, pages that are read use the width and pages that are filled in don't. Forms and short messages are one column in the middle (`narrow`). Elsewhere, sections marked `half` stand in pairs, in the order they have on a phone, and one without a neighbour takes the whole width. A list turns into columns when it is wide enough itself, whatever the screen.
 
 ## Who may do what
@@ -202,7 +215,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 ## On the phone
 
 - **The site itself is the app.** It is one interface to maintain, and there is no app store in between. Unbound 512 is another matter: it needs patches without a network and uses the [API](api.md).
-- It opens with the map, because whoever takes the phone out is probably standing in a venue. The nearest one is worked out in the browser, as on the map page before.
+- It opens with the page for today: where the crew goes next, and right after that what is near. The nearest venue is worked out in the browser, as on the map.
 - The question isn't asked on that first page, only announced there: to answer it, one has to see the details.
 - "You seem to be here" allows for 300 metres and for what the phone says about its own error, up to 700 metres more. Coordinates are often those of a street or a town.
 - **Nothing private is kept on the phone.** The service worker holds the page for "no connection", its two stylesheets and the logo. Keeping venues for reading without a network would mean contacts on a lost phone; the owner has yet to decide.
