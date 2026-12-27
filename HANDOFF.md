@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestones 1 to 3 and the round after them, crews and maps, are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.2`, with everything up to and including crews and maps.
+State on 27 December 2026: **milestones 1 to 3, the round after them, crews and maps, the calendar, and venue import and export are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.3`, with everything except the calendar and the import and export of venues.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -18,7 +18,7 @@ The owner added these after writing it:
 - **Administrators are ordinary users** until they switch on the administrator view.
 - **Maps:** picking a place, looking up an address, what is near.
 - **Ideas:** a link on every page that mails the owner, because the test version will be shown around.
-- **Calendar and board** as modules that each crew turns on for itself, see the milestones.
+- **Modules** that each crew turns on for itself: the calendar, and perhaps a board.
 - **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. Until then, pages stay plain.
 - **Releases by tag:** a version tag builds the image and moves release channels.
 
@@ -32,11 +32,9 @@ The owner added these after writing it:
 5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export as CSV.
 6. **Seating.** Layouts for export, no ticket sales.
 7. **Mobile.** Installable on a phone, nearest venue by location, "Is this still current?" when it opens. The map page already sorts venues by distance, and the feedback exists.
-8. **Calendar,** a module that each crew turns on for itself, off by default.
-   - Future shows with their place and times, set up by whoever leads the crew, who also assigns people to them. Performances are the start: they have dates but no times and no people.
-   - A private link for each person that Nextcloud, Google and others subscribe to, with what they are assigned to or everything in the crew. It has to be replaceable, because the link is the only key. Google reads such links only every few hours.
-   - To decide: whether people confirm that they can come, and whether changes are mailed.
-9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. To be decided after the calendar.
+8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
+   - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.
+9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. The owner hasn't decided about it yet.
 10. **Linux Show Player files,** a small one that can come any time. The owner wants to look at a `.lsp` show in the browser, check it and perhaps change small things, without playing it. The scope below is a proposal that they haven't gone through in detail.
     - First a page for an uploaded `.lsp` file at a show or performance: the list of cues with their details, a comparison of two versions, and checks for targets that no longer exist, follow-ups that are missing or disabled, and audio outside the show's folder.
     - Then small changes: name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version.
@@ -71,7 +69,7 @@ The owner added these after writing it:
 - The API doesn't give out the general phone number, email address, links and origins yet.
 - A list of places without stage data, such as one from OpenStreetMap, would fit the format, but each venue needs at least one space, and [credits](docs/decisions.md#exchanging-venues) have to be decided again first.
 
-**Calendar and board:** nothing for modules exists yet. The switch belongs on the crew's edit page, and with it off neither the menu nor the crew's page should mention the module.
+**Board:** a module is a yes or no on `Crew` with a tick on its edit page, as `calendarEnabled` is. With it off, neither the menu nor the crew's page mentions it, and its addresses answer 404.
 
 **Linux Show Player:**
 
@@ -94,10 +92,11 @@ The owner added these after writing it:
 - **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. *Preizkus pošte* in Administration tests the real one, and says why it refuses. Whether letters reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
 - **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
 - Files were exchanged between databases on one machine, not between two installations of different people.
+- **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
-- The publish workflow has run on GitHub for two beta tags. The other channels were only rehearsed with a local registry.
+- The publish workflow has run on GitHub for three beta tags. The other channels were only rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads) need the owner's eye.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.

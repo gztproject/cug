@@ -14,6 +14,7 @@ show_contact.exists: Ta kontakt je že pri predstavi.
 performance.space_missing: Izberi prizorišče.
 performance.date_missing: Vpiši dan.
 performance.ends_before_start: Zadnji dan ne more biti pred prvim.
+performance.starts_before_call: Začetek ne more biti pred zborom ekipe.
 performance.patch_elsewhere: Ta patch ni s tega prizorišča.
 attachment.file_missing: Izberi datoteko.
 password.mismatch: Gesli se razlikujeta.

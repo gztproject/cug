@@ -17,6 +17,8 @@
         {% if venue.hasSeveralSpaces %}<span>{{ performance.space.name }}</span>{% endif %}
     </p>
 
+    {% if show.crew and show.crew.calendarEnabled and performance|times %}<p class="lead">{{ performance|times|capitalize }}</p>{% endif %}
+
     {% if performance.archived %}
         <div class="notice">
             <p>{{ 'record.archived_on'|trans({date: performance.archivedAt|format_date('medium')}) }}</p>
@@ -31,6 +33,27 @@
         </section>
     {% elseif can_edit %}
         <p class="empty">{{ 'performance.nothing_noted'|trans }}</p>
+    {% endif %}
+
+    {% if has_people %}
+        <section id="people">
+            <div class="title-row">
+                <h2>{{ 'calendar.people'|trans }}</h2>
+                {% if can_assign %}<a class="button button-secondary" href="{{ path('app_performance_people', {id: performance.id}) }}">{{ 'calendar.assign'|trans }}</a>{% endif %}
+            </div>
+            {% if people is empty %}
+                <p class="empty">{{ 'calendar.nobody_yet'|trans }}</p>
+            {% else %}
+                <ul class="rows">
+                    {% for assignment in people %}
+                        <li class="contact-row"><div>
+                            <span class="row-title">{{ assignment.user.name }}</span>
+                            <span class="row-detail">{{ [assignment.task, assignment.user.isMemberOf(show.crew) ? null : 'calendar.has_left'|trans]|filter(v => v)|join(', ') }}</span>
+                        </div></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
     {% endif %}
 
     {% set used = performance.patchRevision %}

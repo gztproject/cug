@@ -18,6 +18,13 @@
             {{ form_row(form.startsOn) }}
             {{ form_row(form.endsOn) }}
         </div>
+        {% if form.callTime is defined %}
+            <div class="field-triple">
+                {{ form_row(form.callTime) }}
+                {{ form_row(form.startTime) }}
+                {{ form_row(form.endTime) }}
+            </div>
+        {% endif %}
         {% if form.patchRevision is defined %}{{ form_row(form.patchRevision, {row_attr: {'data-patch-choice-target': 'field'}}) }}{% endif %}
         {{ form_row(form.problems) }}
         {{ form_row(form.notes) }}

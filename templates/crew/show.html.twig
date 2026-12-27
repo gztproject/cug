@@ -11,6 +11,7 @@
         <h1>{{ crew.name }}</h1>
         {% if can_manage %}<a class="button button-secondary" href="{{ path('app_crew_edit', {id: crew.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
     </div>
+    {% if crew.calendarEnabled and app.user.isMemberOf(crew) %}<p><a href="{{ path('app_calendar', {crew: crew.id}) }}">{{ 'calendar.of_crew'|trans }}</a></p>{% endif %}
 
     <section id="members">
         <div class="title-row">

@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Crews with their own page, where whoever leads one invites people and sets their rights. Everybody is in at least one.
 - Invitations by mail, with a personal note, or as a link to pass on.
 - A test email for site administrators, which says why a mail server refused it and what to check.
+- A calendar that each crew can turn on: call, start and end of performances, who works on them, and private links for Nextcloud, Google and other calendars.
 - A crew can claim a venue as its own. After a site administrator confirms it, only that crew changes it.
 - Contacts can be linked with users.
 - Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.

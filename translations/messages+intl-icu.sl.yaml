@@ -153,6 +153,13 @@ performance:
     starts_on: Dan
     ends_on: Zadnji dan
     ends_on_help: Samo če je trajalo več dni.
+    call_time: Zbor ekipe
+    start_time: Začetek
+    end_time: Konec
+    end_time_help: Po polnoči šteje že naslednji dan.
+    at_call: "zbor {time}"
+    at_start: "začetek {time}"
+    at_end: "konec {time}"
     notes: Zapiski
     problems: Kaj je šlo narobe
     problems_short: "Kaj je šlo narobe: {text}"
@@ -163,6 +170,51 @@ performance:
     patch: Uporabljeni patch
     patch_help: Na izbiro so patchi, objavljeni pri izbranem prizorišču.
     patch_unknown: Ni zapisano
+calendar:
+    title: Koledar
+    of_crew: Koledar ekipe
+    enabled: Ekipa uporablja koledar
+    enabled_help: Kdaj in kje so predstave, kdo dela, in povezava za Nextcloud, Google ali telefon. Vidijo ga samo člani ekipe.
+    months: Meseci
+    previous: Prejšnji
+    today: Danes
+    next: Naslednji
+    filter: Kaj pokaži
+    everything: Vse
+    mine: Samo moje
+    all_crews: Vse ekipe
+    empty: V tem mesecu ni ničesar.
+    empty_mine: V tem mesecu te ni med razporejenimi.
+    zone: "Ure veljajo za časovni pas {zone}."
+    pick_empty: Ekipa s koledarjem še nima predstave, ki bi jo lahko urejal. Najprej jo dodaj in jo daj v skrb tej ekipi.
+    people: Kdo dela
+    people_help: "Označi, kdo dela na tej izvedbi. Pokaže se jim v koledarju."
+    assign: Razporedi ljudi
+    task: Naloga
+    nobody_yet: Nihče še ni razporejen
+    has_left: ni več v ekipi
+    links: Povezave za druge koledarje
+    links_help: S povezavo se ta koledar pokaže tudi v tvojem in se sam osvežuje. Tam ga ne moreš spreminjati.
+    link_own: Moje delo
+    link_crew: "Vse, {crew}"
+    link_none: Še brez povezave
+    link_unread: Tvoj koledar je še ni prebral
+    link_read: "Nazadnje prebrana {date}"
+    link_create: Ustvari povezavo
+    link_replace: Zamenjaj
+    link_remove: Odstrani
+    link_removed: Povezava ne deluje več.
+    new_link_own: Povezava do tvojega dela
+    new_link_crew: "Povezava do vsega, {crew}"
+    link_secret: Kopiraj jo zdaj, ker se ne pokaže več. Kdor jo ima, vidi koledar brez prijave, zato je ne deli. Če pride v napačne roke, jo zamenjaj.
+    how: Kam s povezavo
+    how_nextcloud: "Nextcloud: v Koledarju dodaj novo naročnino s povezavo."
+    how_google: "Google: v Koledarju na računalniku pri drugih koledarjih izberi dodajanje z naslovom URL."
+    how_apple: "iPhone: v nastavitvah koledarja dodaj naročniški koledar."
+    how_late: Kako hitro se pokaže sprememba, določa tvoj koledar. Google jo pogosto prebere šele po več urah.
+    name_own: "CUG: moje delo"
+    name_crew: "CUG: {crew}"
+    your_task: "Tvoja naloga: {task}"
 contact:
     name: Ime
     organisation: Organizacija

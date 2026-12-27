@@ -42,6 +42,10 @@ class Crew implements Tracked
     #[Assert\Regex(pattern: '/^[a-z0-9]+(-[a-z0-9]+)*$/', message: 'crew.slug_format')]
     private string $slug = '';
 
+    /** A module: with it off, nothing on the site mentions a calendar to this crew. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $calendarEnabled = false;
+
     /** @var Collection<int, CrewMembership> */
     #[ORM\OneToMany(targetEntity: CrewMembership::class, mappedBy: 'crew', cascade: ['persist'], orphanRemoval: true)]
     private Collection $memberships;
@@ -82,6 +86,18 @@ class Crew implements Tracked
     public function setSlug(string $slug): static
     {
         $this->slug = $slug;
+
+        return $this;
+    }
+
+    public function isCalendarEnabled(): bool
+    {
+        return $this->calendarEnabled;
+    }
+
+    public function setCalendarEnabled(bool $calendarEnabled): static
+    {
+        $this->calendarEnabled = $calendarEnabled;
 
         return $this;
     }

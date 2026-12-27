@@ -50,6 +50,8 @@ final class PermissionTest extends AppTestCase
         'app_idea_new' => 'anybody may have one',
         'app_venue_export' => 'changes nothing, and only offers what they see, see ExchangeTest',
         'app_venue_import' => 'the same as a new venue, see ExchangeTest',
+        'app_calendar_link_new' => 'only one\'s own, see CalendarTest',
+        'app_calendar_link_remove' => 'only one\'s own, see CalendarTest',
         'app_venue_locate' => 'looks an address up and changes nothing',
     ];
 
@@ -252,7 +254,7 @@ final class PermissionTest extends AppTestCase
         $showLink = $this->em()->getRepository(ShowContact::class)->findOneBy(['contact' => $showContact]);
         \assert(null !== $showLink);
 
-        $crew = $this->crew('sever');
+        $crew = $this->crew('sever')->setCalendarEnabled(true);
         $membership = $editor->getMembershipIn($crew);
         $invitation = new Invitation($crew)->setName('Nova Oseba')->setEmail(uniqid().'@example.org');
         $invitation->renew(new \DateTimeImmutable());
@@ -299,6 +301,7 @@ final class PermissionTest extends AppTestCase
             ['app_show_contact_remove', '/show-contacts/'.$showLink->getId().'/remove'],
             ['app_performance_new', '/shows/'.$show->getId().'/performances/new'],
             ['app_performance_edit', '/performances/'.$performance->getId().'/edit'],
+            ['app_performance_people', '/performances/'.$performance->getId().'/people'],
             ['app_attachment_show', '/files/'.$file->getId()],
             ['app_attachment_edit', '/files/'.$file->getId().'/edit'],
             ['app_patch_show', '/patches/'.$patch->getId()],

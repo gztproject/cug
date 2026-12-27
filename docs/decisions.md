@@ -88,9 +88,23 @@ A contact can be linked with a user, and a user can have contacts, but neither n
 
 Every page has a link for sending an idea. It notes the page, without anything after the `?`, because that can be a name somebody searched for. The idea is stored and mailed to `IDEAS_TO`; that is a setting because this code is public.
 
-## Modules for later: calendar and board
+## Modules: the calendar, and perhaps a board
 
-The owner wants a calendar and perhaps a board or chat. Agreed so far: each is a module that a crew turns on for itself, off by default, so that a crew that only wants venues sees nothing of it. The calendar comes first. [HANDOFF.md](../HANDOFF.md#milestones) has what it should do.
+A module is something that a crew turns on for itself, off by default, so that a crew that only wants venues sees nothing of it. The calendar is the first. It is a yes or no on the crew, not a system for modules; that can come when there are more of them.
+
+- **The calendar has no events of its own.** It shows performances, which already link a show, a venue and a day. Turning it on adds times to them and the people who work. A rehearsal or a meeting has no place in it yet.
+- **Whoever leads the crew assigns people,** as the owner asked. Editors plan the performances.
+- **Who works is the crew's own business.** Others don't see it, even on a show that is shared with everyone. An assignment belongs to the crew that made it: if the show moves to another crew, that one doesn't see the names, and if it comes back, they are there again. Somebody who has left the crew stays on what they did, marked.
+- **Times belong to the site's time zone,** `APP_TIMEZONE`, and are stored as they were entered. One zone for all is enough for crews that work in one country, and it is what the posters say. An end before the call or the start means the next day.
+- A performance over several days has one set of times. Other calendars get it as whole days with the times in the text, because each day can differ.
+- If nobody entered an end, other calendars get none, rather than one that CUG made up.
+- **Links for other calendars are the only thing that can be read without signing in,** because Nextcloud and Google can't sign in. The address holds 32 random bytes, of which the database has only a hash. Each person makes their own, can replace it, and sees when it was last read.
+- **A link never shows more than its owner sees.** That is asked again every time it is read. When there is nothing left to show, the answer is an empty calendar and not an error, since programs keep what they had after an error. After the link is replaced or removed, it is "not found".
+- The file leaves the site and ends up with whoever runs the other calendar. It therefore has no names of colleagues, notes, problems or contacts, only a link to the page that has them.
+- An archived show loses its future performances from the calendar, and keeps those that were.
+- `sabre/vobject` writes the file, under the BSD licence. Nextcloud uses the same library. The tests read every file back with it and check it against the standard.
+
+Not decided: whether people confirm that they can come, whether changes are mailed, and the board. [HANDOFF.md](../HANDOFF.md#milestones) has the list.
 
 ## Shows and performances
 
