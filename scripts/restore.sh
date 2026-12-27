@@ -3,7 +3,7 @@
 #
 # Puts a backup made by scripts/backup.sh into an empty installation.
 #
-#   scripts/restore.sh backups/venuebook-20260101-030000
+#   scripts/restore.sh backups/cug-20260101-030000
 #
 # It refuses if there is anything in the database or among the files already.
 set -euo pipefail
@@ -20,20 +20,20 @@ echo "Checking the backup..."
 cat "$backup/manifest.txt"
 
 docker compose up --detach --wait db
-sql() { docker compose exec -T db psql --username=venuebook --dbname=venuebook --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 "$@"; }
+sql() { docker compose exec -T db psql --username=cug --dbname=cug --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 "$@"; }
 
 # Rows in all tables together. The list of migrations that have run doesn't count.
 rows="$(sql --command="
     SELECT coalesce(sum((xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM %I.%I', schemaname, tablename), false, true, '')))[1]::text::bigint), 0)
     FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'doctrine_migration_versions'")"
-files="$(docker compose run --rm --no-deps -T app find /var/lib/venuebook/files -type f -printf . -quit)"
+files="$(docker compose run --rm --no-deps -T app find /var/lib/cug/files -type f -printf . -quit)"
 if [ "$rows" != 0 ] || [ -n "$files" ]; then
     echo "This installation isn't empty, so nothing was restored." >&2
     exit 1
 fi
 
 echo "Files..."
-docker compose run --rm --no-deps -T app tar --extract --file=- --directory=/var/lib/venuebook --no-same-owner < "$backup/files.tar"
+docker compose run --rm --no-deps -T app tar --extract --file=- --directory=/var/lib/cug --no-same-owner < "$backup/files.tar"
 
 echo "Database..."
 # All or nothing: without the COMMIT at the end, PostgreSQL drops everything before it.

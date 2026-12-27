@@ -1,6 +1,12 @@
-# Venuebook
+<img src="assets/images/icon.svg" width="96" alt="">
 
-Where a small theatre or lighting crew keeps what it knows about venues: the stage, power and rigging, the people to call, the equipment, plans and photos. Self-hosted, in English and Slovenian, on a phone or a desktop.
+# CUG
+
+*Vse visi na cugu.*
+
+Where a small theatre or lighting crew keeps what it knows about venues: the stage, power and rigging, the people to call, the equipment, plans and photos. Self-hosted, on a phone or a desktop. It starts in Slovenian, and everybody can switch to English.
+
+A *cug* is what Slovenian stage crews call a fly bar.
 
 Everybody has to sign in; nothing is public. Each venue, contact and file is visible to everyone who is signed in, to one crew, or only to the person who made it. Shows, lighting patches and the connection to the Unbound 512 app are still to come, see [HANDOFF.md](HANDOFF.md).
 
@@ -24,7 +30,7 @@ You need Docker with the Compose plugin.
    chmod 600 .env
    ```
 
-2. Build and start it. To run a published image instead, set `VENUEBOOK_IMAGE` first, see [docs/releasing.md](docs/releasing.md).
+2. Build and start it. To run a published image instead, set `CUG_IMAGE` first, see [docs/releasing.md](docs/releasing.md).
 
    ```bash
    docker compose up --build --detach --wait
@@ -48,14 +54,14 @@ Two volumes hold everything: `database` and `files`. The app runs as an ordinary
 
 ## Behind your HTTPS proxy
 
-Venuebook doesn't do HTTPS itself. The proxy has to pass on the address and the protocol, or links and cookies come out wrong. It also needs a body limit at least 16 MB above `MAX_UPLOAD_MB`, because the form around the file takes some room.
+CUG doesn't do HTTPS itself. The proxy has to pass on the address and the protocol, or links and cookies come out wrong. It also needs a body limit at least 16 MB above `MAX_UPLOAD_MB`, because the form around the file takes some room.
 
 nginx:
 
 ```nginx
 server {
     listen 443 ssl;
-    server_name venuebook.example.org;
+    server_name cug.example.org;
     # ssl_certificate ...
 
     client_max_body_size 520m;
@@ -77,7 +83,7 @@ server {
 Caddy sets the headers itself and has no body limit:
 
 ```
-venuebook.example.org {
+cug.example.org {
     reverse_proxy 127.0.0.1:8080
 }
 ```
@@ -110,32 +116,32 @@ Tested with Authentik 2026.11. Other OpenID Connect providers work the same way 
 
 **In Authentik**
 
-1. Under *Directory, Groups*, make a group for each right you need, for example `venuebook-admins`, `venuebook-editors` and `venuebook-viewers`, and add people. With several crews, make groups for each crew.
-2. Under *Applications, Applications*, create an application with a new provider. Name it `Venuebook`, with the slug `venuebook`.
+1. Under *Directory, Groups*, make a group for each right you need, for example `cug-admins`, `cug-editors` and `cug-viewers`, and add people. With several crews, make groups for each crew.
+2. Under *Applications, Applications*, create an application with a new provider. Name it `CUG`, with the slug `cug`.
 3. Choose *OAuth2/OpenID* as the provider type, and set:
 
    | Field | Value |
    |---|---|
    | Authorization Flow | `default-provider-authorization-implicit-consent`, or the explicit one if people should confirm |
    | Client Type | Confidential |
-   | Redirect URIs | Strict, `https://venuebook.example.org/login/oidc/callback` |
+   | Redirect URIs | Strict, `https://cug.example.org/login/oidc/callback` |
    | Grant Types | Authorization Code |
    | Signing Key | any certificate, such as *authentik Self-signed Certificate* |
    | Scopes | `openid`, `email` and `profile`, as selected by default. `profile` brings the groups |
 
 4. Copy the client ID and the client secret.
 
-**In Venuebook**
+**In CUG**
 
 5. Fill in `.env`. The issuer is the address of the application with a slash at the end.
 
    ```ini
    OIDC_ENABLED=true
    OIDC_LABEL=Authentik
-   OIDC_ISSUER=https://auth.example.org/application/o/venuebook/
+   OIDC_ISSUER=https://auth.example.org/application/o/cug/
    OIDC_CLIENT_ID=...
    OIDC_CLIENT_SECRET=...
-   OIDC_ROLE_MAP=venuebook-admins=admin,venuebook-editors=editor@my-crew,venuebook-viewers=viewer@my-crew
+   OIDC_ROLE_MAP=cug-admins=admin,cug-editors=editor@my-crew,cug-viewers=viewer@my-crew
    ```
 
    `my-crew` is the short name of the crew, shown in *Administration, Crews*. Somebody in several groups gets all of their rights. Somebody in none gets no access.
@@ -198,7 +204,7 @@ This saves the database and the files together in `backups/`, checks that every 
 To restore, set up a new installation up to step 1, build or pull the image, and run:
 
 ```bash
-scripts/restore.sh backups/venuebook-20260101-030000
+scripts/restore.sh backups/cug-20260101-030000
 ```
 
 It checks the backup, refuses to write into an installation that has anything in it, and at the end compares every file with the database. To compare them at any other time, run `docker compose exec app php bin/console app:files:verify`.
@@ -215,10 +221,10 @@ scripts/check.sh
 
 The second command installs everything that is missing, updates the development and test databases, and runs all the checks that CI runs. The site is on `http://localhost:8081`; set `DEV_PORT` for another port. Create an administrator with `docker compose -f compose.dev.yaml exec app php bin/console app:user:create-admin`. The development database lives in memory and is empty after a restart.
 
-**Another language.** Copy the two `.en.yaml` files in `translations/` to the new language code, translate them, and add the code to `enabled_locales` in `config/packages/framework.yaml`. The tests then check that no text is missing. Country names and dates come from the system; administration has its own translations in EasyAdmin.
+**Another language.** Copy the two `.sl.yaml` files in `translations/` to the new language code, translate them, and add the code to `enabled_locales` in `config/packages/framework.yaml`. The tests then check that no text is missing. Country names and dates come from the system; administration has its own translations in EasyAdmin.
 
 **Releases.** See [docs/releasing.md](docs/releasing.md).
 
 ## Licence
 
-AGPL-3.0-or-later, see [LICENSE](LICENSE). If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.
+AGPL-3.0-or-later, see [LICENSE](LICENSE). The typeface Inter comes with its own licence, the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt). If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.

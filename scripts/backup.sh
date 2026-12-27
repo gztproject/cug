@@ -3,7 +3,7 @@
 #
 # Backs up the database and the uploaded files together, while the site stays up.
 #
-#   scripts/backup.sh [folder]     makes <folder>/venuebook-<date>-<time>, default folder: backups
+#   scripts/backup.sh [folder]     makes <folder>/cug-<date>-<time>, default folder: backups
 #
 # The database goes first. Stored files never change, so a file that arrives later is
 # only extra. A file that is deleted in between would be missing, so that is checked.
@@ -12,17 +12,17 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 
-target="${1:-backups}/venuebook-$(date +%Y%m%d-%H%M%S)"
+target="${1:-backups}/cug-$(date +%Y%m%d-%H%M%S)"
 partial="$target.partial"
 mkdir -p "$(dirname "$target")"
 mkdir "$partial"
 trap 'rm -rf "$partial"' EXIT
 
 echo "Database..."
-docker compose exec -T db pg_dump --username=venuebook --dbname=venuebook --format=custom --no-owner > "$partial/database.dump"
+docker compose exec -T db pg_dump --username=cug --dbname=cug --format=custom --no-owner > "$partial/database.dump"
 
 echo "Files..."
-docker compose exec -T app tar --create --file=- --directory=/var/lib/venuebook files > "$partial/files.tar"
+docker compose exec -T app tar --create --file=- --directory=/var/lib/cug files > "$partial/files.tar"
 
 echo "Checking..."
 # Reads the file names back from the dump itself, which also shows that the dump can be read.
@@ -50,7 +50,7 @@ files="$(wc -l < "$partial/expected")"
 rm "$partial/expected" "$partial/present"
 
 {
-    echo "Venuebook backup"
+    echo "CUG backup"
     echo "made: $(date --iso-8601=seconds)"
     echo "app version: $(docker compose exec -T app printenv APP_VERSION || echo unknown)"
     echo "files: $files"

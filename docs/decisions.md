@@ -1,6 +1,15 @@
 # Decisions
 
-What was decided while building Venuebook, and why. The [brief](brief.md) has the decisions that were made before.
+What was decided while building CUG, and why. The [brief](brief.md) has the decisions that were made before.
+
+## Name and look
+
+The project is called **CUG**, with `cug` as the technical name: the word Slovenian stage crews use for a fly bar. The brief used the working name Venuebook, and spelled out two things that change with it:
+
+- The groups are `cug-admins`, `cug-editors` and `cug-viewers`.
+- The address that the phone app looks for (milestone 3) will be `/.well-known/cug`, not `/.well-known/venuebook`. The app's side of the contract has to say the same.
+
+The letters hang from a fly bar, the U lower and lit. Colours have one job each: amber for the main action, blue for links and information, red only for faults and mistakes. So a button that deletes for good isn't red; the page around it explains and asks. Amber is too pale for letters and lines on the light theme, so those are `#8a5a00`. Links and mistakes are darker there too. All text has a contrast of at least 4.5 to 1.
 
 ## Who may do what
 
@@ -71,4 +80,6 @@ A version tag builds the image and moves `latest`, `rc`, `beta` or `dev`. Two ru
 
 ## Languages
 
-English and Slovenian are complete, including administration. Texts are whole sentences with ICU plurals, because Slovenian has a dual and changes word endings. A test fails when a language misses a text or a placeholder.
+**Slovenian first.** The site starts in Slovenian, also in a browser that is set to English, because many people here have theirs that way. Everybody can switch at the bottom of any page, and the choice is remembered. `DEFAULT_LOCALE` changes the start for a whole installation. Names that the app gives by itself, such as that of the first space, are Slovenian, and so are the texts in the tests.
+
+Both languages are complete, including administration. What only an operator or a developer reads is in English: console commands, logs, code and documentation. Texts are whole sentences with ICU plurals, because Slovenian has a dual and changes word endings. Slovenian is the original: a test fails when another language misses a text or a placeholder.

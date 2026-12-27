@@ -3,7 +3,7 @@
 #
 # Which image tags a version tag publishes, one per line. Used by .github/workflows/publish.yaml.
 #
-#   scripts/image-tags.sh v1.2.3 ghcr.io/owner/venuebook
+#   scripts/image-tags.sh v1.2.3 ghcr.io/owner/cug
 #
 #   v1.2.3         1.2.3, 1.2, 1, latest, rc, beta
 #   v1.2.3-rc.1    1.2.3-rc.1, rc, beta

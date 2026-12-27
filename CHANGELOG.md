@@ -10,6 +10,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Crews. Venues, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
 - "Is this still current?" on every venue. The crew that keeps the venue decides about reported changes.
 - Local accounts and single sign-on through OpenID Connect, with rights from groups.
-- Search, activity log, administration, dark and light theme, English and Slovenian.
+- Search, activity log, administration, dark and light theme. Slovenian first, with English as the second language.
 - Backup and restore of the database and files together.
 - Images for version tags, with the channels `latest`, `rc`, `beta` and `dev`.

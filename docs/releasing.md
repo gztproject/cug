@@ -1,6 +1,6 @@
 # Releases
 
-A version tag builds the image and puts it in the GitHub registry, `ghcr.io/<owner>/venuebook`. The kind of version decides which **channels** move to it. A server follows one channel, so it only gets what it asked for.
+A version tag builds the image and puts it in the GitHub registry, `ghcr.io/<owner>/cug`. The kind of version decides which **channels** move to it. A server follows one channel, so it only gets what it asked for.
 
 | Tag you push | Example | Image tags that move |
 |---|---|---|
@@ -14,7 +14,7 @@ Anything else, such as `v1.2.3-test.1`, gets only its exact tag and moves no cha
 The rules are in [scripts/image-tags.sh](../scripts/image-tags.sh), and `scripts/check.sh` tests them. To see what a tag would do without pushing it:
 
 ```bash
-scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/venuebook
+scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/cug
 ```
 
 ## Make a release
@@ -23,7 +23,7 @@ scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/venuebook
 2. Tag that commit and push the tag:
 
    ```bash
-   git tag -a v1.0.0-rc.1 -m "Venuebook 1.0.0-rc.1"
+   git tag -a v1.0.0-rc.1 -m "CUG 1.0.0-rc.1"
    ```
 
    ```bash
@@ -39,7 +39,7 @@ scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/owner/venuebook
 Set the channel or a fixed version in `.env`:
 
 ```ini
-VENUEBOOK_IMAGE=ghcr.io/owner/venuebook:latest
+CUG_IMAGE=ghcr.io/owner/cug:latest
 ```
 
 The first image that GitHub publishes is private. Either make the package public in its settings, or sign the server in with a token that has only `read:packages`:

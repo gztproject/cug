@@ -13,17 +13,17 @@ RUN set -e; \
     setcap -r /usr/local/bin/frankenphp \
     && groupadd --gid 1000 app \
     && useradd --uid 1000 --gid app --create-home app \
-    && mkdir -p /app /var/lib/venuebook/files /var/lib/venuebook/thumbnails /var/lib/venuebook/sessions /var/lib/venuebook/tmp /home/app/.composer \
-    && chown -R app:app /app /var/lib/venuebook /home/app/.composer /data /config
+    && mkdir -p /app /var/lib/cug/files /var/lib/cug/thumbnails /var/lib/cug/sessions /var/lib/cug/tmp /home/app/.composer \
+    && chown -R app:app /app /var/lib/cug /home/app/.composer /data /config
 
-COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-venuebook.ini"
+COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-cug.ini"
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
-COPY docker/entrypoint.sh /usr/local/bin/venuebook-entrypoint
+COPY docker/entrypoint.sh /usr/local/bin/cug-entrypoint
 
 ENV COMPOSER_HOME=/home/app/.composer MAX_UPLOAD_MB=500 POST_MAX_MB=516
 WORKDIR /app
 EXPOSE 8080
-ENTRYPOINT ["venuebook-entrypoint"]
+ENTRYPOINT ["cug-entrypoint"]
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl --fail --silent --output /dev/null http://127.0.0.1:8080/healthz || exit 1

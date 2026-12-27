@@ -1,6 +1,6 @@
 # Venuebook: implementer brief
 
-> The brief this project started from, kept in its own words; only the layout was tidied. What has changed since is in [HANDOFF.md](../HANDOFF.md).
+> The brief this project started from, kept in its own words; only the layout was tidied. Venuebook was the working name; the project is now called CUG. What else has changed since is in [HANDOFF.md](../HANDOFF.md).
 
 This is the starting prompt for a new project in its own repository. Everything needed is in here. "Venuebook" is a working name; nobody has checked whether it is taken.
 
