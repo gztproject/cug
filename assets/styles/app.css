@@ -262,8 +262,6 @@ input[type=file]::file-selector-button { min-height: 2.75rem; margin-right: 1rem
 .upload-list output { font-variant-numeric: tabular-nums; color: var(--quiet); }
 .upload-list [data-state='failed'] output { color: var(--fault); }
 
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-
 @media print {
     :root, [data-theme] { --ground: #fff; --raised: #fff; --text: #000; --quiet: #333; --line: #999; --lamp: #000; --lamp-line: #000; --rope: #000; --cue: #000; }
     .site-header, .site-footer, .jump-nav, .actions, .title-row .button, .current-check { display: none; }
