@@ -61,7 +61,7 @@ final class VenueTest extends AppTestCase
         foreach (['Mestni trg 14', '14 cugov', '248', 'Marko Izmišljen', 'Hišni tehnik', 'ETC Source Four', 'Lučni načrt', 'IMG_1', 'IMG_2'] as $text) {
             self::assertStringContainsString($text, $page->filter('main')->text());
         }
-        self::assertCount(2, $page->filter('#photos img'));
+        self::assertCount(2, $page->filter('#photos .photos img'));
 
         // Remarks are Markdown, and only that.
         self::assertSame('dvorišča', $page->filter('main strong')->first()->text());

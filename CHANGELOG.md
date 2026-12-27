@@ -24,6 +24,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
 - "Is this still current?" on every venue. The crew that keeps the venue decides about reported changes.
 - HEIC and HEIF photos, as iPhones save them: with a thumbnail, and shown as JPEG in every browser. The original stays as it is. Those uploaded earlier are shown too.
+- Photos open over the whole screen, with buttons, arrow keys and swipes to the next one. Phones get a copy that fits a screen instead of the original.
+- A sheet to print for each venue: address, access, stage, and as chosen contacts, equipment, patches and photos.
+- Equipment as a CSV table for Excel, LibreOffice or Google Sheets, and back. A preview shows every change before it is saved.
 - Local accounts and single sign-on through OpenID Connect, with rights from groups.
 - Search across venues, shows, patches, contacts and equipment, activity log, administration, dark and light theme. Slovenian first, with English as the second language.
 - Backup and restore of the database and files together.
@@ -32,6 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Changed
 
 - Wide screens are used: lists read like tables, related parts of a page stand side by side, and forms are in the middle instead of at the left edge.
+- Files and photos are sorted by title, with "Oder 2" before "Oder 10".
 - Dates are written as 27. 12. 2026 and times as 14:30 everywhere, in both languages and also in forms, whatever the browser's language is.
 - The database is updated when the app starts, completely or not at all. The separate command is no longer needed. If the update fails, the pages and the log say what to do.
 - Adding a user in Administration sends an invitation. Administrators no longer choose a password for somebody new.
@@ -40,6 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- Printing a page with the dark theme made the margins black.
 - Administration showed times in UTC instead of the site's time zone.
 - A mistake in `MAILER_DSN`, such as an unescaped `#` or `/` in the password, broke the invitation page.
 - A new version on tables that weren't updated yet showed "Oops! An Error Occurred" and filled the log.

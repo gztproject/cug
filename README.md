@@ -168,6 +168,19 @@ To check it, send the test to an account at Gmail or Outlook and look at the ori
 
 The letters themselves are short plain text with one link. An invitation greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
 
+## Printing a venue
+
+*List za tiskanje* (Sheet to print), at the top of a venue, has its address, access, stage and remarks on A4. Tick what else should be on it: contacts, equipment, patches with all their heads, photos. It only has what you can see yourself, and never the shows. To get a PDF, choose that instead of a printer.
+
+## Equipment in a spreadsheet
+
+Below a venue's equipment are *Prenesi kot tabelo CSV* (Download as a CSV table) and *Uvozi iz tabele CSV* (Import from a CSV table). Excel, LibreOffice and Google Sheets open the table. Save it as CSV again; a workbook such as `.xlsx` is refused.
+
+- Before anything is saved, you see what would change and what is new, and can leave out each change.
+- A new row adds an item. An empty cell changes nothing, and nothing is ever deleted: to clear a field or archive an item, open it on the page.
+- *Oznaka CUG* (CUG id) says which item a row is. Without it, an item with the same type, manufacturer and model is taken as the same one.
+- A table of your own works too, if its first row has the names of the columns as in the downloaded one. Only *Model* is needed. Up to 2000 rows.
+
 ## Sharing venues with another CUG
 
 *Izvozi prizorišča* (Export venues), below the list of venues, puts the venues you choose into a file. The other side opens *Uvozi prizorišča* (Import venues) and gets a preview first:

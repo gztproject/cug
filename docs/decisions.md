@@ -167,6 +167,20 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - **One kind for each item, no tags.** Then an item is in one place on the page and is counted once.
 - **What was written before the tree stays unsorted** until somebody opens it, and stands at the end of the list. A guess from the text would look as if somebody had decided it.
 
+## Equipment as a table
+
+- **CSV, because every spreadsheet writes it and nothing has to be unpacked.** An `.xlsx` file is a zip, and uploads are never unpacked. The page says how to save as CSV.
+- **The table looks like the page:** the same names for columns, kinds and conditions, in the reader's language. Both languages are read, whoever wrote the table.
+- **It is written for Excel in Slovenian:** semicolons, and UTF-8 with a byte order mark. What is read is more generous: commas, semicolons or tabs, UTF-8, UTF-16 or Windows-1250, whichever makes sense of the headings.
+- **An empty cell changes nothing, and a missing row deletes nothing.** Somebody who sends half a table shouldn't lose the other half. What a table can't do is done on the page.
+- **Cells that begin like a formula get an apostrophe in front,** because a spreadsheet would run them, and somebody else may have written them. It is taken away again when the table comes back.
+- **The preview carries the table along,** so nothing is kept on the server between the two steps. Saving compares again, with the venue locked: if the equipment has changed since the preview, nothing is saved and the preview is shown anew. So a table that is sent twice adds nothing twice.
+
+## The sheet to print
+
+- **It is a web page with print styles, not a PDF made on the server.** Every browser can save it as a PDF, and a PDF library would be one more dependency to keep safe.
+- **Shows aren't on it,** because paper is passed on and shows are what crews keep to themselves. Contacts can be left out, and the page reminds people that they are personal data.
+
 ## Feedback instead of approval
 
 Anyone who sees a venue can say "Yes, still current" or describe what is different. The first updates the venue's *last checked* date. The second stays on the page for its keeper, who marks it done or dismisses it. Feedback never changes the details by itself, and nothing waits for approval. The mobile app will ask the same question.
@@ -192,6 +206,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - Stored files are never changed or overwritten; a new upload is a new version. Two people uploading at once get two versions.
 - The browser shows only images and PDFs whose content was verified, not just their name. Everything else, SVG and HTML included, is a download.
 - Thumbnails are new WebP images without any metadata. The original keeps its metadata, and the page says so.
+- **Looking through photos uses a copy of at most 1920 pixels,** a WebP like the thumbnail and without metadata either. It is made with the thumbnail, or the first time somebody looks at an older photo, and is not in the backup.
 - **HEIC photos open as a JPEG copy.** iPhones save photos as HEIC, and most browsers can't show that. The download is the unchanged original. The copy lies beside the thumbnail, is not in the backup and is made again when it is missing. Like the original, it keeps what the camera noted, including the place.
 - **`heif-dec` of libheif reads them, from the Debian package `libheif-examples`** (the program MIT, the libraries LGPL). PHP's gd can't. It runs as a process of its own, without the site's environment variables and with limits on time and memory, because such decoders have had security holes. Security fixes come with a new image. HEVC, the compression inside, is covered by patents in some countries. That is no matter of the licence, but whoever offers CUG commercially should know it.
 - An empty file is refused, because it is nearly always a failed export.

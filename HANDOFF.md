@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestones 1 to 3, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.5`, with all of this.
+State on 28 December 2026: **milestones 1 to 3 and 5, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.5`, with all of this except milestone 5.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -33,7 +33,7 @@ The owner added these after writing it:
 3. **Patches and API.** Patches with versions and a table of heads, sign-in for the app, the [API](docs/api.md) and a sample script. Done, waits for review.
    After it, on the owner's wish: **crews and maps**, as listed above. Done, waits for review. Then **venue import and export**, see [the format](docs/exchange.md). Done, waits for review.
 4. **App integration.** In the Unbound 512 repository, as its own task.
-5. **Comfort.** Photo galleries, a printable venue sheet, equipment import and export as CSV.
+5. **Comfort.** Photo galleries, a [printable venue sheet](README.md#printing-a-venue), equipment import and export as [CSV](README.md#equipment-in-a-spreadsheet). Done, waits for review. Built before milestone 4, which belongs in the other repository.
 6. **Seating.** Layouts for export, no ticket sales.
 7. **Mobile.** Installable on a phone, nearest venue by location, "Is this still current?" when it opens. The map page already sorts venues by distance, and the feedback exists.
 8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
@@ -69,7 +69,7 @@ The owner added these after writing it:
 **Exchanging venues:**
 
 - [docs/exchange.md](docs/exchange.md) is the contract. The reader, the schema and the example are compared by a test, so change them together. A new optional field doesn't need a new version, a changed meaning does.
-- A new field of a venue, space or piece of equipment belongs in the record class, `ExchangeReader`, `VenueComparer`, `VenueExporter` and the schema.
+- A new field of a venue, space or piece of equipment belongs in the record class, `ExchangeReader`, `VenueComparer`, `VenueExporter` and the schema. One of equipment also belongs in `EquipmentTable`.
 - Not built: shows, contacts and patches in the file, a ZIP with stored files, and anything automatic between installations. Contacts need a decision about consent first.
 - The API doesn't give out the general phone number, email address, links and origins yet.
 - A list of places without stage data, such as one from OpenStreetMap, would fit the format, but each venue needs at least one space, and [credits](docs/decisions.md#exchanging-venues) have to be decided again first.
@@ -97,6 +97,9 @@ The owner added these after writing it:
 - **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. *Preizkus pošte* in Administration tests the real one, and says why it refuses. Whether letters reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
 - **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
 - **No HEIC photo from a real iPhone was at hand.** The ones in the tests were made with libheif: turned, tiled as phones do it, 48 megapixels, and several in one file.
+- **No table from Excel or Google Sheets was at hand.** LibreOffice opened a downloaded table and saved it in two ways, and both came back unchanged. The rest was made after what those programs are known to write.
+- The sheet was printed to PDF with Chromium only, not with Safari or Firefox, and not on paper.
+- Swiping through photos was tried with made-up touches in a desktop browser, not on a phone.
 - Files were exchanged between databases on one machine, not between two installations of different people.
 - **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
