@@ -48,6 +48,6 @@ The first image that GitHub publishes is private. Either make the package public
 docker login ghcr.io
 ```
 
-From then on, an update is: back up, pull, update the tables, start. The README has the [commands](../README.md#update). Nothing updates by itself.
+From then on, an update is: back up, get the new `compose.yaml` with `git pull`, pull the image, update the tables, start. The README has the [commands](../README.md#update). Nothing updates by itself.
 
 To go back, set the older fixed version and restore the backup from before the update, because older code may not fit newer tables.

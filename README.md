@@ -240,7 +240,11 @@ An app signs in through the browser, with the same account as on the site. Every
 
 ## Update
 
-Make a backup first.
+Make a backup first. Then get the new source, also when you use a published image: `compose.yaml` comes from it, and without the new one, new settings in `.env` never reach the app.
+
+```bash
+git pull
+```
 
 With a published image:
 
@@ -248,7 +252,7 @@ With a published image:
 docker compose pull app
 ```
 
-If you build it yourself, get the new source and run `docker compose build --pull` instead. Then, either way, update the tables and start the new version:
+If you build it yourself, run `docker compose build --pull` instead. Then, either way, update the tables and start the new version:
 
 ```bash
 docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction
