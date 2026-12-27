@@ -119,21 +119,21 @@ In other proxies, look for a limit on how long a whole request may take. An uplo
 
 Everybody is in at least one crew. Somebody who is in none can only open their account page. One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.
 
-**Adding people.** Whoever leads a crew opens it from the account page and chooses *Povabi v ekipo* (Invite to the crew). The person gets a letter with a link, chooses a password or signs in, and is in. The link works once, for 14 days. It is also shown on the page, so an invitation works without mail.
+**Adding people.** Everybody comes in by invitation, or through [single sign-on](#single-sign-on-with-authentik), which needs none. Whoever leads a crew opens it from the account page and chooses *Povabi v ekipo* (Invite to the crew). A site administrator can invite to any crew: *Administration, Users*, *Povabi uporabnika* (Invite a user). The person gets a letter with a link, chooses a password or signs in, and is in. The link works once, for 14 days. It is also shown on the page, so an invitation works without mail.
 
 **The administrator view.** A site administrator sees the site like anybody else. All crews, the claims for venues, and Administration open after switching on the administrator view on the account page. A bar at the top shows that it is on, and turns it off again.
 
 **Venues with an owner.** A house that uses CUG can have its own crew. Whoever leads it opens the venue and chooses *To je naše prizorišče* (This is our venue). After a site administrator confirms it, only that crew changes the venue's details, and everybody still sees them. Shows, patches, contacts and files of other crews stay theirs.
 
+**Another site administrator.** Invite the person first. When they have come in, open them in *Administration, Users* and tick *Skrbnik sistema* (Site administrator).
+
 Users are switched off, not deleted, so that it stays clear who wrote what. Contacts can be deleted completely.
 
 ## Mail
 
-CUG sends two kinds of letters: invitations, and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env`, run `docker compose up --detach`, and send yourself a test:
+CUG sends two kinds of letters: invitations, and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
 
-```bash
-docker compose exec app php bin/console mailer:test you@example.org --from=cug@example.org
-```
+Then send yourself a test: switch on the administrator view and choose *Administration*, *Preizkus pošte* (Test email). If the mail server refuses the letter, the page shows its answer, says what to check, and has the whole conversation with the server without the password. A letter that was taken can still end up as spam or come back later. The page can't know that.
 
 Without these settings nothing is lost. The link of an invitation is shown on the crew's page, and ideas are kept in Administration.
 
@@ -145,7 +145,7 @@ Without these settings nothing is lost. The link of an invitation is shown on th
 - **DMARC:** a `_dmarc` record in the DNS says what to do with letters that fail. `v=DMARC1; p=none` is enough to begin with.
 - **`MAIL_FROM` is an address that exists,** at the same domain that SPF and DKIM are for. An address at Gmail or another provider doesn't work here unless you send through that provider.
 
-To check it, send a test to an account at Gmail or Outlook and look at the original of the letter: SPF, DKIM and DMARC should all say *pass*. No setting can promise the inbox, so ask the first few people whether the letter came.
+To check it, send the test to an account at Gmail or Outlook and look at the original of the letter: SPF, DKIM and DMARC should all say *pass*. No setting can promise the inbox, so ask the first few people whether the letter came.
 
 The letters themselves are short plain text with one link. An invitation greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
 

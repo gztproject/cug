@@ -8,10 +8,11 @@ namespace App\Service;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\Exception\ExceptionInterface as MailerException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 
 /**
  * Sends mail if the server is set up for it. Nothing here depends on mail arriving: whoever calls
@@ -20,6 +21,8 @@ use Symfony\Component\Mime\Email;
 final readonly class MailSender
 {
     public function __construct(
+        // Lazy, so that a mistake in MAILER_DSN doesn't break the pages that could send something.
+        #[Autowire(lazy: true)]
         private MailerInterface $mailer,
         private LoggerInterface $logger,
         #[Autowire('%env(MAILER_DSN)%')]
@@ -44,9 +47,9 @@ final readonly class MailSender
 
         try {
             $this->mailer->send($message->from(Address::create($this->from)));
-        } catch (TransportExceptionInterface $exception) {
+        } catch (MailerException|MimeException $exception) {
             // Without its text, which can hold the address of the person.
-            $this->logger->error('A message could not be sent: {kind}, code {code}. Check MAILER_DSN and MAIL_FROM with "bin/console mailer:test".', ['kind' => $exception::class, 'code' => $exception->getCode()]);
+            $this->logger->error('A message could not be sent: {kind}, code {code}. The test in Administration tells why.', ['kind' => $exception::class, 'code' => $exception->getCode()]);
 
             return false;
         }

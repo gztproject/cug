@@ -214,6 +214,7 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .reports article + article { padding-top: 1rem; border-top: 1px solid var(--line); }
 .reports article > * + * { margin-top: .5rem; }
 .report-by { color: var(--quiet); }
+.transcript { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 6px; font-size: .875rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .report-text { max-width: var(--reading); font-size: 1.125rem; }
 
 .jump-nav { display: flex; gap: .5rem 1.5rem; overflow-x: auto; }

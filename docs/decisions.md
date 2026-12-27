@@ -47,12 +47,21 @@ It isn't a way into other crews' private records: those stay hidden there too. A
 
 ## Invitations
 
-- There is no open registration. An account begins with an invitation, with the provider, or in Administration.
+- There is no open registration. **An account begins with an invitation,** also when a site administrator adds somebody. So everybody chooses their own password, and nobody else ever knows it. Two ways are left beside it: the provider, where the groups decide and no invitation is needed, and the console command for the first administrator.
+- Whoever was invited isn't a user until they come. Until then they are in the list of open invitations, in Administration and on the crew's page.
+- An invitation never makes somebody a site administrator, because a link can reach the wrong person. That right is given afterwards.
 - **The link is what counts, not the address.** Whoever has it can accept it, once, within 14 days, with any account. People often have another address than the one others know. The database has only a hash of it, so it can't be shown again, only replaced.
 - **It works without mail.** The page shows the link once, and says whether the letter was sent.
 - An invitation never takes a right away from somebody who already has a higher one.
 - The letter greets the person by name, can hold a few personal words, and a reply goes to whoever invites. The words aren't stored. Web addresses are refused in them, because they send letters to the spam folder, and because nobody should be able to send strangers elsewhere in the site's name.
 - A name and address that nobody answered are deleted 30 days after the link ends, and at once when the contact they came from is deleted.
+
+## Test email
+
+- The page guesses the cause from the server's answer and always shows the answer as well, because every server words it differently.
+- Of what CUG sends to the server it repeats only commands that can't hold a secret, and replaces the rest with "…", also where the server repeats it. So a new way of signing in can't leak a password.
+- The answer isn't logged, because it can hold somebody's address.
+- A mistake in the mail settings never breaks a page. Invitations then work as they do without mail.
 
 ## Venues with an owner
 

@@ -272,6 +272,8 @@ final class PermissionTest extends AppTestCase
             ['app_membership_edit', '/memberships/'.$membership->getId().'/edit'],
             ['app_membership_remove', '/memberships/'.$membership->getId().'/remove'],
             ['app_invitation_new', '/crews/'.$crew->getId().'/invite'],
+            ['app_admin_invite', '/admin/invite'],
+            ['app_admin_mail', '/admin/mail'],
             ['app_invitation_renew', '/invitations/'.$invitation->getId().'/renew'],
             ['app_invitation_withdraw', '/invitations/'.$invitation->getId().'/withdraw'],
             ['app_claim_new', '/venues/'.$venue->getId().'/claim'],

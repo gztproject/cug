@@ -15,15 +15,19 @@ use App\Form\InvitationType;
 use App\Form\RegistrationType;
 use App\Repository\ContactRepository;
 use App\Repository\CrewMembershipRepository;
+use App\Repository\CrewRepository;
 use App\Repository\UserRepository;
+use App\Security\AdminView;
 use App\Security\LocalLoginGuard;
 use App\Security\Oidc\OidcSettings;
 use App\Security\Permission;
 use App\Service\InvitationManager;
+use App\Service\MailSender;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -51,6 +55,8 @@ final class InvitationController extends AppController
         private readonly InvitationManager $invitations,
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
+        private readonly CrewMembershipRepository $memberships,
+        private readonly MailSender $mail,
         #[Target('invitation.limiter')]
         private readonly RateLimiterFactoryInterface $limiter,
     ) {
@@ -58,7 +64,7 @@ final class InvitationController extends AppController
 
     #[Route('/crews/{id:crew}/invite', name: 'app_invitation_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::MANAGE, subject: 'crew')]
-    public function new(Request $request, Crew $crew, ContactRepository $contacts, CrewMembershipRepository $memberships, #[MapQueryParameter] ?string $contact = null): Response
+    public function new(Request $request, Crew $crew, ContactRepository $contacts, #[MapQueryParameter] ?string $contact = null): Response
     {
         $invitation = new Invitation($crew);
         $person = null !== $contact && Uuid::isValid($contact) ? $contacts->find($contact) : null;
@@ -67,27 +73,41 @@ final class InvitationController extends AppController
         }
 
         $form = $this->createForm(InvitationType::class, $invitation)->handleRequest($request);
-        if ($form->isSubmitted() && array_any($memberships->findIn($crew), static fn (CrewMembership $membership): bool => $membership->getUser()->getEmail() === $invitation->getEmail())) {
-            $form->get('email')->addError(new FormError($this->translator->trans('invitation.already_member', domain: 'validators')));
-        }
-        if ($form->isSubmitted() && $form->isValid()) {
-            // Asking the same person again replaces what they were sent before.
-            $earlier = $this->entityManager->getRepository(Invitation::class)->findOneBy(['crew' => $crew, 'email' => $invitation->getEmail()]);
-            if (null !== $earlier) {
-                $invitation = $earlier->setName($invitation->getName())->setRole($invitation->getRole())->setContact($invitation->getContact() ?? $earlier->getContact());
-            }
 
-            $note = $form->get('note')->getData();
-
-            return $this->send($invitation, $request->getSession(), \is_string($note) ? $note : '');
-        }
-
-        return $this->render('crew/form.html.twig', [
+        return $this->sendWhenValid($form, $invitation, $request) ?? $this->render('crew/form.html.twig', [
             'form' => $form,
             'crew' => $crew,
             'heading' => $this->translator->trans('invitation.new'),
             'submit' => 'invitation.send',
             'intro' => null === $invitation->getContact() ? null : $this->translator->trans('invitation.for_contact', ['name' => $invitation->getContact()->getName()]),
+            'without_mail' => !$this->mail->isConfigured(),
+        ]);
+    }
+
+    /** How administrators of the site add somebody, to any crew. */
+    #[Route('/admin/invite', name: 'app_admin_invite', methods: ['GET', 'POST'])]
+    #[IsGranted(AdminView::ATTRIBUTE)]
+    public function newInAnyCrew(Request $request, CrewRepository $crews): Response
+    {
+        $all = $crews->findBy([], ['name' => 'ASC']);
+        if ([] === $all) {
+            $this->addFlash('error', 'invitation.no_crew_yet');
+
+            return $this->redirectToRoute('app_crew_index');
+        }
+
+        $invitation = new Invitation($all[0]);
+        $form = $this->createForm(InvitationType::class, $invitation, ['crews' => $all])->handleRequest($request);
+        $crew = $form->get('crew')->getData();
+        if ($crew instanceof Crew) {
+            $invitation->setCrew($crew);
+        }
+
+        return $this->sendWhenValid($form, $invitation, $request) ?? $this->render('crew/form.html.twig', [
+            'form' => $form,
+            'heading' => $this->translator->trans('admin.invite_user'),
+            'submit' => 'invitation.send',
+            'without_mail' => !$this->mail->isConfigured(),
         ]);
     }
 
@@ -161,6 +181,33 @@ final class InvitationController extends AppController
         $this->invitations->accept($invitation, $this->currentUser());
 
         return $this->welcome($crew);
+    }
+
+    /**
+     * @param FormInterface<Invitation> $form
+     *
+     * @return ?Response null when the form has to be shown
+     */
+    private function sendWhenValid(FormInterface $form, Invitation $invitation, Request $request): ?Response
+    {
+        if (!$form->isSubmitted()) {
+            return null;
+        }
+        if (array_any($this->memberships->findIn($invitation->getCrew()), static fn (CrewMembership $membership): bool => $membership->getUser()->getEmail() === $invitation->getEmail())) {
+            $form->get('email')->addError(new FormError($this->translator->trans('invitation.already_member', domain: 'validators')));
+        }
+        if (!$form->isValid()) {
+            return null;
+        }
+
+        // Asking the same person again replaces what they were sent before.
+        $earlier = $this->entityManager->getRepository(Invitation::class)->findOneBy(['crew' => $invitation->getCrew(), 'email' => $invitation->getEmail()]);
+        if (null !== $earlier) {
+            $invitation = $earlier->setName($invitation->getName())->setRole($invitation->getRole())->setContact($invitation->getContact() ?? $earlier->getContact());
+        }
+        $note = $form->get('note')->getData();
+
+        return $this->send($invitation, $request->getSession(), \is_string($note) ? $note : '');
     }
 
     private function send(Invitation $invitation, SessionInterface $session, string $note = ''): Response

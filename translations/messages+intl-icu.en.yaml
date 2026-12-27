@@ -606,7 +606,11 @@ admin:
     crew_column: Crew
     membership: crew member
     memberships: Crew members
-    new_user: Add a user
+    invite_user: Invite a user
+    invitation: invitation
+    invited_by: Invited by
+    valid_until: Valid until
+    open_crew: Open the crew
     edit_user: Edit user
     new_crew: Add a crew
     edit_crew: Edit crew
@@ -664,6 +668,48 @@ crew:
     none_title: You are not in a crew
     none_help: CUG is for crews. Ask the head of yours to send you an invitation. Everything of yours is waiting for you.
     none_help_admin: As an administrator you can switch to the administrator view, and create a crew or add yourself to an existing one.
+mail_check:
+    title: Test email
+    help: Send a letter to an address of yours. If the mail server doesn't take it, this page shows its answer and what to check.
+    to: Recipient's address
+    send: Send a test letter
+    why: Test the mail
+    accepted: "The server took the letter for {email}."
+    accepted_help: That doesn't mean it reached the inbox. Look in the spam folder too. In the original of the letter, SPF, DKIM and DMARC should all say pass. If the letter is nowhere, use the answer below to find it in the mail server's log.
+    answer: "The server's answer, or the error while connecting:"
+    conversation: The whole conversation with the server, without the password
+    settings: Settings
+    settings_help: "MAILER_DSN and MAIL_FROM are in the file .env on the server. After a change, run: docker compose up --detach"
+    server: Mail server
+    encryption: Encryption
+    encrypted: from the start of the connection
+    starttls: if the server offers it (STARTTLS)
+    username: User name
+    no_username: none
+    from: Sender
+    mail_subject: Test email from CUG
+    mail_text: This is a test letter from CUG. If you can read it, mail works.
+    mail_original: "If it came as spam, open the original of the letter and look for SPF, DKIM and DMARC. All three should say pass."
+    problem:
+        missing: { title: Mail isn't set up yet., advice: "Set MAILER_DSN and MAIL_FROM in the file .env on the server, then run: docker compose up --detach" }
+        settings: { title: MAILER_DSN can't be read., advice: "It looks like smtp://user:password@mail.example.org:587. The usual cause is a special character in the password. Write it as %XX, for example # as %23, / as %2F, @ as %40 and $ as %24." }
+        from: { title: MAIL_FROM isn't a valid address., advice: "It looks like CUG <cug@example.org>." }
+        unknown_server: { title: There is no mail server of that name., advice: "Check the server's name in MAILER_DSN, and DNS on the machine that CUG runs on." }
+        connection_refused: { title: No mail server listens on that port., advice: "Check the name and port in MAILER_DSN. The port is usually 587 or 465." }
+        no_answer: { title: The server doesn't answer., advice: "Check the name and port in MAILER_DSN, and the firewall. Hosting providers often close port 25, so try 587 or 465." }
+        closed: { title: "The server hung up, or it isn't a mail server.", advice: "Check the port in MAILER_DSN. Port 465 needs smtps://, and port 587 needs smtp://." }
+        certificate: { title: The server's certificate isn't valid., advice: "In MAILER_DSN, use the name that the certificate was issued for, not an IP address. If it has expired or the server issued it itself, it has to be replaced on the mail server." }
+        encryption: { title: The encrypted connection failed., advice: "In MAILER_DSN, port 465 needs smtps://, and port 587 needs smtp://." }
+        login: { title: The server didn't accept the user name or password., advice: "Check both in MAILER_DSN. Write special characters in the password as %XX, for example @ as %40, % as %25 and $ as %24. Some providers want a separate password for apps." }
+        login_needed: { title: The server wants you to sign in., advice: "Add the user name and password to MAILER_DSN. If they are there, the server may offer signing in only over encryption or on another port." }
+        sender: { title: The server doesn't allow this sender., advice: "The address in MAIL_FROM has to exist, and the user in MAILER_DSN must be allowed to send from it. It is simplest if both are the same address." }
+        recipient: { title: The server didn't accept the recipient., advice: "Check the address you are sending to. It may not exist, or the mailbox is full." }
+        relay: { title: The server doesn't send mail to other domains., advice: "Usually it does so only after signing in. Check the user name and password in MAILER_DSN." }
+        unproven: { title: The server doesn't believe that this domain sent the letter., advice: "Set up SPF, DKIM and DMARC for the domain in MAIL_FROM, and send through the mail server of that domain." }
+        machine: { title: The server refuses mail from this machine., advice: "Its IP address may be on a blocklist, or has no name in DNS. Send through the mail server of your domain, with a user name and password." }
+        letter: { title: The server refused the letter itself., advice: "Its answer says why. Often it took the letter for spam." }
+        later: { title: The server doesn't take the letter now., advice: "This is temporary, so try again in a few minutes. If it keeps happening, the answer says why." }
+        other: { title: The server didn't take the letter., advice: Its answer says why. }
 invitation:
     new: Invite to the crew
     plural: Open invitations
@@ -674,6 +720,9 @@ invitation:
     note_help: It goes into the letter under your name. Leave web addresses out, because letters with them easily end up in spam. They can reply to your email address.
     for_contact: "Once this person accepts, the contact {name} is linked with their account."
     send: Send invitation
+    without_mail: This server can't send mail yet. You get a link instead, and pass it on yourself.
+    choose_crew: Choose a crew
+    no_crew_yet: Make a crew first, so that there is somewhere to invite people to.
     sent: "The invitation was sent to {email}."
     not_sent: "No mail was sent. Send the link to {email} yourself, by mail or any other way."
     link: Link for the invitation

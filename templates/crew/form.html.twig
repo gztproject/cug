@@ -1,17 +1,20 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ heading }}, {{ crew.name }}{% endblock %}
+{% block title %}{{ heading }}{% if crew|default(null) %}, {{ crew.name }}{% endif %}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 
 {% block body %}
-    <p class="crumb"><a href="{{ path('app_crew_show', {id: crew.id}) }}">{{ crew.name }}</a></p>
+    {# Without a crew this is a page of the administration. #}
+    {% set back = crew|default(null) ? path('app_crew_show', {id: crew.id}) : path('admin_user_index') %}
+    <p class="crumb"><a href="{{ back }}">{{ crew|default(null) ? crew.name : 'admin.users'|trans }}</a></p>
     <h1>{{ heading }}</h1>
     {% if intro|default(null) %}<p>{{ intro }}</p>{% endif %}
+    {% if without_mail|default(false) %}<p class="notice notice-stacked">{{ 'invitation.without_mail'|trans }}{% if is_granted('ADMIN_VIEW') %} <a href="{{ path('app_admin_mail') }}">{{ 'mail_check.why'|trans }}</a>{% endif %}</p>{% endif %}
     {{ form_start(form) }}
         {{ form_widget(form) }}
         <div class="form-actions">
             <button type="submit" class="button button-primary">{{ submit|trans }}</button>
-            <a class="button-plain" href="{{ path('app_crew_show', {id: crew.id}) }}">{{ 'form.cancel'|trans }}</a>
+            <a class="button-plain" href="{{ back }}">{{ 'form.cancel'|trans }}</a>
         </div>
     {{ form_end(form) }}
 {% endblock %}
