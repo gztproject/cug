@@ -40,7 +40,7 @@ The owner added these after writing it:
 
 ## Not verified
 
-- The GitHub workflows have never run on GitHub. Their steps ran here from a fresh clone, and releases were rehearsed with a local registry.
+- The publish workflow has never run on GitHub, because there has been no version tag yet. Releases were rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče* and *obešanje* need the owner's eye.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
