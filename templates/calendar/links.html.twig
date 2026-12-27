@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'calendar.links'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_calendar') }}">{{ 'calendar.title'|trans }}</a></p>
+    <h1>{{ 'calendar.links'|trans }}</h1>
+    <p>{{ 'calendar.links_help'|trans }}</p>
+    {% if new_link %}
+        <div class="notice notice-stacked" role="status">
+            <div class="field">
+                <label for="calendar-link">{{ new_link.crew ? 'calendar.new_link_crew'|trans({crew: new_link.crew}) : 'calendar.new_link_own'|trans }}</label>
+                <input type="text" id="calendar-link" value="{{ new_link.url }}" readonly>
+                <p class="help-text">{{ 'calendar.link_secret'|trans }}</p>
+            </div>
+        </div>
+    {% endif %}
+    <ul class="rows">
+        {% for row in rows %}
+            <li class="contact-row">
+                <div>
+                    <span class="row-title">{{ row.crew ? 'calendar.link_crew'|trans({crew: row.crew.name}) : 'calendar.link_own'|trans }}</span>
+                    <span class="row-detail">
+                        {%- if row.link is null -%}
+                            {{ 'calendar.link_none'|trans }}
+                        {%- elseif row.link.lastReadAt -%}
+                            {{ 'calendar.link_read'|trans({date: row.link.lastReadAt|format_datetime('medium', 'short')}) }}
+                        {%- else -%}
+                            {{ 'calendar.link_unread'|trans }}
+                        {%- endif -%}
+                    </span>
+                </div>
+                <div class="actions">
+                    {{ ui.action(path('app_calendar_link_new', row.crew ? {crew: row.crew.id} : {}), (row.link ? 'calendar.link_replace' : 'calendar.link_create')|trans) }}
+                    {% if row.link %}{{ ui.action(path('app_calendar_link_remove', {id: row.link.id}), 'calendar.link_remove'|trans, 'button-plain') }}{% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+    <section>
+        <h2>{{ 'calendar.how'|trans }}</h2>
+        <ul>
+            <li>{{ 'calendar.how_nextcloud'|trans }}</li>
+            <li>{{ 'calendar.how_google'|trans }}</li>
+            <li>{{ 'calendar.how_apple'|trans }}</li>
+        </ul>
+        <p class="hint">{{ 'calendar.how_late'|trans }}</p>
+    </section>
+{% endblock %}

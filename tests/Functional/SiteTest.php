@@ -22,7 +22,7 @@ final class SiteTest extends AppTestCase
     public function testEveryPageHasItsTextsInBothLanguages(): void
     {
         $user = $this->user('nina', ['sever' => CrewRole::Administrator], admin: true);
-        $crew = $this->crew('sever');
+        $crew = $this->crew('sever')->setCalendarEnabled(true);
         $member = $this->user('drago', ['sever' => CrewRole::Viewer])->getMembershipIn($crew);
         self::assertNotNull($member);
         $venue = $this->venue($user, 'sever', true)->setLatitude(46.05)->setLongitude(14.5);
@@ -53,7 +53,8 @@ final class SiteTest extends AppTestCase
                 ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x']),
-                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new']),
+                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),
+                '/calendar', '/calendar?mine=1', '/calendar/new', '/calendar/links', '/shows/new?calendar=1',
                 '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/records/patch/'.$patch->getId().'/delete',
                 '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
@@ -67,7 +68,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|claim|contact|crew|equipment|idea|invitation|map|feedback|flash|form|login|nav|oauth|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|equipment|idea|invitation|map|feedback|flash|form|login|nav|oauth|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }

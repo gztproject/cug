@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'calendar.people'|trans }}, {{ record_name(performance) }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_performance_show', {id: performance.id}) }}">{{ record_name(performance) }}</a></p>
+    <h1>{{ 'calendar.people'|trans }}</h1>
+    <p>{{ 'calendar.people_help'|trans }}</p>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for person in form.children|filter(child => child.children.works is defined) %}
+            <div class="field-pair person-row">
+                {{ form_row(person.works) }}
+                {{ form_row(person.task) }}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_performance_show', {id: performance.id}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

@@ -58,6 +58,18 @@ class Performance implements Tracked, Archivable
     #[Assert\GreaterThanOrEqual(propertyPath: 'startsOn', message: 'performance.ends_before_start')]
     private ?\DateTimeImmutable $endsOn = null;
 
+    /** When the crew has to be there. Times are those of the site's time zone, APP_TIMEZONE. */
+    #[ORM\Column(type: 'time_immutable', nullable: true)]
+    private ?\DateTimeImmutable $callTime = null;
+
+    #[ORM\Column(type: 'time_immutable', nullable: true)]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'callTime', message: 'performance.starts_before_call')]
+    private ?\DateTimeImmutable $startTime = null;
+
+    /** Earlier than the others means after midnight. */
+    #[ORM\Column(type: 'time_immutable', nullable: true)]
+    private ?\DateTimeImmutable $endTime = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     #[Assert\Length(max: 20000)]
     private ?string $notes = null;
@@ -145,6 +157,48 @@ class Performance implements Tracked, Archivable
     public function setEndsOn(?\DateTimeImmutable $endsOn): static
     {
         $this->endsOn = $endsOn;
+
+        return $this;
+    }
+
+    /** Whether it goes on for more than a day. */
+    public function isRun(): bool
+    {
+        return null !== $this->endsOn && $this->endsOn > $this->startsOn;
+    }
+
+    public function getCallTime(): ?\DateTimeImmutable
+    {
+        return $this->callTime;
+    }
+
+    public function setCallTime(?\DateTimeImmutable $callTime): static
+    {
+        $this->callTime = $callTime;
+
+        return $this;
+    }
+
+    public function getStartTime(): ?\DateTimeImmutable
+    {
+        return $this->startTime;
+    }
+
+    public function setStartTime(?\DateTimeImmutable $startTime): static
+    {
+        $this->startTime = $startTime;
+
+        return $this;
+    }
+
+    public function getEndTime(): ?\DateTimeImmutable
+    {
+        return $this->endTime;
+    }
+
+    public function setEndTime(?\DateTimeImmutable $endTime): static
+    {
+        $this->endTime = $endTime;
 
         return $this;
     }

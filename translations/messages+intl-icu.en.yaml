@@ -150,6 +150,13 @@ performance:
     starts_on: Day
     ends_on: Last day
     ends_on_help: Only if it took several days.
+    call_time: Crew call
+    start_time: Start
+    end_time: End
+    end_time_help: After midnight counts as the next day.
+    at_call: "call {time}"
+    at_start: "start {time}"
+    at_end: "end {time}"
     notes: Notes
     problems: What went wrong
     problems_short: "What went wrong: {text}"
@@ -160,6 +167,51 @@ performance:
     patch: Patch used
     patch_help: The patches published at the chosen venue.
     patch_unknown: Not noted
+calendar:
+    title: Calendar
+    of_crew: The crew's calendar
+    enabled: The crew uses the calendar
+    enabled_help: When and where shows are, who works, and a link for Nextcloud, Google or a phone. Only members of the crew see it.
+    months: Months
+    previous: Previous
+    today: Today
+    next: Next
+    filter: What to show
+    everything: Everything
+    mine: Only mine
+    all_crews: All crews
+    empty: There is nothing in this month.
+    empty_mine: You aren't assigned to anything in this month.
+    zone: "Times are in the time zone {zone}."
+    pick_empty: No crew with a calendar has a show that you can edit. Add one first and let that crew keep it.
+    people: Who works
+    people_help: "Tick who works at this performance. It appears in their calendars."
+    assign: Assign people
+    task: Task
+    nobody_yet: Nobody assigned yet
+    has_left: no longer in the crew
+    links: Links for other calendars
+    links_help: With a link, this calendar also shows up in yours and keeps itself up to date. You can't change it there.
+    link_own: My work
+    link_crew: "Everything, {crew}"
+    link_none: No link yet
+    link_unread: Your calendar hasn't read it yet
+    link_read: "Last read {date}"
+    link_create: Create a link
+    link_replace: Replace
+    link_remove: Remove
+    link_removed: The link no longer works.
+    new_link_own: Link to your work
+    new_link_crew: "Link to everything, {crew}"
+    link_secret: Copy it now, it won't be shown again. Whoever has it sees the calendar without signing in, so don't share it. If it gets into the wrong hands, replace it.
+    how: Where to put the link
+    how_nextcloud: "Nextcloud: in Calendar, add a new subscription from a link."
+    how_google: "Google: in Calendar on a computer, add another calendar from a URL."
+    how_apple: "iPhone: in the calendar settings, add a subscribed calendar."
+    how_late: Your calendar decides how soon a change appears. Google often reads it only after several hours.
+    name_own: "CUG: my work"
+    name_crew: "CUG: {crew}"
+    your_task: "Your task: {task}"
 contact:
     name: Name
     organisation: Organisation

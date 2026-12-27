@@ -15,6 +15,7 @@ Patches are the venue files of Unbound 512, an app for lighting over DMX. You ca
 - [Install](#install)
 - [Behind your HTTPS proxy](#behind-your-https-proxy)
 - [Users and crews](#users-and-crews)
+- [Calendar](#calendar)
 - [Mail](#mail)
 - [Maps](#maps)
 - [Single sign-on with Authentik](#single-sign-on-with-authentik)
@@ -106,6 +107,8 @@ In other proxies, look for a limit on how long a whole request may take. An uplo
 
 **Upload size.** `MAX_UPLOAD_MB` sets the limit for the app and PHP together. Uploads have no time limit in the app; making a page has 60 seconds.
 
+**Logs.** CUG doesn't log addresses, but proxies usually do. Two kinds hold a secret: `/invitation/…` and `/calendar/feed/…`. Whoever reads the proxy's log could use them, so keep it as private as the site, or leave these two out.
+
 **HSTS.** Set `Strict-Transport-Security` in the proxy if you want it.
 
 ## Users and crews
@@ -114,7 +117,7 @@ In other proxies, look for a limit on how long a whole request may take. An uplo
 |---|---|
 | **Viewer** in a crew | Sees what the crew has. Can keep private records and answer "Is this still current?" |
 | **Editor** in a crew | Also adds and changes the crew's venues, shows, patches, contacts, equipment and files, and can delete its contacts |
-| **Leads** a crew | Also invites people, sets their rights, renames the crew, and claims venues for it |
+| **Leads** a crew | Also invites people, sets their rights, renames the crew, claims venues for it, turns on its calendar and says who works |
 | **Site administrator** | Looks after all users and crews, confirms who owns a venue, and deletes permanently. Doesn't see other crews' private records |
 
 Everybody is in at least one crew. Somebody who is in none can only open their account page. One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.
@@ -128,6 +131,26 @@ Everybody is in at least one crew. Somebody who is in none can only open their a
 **Another site administrator.** Invite the person first. When they have come in, open them in *Administration, Users* and tick *Skrbnik sistema* (Site administrator).
 
 Users are switched off, not deleted, so that it stays clear who wrote what. Contacts can be deleted completely.
+
+## Calendar
+
+A module that each crew turns on for itself. Until then, nothing on the site mentions it.
+
+**Turn it on.** Whoever leads the crew opens it from the account page, chooses *Uredi* (Edit) and ticks *Ekipa uporablja koledar* (The crew uses the calendar). *Koledar* (Calendar) then appears in the menu of everybody in the crew.
+
+**Fill it.** What is in it are the performances of the crew's shows, past and future. With the calendar on, a performance also has times: crew call, start and end. Whoever leads the crew opens a performance and chooses *Razporedi ljudi* (Assign people). Only members of the crew see who works, also when the show itself is shared with everyone.
+
+**Set `APP_TIMEZONE`,** for example to `Europe/Ljubljana`. Times are entered in that time zone, and other calendars get them converted from it. Without it, they are taken as UTC and end up an hour or two off. The calendar page says which one is used.
+
+**See it in another calendar.** *Povezave za druge koledarje* (Links for other calendars), below the month, makes a link: one for what you are assigned to, and one for everything in each crew.
+
+| | |
+|---|---|
+| Nextcloud | In Calendar, add a new subscription from a link. It asks for changes every hour. If both servers are on the same local network, Nextcloud refuses at first; its administrator allows it with `occ config:app:set dav webcalAllowLocalAccess --value yes` |
+| Google | On a computer: *Other calendars*, *Add*, *From URL*. The phone app can't add one, but shows it afterwards. Google decides when it reads the link again, often after several hours. It has to reach your site from the internet |
+| Others | Whatever they call a subscription to an iCalendar or `.ics` address |
+
+**The link is the key.** Other calendars can't sign in, so whoever has the link can read it. It gives titles, venues with their addresses, times and your own task, and never who else works, notes, problems or contacts. It is shown once. *Zamenjaj* (Replace) makes a new one and ends the old. A link also shows nothing any more once its owner leaves the crew or is switched off, or the crew turns the calendar off.
 
 ## Mail
 

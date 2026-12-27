@@ -44,18 +44,18 @@ final class ShowController extends AppController
         ]);
     }
 
-    /** With a venue in the address, the next step is the performance there. */
+    /** With a venue in the address, the next step is the performance there. From the calendar it is one anywhere. */
     #[Route('/shows/new', name: 'app_show_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, #[MapQueryParameter] ?string $venue = null): Response
+    public function new(Request $request, #[MapQueryParameter] ?string $venue = null, #[MapQueryParameter] bool $calendar = false): Response
     {
         $show = new Show($this->currentUser(), $this->defaultScope(everyone: false));
         $form = $this->createForm(ShowType::class, $show)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($show);
             $this->entityManager->flush();
-            $this->addFlash('success', null === $venue ? 'show.created' : 'show.created_for_venue');
+            $this->addFlash('success', null === $venue && !$calendar ? 'show.created' : 'show.created_for_venue');
 
-            return null === $venue
+            return null === $venue && !$calendar
                 ? $this->redirectToRoute('app_show_show', ['id' => $show->getId()], Response::HTTP_SEE_OTHER)
                 : $this->redirectToRoute('app_performance_new', ['id' => $show->getId(), 'venue' => $venue], Response::HTTP_SEE_OTHER);
         }

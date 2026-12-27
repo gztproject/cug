@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{# Days are dates without a time zone, kept as midnight in UTC. #}
+{% set title = month.first|format_date(pattern: 'LLLL y', timezone: 'UTC')|capitalize %}
+{% set filter = {crew: crew ? crew.id : null, mine: mine ? 1 : null}|filter(v => v) %}
+{% block title %}{{ title }}, {{ 'calendar.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="title-row">
+        <h1>{{ title }}</h1>
+        {% if can_add %}<a class="button button-primary" href="{{ path('app_calendar_pick') }}">{{ 'performance.add'|trans }}</a>{% endif %}
+    </div>
+    <div class="calendar-bar">
+        <nav class="actions" aria-label="{{ 'calendar.months'|trans }}">
+            <a class="button button-secondary" href="{{ path('app_calendar', filter|merge({month: month.previous})) }}" rel="prev">{{ 'calendar.previous'|trans }}</a>
+            <a class="button button-secondary" href="{{ path('app_calendar', filter) }}">{{ 'calendar.today'|trans }}</a>
+            <a class="button button-secondary" href="{{ path('app_calendar', filter|merge({month: month.next})) }}" rel="next">{{ 'calendar.next'|trans }}</a>
+        </nav>
+        {% set here = {month: month.first|date('Y-m', 'UTC')} %}
+        <nav class="calendar-filter" aria-label="{{ 'calendar.filter'|trans }}">
+            <a href="{{ path('app_calendar', here|merge(crew ? {crew: crew.id} : {})) }}"{% if not mine %} aria-current="true"{% endif %}>{{ 'calendar.everything'|trans }}</a>
+            <a href="{{ path('app_calendar', here|merge(crew ? {crew: crew.id} : {})|merge({mine: 1})) }}"{% if mine %} aria-current="true"{% endif %}>{{ 'calendar.mine'|trans }}</a>
+            {% if crews|length > 1 %}
+                {% set own = mine ? {mine: 1} : {} %}
+                <span class="calendar-filter-crews">
+                    <a href="{{ path('app_calendar', here|merge(own)) }}"{% if not crew %} aria-current="true"{% endif %}>{{ 'calendar.all_crews'|trans }}</a>
+                    {% for one in crews %}<a href="{{ path('app_calendar', here|merge(own)|merge({crew: one.id})) }}"{% if one == crew %} aria-current="true"{% endif %}>{{ one.name }}</a>{% endfor %}
+                </span>
+            {% endif %}
+        </nav>
+    </div>
+
+    <div class="calendar-days" aria-hidden="true">{% for day in days|slice(0, 7) %}<span>{{ day.day|format_date(pattern: 'EEE', timezone: 'UTC') }}</span>{% endfor %}</div>
+    <ol class="calendar">
+        {% for day in days %}
+            <li class="{{ [day.inMonth ? '' : 'is-outside', day.isToday ? 'is-today' : '', day.performances is empty ? 'is-free' : '']|filter(v => v)|join(' ') }}">
+                <time datetime="{{ day.day|date('Y-m-d', 'UTC') }}"{% if day.isToday %} aria-current="date"{% endif %}>
+                    <span class="calendar-date">{{ day.day|format_date(pattern: 'EEEE, d. MMMM', timezone: 'UTC') }}</span>
+                    <span class="calendar-number" aria-hidden="true">{{ day.day|date('j', 'UTC') }}</span>
+                </time>
+                {% for performance in day.performances %}
+                    {% set people = assignments[performance.id.toRfc4122] ?? [] %}
+                    {% set is_mine = people|filter(a => a.user == app.user) is not empty %}
+                    <a class="calendar-entry{% if is_mine %} is-mine{% endif %}" href="{{ path('app_performance_show', {id: performance.id}) }}">
+                        <strong>{{ performance.show.title }}</strong>
+                        <span>{{ [performance.venue.name, performance.venue.city]|filter(v => v)|join(', ') }}</span>
+                        {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
+                        {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}
+                        <span class="calendar-people">{{ people is empty ? 'calendar.nobody_yet'|trans : people|map(a => a.user.name)|join(', ') }}</span>
+                    </a>
+                {% endfor %}
+            </li>
+        {% endfor %}
+    </ol>
+    {% if is_empty %}<p class="empty">{{ (mine ? 'calendar.empty_mine' : 'calendar.empty')|trans }}</p>{% endif %}
+    <p class="hint">{{ 'calendar.zone'|trans({zone: zone}) }} <a href="{{ path('app_calendar_links') }}">{{ 'calendar.links'|trans }}</a></p>
+{% endblock %}

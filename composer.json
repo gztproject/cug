@@ -22,6 +22,7 @@
         "league/commonmark": "^2.11",
         "league/oauth2-server-bundle": "^2.1",
         "nelmio/security-bundle": "^3.9",
+        "sabre/vobject": "^5.0",
         "symfony/asset": "7.4.*",
         "symfony/asset-mapper": "7.4.*",
         "symfony/clock": "7.4.*",
