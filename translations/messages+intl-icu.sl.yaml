@@ -469,7 +469,11 @@ admin:
     crew_column: Ekipa
     membership: član ekipe
     memberships: Člani ekip
-    new_user: Dodaj uporabnika
+    invite_user: Povabi uporabnika
+    invitation: povabilo
+    invited_by: Povabilo poslal
+    valid_until: Velja do
+    open_crew: Odpri ekipo
     edit_user: Uredi uporabnika
     new_crew: Dodaj ekipo
     edit_crew: Uredi ekipo
@@ -537,6 +541,9 @@ invitation:
     note_help: Pride v pismo pod tvojim imenom. Brez spletnih naslovov, ker takšna pisma hitro končajo med vsiljeno pošto. Oseba lahko odgovori na tvoj e-naslov.
     for_contact: "Kontakt {name} se bo ob sprejemu povabila povezal z računom te osebe."
     send: Pošlji povabilo
+    without_mail: Ta strežnik še ne pošilja pošte. Ko povabilo ustvariš, dobiš povezavo in jo osebi pošlješ po svoje.
+    choose_crew: Izberi ekipo
+    no_crew_yet: Najprej ustvari ekipo. Vsak uporabnik mora biti v kakšni.
     sent: "Povabilo je poslano na {email}."
     not_sent: "Pošta ni bila poslana. Povezavo pošlji na {email} ali kako drugače."
     link: Povezava za povabilo

@@ -14,7 +14,7 @@ The owner added these after writing it:
 - **Feedback:** anyone who sees a venue can confirm that it is still current or say what changed.
 - **Slovenian first, English second,** more languages later.
 - **A mobile app (PWA)** that finds the nearest venue and asks whether it is still current.
-- **Crews run themselves.** Whoever leads a crew invites people by mail and sets their rights. Nobody is without a crew. A crew can own a venue, once a site administrator confirms it. Contacts can be linked with users.
+- **Crews run themselves.** Whoever leads a crew invites people by mail and sets their rights. Site administrators add people the same way, to any crew; sign-in through Authentik needs no invitation. Nobody is without a crew. A crew can own a venue, once a site administrator confirms it. Contacts can be linked with users.
 - **Administrators are ordinary users** until they switch on the administrator view.
 - **Maps:** picking a place, looking up an address, what is near.
 - **Ideas:** a link on every page that mails the owner, because the test version will be shown around.

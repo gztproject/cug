@@ -42,11 +42,12 @@ final class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linkToRoute('admin.back', 'fa fa-arrow-left', 'app_home');
+        yield MenuItem::linkToUrl('admin.back', 'fa fa-arrow-left', $this->generateUrl('app_home'));
         yield MenuItem::linkTo(UserCrudController::class, 'admin.users', 'fa fa-user');
+        yield MenuItem::linkTo(InvitationCrudController::class, 'invitation.plural', 'fa fa-envelope');
         yield MenuItem::linkTo(CrewCrudController::class, 'admin.crews', 'fa fa-users');
         yield MenuItem::linkTo(CrewMembershipCrudController::class, 'admin.memberships', 'fa fa-id-badge');
-        yield MenuItem::linkToRoute('claim.title', 'fa fa-building-circle-check', 'app_claim_index');
+        yield MenuItem::linkToUrl('claim.title', 'fa fa-building-circle-check', $this->generateUrl('app_claim_index'));
         yield MenuItem::linkTo(IdeaCrudController::class, 'admin.ideas', 'fa fa-lightbulb');
         yield MenuItem::linkTo(ActivityEntryCrudController::class, 'admin.activity', 'fa fa-clock-rotate-left');
     }

@@ -119,11 +119,13 @@ In other proxies, look for a limit on how long a whole request may take. An uplo
 
 Everybody is in at least one crew. Somebody who is in none can only open their account page. One person can be in several crews with a different right in each. [docs/decisions.md](docs/decisions.md#who-may-do-what) has the exact rules.
 
-**Adding people.** Whoever leads a crew opens it from the account page and chooses *Povabi v ekipo* (Invite to the crew). The person gets a letter with a link, chooses a password or signs in, and is in. The link works once, for 14 days. It is also shown on the page, so an invitation works without mail.
+**Adding people.** Everybody comes in by invitation, or through [single sign-on](#single-sign-on-with-authentik), which needs none. Whoever leads a crew opens it from the account page and chooses *Povabi v ekipo* (Invite to the crew). A site administrator can invite to any crew: *Administration, Users*, *Povabi uporabnika* (Invite a user). The person gets a letter with a link, chooses a password or signs in, and is in. The link works once, for 14 days. It is also shown on the page, so an invitation works without mail.
 
 **The administrator view.** A site administrator sees the site like anybody else. All crews, the claims for venues, and Administration open after switching on the administrator view on the account page. A bar at the top shows that it is on, and turns it off again.
 
 **Venues with an owner.** A house that uses CUG can have its own crew. Whoever leads it opens the venue and chooses *To je naše prizorišče* (This is our venue). After a site administrator confirms it, only that crew changes the venue's details, and everybody still sees them. Shows, patches, contacts and files of other crews stay theirs.
+
+**Another site administrator.** Invite the person first. When they have come in, open them in *Administration, Users* and tick *Skrbnik sistema* (Site administrator).
 
 Users are switched off, not deleted, so that it stays clear who wrote what. Contacts can be deleted completely.
 

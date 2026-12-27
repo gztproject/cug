@@ -86,6 +86,13 @@ class Invitation implements Tracked
         return $this->crew;
     }
 
+    public function setCrew(Crew $crew): static
+    {
+        $this->crew = $crew;
+
+        return $this;
+    }
+
     public function getName(): string
     {
         return $this->name;

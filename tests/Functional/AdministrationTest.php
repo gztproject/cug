@@ -10,6 +10,7 @@ use App\Entity\Crew;
 use App\Entity\User;
 use App\Enum\CrewRole;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AdministrationTest extends AppTestCase
@@ -29,7 +30,7 @@ final class AdministrationTest extends AppTestCase
         foreach (['sl', 'en'] as $locale) {
             $this->again($this->admin)->setLocale($locale);
             $this->em()->flush();
-            foreach (['/admin/user', '/admin/user/new', '/admin/user/'.$this->admin->getId().'/edit', '/admin/crew', '/admin/crew/new', '/admin/crew-membership', '/admin/crew-membership/new', '/admin/idea', '/admin/activity-entry'] as $path) {
+            foreach (['/admin/user', '/admin/invitation', '/admin/user/'.$this->admin->getId().'/edit', '/admin/crew', '/admin/crew/new', '/admin/crew-membership', '/admin/crew-membership/new', '/admin/idea', '/admin/activity-entry'] as $path) {
                 $page = $this->get($path);
                 self::assertResponseIsSuccessful($path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'));
@@ -38,7 +39,6 @@ final class AdministrationTest extends AppTestCase
         }
     }
 
-    #[TestWith(['user', 'Dodaj uporabnika', 'Uredi uporabnika'])]
     #[TestWith(['crew', 'Dodaj ekipo', 'Uredi ekipo'])]
     #[TestWith(['crew-membership', 'Dodaj člana ekipe', 'Uredi člana ekipe'])]
     public function testSlovenianNounsAreDeclined(string $what, string $new, string $edit): void
@@ -53,7 +53,7 @@ final class AdministrationTest extends AppTestCase
         self::assertSame($new, trim($this->get('/admin/'.$what.'/new')->filter('h1')->text()));
     }
 
-    public function testMakingACrewAndItsFirstEditor(): void
+    public function testMakingACrewAndInvitingItsFirstMember(): void
     {
         $this->get('/admin/crew/new');
         $this->submit('Crew', ['name' => 'Ekipa Jug', 'slug' => 'ekipa jug']);
@@ -61,23 +61,43 @@ final class AdministrationTest extends AppTestCase
         $this->submit('Crew', ['name' => 'Ekipa Jug', 'slug' => 'ekipa-jug']);
         self::assertResponseRedirects();
 
-        $this->get('/admin/user/new');
+        $list = $this->get('/admin/user');
+        self::assertCount(0, $list->filter('.action-new'), 'Nobody else chooses a person\'s password.');
+        self::assertSame('/admin/invite', $list->filter('.action-invite')->attr('href'));
+        $this->client->click($list->filter('.action-invite')->link());
+        self::assertSame('Povabi uporabnika', $this->client->getCrawler()->filter('h1')->text());
+        self::assertSelectorTextContains('.notice', 'Ta strežnik še ne pošilja pošte');
         $crew = $this->em()->getRepository(Crew::class)->findOneBy(['slug' => 'ekipa-jug']);
         self::assertNotNull($crew);
-        $good = ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'active' => '1', 'newPassword' => self::PASSWORD, 'crew' => $crew->getId()->toRfc4122(), 'role' => 'viewer'];
-        foreach (['newPassword' => 'kratko', 'crew' => ''] as $field => $bad) {
-            $this->submit('User', [...$good, $field => $bad]);
+        $good = ['name' => 'Jure Primer', 'email' => 'jure@example.org', 'crew' => $crew->getId()->toRfc4122(), 'role' => 'viewer'];
+        foreach (['name' => '', 'email' => 'jure', 'crew' => ''] as $field => $bad) {
+            $this->submit('invitation', [...$good, $field => $bad]);
             self::assertResponseStatusCodeSame(422, $field);
         }
-        $this->submit('User', $good);
-        self::assertResponseRedirects();
+        self::assertSame(0, $this->rows('invitation'));
+        $this->submit('invitation', $good);
+        self::assertResponseRedirects('/crews/'.$crew->getId().'#invitations');
+        $link = (string) parse_url((string) $this->client->followRedirect()->filter('#invitation-link')->attr('value'), \PHP_URL_PATH);
+
+        // Nobody is a user until they come.
+        self::assertNull($this->em()->getRepository(User::class)->findOneBy(['email' => 'jure@example.org']));
+        self::assertSelectorTextContains('table', 'jure@example.org', (string) $this->get('/admin/invitation')->html());
+        self::assertSelectorTextContains('table', 'Ekipa Jug');
+        self::assertSame('/crews/'.$crew->getId().'#invitations', $this->client->getCrawler()->filter('.action-crew')->attr('href'));
+
+        $this->client->getCookieJar()->clear();
+        $this->get($link);
+        $this->submit('registration', ['password' => self::PASSWORD]);
+        self::assertResponseRedirects('/crews/'.$crew->getId());
         $user = $this->em()->getRepository(User::class)->findOneBy(['email' => 'jure@example.org']);
         self::assertNotNull($user);
-        self::assertSame(CrewRole::Viewer, $user->getMembershipIn($crew)?->getRole());
-        self::assertFalse($user->isAdmin());
+        $membership = $user->getMembershipIn($crew);
+        self::assertNotNull($membership);
+        self::assertSame(['Jure Primer', CrewRole::Viewer, false], [$user->getName(), $membership->getRole(), $user->isAdmin()]);
         self::assertTrue(static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, self::PASSWORD));
 
-        $this->get('/admin/crew-membership/'.$user->getMembershipIn($crew)->getId().'/edit');
+        $this->signInToAdminView($this->again($this->admin));
+        $this->get('/admin/crew-membership/'.$membership->getId().'/edit');
         $role = $this->client->getCrawler()->filter('select[name="CrewMembership[role]"] option')->reduce(static fn ($option): bool => 'lahko bere in spreminja' === $option->text())->attr('value');
         $this->submit('CrewMembership', ['role' => $role]);
         self::assertResponseRedirects();
@@ -105,11 +125,41 @@ final class AdministrationTest extends AppTestCase
     public function testTwoLocalAccountsCannotShareAnAddress(): void
     {
         $this->user('nina');
-        $this->get('/admin/user/new');
-        $this->submit('User', ['name' => 'Druga Nina', 'email' => 'NINA@example.org', 'newPassword' => self::PASSWORD]);
+        $other = $this->user('druga');
+        $this->get('/admin/user/'.$other->getId().'/edit');
+        $this->submit('User', ['email' => 'NINA@example.org']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(2, $this->em()->getRepository(User::class)->count());
+        self::assertSame('druga@example.org', $this->again($other)->getEmail());
+    }
+
+    /** The letter goes out from here as from a crew's own page. */
+    public function testAnInvitationFromHereIsMailed(): void
+    {
+        $crew = $this->crew('sever');
+        $this->restartWith(['MAILER_DSN' => 'failover(null://null null://null)', 'MAIL_FROM' => 'cug@example.org']);
+        $this->signInToAdminView($this->again($this->admin));
+        self::assertCount(0, $this->get('/admin/invite')->filter('.notice'));
+        $this->submit('invitation', ['name' => 'Jure', 'email' => 'jure@example.org', 'crew' => $crew->getId()->toRfc4122(), 'role' => 'admin', 'note' => 'Vodil boš ekipo.']);
+
+        self::assertEmailCount(1);
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertSame(['"Jure" <jure@example.org>', 'alma@example.org'], [$mail->getTo()[0]->toString(), $mail->getReplyTo()[0]->getAddress()]);
+        self::assertStringContainsString('v ekipo Ekipa Sever', (string) $mail->getTextBody());
+        self::assertStringContainsString('Vodil boš ekipo.', (string) $mail->getTextBody());
+    }
+
+    public function testUsersAreOnlyInvited(): void
+    {
+        $this->get('/admin/user/new');
+        self::assertResponseStatusCodeSame(403);
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->user('eva', ['sever' => CrewRole::Administrator]));
+        foreach (['/admin/invite', '/admin/invitation'] as $path) {
+            $this->get($path);
+            self::assertResponseStatusCodeSame(403, 'Whoever leads a crew invites on its own page.');
+        }
     }
 
     public function testThePasswordStaysWhenLeftEmpty(): void

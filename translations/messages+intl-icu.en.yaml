@@ -469,7 +469,11 @@ admin:
     crew_column: Crew
     membership: crew member
     memberships: Crew members
-    new_user: Add a user
+    invite_user: Invite a user
+    invitation: invitation
+    invited_by: Invited by
+    valid_until: Valid until
+    open_crew: Open the crew
     edit_user: Edit user
     new_crew: Add a crew
     edit_crew: Edit crew
@@ -537,6 +541,9 @@ invitation:
     note_help: It goes into the letter under your name. Leave web addresses out, because letters with them easily end up in spam. They can reply to your email address.
     for_contact: "Once this person accepts, the contact {name} is linked with their account."
     send: Send invitation
+    without_mail: This server can't send mail yet. You get a link instead, and pass it on yourself.
+    choose_crew: Choose a crew
+    no_crew_yet: Make a crew first, so that there is somewhere to invite people to.
     sent: "The invitation was sent to {email}."
     not_sent: "No mail was sent. Send the link to {email} yourself, by mail or any other way."
     link: Link for the invitation

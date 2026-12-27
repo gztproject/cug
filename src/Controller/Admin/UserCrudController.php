@@ -6,17 +6,11 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Entity\Crew;
-use App\Entity\CrewMembership;
 use App\Entity\User;
-use App\Enum\CrewRole;
-use App\Form\CrewRoleType;
 use App\Form\PasswordRules;
 use App\OAuth\DeviceRegistry;
-use App\Repository\CrewRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -27,9 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
@@ -37,7 +29,6 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** @extends AbstractCrudController<User> */
@@ -62,8 +53,7 @@ final class UserCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('admin.user')
             ->setEntityLabelInPlural('admin.users')
-            // Whole texts, because the noun changes its form in Slovenian.
-            ->setPageTitle(Crud::PAGE_NEW, 'admin.new_user')
+            // A whole text, because the noun changes its form in Slovenian.
             ->setPageTitle(Crud::PAGE_EDIT, 'admin.edit_user')
             ->setDefaultSort(['name' => 'ASC'])
             ->setSearchFields(['name', 'email'])
@@ -72,10 +62,17 @@ final class UserCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        // People choose their own password, so they are invited and not made here.
         // Disabled rather than deleted: records keep pointing at whoever made them.
         return $actions
-            ->disable(Action::DELETE, Action::BATCH_DELETE, Action::DETAIL)
-            ->update(Crud::PAGE_INDEX, Action::NEW, static fn (Action $action): Action => $action->setLabel('admin.new_user'));
+            ->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE, Action::DETAIL)
+            ->add(Crud::PAGE_INDEX, self::inviteAction($this->generateUrl('app_admin_invite')));
+    }
+
+    /** With a plain address, because linkToRoute() puts the page under /admin?routeName=. */
+    public static function inviteAction(string $url): Action
+    {
+        return Action::new('invite', 'admin.invite_user')->linkToUrl($url)->createAsGlobalAction()->addCssClass('btn btn-primary');
     }
 
     public function configureFields(string $pageName): iterable
@@ -91,22 +88,11 @@ final class UserCrudController extends AbstractCrudController
             ->setFormType(PasswordType::class)
             ->setFormTypeOptions([
                 'mapped' => false,
-                'required' => Crud::PAGE_NEW === $pageName,
-                'constraints' => Crud::PAGE_NEW === $pageName ? PasswordRules::constraints() : \array_slice(PasswordRules::constraints(), 1),
+                'required' => false,
+                'constraints' => \array_slice(PasswordRules::constraints(), 1),
                 'attr' => ['autocomplete' => 'new-password'],
             ])
-            ->setHelp(Crud::PAGE_NEW === $pageName ? 'account.password_help' : 'admin.password_keep');
-        if (Crud::PAGE_NEW === $pageName) {
-            // Everybody belongs to a crew.
-            yield Field::new('crew', 'admin.crew_column')->onlyOnForms()->setFormType(EntityType::class)->setFormTypeOptions([
-                'mapped' => false,
-                'class' => Crew::class,
-                'query_builder' => static fn (CrewRepository $crews): QueryBuilder => $crews->createQueryBuilder('c')->orderBy('c.name', 'ASC'),
-                'placeholder' => '',
-                'constraints' => [new NotNull()],
-            ]);
-            yield Field::new('role', 'admin.role')->onlyOnForms()->setFormType(CrewRoleType::class)->setFormTypeOptions(['mapped' => false, 'help' => null, 'data' => CrewRole::Editor]);
-        }
+            ->setHelp('admin.password_keep');
         if (Crud::PAGE_EDIT === $pageName) {
             yield BooleanField::new('unlink', 'admin.unlink')->onlyOnForms()->setFormTypeOptions(['mapped' => false, 'required' => false])->setHelp('admin.unlink_help');
         }
@@ -137,12 +123,6 @@ final class UserCrudController extends AbstractCrudController
     }
 
     /** @return FormBuilderInterface<mixed> */
-    public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
-    {
-        return $this->withAccountRules(parent::createNewFormBuilder($entityDto, $formOptions, $context));
-    }
-
-    /** @return FormBuilderInterface<mixed> */
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
         return $this->withAccountRules(parent::createEditFormBuilder($entityDto, $formOptions, $context));
@@ -168,13 +148,6 @@ final class UserCrudController extends AbstractCrudController
             }
             if ($form->has('unlink') && true === $form->get('unlink')->getData()) {
                 $user->unlinkOidc();
-            }
-
-            if ($form->has('crew')) {
-                [$crew, $role] = [$form->get('crew')->getData(), $form->get('role')->getData()];
-                if ($crew instanceof Crew && $role instanceof CrewRole) {
-                    CrewMembership::of($user, $crew, $role);
-                }
             }
 
             $sameAddress = null === $user->getPassword() ? null : $this->users->findLocalByEmail($user->getEmail());
