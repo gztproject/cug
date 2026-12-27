@@ -7,6 +7,11 @@ FROM dunglas/frankenphp:1.14.3-php8.5-trixie AS base
 # On its own, so that changes below don't compile the extensions again.
 RUN install-php-extensions exif gd intl opcache pdo_pgsql zip @composer
 
+# heif-dec reads the HEIC photos of iPhones, which gd can't. See src/Storage/HeifDecoder.php.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libheif-examples \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN set -e; \
     # The binary carries cap_net_bind_service. We listen on 8080, and with all
     # capabilities dropped (see compose.yaml) the kernel would refuse to run it.

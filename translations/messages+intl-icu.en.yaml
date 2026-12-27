@@ -340,6 +340,7 @@ attachment:
     upload_revision_help: Earlier versions stay and can still be downloaded.
     edit_title: Edit details
     original_keeps_metadata: The original file keeps everything the camera wrote into it, which can include where it was taken. The small preview does not.
+    shown_as_jpeg: This photo is a HEIC file, which most browsers can't show, so it opens as a JPEG copy. The download is the original.
     location_warning: Photos are stored as they are. Anyone who can see one can download the original, with everything the camera wrote into it, which can include where it was taken.
 patch:
     plural: Patches

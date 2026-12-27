@@ -122,6 +122,12 @@ final class AttachmentController extends AppController
             return StoredFileResponse::make($request, $path ?? throw $this->createNotFoundException(), 'image/webp', 'thumbnail.webp', 't'.$revision->getSha256(), HeaderUtils::DISPOSITION_INLINE);
         }
 
+        if ('view' === $mode && $revision->isHeif()) {
+            $path = $this->storage->copyPath($revision->getStorageKey()) ?? throw $this->createNotFoundException();
+
+            return StoredFileResponse::make($request, $path, 'image/jpeg', pathinfo($revision->getOriginalFilename(), \PATHINFO_FILENAME).'.jpg', 'v'.$revision->getSha256(), HeaderUtils::DISPOSITION_INLINE);
+        }
+
         // Only what the server has verified is shown in the browser. All else, including SVG and HTML, is a download.
         $inline = 'view' === $mode && PreviewType::None !== $revision->getPreviewType();
 

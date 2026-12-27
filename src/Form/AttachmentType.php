@@ -56,7 +56,7 @@ final class AttachmentType extends AbstractType
                 'help_translation_parameters' => ['size' => $this->maxUploadMb],
                 'mapped' => false,
                 'multiple' => true,
-                'attr' => AttachmentKind::Photo === $attachment->getKind() ? ['accept' => 'image/*'] : [],
+                'attr' => AttachmentKind::Photo === $attachment->getKind() ? ['accept' => 'image/*,.heic,.heif'] : [],
                 'constraints' => [
                     new Count(min: 1, minMessage: 'attachment.file_missing'),
                     new All([new File(maxSize: $this->maxUploadMb.'Mi')]),

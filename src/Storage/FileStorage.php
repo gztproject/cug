@@ -63,6 +63,14 @@ final readonly class FileStorage
         return is_file($path) || $this->thumbnailer->make($this->path($key), $key) ? $path : null;
     }
 
+    /** The JPEG copy of a HEIC photo. Not in the backup either. */
+    public function copyPath(string $key): ?string
+    {
+        $path = $this->thumbnailer->copyPath($key);
+
+        return is_file($path) || ($this->thumbnailer->make($this->path($key), $key) && is_file($path)) ? $path : null;
+    }
+
     /** @return iterable<string> */
     public function keys(): iterable
     {

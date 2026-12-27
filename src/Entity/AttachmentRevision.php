@@ -10,6 +10,7 @@ use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Trait\TrackedTrait;
 use App\Enum\PreviewType;
+use App\Storage\HeifDecoder;
 use App\Storage\StoredFile;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -133,6 +134,12 @@ class AttachmentRevision implements Tracked
     public function isImage(): bool
     {
         return PreviewType::Image === $this->previewType;
+    }
+
+    /** Shown as a JPEG copy, because most browsers can't show the original. */
+    public function isHeif(): bool
+    {
+        return $this->isImage() && HeifDecoder::reads($this->mimeType);
     }
 
     public function canBeShownInline(): bool

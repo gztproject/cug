@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - "I have an idea" on every page, kept in Administration and mailed.
 - Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
 - "Is this still current?" on every venue. The crew that keeps the venue decides about reported changes.
+- HEIC and HEIF photos, as iPhones save them: with a thumbnail, and shown as JPEG in every browser. The original stays as it is. Those uploaded earlier are shown too.
 - Local accounts and single sign-on through OpenID Connect, with rights from groups.
 - Search across venues, shows, patches, contacts and equipment, activity log, administration, dark and light theme. Slovenian first, with English as the second language.
 - Backup and restore of the database and files together.

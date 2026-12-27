@@ -10,6 +10,7 @@ use App\Entity\Attachment;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
+use App\Storage\FileStorage;
 use App\Tests\Support\SampleFiles;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -54,6 +55,7 @@ final class AttachmentTest extends AppTestCase
     #[TestWith(['skripta.php', '<?php phpinfo();'])]
     #[TestWith(['predstava.wyg', "\x00\x01binary\xff"])]
     #[TestWith(['lazni.pdf', 'to sploh ni PDF'])]
+    #[TestWith(['pokvarjena.heic', "\0\0\0\x18ftypheic\0\0\0\0mif1heicin nič več"])]
     public function testAnythingElseIsOnlyADownload(string $name, string $contents): void
     {
         $this->get('/venues/'.$this->venue->getId().'/files/new?kind=photo');
@@ -86,6 +88,32 @@ final class AttachmentTest extends AppTestCase
             self::assertStringContainsString('private', (string) $headers->get('Cache-Control'));
         }
         self::assertStringContainsString('Izvirna datoteka', $this->get('/files/'.$photo->getId())->filter('.hint')->text());
+    }
+
+    public function testAHeicPhotoOpensAsAJpegAndDownloadsAsItIs(): void
+    {
+        $this->get('/venues/'.$this->venue->getId().'/files/new?kind=photo');
+        $this->submit('attachment', [], ['files' => [SampleFiles::upload('IMG_0001.HEIC', SampleFiles::heic())]]);
+        self::assertResponseStatusCodeSame(303);
+        $file = $this->em()->getRepository(Attachment::class)->findOneBy([]);
+        self::assertNotNull($file);
+        $path = '/files/'.$file->getId();
+        self::assertStringContainsString('v zapisu HEIC', $this->get($path)->filter('.hint')->text());
+
+        $copy = static::getContainer()->get(FileStorage::class)->copyPath($file->getLatestRevision()->getStorageKey());
+        self::assertNotNull($copy);
+        // Copies are not in the backup, so a missing one is made again.
+        foreach (['stored', 'missing'] as $case) {
+            if ('missing' === $case) {
+                unlink($copy);
+            }
+            self::assertStringStartsWith("\xFF\xD8", $this->download($path.'/1/view'));
+            $headers = $this->client->getResponse()->headers;
+            self::assertSame('image/jpeg', $headers->get('Content-Type'));
+            self::assertSame('inline; filename=IMG-0001.jpg; filename*=utf-8\'\'IMG_0001.jpg', $headers->get('Content-Disposition'));
+        }
+        self::assertStringStartsWith('RIFF', $this->download($path.'/1/thumbnail'));
+        self::assertSame(SampleFiles::heic(), $this->download($path.'/1/download'));
     }
 
     /** What assets/controllers/upload_controller.js relies on. */

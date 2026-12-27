@@ -42,6 +42,16 @@ final class SampleFiles
         return substr($jpeg, 0, 2)."\xFF\xE1".pack('n', \strlen($exif) + 2).$exif.substr($jpeg, 2);
     }
 
+    /**
+     * Photos of the same kind in HEIC, made with heif-enc from what photo() gives, with an invented colour
+     * profile: "turned" is one whose red corner is at the top right when upright, 80 by 160; "tiles" is the
+     * same in 128 by 256, cut into tiles as phones do; "two" has an unturned one of 160 by 80 before the turned one.
+     */
+    public static function heic(string $name = 'turned'): string
+    {
+        return (string) file_get_contents(__DIR__.'/files/'.$name.'.heic');
+    }
+
     public static function upload(string $name, string $contents): UploadedFile
     {
         $path = \dirname(__DIR__, 2).'/var/test-data'.getenv('TEST_TOKEN').'/uploads/'.bin2hex(random_bytes(8));
