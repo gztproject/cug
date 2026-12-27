@@ -1,0 +1,6 @@
+{% if layout.countAccessible > 0 or layout.countRestricted > 0 %}
+    <ul class="seating-legend">
+        {% if layout.countAccessible > 0 %}<li><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><g class="seat seat-accessible"><rect x="1" y="1" width="20" height="20" rx="2"/></g></svg> {{ 'seating.accessible_n'|trans({count: layout.countAccessible}) }}</li>{% endif %}
+        {% if layout.countRestricted > 0 %}<li><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><g class="seat seat-restricted"><rect x="1" y="1" width="20" height="20" rx="10"/><path d="M 4 18 l 14 -14"/></g></svg> {{ 'seating.restricted_n'|trans({count: layout.countRestricted}) }}</li>{% endif %}
+    </ul>
+{% endif %}

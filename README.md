@@ -176,6 +176,12 @@ The letters themselves are short plain text with one link. An invitation greets 
 
 *List za tiskanje* (Sheet to print), at the top of a venue, has its address, access, stage and remarks on A4. Tick what else should be on it: contacts, equipment, patches with all their heads, photos. It only has what you can see yourself, and never the shows. To get a PDF, choose that instead of a printer.
 
+## Seating plans
+
+A venue's page has *Sedežni redi* (Seating plans), one for each way a space is set up. Rows are typed, not clicked together: `1-10: 1-12 | 13-24` is ten rows with an aisle in the middle, and the auditorium is drawn beside it while you type. Wheelchair places and seats with a restricted view are written the same way. [docs/seating.md](docs/seating.md) lists everything that can be typed.
+
+*Naredi različico* (Make a variant) begins a new plan as a copy, for example without the orchestra pit. Under *Izvoz* (Export) a plan can be downloaded for the ticketing system pretix, or as a CSV table with a line for each seat. CUG doesn't sell tickets.
+
 ## Equipment in a spreadsheet
 
 Below a venue's equipment are *Prenesi kot tabelo CSV* (Download as a CSV table) and *Uvozi iz tabele CSV* (Import from a CSV table). Excel, LibreOffice and Google Sheets open the table. Save it as CSV again; a workbook such as `.xlsx` is refused.

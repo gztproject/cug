@@ -39,6 +39,7 @@ final class SiteTest extends AppTestCase
         $performance = $this->performance($show, $venue, problems: 'Dimer 4 je izpadel.');
         $this->contact($user, 'sever', false, $show);
         $this->attachment($performance, $user, 'sever', false);
+        $seating = $this->plan($venue, [['name' => 'Parter', 'rows' => '1: 1-4', 'accessible' => '1: 1', 'restricted' => '1: 4']]);
         $patch = $this->patch($venue, $user, 'sever', false);
         $performance->setPatchRevision($patch->getLatestRevision());
         $link = new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf');
@@ -70,6 +71,7 @@ final class SiteTest extends AppTestCase
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x', '/performances/bulk']),
                 ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),
                 '/calendar', '/calendar?mine=1', '/calendar/new', '/calendar/links', '/shows/new?calendar=1',
+                '/seating/'.$seating->getId(), '/seating/'.$seating->getId().'/edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/new', '/records/seating/'.$seating->getId().'/delete',
                 '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/records/patch/'.$patch->getId().'/delete',
                 '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',

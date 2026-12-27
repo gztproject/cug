@@ -22,6 +22,19 @@ performance.starts_before_call: It can't start before the crew call.
 performance.patch_elsewhere: This patch isn't from this venue.
 attachment.file_missing: Choose a file.
 equipment.kind_missing: Choose a category.
+seating.no_rows: Enter at least one row.
+seating.no_sections: Enter at least one section.
+seating.too_many_sections: No more than {{ limit }} sections at once.
+seating.section_twice: "The section “{{ name }}” is there twice."
+seating.no_colon: "Something is missing in line {{ line }}. Write it for example like this: 1-10: 1-24"
+seating.no_seats: "There are no seats in line {{ line }}."
+seating.not_understood: "In line {{ line }} it isn't clear what “{{ text }}” means."
+seating.parity_alone: "In line {{ line }} numbers are missing after the word odd or even, for example odd 19-1."
+seating.too_long: "Line {{ line }} lists too much. No more than {{ limit }} rows or seats at once."
+seating.row_twice: "Row {{ row }} is there twice, the second time in line {{ line }}."
+seating.seat_twice: "Seat {{ seat }} is there twice in line {{ line }}."
+seating.no_such_seat: "There is no seat {{ seat }} in row {{ row }}."
+seating.too_many_seats: "That is more than {{ limit }} seats. Divide them into several seating plans."
 password.mismatch: The two passwords differ.
 user.email_taken: Another account with a password already uses this address.
 user.last_admin: There has to be at least one active administrator.

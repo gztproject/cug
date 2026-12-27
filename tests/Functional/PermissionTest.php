@@ -242,6 +242,7 @@ final class PermissionTest extends AppTestCase
         $contact = $this->contact($editor, 'sever', false, $venue);
         $link = $this->em()->getRepository(VenueContact::class)->findOneBy(['contact' => $contact]);
         $item = $this->equipment($venue);
+        $seating = $this->plan($venue);
         $file = $this->attachment($venue, $editor, 'sever', false);
         $patch = $this->patch($venue, $editor, 'sever', $venue->isVisibleToEveryone());
         $feedback = VenueFeedback::somethingChanged($venue)->setMessage('Vitel je pokvarjen.');
@@ -290,6 +291,9 @@ final class PermissionTest extends AppTestCase
             ['app_venue_import_cancel', '/venues/import/'.$import->getId().'/cancel'],
             ['app_space_new', '/venues/'.$venue->getId().'/spaces/new'],
             ['app_space_edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit'],
+            ['app_seating_new', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/new'],
+            ['app_seating_preview', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/preview'],
+            ['app_seating_edit', '/seating/'.$seating->getId().'/edit'],
             ['app_equipment_import', '/venues/'.$venue->getId().'/equipment/import'],
             ['app_equipment_import_save', '/venues/'.$venue->getId().'/equipment/import/save'],
             ['app_equipment_new', '/venues/'.$venue->getId().'/equipment/new'],
@@ -313,7 +317,7 @@ final class PermissionTest extends AppTestCase
             ['app_feedback_resolve', '/feedback/'.$feedback->getId().'/accept'],
             ['app_feedback_resolve', '/feedback/'.$feedback->getId().'/dismiss'],
         ];
-        foreach (['venue' => $venue, 'space' => $venue->getActiveSpaces()[0], 'equipment' => $item, 'contact' => $contact, 'file' => $file, 'patch' => $patch, 'show' => $show, 'performance' => $performance] as $type => $record) {
+        foreach (['venue' => $venue, 'space' => $venue->getActiveSpaces()[0], 'equipment' => $item, 'contact' => $contact, 'file' => $file, 'patch' => $patch, 'seating' => $seating, 'show' => $show, 'performance' => $performance] as $type => $record) {
             foreach (['archive', 'restore', 'delete'] as $action) {
                 $targets[] = ['app_record_'.$action, '/records/'.$type.'/'.$record->getId().'/'.$action];
             }

@@ -1,0 +1,21 @@
+{# The auditorium from above, stage at the top. Not to scale. Expects "layout" and "name". #}
+{% set radius = constant('App\\Seating\\SeatingLayout::RADIUS') %}
+<svg class="seating-plan" viewBox="0 0 {{ layout.width|round(1) }} {{ layout.height|round(1) }}" width="{{ layout.width|round }}" role="img" aria-label="{{ 'seating.plan_label'|trans({name: name, count: layout.count}) }}">
+    <rect class="seating-stage" x="{{ layout.stageX }}" y="{{ layout.stageY }}" width="{{ layout.stageWidth }}" height="{{ layout.stageDepth }}"/>
+    <text class="seating-name" x="{{ layout.stageX + layout.stageWidth / 2 }}" y="{{ layout.stageY + layout.stageDepth / 2 + 5 }}">{{ 'space.title'|trans }}</text>
+    {% for section in layout.sections %}
+        <text class="seating-name" x="{{ section.x }}" y="{{ section.y }}">{{ section.name }}</text>
+        {% for row in section.rows %}
+            {% for end in row.ends %}<text class="seating-row" x="{{ end.x }}" y="{{ end.y + 4 }}">{{ row.name }}</text>{% endfor %}
+            {% for placed in row.seats %}
+                {% set seat = placed.seat %}
+                <g class="seat{{ seat.accessible ? ' seat-accessible' }}{{ seat.restricted ? ' seat-restricted' }}">
+                    <title>{{ 'seating.seat_label'|trans({section: section.name, row: row.name, seat: seat.number}) }}{% if seat.accessible %}, {{ 'seating.accessible_one'|trans }}{% endif %}{% if seat.restricted %}, {{ 'seating.restricted_one'|trans }}{% endif %}</title>
+                    <rect x="{{ placed.x - radius }}" y="{{ placed.y - radius }}" width="{{ 2 * radius }}" height="{{ 2 * radius }}" rx="{{ seat.accessible ? 2 : radius }}"/>
+                    {% if seat.restricted %}<path d="M {{ placed.x - 7 }} {{ placed.y + 7 }} l 14 -14"/>{% endif %}
+                    <text x="{{ placed.x }}" y="{{ placed.y + 3.5 }}">{{ seat.number }}</text>
+                </g>
+            {% endfor %}
+        {% endfor %}
+    {% endfor %}
+</svg>

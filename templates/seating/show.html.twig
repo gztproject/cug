@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% set venue = plan.venue %}
+{% set can_edit = is_granted('EDIT', plan) %}
+{% block title %}{{ plan.name }}, {{ venue.name }}{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'seating'}) }}">{{ venue.name }}</a></p>
+    <div class="title-row">
+        <h1>{{ plan.name }}</h1>
+        {% if can_edit %}<a class="button button-secondary" href="{{ path('app_seating_edit', {id: plan.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+    </div>
+    <p class="lead">{{ [venue.hasSeveralSpaces ? plan.space.name : null, 'seating.seats_n'|trans({count: layout.count})]|filter(v => v)|join(', ') }}</p>
+
+    {% if plan.archived %}
+        <div class="notice">
+            <p>{{ 'record.archived_on'|trans({date: plan.archivedAt|date}) }}</p>
+            {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'seating', id: plan.id}), 'record.restore'|trans) }}{% endif %}
+        </div>
+    {% endif %}
+    {% if plan.space.capacity is not null and plan.space.capacity != layout.count %}
+        <p class="hint">{{ 'seating.other_capacity'|trans({count: plan.space.capacity}) }}</p>
+    {% endif %}
+
+    <figure class="seating-figure">
+        {{ include('seating/_plan.html.twig', {name: plan.name}) }}
+        <figcaption>{{ include('seating/_legend.html.twig') }}</figcaption>
+    </figure>
+
+    <section class="half">
+        <h2>{{ 'seating.sections'|trans }}</h2>
+        <div class="table-scroll">
+            <table class="seating-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'seating.section'|trans }}</th>
+                        <th scope="col" class="figure">{{ 'seating.row_count'|trans }}</th>
+                        <th scope="col" class="figure">{{ 'seating.seat_count'|trans }}</th>
+                        {% if layout.countAccessible > 0 %}<th scope="col" class="figure">{{ 'seating.accessible'|trans }}</th>{% endif %}
+                        {% if layout.countRestricted > 0 %}<th scope="col" class="figure">{{ 'seating.restricted'|trans }}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for section in layout.sections %}
+                        <tr>
+                            <th scope="row">{{ section.name }}</th>
+                            <td class="figure">{{ section.rows|length }}</td>
+                            <td class="figure">{{ section.count }}</td>
+                            {% if layout.countAccessible > 0 %}<td class="figure">{{ section.countAccessible ?: '' }}</td>{% endif %}
+                            {% if layout.countRestricted > 0 %}<td class="figure">{{ section.countRestricted ?: '' }}</td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if plan.remarks %}<h3>{{ 'seating.remarks'|trans }}</h3><div class="prose">{{ plan.remarks|remarks }}</div>{% endif %}
+    </section>
+
+    <section class="half" id="export">
+        <h2>{{ 'seating.export'|trans }}</h2>
+        <p>{{ 'seating.export_help'|trans }}</p>
+        <div class="actions">
+            <a class="button button-secondary" href="{{ path('app_seating_export', {id: plan.id, format: 'pretix'}) }}" data-turbo="false">{{ 'seating.export_pretix'|trans }}</a>
+            <a class="button button-secondary" href="{{ path('app_seating_export', {id: plan.id, format: 'csv'}) }}" data-turbo="false">{{ 'seating.export_csv'|trans }}</a>
+        </div>
+    </section>
+
+    <footer class="record-foot">
+        {% if plan.updatedAt %}<p>{{ 'record.updated'|trans({date: plan.updatedAt|date, name: plan.updatedBy ? plan.updatedBy.name : 'record.somebody'|trans}) }}</p>{% endif %}
+        <div class="actions">
+            {% if can_edit %}<a class="button-plain" href="{{ path('app_seating_new', {id: plan.space.id, from: plan.id}) }}">{{ 'seating.copy'|trans }}</a>{% endif %}
+            {% if can_edit and not plan.archived %}{{ ui.action(path('app_record_archive', {type: 'seating', id: plan.id}), 'record.archive'|trans, 'button-plain') }}{% endif %}
+            {{ ui.delete_link('seating', plan) }}
+        </div>
+    </footer>
+{% endblock %}

@@ -15,6 +15,7 @@ use App\Entity\EquipmentItem;
 use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Scope;
+use App\Entity\SeatingPlan;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
@@ -23,6 +24,7 @@ use App\Enum\AttachmentKind;
 use App\Enum\CrewRole;
 use App\Enum\EquipmentKind;
 use App\Patch\PatchManager;
+use App\Seating\Section;
 use App\Service\AttachmentManager;
 use App\Tests\Support\FakeIdentityProvider;
 use App\Tests\Support\SampleFiles;
@@ -279,12 +281,23 @@ abstract class AppTestCase extends WebTestCase
         return array_values(array_filter($this->db()->fetchFirstColumn($sql), is_string(...)));
     }
 
+    /** @param list<array<string, string>> $sections */
+    protected function plan(Venue $venue, array $sections = [], string $name = 'Običajna'): SeatingPlan
+    {
+        $sections = [] === $sections ? [['name' => 'Parter', 'rows' => "1-3: 1-12 | 13-24\n\n4: 1-10 _ _ | _ _ 15-24"]] : $sections;
+        $plan = new SeatingPlan($venue->getActiveSpaces()[0])->setName($name)->setSections(array_map(Section::fromArray(...), $sections));
+        $this->em()->persist($plan);
+        $this->em()->flush();
+
+        return $plan;
+    }
+
     /** Changes when anything is created, changed or deleted, because every such thing is logged. */
     protected function fingerprint(): string
     {
         return implode(',', array_map(
             fn (string $table): string => $table.':'.$this->rows($table),
-            ['activity_entry', 'venue', 'space', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'venue_link', 'venue_origin', 'venue_import', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership'],
+            ['activity_entry', 'venue', 'space', 'seating_plan', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'venue_link', 'venue_origin', 'venue_import', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership'],
         ));
     }
 }

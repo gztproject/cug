@@ -1,0 +1,15 @@
+{# What the page puts beside the form while somebody types. #}
+{% if layout %}
+    <p class="seating-count">{{ 'seating.seats_n'|trans({count: layout.count}) }}</p>
+    {{ include('seating/_plan.html.twig', {name: form.vars.value.name}) }}
+    {{ include('seating/_legend.html.twig') }}
+{% else %}
+    <ul class="seating-problems">
+        {% for error in form.sections.vars.errors %}<li>{{ error.message }}</li>{% endfor %}
+        {% for section in form.sections %}
+            {% for field in section %}
+                {% for error in field.vars.errors %}<li>{{ section.vars.value.name ?: 'seating.section_n'|trans({number: section.vars.name + 1}) }}: {{ error.message }}</li>{% endfor %}
+            {% endfor %}
+        {% endfor %}
+    </ul>
+{% endif %}

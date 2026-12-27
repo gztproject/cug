@@ -17,6 +17,7 @@ use App\Repository\ContactRepository;
 use App\Repository\EquipmentItemRepository;
 use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
+use App\Repository\SeatingPlanRepository;
 use App\Repository\VenueClaimRepository;
 use App\Repository\VenueFeedbackRepository;
 use App\Repository\VenueOriginRepository;
@@ -79,6 +80,7 @@ final class VenueController extends AppController
         EquipmentItemRepository $equipment,
         AttachmentRepository $attachments,
         PatchRepository $patches,
+        SeatingPlanRepository $seating,
         PerformanceRepository $performances,
         VenueFeedbackRepository $feedback,
         VenueClaimRepository $claims,
@@ -91,6 +93,7 @@ final class VenueController extends AppController
             'contacts' => $contacts->findAt($venue, $this->currentUser()),
             'equipment' => EquipmentTree::of($equipment->findAtVenue($venue)),
             'patches' => $patches->findAtVenue($venue, $this->currentUser()),
+            'seating' => $seating->findAtVenue($venue),
             'performances' => $performances->findAtVenue($venue, $this->currentUser()),
             'attachments' => $attachments->findAtVenue($venue, $this->currentUser()),
             'open_feedback' => $feedback->findOpen($venue),
@@ -122,13 +125,14 @@ final class VenueController extends AppController
 
     #[Route('/venues/{id:venue}/archived', name: 'app_venue_archived', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::EDIT, subject: 'venue')]
-    public function archived(Venue $venue, EquipmentItemRepository $equipment, AttachmentRepository $attachments, PatchRepository $patches): Response
+    public function archived(Venue $venue, EquipmentItemRepository $equipment, AttachmentRepository $attachments, PatchRepository $patches, SeatingPlanRepository $seating): Response
     {
         return $this->render('record/archived.html.twig', [
             'record' => $venue,
             'groups' => [
                 ['title' => 'space.plural', 'type' => 'space', 'items' => $venue->getSpaces()->filter(static fn (Space $space): bool => $space->isArchived())],
                 ['title' => 'patch.plural', 'type' => 'patch', 'items' => $patches->findAtVenue($venue, $this->currentUser(), archived: true)],
+                ['title' => 'seating.plural', 'type' => 'seating', 'items' => $seating->findAtVenue($venue, archived: true)],
                 ['title' => 'equipment.title', 'type' => 'equipment', 'items' => $equipment->findAtVenue($venue, archived: true)],
                 ['title' => 'attachment.files_title', 'type' => 'file', 'items' => $attachments->findAtVenue($venue, $this->currentUser(), archived: true)],
             ],

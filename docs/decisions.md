@@ -180,6 +180,16 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - **Cells that begin like a formula get an apostrophe in front,** because a spreadsheet would run them, and somebody else may have written them. It is taken away again when the table comes back.
 - **The preview carries the table along,** so nothing is kept on the server between the two steps. Saving compares again, with the venue locked: if the equipment has changed since the preview, nothing is saved and the preview is shown anew. So a table that is sent twice adds nothing twice.
 
+## Seating plans
+
+- **Rows are typed as text,** `1-15: 1-12 | 13-24`, instead of being clicked together. An auditorium is mostly rows that are alike, so a whole one is a few lines, on a phone too, and works without JavaScript. The text is what is stored, so nothing is lost when it is edited again. [All of it](seating.md).
+- **The server draws the preview,** so the rules for the text exist once. The page asks for it while somebody types; nothing is saved by that.
+- The sections are one JSON column. They are always read and saved together, and nothing looks for a single seat.
+- **Not to scale.** Nobody measures an auditorium seat by seat, and the order of seats is what matters for tickets. Curved rows, tables and standing areas are left out for now.
+- **The export is made for [pretix](https://pretix.eu),** which is open source and has a documented form for this. Only its schema was used, and that file is under the Apache License 2.0; no code of pretix is here. A CSV table is for everything else.
+- A plan is part of its venue: whoever may change the venue changes it, and whoever sees the venue may download it.
+- A plan's count of seats doesn't overwrite the number in the stage details. The page says when they differ, because both can be right: a space can have several plans.
+
 ## The sheet to print
 
 - **It is a web page with print styles, not a PDF made on the server.** Every browser can save it as a PDF, and a PDF library would be one more dependency to keep safe.

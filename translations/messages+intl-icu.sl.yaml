@@ -276,6 +276,67 @@ contact:
     unlink_help: Sam kontakt ostane.
     unlinked_from_venue: Odstranjeno s prizorišča. Sam kontakt ostane.
     unlinked_from_show: Odstranjeno s predstave. Sam kontakt ostane.
+seating:
+    title: Sedežni red
+    plural: Sedežni redi
+    empty: Kako so razporejeni sedeži, še ni vpisano.
+    add: Dodaj sedežni red
+    add_in: "Dodaj sedežni red: {space}"
+    edit: Uredi sedežni red
+    copy: Naredi različico
+    copy_of: "{name}, različica"
+    first_name: Običajna postavitev
+    first_section: Parter
+    name: Ime
+    name_help: Na primer običajna postavitev, brez orkestrske jame, stojišča spredaj.
+    remarks: Opombe
+    section: Del dvorane
+    sections: Deli dvorane
+    section_name: Del dvorane
+    section_name_help: Na primer parter, balkon, loža 1.
+    section_n: "Del {number}"
+    add_section: Dodaj del dvorane
+    remove_section: Odstrani ta del
+    move_up: Premakni bliže odru
+    side: Kje je
+    side_centre: Pred odrom, za prejšnjim delom
+    side_left: Ob levi strani, obrnjen proti sredini
+    side_right: Ob desni strani, obrnjen proti sredini
+    rows: Vrste
+    rows_help: "Najprej vrsta, potem dvopičje in sedeži od leve proti desni."
+    accessible: Prostori za vozičke
+    accessible_help: "Zapiši jih enako kot vrste."
+    accessible_one: prostor za voziček
+    accessible_n: "{count, plural, one {# prostor za voziček} two {# prostora za vozičke} few {# prostori za vozičke} other {# prostorov za vozičke}}"
+    restricted: Omejen pogled
+    restricted_help: "Sedeži, s katerih se ne vidi ves oder."
+    restricted_one: omejen pogled
+    restricted_n: "{count, plural, one {# sedež z omejenim pogledom} two {# sedeža z omejenim pogledom} few {# sedeži z omejenim pogledom} other {# sedežev z omejenim pogledom}}"
+    row: Vrsta
+    seat: Sedež
+    row_count: Vrste
+    seat_count: Sedeži
+    seats_n: "{count, plural, one {# sedež} two {# sedeža} few {# sedeži} other {# sedežev}}"
+    seat_label: "{section}, vrsta {row}, sedež {seat}"
+    plan_label: "{name}: oder zgoraj, pred njim {count, plural, one {# sedež} two {# sedeža} few {# sedeži} other {# sedežev}}"
+    other_capacity: "Pri podatkih o odru piše {count, plural, one {# sedež} two {# sedeža} few {# sedeži} other {# sedežev}}."
+    preview: Kako bo videti
+    preview_empty: Ko vpišeš prvo vrsto, se tu nariše dvorana.
+    guide: Kako zapisati vrste
+    guide_order: Leva in desna stran sta takšni, kot ju vidi gledalec, ki gleda proti odru. Vsaka vrstica je ena vrsta ali več enakih vrst.
+    guide_parity: lihi 19-1 | sodi 2-20
+    guide_plain_means: Deset vrst s po 24 sedeži.
+    guide_aisle_means: V sredini je prehod.
+    guide_backwards_means: Številke gredo od desne proti levi.
+    guide_parity_means: Levo so lihe številke, desno sode, najmanjše so na sredini.
+    guide_missing_means: Šestega in sedmega sedeža ni, prostor zanju ostane.
+    guide_letters_means: Vrste s črkami.
+    guide_blank: Prazna vrstica pomeni prečni prehod med vrstami.
+    export: Izvoz
+    export_help: "Datoteka za pretix je v obliki, ki jo ta sistem za prodajo vstopnic uvozi kot načrt sedežev. V njej so vsak del dvorane, prostori za vozičke in sedeži z omejenim pogledom svoja kategorija. Preglednica ima vrstico za vsak sedež."
+    export_pretix: Prenesi za pretix
+    export_csv: Prenesi preglednico (CSV)
+    yes: da
 equipment:
     title: Oprema
     kind: Kategorija
@@ -611,11 +672,12 @@ delete:
     title: "Trajno izbrišem: {name}?"
     no_undo: Tega ni mogoče razveljaviti.
     about_venue: "S prizoriščem se izbrišejo tudi prostori, oprema, sporočene spremembe{patches, plural, =0 {} one {, # patch} two {, # patcha} few {, # patchi} other {, # patchev}}{performances, plural, =0 {} one {, # izvedba} two {, # izvedbi} few {, # izvedbe} other {, # izvedb}} in {files, plural, =0 {povezave s kontakti} one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, tudi tisto, kar so dodale druge ekipe. Če ga želiš samo skriti, ga raje arhiviraj."
-    about_space: "Izbrišejo se prostor in vse datoteke, ki spadajo k njemu{patches, plural, =0 {} one {, z njimi # patch} two {, z njimi # patcha} few {, z njimi # patchi} other {, z njimi # patchev}}{performances, plural, =0 {} one {, ter # izvedba, ki je bila tu} two {, ter # izvedbi, ki sta bili tu} few {, ter # izvedbe, ki so bile tu} other {, ter # izvedb, ki so bile tu}}. Oprema ostane pri prizorišču."
+    about_space: "Izbrišejo se prostor, njegovi sedežni redi in vse datoteke, ki spadajo k njemu{patches, plural, =0 {} one {, z njimi # patch} two {, z njimi # patcha} few {, z njimi # patchi} other {, z njimi # patchev}}{performances, plural, =0 {} one {, ter # izvedba, ki je bila tu} two {, ter # izvedbi, ki sta bili tu} few {, ter # izvedbe, ki so bile tu} other {, ter # izvedb, ki so bile tu}}. Oprema ostane pri prizorišču."
     about_equipment: Vnos se izbriše. Če ga želiš samo skriti, ga raje arhiviraj.
     about_contact: Izbriše se vse o tej osebi, na vseh prizoriščih in pri vseh predstavah. Kopije v varnostnih kopijah ostanejo, dokler teh ne izbrišeš.
     about_file: Datoteka se izbriše z vsemi različicami. Če jo želiš samo skriti, jo raje arhiviraj.
     about_patch: Patch se izbriše z vsemi različicami. Kopije v telefonih ostanejo. Če ga želiš samo skriti, ga raje arhiviraj.
+    about_seating: Sedežni red se izbriše. Če ga želiš samo skriti, ga raje arhiviraj.
     about_show: "S predstavo se izbrišejo tudi njene izvedbe ({performances}), datoteke ({files}) in povezave s kontakti, tudi tisto, kar so dodale druge ekipe. Če jo želiš samo skriti, jo raje arhiviraj."
     about_performance: Izvedba se izbriše z zapiski in datotekami. Predstava in prizorišče ostaneta. Če jo želiš samo skriti, jo raje arhiviraj.
     type_name: "Za potrditev vpiši ime: {name}"
@@ -719,6 +781,7 @@ activity:
     kind:
         Venue: 'Prizorišče'
         Space: 'Prostor'
+        SeatingPlan: 'Sedežni red'
         Contact: 'Kontakt'
         VenueContact: 'Kontakt na prizorišču'
         EquipmentItem: 'Oprema'

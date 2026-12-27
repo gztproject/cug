@@ -276,6 +276,67 @@ contact:
     unlink_help: The contact itself stays.
     unlinked_from_venue: Removed from the venue. The contact itself is still there.
     unlinked_from_show: Removed from the show. The contact itself is still there.
+seating:
+    title: Seating plan
+    plural: Seating plans
+    empty: Nobody has entered yet how the seats are arranged.
+    add: Add a seating plan
+    add_in: "Add a seating plan: {space}"
+    edit: Edit the seating plan
+    copy: Make a variant
+    copy_of: "{name}, variant"
+    first_name: Usual layout
+    first_section: Stalls
+    name: Name
+    name_help: For example usual layout, without the orchestra pit, standing in front.
+    remarks: Remarks
+    section: Section
+    sections: Sections
+    section_name: Section
+    section_name_help: For example stalls, balcony, box 1.
+    section_n: "Section {number}"
+    add_section: Add a section
+    remove_section: Remove this section
+    move_up: Move closer to the stage
+    side: Where it is
+    side_centre: In front of the stage, behind the previous section
+    side_left: On the left side, turned to the middle
+    side_right: On the right side, turned to the middle
+    rows: Rows
+    rows_help: "First the row, then a colon and the seats from left to right."
+    accessible: Wheelchair places
+    accessible_help: "Write them the same way as rows."
+    accessible_one: wheelchair place
+    accessible_n: "{count, plural, one {# wheelchair place} other {# wheelchair places}}"
+    restricted: Restricted view
+    restricted_help: "Seats from where one doesn't see the whole stage."
+    restricted_one: restricted view
+    restricted_n: "{count, plural, one {# seat with a restricted view} other {# seats with a restricted view}}"
+    row: Row
+    seat: Seat
+    row_count: Rows
+    seat_count: Seats
+    seats_n: "{count, plural, one {# seat} other {# seats}}"
+    seat_label: "{section}, row {row}, seat {seat}"
+    plan_label: "{name}: the stage at the top, {count, plural, one {# seat} other {# seats}} in front of it"
+    other_capacity: "The stage details say {count, plural, one {# seat} other {# seats}}."
+    preview: What it will look like
+    preview_empty: As soon as there is a row, the auditorium is drawn here.
+    guide: How to write rows
+    guide_order: Left and right are what somebody in the audience sees when they look at the stage. Each line is one row, or several rows that are alike.
+    guide_parity: odd 19-1 | even 2-20
+    guide_plain_means: Ten rows with 24 seats each.
+    guide_aisle_means: There is an aisle in the middle.
+    guide_backwards_means: The numbers go from right to left.
+    guide_parity_means: Odd numbers on the left, even ones on the right, the lowest in the middle.
+    guide_missing_means: Seats six and seven aren't there, and their place stays empty.
+    guide_letters_means: Rows with letters.
+    guide_blank: An empty line means a cross-aisle between the rows.
+    export: Export
+    export_help: "The file for pretix is in the form that this ticketing system imports as a seating plan. In it every section, wheelchair places and seats with a restricted view are categories of their own. The table has one line for each seat."
+    export_pretix: Download for pretix
+    export_csv: Download a table (CSV)
+    yes: 'yes'
 equipment:
     title: Equipment
     kind: Category
@@ -611,11 +672,12 @@ delete:
     title: "Delete {name} permanently?"
     no_undo: This can't be undone.
     about_venue: "This deletes the venue with its spaces, equipment, reported changes{patches, plural, =0 {} one {, # patch} other {, # patches}}{performances, plural, =0 {} one {, # performance} other {, # performances}} and {files, plural, =0 {all links to contacts} one {# file} other {# files}}, including anything other crews added here. To only hide it, archive it instead."
-    about_space: "This deletes the space, every file that belongs to it{patches, plural, =0 {} one {, # patch} other {, # patches}}{performances, plural, =0 {} one {, and # performance that was here} other {, and # performances that were here}}. Its equipment stays with the venue."
+    about_space: "This deletes the space, its seating plans, every file that belongs to it{patches, plural, =0 {} one {, # patch} other {, # patches}}{performances, plural, =0 {} one {, and # performance that was here} other {, and # performances that were here}}. Its equipment stays with the venue."
     about_equipment: This deletes the item. To only hide it, archive it instead.
     about_contact: This deletes everything about this person, at every venue and show. Copies in backups stay until those are deleted.
     about_file: This deletes the file with all its versions. To only hide it, archive it instead.
     about_patch: This deletes the patch with all its versions. Copies on phones stay. To only hide it, archive it instead.
+    about_seating: The seating plan is deleted. If you only want to hide it, archive it instead.
     about_show: "This deletes the show with its performances ({performances}), files ({files}) and links to contacts, including anything other crews added here. To only hide it, archive it instead."
     about_performance: This deletes the performance with its notes and files. The show and the venue stay. To only hide it, archive it instead.
     type_name: "To confirm, type the name: {name}"
@@ -719,6 +781,7 @@ activity:
     kind:
         Venue: 'Venue'
         Space: 'Space'
+        SeatingPlan: 'Seating plan'
         Contact: 'Contact'
         VenueContact: 'Contact at a venue'
         EquipmentItem: 'Equipment'

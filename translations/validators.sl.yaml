@@ -22,6 +22,19 @@ performance.starts_before_call: Začetek ne more biti pred zborom ekipe.
 performance.patch_elsewhere: Ta patch ni s tega prizorišča.
 attachment.file_missing: Izberi datoteko.
 equipment.kind_missing: Izberi kategorijo.
+seating.no_rows: Vpiši vsaj eno vrsto.
+seating.no_sections: Vpiši vsaj en del dvorane.
+seating.too_many_sections: Naenkrat gre največ {{ limit }} delov dvorane.
+seating.section_twice: "Del dvorane »{{ name }}« je vpisan dvakrat."
+seating.no_colon: "V {{ line }}. vrstici nekaj manjka. Napiši jo na primer tako: 1-10: 1-24"
+seating.no_seats: "V {{ line }}. vrstici ni sedežev."
+seating.not_understood: "V {{ line }}. vrstici ni jasno, kaj pomeni »{{ text }}«."
+seating.parity_alone: "V {{ line }}. vrstici za besedo lihi ali sodi manjkajo številke, na primer lihi 19-1."
+seating.too_long: "V {{ line }}. vrstici je preveč naštetega. Naenkrat gre največ {{ limit }} vrst ali sedežev."
+seating.row_twice: "Vrsta {{ row }} je vpisana dvakrat, drugič v {{ line }}. vrstici."
+seating.seat_twice: "Sedež {{ seat }} je v {{ line }}. vrstici vpisan dvakrat."
+seating.no_such_seat: "Sedeža {{ seat }} v vrsti {{ row }} ni."
+seating.too_many_seats: "To je več kot {{ limit }} sedežev. Razdeli jih na več sedežnih redov."
 password.mismatch: Gesli se razlikujeta.
 user.email_taken: Ta naslov že uporablja drug račun z geslom.
 user.last_admin: Ostati mora vsaj en dejaven skrbnik sistema.

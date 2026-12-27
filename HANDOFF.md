@@ -1,6 +1,6 @@
 # Handoff
 
-State on 28 December 2026: **milestones 1 to 3 and 5, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.5`, with all of this except milestone 5.
+State on 28 December 2026: **milestones 1 to 3, 5 and 6, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.6`, with all of this except milestone 6.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -34,10 +34,10 @@ The owner added these after writing it:
    After it, on the owner's wish: **crews and maps**, as listed above. Done, waits for review. Then **venue import and export**, see [the format](docs/exchange.md). Done, waits for review.
 4. **App integration.** In the Unbound 512 repository, as its own task.
 5. **Comfort.** Photo galleries, a [printable venue sheet](README.md#printing-a-venue), equipment import and export as [CSV](README.md#equipment-in-a-spreadsheet). Done, waits for review. Built before milestone 4, which belongs in the other repository.
-6. **Seating.** Layouts for export, no ticket sales.
+6. **Seating.** [Seating plans](docs/seating.md) for each space, with export for pretix and as CSV. No ticket sales. Done, waits for review.
 7. **Mobile.** Installable on a phone, nearest venue by location, "Is this still current?" when it opens. The map page already sorts venues by distance, and the feedback exists.
 8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
-   - Since `v0.1.0-beta.5`: many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
+   - Many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
    - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.
 9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. The owner hasn't decided about it yet.
 10. **Linux Show Player files,** a small one that can come any time. The owner wants to look at a `.lsp` show in the browser, check it and perhaps change small things, without playing it. The scope below is a proposal that they haven't gone through in detail.
@@ -50,7 +50,11 @@ The owner added these after writing it:
     - Later small changes: number, name, address, position, hanging position, and a copy of a fixture that is already in the file. Only those values change, everything else stays, and the result is a new version.
     - Not planned: full CAD, realistic beams. WYSIWYG and CAD files stay downloads unless they are exported as MVR.
     - An idea, not decided: a simple stage drawn from the venue's dimensions, with its bars. CUG has no positions of bars yet.
-12. **Redesign and review of the whole interface,** once the first version has its functions.
+12. **Patch editor.** On the owner's wish, "at some point": change a patch for Unbound 512 on the web and save the result as a new revision. The older revisions stay as they are. The scope is a proposal that they haven't gone through in detail.
+    - First the heads: number, name, address and universe, adding, copying and removing them, with a warning for addresses that overlap. Then groups.
+    - Only what was changed may differ in the file. Everything else stays, unknown fields too, and the result has to pass `VenueFileReader`.
+    - A type with `count` has no channel data on purpose. The editor says so and leaves it alone.
+13. **Redesign and review of the whole interface,** once the first version has its functions.
 
 ## Notes for the next steps
 
@@ -70,6 +74,7 @@ The owner added these after writing it:
 **Exchanging venues:**
 
 - [docs/exchange.md](docs/exchange.md) is the contract. The reader, the schema and the example are compared by a test, so change them together. A new optional field doesn't need a new version, a changed meaning does.
+- Seating plans aren't in the file.
 - A new field of a venue, space or piece of equipment belongs in the record class, `ExchangeReader`, `VenueComparer`, `VenueExporter` and the schema. One of equipment also belongs in `EquipmentTable`.
 - Not built: shows, contacts and patches in the file, a ZIP with stored files, and anything automatic between installations. Contacts need a decision about consent first.
 - The API doesn't give out the general phone number, email address, links and origins yet.
@@ -100,6 +105,7 @@ The owner added these after writing it:
 - **No HEIC photo from a real iPhone was at hand.** The ones in the tests were made with libheif: turned, tiled as phones do it, 48 megapixels, and several in one file.
 - **No table from Excel or Google Sheets was at hand.** LibreOffice opened a downloaded table and saved it in two ways, and both came back unchanged. The rest was made after what those programs are known to write.
 - The sheet was printed to PDF with Chromium only, not with Safari or Firefox, and not on paper.
+- **No seating plan was imported into a real pretix.** The export is compared with pretix's schema and with the two rules that its import adds. Which versions of pretix show plans in their shop wasn't checked either.
 - Swiping through photos was tried with made-up touches in a desktop browser, not on a phone.
 - Files were exchanged between databases on one machine, not between two installations of different people.
 - **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.
@@ -118,4 +124,5 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
-5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.
+5. For the patch editor: which changes are needed on the web rather than on the phone, whether heads get new types there and from where, and a few real `.u512venue` files, handed over privately.
+6. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.

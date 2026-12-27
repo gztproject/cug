@@ -12,6 +12,7 @@ use App\Entity\Contract\Archivable;
 use App\Entity\EquipmentItem;
 use App\Entity\Patch;
 use App\Entity\Performance;
+use App\Entity\SeatingPlan;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
@@ -30,7 +31,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
 /** Archiving, bringing back and permanent deletion, which work the same for every kind of record. */
-#[Route('/records/{type}/{id}', requirements: ['type' => 'venue|space|equipment|contact|file|patch|show|performance', 'id' => Requirement::UUID])]
+#[Route('/records/{type}/{id}', requirements: ['type' => 'venue|space|equipment|contact|file|patch|seating|show|performance', 'id' => Requirement::UUID])]
 final class RecordController extends AppController
 {
     private const TYPES = [
@@ -40,6 +41,7 @@ final class RecordController extends AppController
         'contact' => Contact::class,
         'file' => Attachment::class,
         'patch' => Patch::class,
+        'seating' => SeatingPlan::class,
         'show' => Show::class,
         'performance' => Performance::class,
     ];
@@ -136,7 +138,7 @@ final class RecordController extends AppController
         ], new Response(status: $mismatch ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    private function find(string $type, string $id): Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance
+    private function find(string $type, string $id): Venue|Space|EquipmentItem|Contact|Attachment|Patch|SeatingPlan|Show|Performance
     {
         $record = $this->entityManager->find(self::TYPES[$type], $id);
         if (null === $record || !$this->isGranted(Permission::VIEW, $record)) {
@@ -151,12 +153,12 @@ final class RecordController extends AppController
         return $record instanceof Space && [$record] === $record->getVenue()->getActiveSpaces();
     }
 
-    private function backTo(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record): Response
+    private function backTo(Venue|Space|EquipmentItem|Contact|Attachment|Patch|SeatingPlan|Show|Performance $record): Response
     {
         return $this->redirect($this->presenter->url($record), Response::HTTP_SEE_OTHER);
     }
 
-    private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment|Patch|Show|Performance $record): Response
+    private function afterDeleting(Venue|Space|EquipmentItem|Contact|Attachment|Patch|SeatingPlan|Show|Performance $record): Response
     {
         return match (true) {
             $record instanceof Venue => $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER),

@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% set venue = plan.venue %}
+{% set heading = (is_new ? 'seating.add' : 'seating.edit')|trans %}
+{% block title %}{{ heading }}, {{ venue.name }}{% endblock %}
+
+{% macro section(section) %}
+    <li class="seating-section" data-seating-target="section">
+        {{ form_errors(section) }}
+        <div class="field-pair">
+            {{ form_row(section.name) }}
+            {{ form_row(section.side) }}
+        </div>
+        {{ form_row(section.rows) }}
+        <div class="field-pair">
+            {{ form_row(section.accessible) }}
+            {{ form_row(section.restricted) }}
+        </div>
+        <div class="actions" data-seating-target="tools" hidden>
+            <button type="button" class="button-plain" data-action="seating#up">{{ 'seating.move_up'|trans }}</button>
+            <button type="button" class="button-plain" data-action="seating#remove">{{ 'seating.remove_section'|trans }}</button>
+        </div>
+    </li>
+{% endmacro %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ is_new ? path('app_venue_show', {id: venue.id, _fragment: 'seating'}) : path('app_seating_show', {id: plan.id}) }}">{{ is_new ? venue.name : plan.name }}</a></p>
+    <h1>{{ heading }}</h1>
+    {% if venue.hasSeveralSpaces %}<p class="lead">{{ plan.space.name }}</p>{% endif %}
+    <div class="seating-editor" data-controller="seating" data-seating-url-value="{{ path('app_seating_preview', {id: plan.space.id}) }}" data-seating-most-value="{{ constant('App\\Entity\\SeatingPlan::MOST_SECTIONS') }}">
+        {{ form_start(form, {attr: {'data-seating-target': 'form', 'data-action': 'input->seating#changed change->seating#changed'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.name) }}
+            <details class="seating-guide"{{ is_new ? ' open' }}>
+                <summary>{{ 'seating.guide'|trans }}</summary>
+                <p>{{ 'seating.guide_order'|trans }}</p>
+                <table>
+                    {% for line in [
+                        ['1-10: 1-24', 'plain'],
+                        ['1-10: 1-12 | 13-24', 'aisle'],
+                        ['1-10: 24-1', 'backwards'],
+                        ['1-10: ' ~ 'seating.guide_parity'|trans, 'parity'],
+                        ['11: 1-5 _ _ 8-24', 'missing'],
+                        ['A-F: 1-16', 'letters'],
+                    ] %}
+                        <tr><th scope="row"><code>{{ line[0] }}</code></th><td>{{ ('seating.guide_' ~ line[1] ~ '_means')|trans }}</td></tr>
+                    {% endfor %}
+                </table>
+                <p>{{ 'seating.guide_blank'|trans }}</p>
+            </details>
+            {{ form_errors(form.sections) }}
+            <ol class="seating-sections" data-seating-target="sections">
+                {% for section in form.sections %}{{ _self.section(section) }}{% endfor %}
+            </ol>
+            <template data-seating-target="template">{{ _self.section(form.sections.vars.prototype) }}</template>
+            {% do form.sections.setRendered %}
+            <p><button type="button" class="button button-secondary" data-seating-target="add" data-action="seating#add" hidden>{{ 'seating.add_section'|trans }}</button></p>
+            {{ form_row(form.remarks) }}
+            {{ form_rest(form) }}
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button>
+                <a class="button-plain" href="{{ is_new ? path('app_venue_show', {id: venue.id, _fragment: 'seating'}) : path('app_seating_show', {id: plan.id}) }}">{{ 'form.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+        <section class="seating-preview" data-seating-target="preview" aria-live="off" aria-label="{{ 'seating.preview'|trans }}"><p class="hint">{{ 'seating.preview_empty'|trans }}</p></section>
+    </div>
+{% endblock %}

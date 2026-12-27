@@ -89,6 +89,27 @@
         {% endif %}
     </section>
 
+    {% if seating is not empty or can_edit %}
+        <section id="seating">
+            <div class="title-row"><h2>{{ 'seating.plural'|trans }}</h2></div>
+            {% if seating is empty %}<p class="empty">{{ 'seating.empty'|trans }}</p>{% endif %}
+            <ul class="rows">
+                {% for plan in seating %}
+                    <li><a class="row-link" href="{{ path('app_seating_show', {id: plan.id}) }}">
+                        <span class="row-title">{{ plan.name }}</span>
+                        <span class="row-detail">{{ venue.hasSeveralSpaces ? plan.space.name }}</span>
+                        <span class="row-side">{{ 'seating.seats_n'|trans({count: plan.layout.count}) }}</span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+            {% if can_edit %}
+                <div class="actions">
+                    {% for space in venue.activeSpaces %}<a class="button-plain" href="{{ path('app_seating_new', {id: space.id}) }}">{{ venue.hasSeveralSpaces ? 'seating.add_in'|trans({space: space.name}) : 'seating.add'|trans }}</a>{% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
     <section id="patches" class="half">
         <div class="title-row">
             <h2>{{ 'patch.plural'|trans }}</h2>

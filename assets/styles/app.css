@@ -506,6 +506,37 @@ h2 + .changes { margin-top: .75rem; }
 .upload-list output { font-variant-numeric: tabular-nums; color: var(--quiet); }
 .upload-list [data-state='failed'] output { color: var(--fault); }
 
+/* Seating plans */
+.seating-plan { display: block; max-width: 100%; height: auto; }
+.seating-plan text { text-anchor: middle; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.seating-stage { fill: var(--raised); stroke: var(--cue); stroke-width: 2; }
+.seating-name { fill: var(--text); font-size: 15px; font-weight: 650; }
+.seating-row { fill: var(--quiet); font-size: 11px; }
+.seat rect { fill: var(--raised); stroke: var(--edge); }
+.seat text { fill: var(--text); font-size: 9px; }
+.seat path { stroke: var(--fault); stroke-width: 2; }
+.seat-accessible rect { fill: var(--cue); stroke: var(--cue); }
+.seat-accessible text { fill: var(--ground); font-weight: 650; }
+.seating-figure { margin: 1.5rem 0 0; }
+.seating-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.seating-legend li { display: flex; align-items: center; gap: .5rem; }
+.seating-table { width: 100%; border-collapse: collapse; }
+.seating-table :is(th, td) { overflow-wrap: normal; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.seating-table .figure { text-align: right; font-variant-numeric: tabular-nums; }
+.seating-sections { margin: 1.5rem 0; padding: 0; list-style: none; }
+.seating-section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.seating-section > * + *, .seating-guide > * + *, .seating-preview > * + * { margin-top: 1.25rem; }
+.seating-section .field-pair { row-gap: 1.25rem; }
+.seating-section textarea { min-height: 0; font-variant-numeric: tabular-nums; }
+.seating-guide table { border-collapse: collapse; }
+.seating-guide :is(th, td) { padding: .25rem 1rem .25rem 0; text-align: left; vertical-align: top; font-weight: 400; }
+.seating-count { font-weight: 650; }
+.seating-problems { padding-left: 1.25rem; }
+@media (min-width: 64rem) {
+    .seating-editor { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
+    .seating-preview { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; margin-top: 0; }
+}
+
 @media print {
     /* Without this the dark theme prints black margins. */
     html, html[data-theme] { color-scheme: light; }
