@@ -9,7 +9,6 @@ namespace App\Form;
 use App\Calendar\SiteTime;
 use App\Entity\PatchRevision;
 use App\Entity\Performance;
-use App\Entity\Space;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -27,19 +26,7 @@ final class PerformanceType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('space', ChoiceType::class, [
-                'label' => 'performance.space',
-                'help' => 'performance.space_help',
-                'placeholder' => 'performance.choose_space',
-                'choices' => $options['spaces'],
-                'choice_value' => static fn (?Space $space): string => $space?->getId()->toRfc4122() ?? '',
-                'choice_label' => static fn (Space $space): string => implode(', ', array_filter([
-                    $space->getVenue()->getName(),
-                    $space->getVenue()->getCity(),
-                    $space->getVenue()->hasSeveralSpaces() ? $space->getName() : null,
-                ])),
-                'choice_translation_domain' => false,
-            ])
+            ->add('space', SpaceChoiceType::class, ['help' => 'performance.space_help', 'choices' => $options['spaces']])
             ->add('startsOn', DayType::class, ['label' => 'performance.starts_on'])
             ->add('endsOn', DayType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'required' => false])
             ->add('notes', TextareaType::class, ['label' => 'performance.notes', 'help' => 'form.markdown_help', 'required' => false])

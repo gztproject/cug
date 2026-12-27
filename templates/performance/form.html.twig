@@ -9,6 +9,7 @@
 {% block body %}
     <p class="crumb"><a href="{{ path('app_show_show', {id: show.id}) }}">{{ show.title }}</a></p>
     <h1>{{ heading }}</h1>
+    {% if is_new %}<p class="aside-link"><a href="{{ path('app_performance_bulk', {id: show.id}) }}">{{ 'performance.add_many'|trans }}</a></p>{% endif %}
     {% if venue_hidden %}<p class="notice">{{ 'performance.venue_hidden'|trans }}</p>{% endif %}
     {{ form_start(form, {attr: form.patchRevision is defined ? {'data-controller': 'patch-choice'} : {}}) }}
         {{ form_errors(form) }}

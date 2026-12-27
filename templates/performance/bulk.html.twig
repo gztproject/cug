@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = 'performance.add_many'|trans %}
+{% block title %}{{ heading }}, {{ show.title }}{% endblock %}
+
+{# The fields of one row. The labels are seen where there is no room for columns. #}
+{% macro cells(row) %}
+    {% if row.startsOn is defined %}{{ form_row(row.startsOn, {row_attr: {'data-cell': 'day'}}) }}{% endif %}
+    {{ form_row(row.space, {row_attr: {'data-cell': 'space'}}) }}
+    {% if row.callTime is defined %}
+        {{ form_row(row.callTime, {row_attr: {'data-cell': 'call'}}) }}
+        {{ form_row(row.startTime, {row_attr: {'data-cell': 'start'}}) }}
+        {{ form_row(row.endTime, {row_attr: {'data-cell': 'end'}}) }}
+    {% endif %}
+    {% if row.people is defined %}
+        {% set nobody = 'performance.nobody'|trans %}
+        <div class="field" data-cell="people">
+            <span class="label" id="{{ row.people.vars.id }}_label">{{ 'calendar.people'|trans }}</span>
+            <details class="who" data-nobody="{{ nobody }}">
+                <summary aria-describedby="{{ row.people.vars.id }}_label">{{ row.people.children|filter(box => box.vars.checked)|map(box => box.vars.label)|join(', ') ?: nobody }}</summary>
+                <div class="who-list" role="group" aria-labelledby="{{ row.people.vars.id }}_label">
+                    {% for box in row.people %}<label class="choice">{{ form_widget(box) }} <span>{{ box.vars.label }}</span></label>{% endfor %}
+                </div>
+            </details>
+            {{ form_errors(row.people) }}
+            {% do row.people.setRendered %}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro row(row) %}
+    <li class="date-row" data-dates-target="row">
+        {{ _self.cells(row) }}
+        <button type="button" class="date-remove" data-dates-target="remove" data-action="dates#remove" aria-label="{{ 'performance.remove_row'|trans }}" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+    </li>
+{% endmacro %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_show_show', {id: show.id}) }}">{{ show.title }}</a></p>
+    <h1>{{ heading }}</h1>
+    {% set with_times = form.usual.callTime is defined %}
+    {% set with_people = form.usual.people is defined %}
+    {{ form_start(form, {attr: {
+        class: 'dates' ~ (with_times ? ' has-times') ~ (with_people ? ' has-people'),
+        'data-controller': 'dates',
+        'data-dates-most-value': constant('App\\Form\\PerformanceBatchType::MOST'),
+        'data-dates-texts-value': {filled: 'performance.filled'|trans, nothing: 'performance.nothing_to_fill'|trans}|json_encode,
+        'data-action': 'click@window->dates#closeOthers focusin@window->dates#closeOthers',
+    }}) }}
+        {{ form_errors(form) }}
+        <section class="usual" data-dates-target="usual" data-action="keydown.enter->dates#stay change->dates#describe keydown.esc->dates#closeWho">
+            <h2>{{ 'performance.usual'|trans }}</h2>
+            <p class="help-text">{{ 'performance.usual_help'|trans }}</p>
+            <div class="date-row">{{ _self.cells(form.usual) }}</div>
+            <p class="actions">
+                <button type="button" class="button button-secondary" data-dates-target="fill" data-action="dates#fill" hidden>{{ 'performance.fill'|trans }}</button>
+                <span class="hint" role="status" data-dates-target="status"></span>
+            </p>
+        </section>
+        <section>
+            <h2>{{ 'performance.dates'|trans }}</h2>
+            <p class="help-text">{{ 'performance.dates_help'|trans }}</p>
+            <div class="date-row date-heads" aria-hidden="true">
+                <span>{{ 'performance.starts_on'|trans }}</span>
+                <span>{{ 'performance.space'|trans }}</span>
+                {% if with_times %}<span>{{ 'performance.call_time'|trans }}</span><span>{{ 'performance.start_time'|trans }}</span><span>{{ 'performance.end_time'|trans }}</span>{% endif %}
+                {% if with_people %}<span>{{ 'calendar.people'|trans }}</span>{% endif %}
+            </div>
+            <ol class="date-rows" data-dates-target="rows" data-action="input->dates#grow change->dates#changed keydown.enter->dates#down keydown.esc->dates#closeWho">
+                {% for row in form.rows %}{{ _self.row(row) }}{% endfor %}
+            </ol>
+            <template data-dates-target="template">{{ _self.row(form.rows.vars.prototype) }}</template>
+            {% do form.rows.setRendered %}
+        </section>
+        <p class="hint aside-link">{{ 'performance.space_help'|trans }} {{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a></p>
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'performance.add_all'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

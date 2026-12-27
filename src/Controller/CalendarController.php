@@ -11,10 +11,13 @@ use App\Calendar\Month;
 use App\Calendar\SiteTime;
 use App\Entity\CalendarLink;
 use App\Entity\Crew;
+use App\Entity\User;
 use App\Repository\AssignmentRepository;
 use App\Repository\CalendarLinkRepository;
+use App\Repository\CrewMembershipRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\ShowRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -37,6 +40,7 @@ final class CalendarController extends AppController
     public function month(
         PerformanceRepository $performances,
         AssignmentRepository $assignments,
+        CrewMembershipRepository $memberships,
         SiteTime $time,
         #[MapQueryParameter] string $month = '',
         #[MapQueryParameter] string $crew = '',
@@ -47,12 +51,20 @@ final class CalendarController extends AppController
         $today = $time->today();
         $page = Month::read($month, $today);
         $found = $performances->findInCalendar($this->currentUser(), null === $chosen ? $crews : [$chosen], $today, $page->from, $page->to, $mine);
+        $assignable = [];
+        foreach ($crews as $one) {
+            if ($this->isGranted(Permission::MANAGE, $one)) {
+                $assignable[$one->getId()->toRfc4122()] = array_map(static fn (User $user): string => $user->getName(), $memberships->findPeople($one));
+            }
+        }
 
         return $this->render('calendar/month.html.twig', [
             'month' => $page,
             'days' => $page->fill($found, $today),
             'is_empty' => [] === $found,
             'assignments' => $assignments->findAt($found),
+            // Who can be asked to work, for each crew that the user leads.
+            'assignable' => $assignable,
             'crews' => $crews,
             'crew' => $chosen,
             'mine' => $mine,

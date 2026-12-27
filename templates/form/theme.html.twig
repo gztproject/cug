@@ -41,6 +41,17 @@
     </span>
 {% endblock %}
 
+{# The list is what gets sent. The text field only finds something in it, and takes over its id and label. #}
+{% block space_choice_widget %}
+    <span class="typeahead" data-controller="typeahead" data-typeahead-missing-value="{{ 'form.not_in_list'|trans }}">
+        {%- set attr = attr|merge({'data-typeahead-target': 'select'}) -%}
+        {{- block('choice_widget') -}}
+        <input type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}_list" placeholder="{{ 'form.type_to_search'|trans }}"
+            {%- if attr['aria-describedby'] is defined %} aria-describedby="{{ attr['aria-describedby'] }}"{% endif %}{% if errors|length %} aria-invalid="true"{% endif %} data-typeahead-target="input" data-action="input->typeahead#search click->typeahead#open keydown->typeahead#key blur->typeahead#leave" hidden>
+        <ul id="{{ id }}_list" class="typeahead-list" role="listbox" aria-label="{{ (label ?: 'performance.space')|trans }}" data-typeahead-target="list" data-action="pointerdown->typeahead#hold click->typeahead#choose" hidden></ul>
+    </span>
+{% endblock %}
+
 {% block form_help %}
     {%- if help is not empty -%}
         <p id="{{ id }}_help" class="help-text">{{ help|trans(help_translation_parameters, translation_domain) }}</p>

@@ -26,6 +26,8 @@ class Assignment implements Tracked
 {
     use TrackedTrait;
 
+    public const int TASK_LENGTH = 80;
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
@@ -43,7 +45,7 @@ class Assignment implements Tracked
     private User $user;
 
     /** What they do there, such as "light desk". */
-    #[ORM\Column(length: 80, nullable: true)]
+    #[ORM\Column(length: self::TASK_LENGTH, nullable: true)]
     private ?string $task;
 
     public function __construct(Performance $performance, Crew $crew, User $user, ?string $task = null)
