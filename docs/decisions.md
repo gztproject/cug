@@ -143,6 +143,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - The browser shows only images and PDFs whose content was verified, not just their name. Everything else, SVG and HTML included, is a download.
 - Thumbnails are new WebP images without any metadata. The original keeps its metadata, and the page says so.
 - An empty file is refused, because it is nearly always a failed export.
+- **Uploads are never unpacked, with one exception to come.** The brief's rule stays. For the planned view of 3D rigs, the owner agreed that MVR files may be opened, if that is properly sandboxed. Proposed for that: a process of its own without network access, limits on time, memory, the number of entries and the unpacked size, no path from the archive used on disk, XML without external entities, and nothing from the file ever run. Nothing of this is built yet.
 
 ## Database
 

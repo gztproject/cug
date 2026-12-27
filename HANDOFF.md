@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestones 1 to 3 and the round after them, crews and maps, are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The first test release, `v0.1.0-beta.1`, has milestones 1 and 2.
+State on 27 December 2026: **milestones 1 to 3 and the round after them, crews and maps, are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.2`, with everything up to and including crews and maps.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -75,11 +75,11 @@ The owner added these after writing it:
 
 **3D rigs:**
 
-- **Ask the owner before building: this needs an exception to the brief.** Section 6 says that uploads are never unpacked, and names MVR. An MVR file is a zip, so showing it means opening it. The exception would be for this one format, with strict limits on the number of entries, their sizes and paths, safe reading of the XML, and nothing in it trusted or run. The owner knows about it but hasn't approved it.
+- **This needs an exception to the brief, and the owner agreed to one,** on the condition that it is properly sandboxed, see [the decision](docs/decisions.md#files). It covers MVR files only. The GDTF files inside one are zips too, and the owner wasn't asked about those; simple shapes don't need them opened.
 - The format is MVR 1.6, DIN SPEC 15801, with a [public specification](https://github.com/mvrdevelopment/spec). The zip has `GeneralSceneDescription.xml`, models (glTF, or the older 3DS) and GDTF files. Only parts of the specification were read. Which programs write it well was not checked.
 - three.js is a candidate for the 3D view. Check its licence and version then.
 - GDTF files may come with rights of their own: begin with simple shapes, don't fetch any, and don't offer the models in a file for download on their own.
-- Test a changed file in the programs that the owner uses. Real files stay out of this public repository.
+- The owner has no MVR files at the moment, so the tests begin with invented ones. The specification has a folder with examples; look at its licence before using any. Until there are real files, opening a changed one in another program stays unchecked. Real files stay out of this public repository.
 
 ## Not verified
 
@@ -88,7 +88,7 @@ The owner added these after writing it:
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
-- The publish workflow has run on GitHub for one beta tag. The other channels were only rehearsed with a local registry.
+- The publish workflow has run on GitHub for two beta tags. The other channels were only rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads) need the owner's eye.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
@@ -100,4 +100,4 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
-5. For 3D rigs: whether MVR files may be opened on the server, see above. Also one or two real `.mvr` files, handed over privately, and the programs they come from.
+5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.
