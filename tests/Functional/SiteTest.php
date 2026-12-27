@@ -42,7 +42,7 @@ final class SiteTest extends AppTestCase
         $performance->setPatchRevision($patch->getLatestRevision());
         $link = new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf');
         $venue->addLink($link);
-        $venue->originFrom(Uuid::v4(), Uuid::v4())->describe(Confidence::Low, new \DateTimeImmutable(), 'Izmišljeno.', ['https://example.org/'], ['© Primer'], new \DateTimeImmutable());
+        $venue->originFrom(Uuid::v4(), Uuid::v4())->describe(Confidence::Low, new \DateTimeImmutable(), 'Izmišljeno.', ['https://example.org/'], new \DateTimeImmutable());
         $import = new VenueImport($user, SampleExchange::json([
             SampleExchange::venue(['name' => 'Nova dvorana', 'city' => 'Novo mesto', 'provenance' => ['confidence' => 'low'], 'equipment' => [SampleExchange::item(['condition' => 'worn'])], 'links' => [SampleExchange::link()]]),
             SampleExchange::venue(['name' => 'Gledališče Primer', 'city' => 'Škofja Loka', 'address' => 'Izmišljena 1', 'spaces' => [SampleExchange::space(), SampleExchange::space(['name' => 'Mali oder', 'capacity' => 40])]]),

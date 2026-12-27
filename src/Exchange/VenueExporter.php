@@ -153,7 +153,6 @@ final readonly class VenueExporter
                 'notes' => $origin->getNotes(),
                 'sources' => $origin->getSources(),
             ],
-            'attribution' => $origin->getAttribution(),
         ];
     }
 

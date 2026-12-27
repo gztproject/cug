@@ -20,7 +20,7 @@ final class Version20261227211500 extends AbstractMigration
     {
         $this->addSql('CREATE TABLE installation (id UUID NOT NULL, only_one BOOLEAN DEFAULT true NOT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE UNIQUE INDEX uniq_installation ON installation (only_one)');
-        $this->addSql('CREATE TABLE venue_origin (id UUID NOT NULL, source_name VARCHAR(160) NOT NULL, confidence VARCHAR(10) DEFAULT NULL, checked_on DATE DEFAULT NULL, notes TEXT DEFAULT NULL, sources JSON NOT NULL, attribution JSON NOT NULL, parts JSON NOT NULL, imported_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, source_id UUID NOT NULL, record_id UUID NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, venue_id UUID NOT NULL, created_by_id UUID DEFAULT NULL, updated_by_id UUID DEFAULT NULL, PRIMARY KEY (id))');
+        $this->addSql('CREATE TABLE venue_origin (id UUID NOT NULL, source_name VARCHAR(160) NOT NULL, confidence VARCHAR(10) DEFAULT NULL, checked_on DATE DEFAULT NULL, notes TEXT DEFAULT NULL, sources JSON NOT NULL, parts JSON NOT NULL, imported_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL, source_id UUID NOT NULL, record_id UUID NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, venue_id UUID NOT NULL, created_by_id UUID DEFAULT NULL, updated_by_id UUID DEFAULT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE INDEX idx_origin_record ON venue_origin (record_id, source_id)');
         $this->addSql('CREATE UNIQUE INDEX uniq_origin_venue_record ON venue_origin (venue_id, source_id, record_id)');
         $this->addSql('CREATE INDEX IDX_C69EAA6440A73EBA ON venue_origin (venue_id)');

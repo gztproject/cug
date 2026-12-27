@@ -24,7 +24,6 @@ final class ExchangeFormat
     public const int MAX_PARTS = 5000;
     public const int MAX_ORIGINS = 20;
     public const int MAX_SOURCES = 50;
-    public const int MAX_ATTRIBUTION = 10;
 
     /**
      * Characters that have no place in a text: PostgreSQL can't store the first, and the

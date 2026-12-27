@@ -1,4 +1,4 @@
-{# Where imported facts come from. An attribution has to stay visible, whoever keeps the venue. #}
+{# Where imported facts come from. #}
 {% if venue.origins is not empty %}
     <section id="origins">
         <h2>{{ 'origin.title'|trans }}</h2>
@@ -22,7 +22,6 @@
                         </details>
                     {% endif %}
                 {% endif %}
-                {% for line in origin.attribution %}<p class="attribution">{{ line }}</p>{% endfor %}
             </div>
         {% endfor %}
     </section>

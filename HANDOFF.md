@@ -69,7 +69,7 @@ The owner added these after writing it:
 - A new field of a venue, space or piece of equipment belongs in the record class, `ExchangeReader`, `VenueComparer`, `VenueExporter` and the schema.
 - Not built: shows, contacts and patches in the file, a ZIP with stored files, and anything automatic between installations. Contacts need a decision about consent first.
 - The API doesn't give out the general phone number, email address, links and origins yet.
-- A list of places without stage data, such as one from OpenStreetMap, would fit the format, but each venue needs at least one space.
+- A list of places without stage data, such as one from OpenStreetMap, would fit the format, but each venue needs at least one space, and [credits](docs/decisions.md#exchanging-venues) have to be decided again first.
 
 **Calendar and board:** nothing for modules exists yet. The switch belongs on the crew's edit page, and with it off neither the menu nor the crew's page should mention the module.
 
@@ -109,5 +109,4 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
-5. Should a place that CUG looked up with OpenStreetMap name OpenStreetMap in an export? Today only imported data carries a name, and CUG doesn't remember whether a place was looked up or picked by hand.
-6. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.
+5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.

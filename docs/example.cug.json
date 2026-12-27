@@ -54,14 +54,12 @@
         "notes": "The height is from a photo.",
         "sources": ["https://venue.example.org/hall"]
       },
-      "attribution": ["Coordinates © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright"],
       "origins": [
         {
           "source_id": "c56a4180-65aa-42ec-a945-5fd21dec0538",
           "source_name": "The crew that wrote it down first",
           "id": "7d444840-9dc0-41d1-b245-5ffdce74fad2",
-          "provenance": { "confidence": "high", "checked_on": null, "notes": null, "sources": [] },
-          "attribution": []
+          "provenance": { "confidence": "high", "checked_on": null, "notes": null, "sources": [] }
         }
       ]
     }

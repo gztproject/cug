@@ -23,7 +23,6 @@ A venue can go from one CUG to another as a file. This page describes that file,
 | `phone`, `email` | The house's general ones, such as the box office. Not those of a person |
 | `links` | Documents that are elsewhere on the web: `title`, `url`, `kind` and `format`. Only the address is kept, nothing is fetched |
 | `provenance` | How the source knows: `confidence` (`high`, `medium`, `low`), `checked_on`, `notes`, and `sources`, the pages it was read from |
-| `attribution` | Whom to name wherever the data is shown, such as OpenStreetMap. At the top it counts for every venue in the file |
 | `origins` | Where the venue was before, see below |
 
 ## Passed on
@@ -36,13 +35,12 @@ When B imports a venue from A and exports it, the venue has B's `id`. `origins` 
     "source_id": "A's source.id",
     "source_name": "A",
     "id": "the venue's id at A",
-    "provenance": { "confidence": "low", "notes": "Read from the web page." },
-    "attribution": ["© OpenStreetMap contributors"]
+    "provenance": { "confidence": "low", "notes": "Read from the web page." }
   }
 ]
 ```
 
-C remembers all of them and B's own. So C recognises the venue again whether the next file comes from A or from B. Whoever passes a venue on also passes on the attribution.
+C remembers all of them and B's own. So C recognises the venue again whether the next file comes from A or from B.
 
 Spaces and equipment only have the id of whoever wrote the file. If C first hears from B and then from A, it finds the venue by its origin and the spaces by name.
 

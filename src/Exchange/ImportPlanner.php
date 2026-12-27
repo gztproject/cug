@@ -131,7 +131,6 @@ final readonly class ImportPlanner
                 ['origin.notes', $origin->getNotes(), $identity->notes, Change::TEXT],
                 ['origin.checked_on', $origin->getCheckedOn()?->format('Y-m-d'), $identity->checkedOn?->format('Y-m-d'), Change::TEXT],
                 ['origin.sources', implode("\n", $origin->getSources()), implode("\n", $identity->sources), Change::TEXT],
-                ['origin.attribution', '', implode("\n", array_diff($identity->attribution, $origin->getAttribution())), Change::TEXT],
             ] as [$label, $before, $after, $type]) {
                 if (null !== $after && '' !== $after && $before !== $after) {
                     return new Change('provenance', $label, '' === $before ? null : $before, $after, static function (): void {

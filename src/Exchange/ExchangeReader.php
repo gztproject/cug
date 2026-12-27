@@ -44,7 +44,6 @@ final readonly class ExchangeReader
         $source = $file->object('source', 'import.source');
         $sourceId = $source->id('id');
         $sourceName = $source->text('name', 'import.source', 160, needed: true);
-        $attribution = $file->texts('attribution', 'origin.attribution', ExchangeFormat::MAX_ATTRIBUTION, 500);
         if (null === $sourceId || null === $sourceName) {
             throw new InvalidExchangeFile('import.refused.no_source');
         }
@@ -75,7 +74,7 @@ final readonly class ExchangeReader
         $records = [];
         $seen = [];
         foreach ($venues as $index => $venue) {
-            $records[] = $this->venue($index + 1, \is_array($venue) ? $venue : [], $sourceId, $sourceName, $attribution, $seen);
+            $records[] = $this->venue($index + 1, \is_array($venue) ? $venue : [], $sourceId, $sourceName, $seen);
         }
 
         return new ExchangeFile($sourceId, $sourceName, $records);
@@ -83,10 +82,9 @@ final readonly class ExchangeReader
 
     /**
      * @param array<mixed>        $values
-     * @param list<string>        $attribution of the whole file
-     * @param array<string, true> $seen        the ids so far
+     * @param array<string, true> $seen   the ids so far
      */
-    private function venue(int $number, array $values, string $sourceId, string $sourceName, array $attribution, array &$seen): VenueRecord
+    private function venue(int $number, array $values, string $sourceId, string $sourceName, array &$seen): VenueRecord
     {
         $venue = new Fields($values);
         $id = $venue->id('id');
@@ -111,16 +109,12 @@ final readonly class ExchangeReader
                 $origin->id('source_id') ?? '',
                 $origin->text('source_name', 'import.source', 160, needed: true) ?? '',
                 $origin->id('id') ?? '',
-                $origin->texts('attribution', 'origin.attribution', ExchangeFormat::MAX_ATTRIBUTION, 500),
             );
             $identities[$identity->key()] ??= $identity;
             $venue->adopt($origin);
         }
         // The file is the last one to have passed it on.
-        $own = $this->identity($venue, $sourceId, $sourceName, $id ?? '', array_values(array_unique([
-            ...$attribution,
-            ...$venue->texts('attribution', 'origin.attribution', ExchangeFormat::MAX_ATTRIBUTION, 500),
-        ])));
+        $own = $this->identity($venue, $sourceId, $sourceName, $id ?? '');
         unset($identities[$own->key()]);
 
         return new VenueRecord(
@@ -144,8 +138,7 @@ final readonly class ExchangeReader
         );
     }
 
-    /** @param list<string> $attribution */
-    private function identity(Fields $holder, string $sourceId, string $sourceName, string $recordId, array $attribution): Identity
+    private function identity(Fields $holder, string $sourceId, string $sourceName, string $recordId): Identity
     {
         $provenance = $holder->object('provenance', 'origin.title');
         $identity = new Identity(
@@ -156,7 +149,6 @@ final readonly class ExchangeReader
             $provenance->day('checked_on', 'origin.checked_on'),
             $provenance->text('notes', 'origin.notes'),
             $provenance->texts('sources', 'origin.sources', ExchangeFormat::MAX_SOURCES, 2000, urls: true),
-            $attribution,
         );
         $holder->adopt($provenance);
 

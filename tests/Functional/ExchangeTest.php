@@ -45,7 +45,6 @@ final class ExchangeTest extends AppTestCase
         self::assertSame(['sever', true], [$venue->getCrew()?->getSlug(), $venue->isVisibleToEveryone()]);
 
         $page = $this->get('/venues/'.$venue->getId());
-        self::assertSelectorTextContains('#origins', '© OpenStreetMap contributors');
         self::assertSelectorTextContains('#origins', 'The height is from a photo.');
         self::assertSelectorTextContains('#origins', 'The crew that wrote it down first');
         self::assertSame('https://venue.example.org/plan.pdf', $page->filter('#links a.row-title')->attr('href'));
@@ -133,7 +132,7 @@ final class ExchangeTest extends AppTestCase
     {
         $this->editor();
         $id = SampleExchange::id();
-        $full = SampleExchange::venue(['id' => $id, 'address' => 'Ulica 1', 'latitude' => 46.05, 'longitude' => 14.5, 'phone' => '01 000', 'links' => [SampleExchange::link()], 'provenance' => ['confidence' => 'low', 'notes' => 'Iz knjige.'], 'attribution' => ['© Primer']]);
+        $full = SampleExchange::venue(['id' => $id, 'address' => 'Ulica 1', 'latitude' => 46.05, 'longitude' => 14.5, 'phone' => '01 000', 'links' => [SampleExchange::link()], 'provenance' => ['confidence' => 'low', 'notes' => 'Iz knjige.']]);
         $this->import(SampleExchange::json([$full]));
 
         $page = $this->upload(SampleExchange::json([['id' => $id, 'name' => 'Novo ime', 'city' => null, 'address' => '', 'latitude' => null, 'phone' => null, 'longitude' => null, 'spaces' => [SampleExchange::space()], 'links' => null]]));
@@ -145,7 +144,7 @@ final class ExchangeTest extends AppTestCase
         self::assertSame(['Novo ime', 'Izmislek', 'Ulica 1', 46.05, '01 000'], [$venue->getName(), $venue->getCity(), $venue->getAddress(), $venue->getLatitude(), $venue->getPhone()]);
         self::assertCount(1, $venue->getLinks());
         $origin = $venue->getOrigins()[0];
-        self::assertSame([Confidence::Low, 'Iz knjige.', ['© Primer']], [$origin?->getConfidence(), $origin?->getNotes(), $origin?->getAttribution()]);
+        self::assertSame([Confidence::Low, 'Iz knjige.'], [$origin?->getConfidence(), $origin?->getNotes()]);
     }
 
     public function testAVenueWrittenDownByHandCanBeLinked(): void
@@ -153,7 +152,7 @@ final class ExchangeTest extends AppTestCase
         $user = $this->editor();
         $venue = $this->venue($user, 'sever', false, 'Kulturni dom Izmislek')->setCity('Izmislek')->setAddress('Prava 5');
         $this->em()->flush();
-        $json = SampleExchange::json([SampleExchange::venue(['address' => 'Napačna 6', 'provenance' => ['confidence' => 'low'], 'attribution' => ['© Primer']])]);
+        $json = SampleExchange::json([SampleExchange::venue(['address' => 'Napačna 6', 'provenance' => ['confidence' => 'low']])]);
 
         $page = $this->upload($json);
         self::assertSelectorTextContains('.import-about', 'morda že obstaja');
@@ -161,11 +160,10 @@ final class ExchangeTest extends AppTestCase
         self::assertSame('skip', $page->filter('.import-venue input[type="radio"][checked]')->attr('value'));
         $this->send($page, [1 => 'link:'.$venue->getId()]);
 
-        // Nothing was taken from there, so its doubts and its authors aren't ours.
+        // Nothing was taken from there, so its doubts aren't ours.
         $venue = $this->only();
         self::assertSame(['Kulturni dom Izmislek', 'Prava 5', false], [$venue->getName(), $venue->getAddress(), $venue->isVisibleToEveryone()]);
         self::assertFalse($venue->isUncertain());
-        self::assertSame([], $venue->getOrigins()[0]?->getAttribution());
         self::assertSelectorTextContains('.import-about', 'že uvoženo', (string) $this->upload($json)->filter('.import-about')->text());
     }
 
@@ -239,7 +237,6 @@ final class ExchangeTest extends AppTestCase
             'equipment' => [SampleExchange::item(['model' => $evil])],
             'links' => [SampleExchange::link(['title' => $evil, 'format' => '<b>'])],
             'provenance' => ['notes' => $evil],
-            'attribution' => [$evil],
         ])], ['source' => ['id' => SampleExchange::SOURCE, 'name' => $evil]]));
         $harmless = static function (Crawler $page): void {
             self::assertCount(0, $page->filter('main script, main img, main b, main [onclick], main [onerror], main a[href^="javascript"]'));
@@ -506,7 +503,7 @@ final class ExchangeTest extends AppTestCase
         $second = $this->export([$this->only()]);
 
         self::assertSame($this->withoutIds($first), $this->withoutIds($second));
-        self::assertStringContainsString('© Primer', $second);
+        self::assertStringContainsString('Po načrtu.', $second);
     }
 
     /** From A to B to C: C still knows that it is A's venue, also when it later hears from A itself. */
@@ -514,7 +511,7 @@ final class ExchangeTest extends AppTestCase
     {
         $this->editor();
         $idAtA = SampleExchange::id();
-        $atA = SampleExchange::venue(['id' => $idAtA, 'provenance' => ['confidence' => 'low', 'notes' => 'Pravi A.'], 'attribution' => ['© Primer']]);
+        $atA = SampleExchange::venue(['id' => $idAtA, 'provenance' => ['confidence' => 'low', 'notes' => 'Pravi A.']]);
         $fromA = SampleExchange::json([$atA]);
         $this->import($fromA);
         // B gives it another name, so only the origin can tell.
@@ -684,7 +681,7 @@ final class ExchangeTest extends AppTestCase
         $venue->addLink(new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf')->setKind(LinkKind::Plan)->setFormat('pdf'));
         $origin = $venue->originFrom(Uuid::v4(), Uuid::v4());
         $origin->setSourceName('Prvi vir');
-        $origin->describe(Confidence::Medium, new \DateTimeImmutable('2026-05-01'), 'Po načrtu.', ['https://example.org/vir'], ['© Primer'], new \DateTimeImmutable());
+        $origin->describe(Confidence::Medium, new \DateTimeImmutable('2026-05-01'), 'Po načrtu.', ['https://example.org/vir'], new \DateTimeImmutable());
         $this->em()->flush();
 
         return $venue;

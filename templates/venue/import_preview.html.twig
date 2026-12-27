@@ -103,7 +103,6 @@
                                                 origin.checkedOn ? 'origin.checked'|trans({date: origin.checkedOn|format_date('medium', timezone: false)}) : null,
                                                 origin.notes,
                                             ]|filter(v => v)|join("\n") -}}
-                                            {% for line in origin.attribution %}<br>{{ line }}{% endfor -%}
                                         </dd></div>
                                     {% endfor %}
                                 </dl>

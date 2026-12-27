@@ -40,21 +40,11 @@ final class ExchangeReaderTest extends TestCase
         // The first origin comes first, the file that it came in last.
         self::assertSame(['The crew that wrote it down first', 'Invented collection'], array_column($venue->identities, 'sourceName'));
         self::assertSame([Confidence::High, Confidence::Medium], array_column($venue->identities, 'confidence'));
-        self::assertStringContainsString('OpenStreetMap', $venue->own()->attribution[0]);
-    }
-
-    public function testAnAttributionOfTheWholeFileIsForEveryVenue(): void
-    {
-        $json = SampleExchange::json([SampleExchange::venue(), SampleExchange::venue(['attribution' => ['© Občina']])], ['attribution' => ['© OpenStreetMap']]);
-        $file = new ExchangeReader()->read($json);
-
-        self::assertSame(['© OpenStreetMap'], $file->venues[0]->own()->attribution);
-        self::assertSame(['© OpenStreetMap', '© Občina'], $file->venues[1]->own()->attribution);
     }
 
     public function testFieldsItDoesNotKnowAreIgnored(): void
     {
-        $json = SampleExchange::json([SampleExchange::venue(['seating' => ['x'], 'owner' => 'nekdo'])], ['shows' => [], 'contacts' => [['name' => 'x']]]);
+        $json = SampleExchange::json([SampleExchange::venue(['seating' => ['x'], 'owner' => 'nekdo', 'attribution' => ['© Primer']])], ['shows' => [], 'contacts' => [['name' => 'x']]]);
 
         self::assertTrue(self::fitsTheSchema($json));
         self::assertSame([], new ExchangeReader()->read($json)->venues[0]->problems);

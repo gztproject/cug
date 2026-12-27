@@ -341,7 +341,6 @@ origin:
     notes: Opombe o virih
     sources: Viri
     sources_count: "{count, plural, one {# vir} two {# vira} few {# viri} other {# virov}}"
-    attribution: Navedba avtorjev
 export:
     title: Izvozi prizorišča
     link_here: Izvozi prizorišča

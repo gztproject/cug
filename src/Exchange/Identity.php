@@ -14,7 +14,6 @@ final readonly class Identity
 {
     /**
      * @param list<string> $sources
-     * @param list<string> $attribution
      */
     public function __construct(
         public string $sourceId,
@@ -24,7 +23,6 @@ final readonly class Identity
         public ?\DateTimeImmutable $checkedOn = null,
         public ?string $notes = null,
         public array $sources = [],
-        public array $attribution = [],
     ) {
     }
 

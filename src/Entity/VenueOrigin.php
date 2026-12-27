@@ -50,10 +50,6 @@ class VenueOrigin implements Tracked
     #[ORM\Column(type: 'json')]
     private array $sources = [];
 
-    /** @var list<string> what has to be said wherever these facts are shown or passed on */
-    #[ORM\Column(type: 'json')]
-    private array $attribution = [];
-
     /** @var array<string, string> which space or item of ours each of theirs is, by id */
     #[ORM\Column(type: 'json')]
     private array $parts = [];
@@ -106,13 +102,11 @@ class VenueOrigin implements Tracked
     }
 
     /**
-     * Facts were taken from it. What it doesn't say this time stays as it was, and an attribution always stays,
-     * because facts from before may still be here.
+     * Facts were taken from it. What it doesn't say this time stays as it was.
      *
      * @param list<string> $sources
-     * @param list<string> $attribution
      */
-    public function describe(?Confidence $confidence, ?\DateTimeImmutable $checkedOn, ?string $notes, array $sources, array $attribution, \DateTimeImmutable $importedAt): void
+    public function describe(?Confidence $confidence, ?\DateTimeImmutable $checkedOn, ?string $notes, array $sources, \DateTimeImmutable $importedAt): void
     {
         $this->confidence = $confidence ?? $this->confidence;
         // Doctrine compares objects, and the same day isn't a change.
@@ -121,7 +115,6 @@ class VenueOrigin implements Tracked
         }
         $this->notes = $notes ?? $this->notes;
         $this->sources = [] === $sources ? $this->sources : $sources;
-        $this->attribution = array_values(array_unique([...$this->attribution, ...$attribution]));
         $this->importedAt = $importedAt;
     }
 
@@ -144,12 +137,6 @@ class VenueOrigin implements Tracked
     public function getSources(): array
     {
         return $this->sources;
-    }
-
-    /** @return list<string> */
-    public function getAttribution(): array
-    {
-        return $this->attribution;
     }
 
     /** @return array<string, string> */

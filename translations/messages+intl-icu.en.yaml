@@ -341,7 +341,6 @@ origin:
     notes: Notes about the sources
     sources: Sources
     sources_count: "{count, plural, one {# source} other {# sources}}"
-    attribution: Attribution
 export:
     title: Export venues
     link_here: Export venues
