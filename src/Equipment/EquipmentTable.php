@@ -14,6 +14,7 @@ use App\Exchange\EquipmentRecord;
 use App\Exchange\Fields;
 use App\Exchange\InvalidExchangeFile;
 use App\Exchange\SimilarVenues;
+use App\Service\Spreadsheet;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -40,9 +41,6 @@ final readonly class EquipmentTable
         'id' => 'equipment.table_id',
     ];
 
-    /** Spreadsheets take a cell that begins like this for a formula and would run it. */
-    private const string FORMULA = '[=+\-@\t\r\x{FF1D}\x{FF0B}\x{FF0D}\x{FF20}]';
-
     /** @param list<string> $locales */
     public function __construct(
         private TranslatorInterface $translator,
@@ -60,7 +58,7 @@ final readonly class EquipmentTable
         }
         $rows = [array_map($this->translator->trans(...), array_values($columns))];
         foreach (EquipmentTree::of($items)->items() as $item) {
-            $rows[] = array_map(static fn (string $value): string => (string) preg_replace("/^(?='*".self::FORMULA.')/u', "'", $value), array_values(array_intersect_key([
+            $rows[] = array_values(array_intersect_key([
                 'kind' => null === $item->getKind() ? '' : $this->translator->trans($item->getKind()->label()),
                 'category' => $item->getCategory() ?? '',
                 'manufacturer' => $item->getManufacturer() ?? '',
@@ -71,17 +69,10 @@ final readonly class EquipmentTable
                 'condition' => EquipmentCondition::Unknown === $item->getCondition() ? '' : $this->translator->trans(self::conditionLabel($item->getCondition())),
                 'remarks' => $item->getRemarks() ?? '',
                 'id' => $item->getId()->toRfc4122(),
-            ], $columns)));
+            ], $columns));
         }
 
-        $file = self::file();
-        // Excel only recognises UTF-8 with this in front, and a semicolon where a comma is for decimals.
-        fwrite($file, "\xEF\xBB\xBF");
-        foreach ($rows as $row) {
-            fputcsv($file, $row, ';', '"', '', "\r\n");
-        }
-
-        return (string) stream_get_contents($file, offset: 0);
+        return Spreadsheet::write($rows);
     }
 
     /**
@@ -109,7 +100,7 @@ final readonly class EquipmentTable
         foreach ($rows as $number => $cells) {
             $values = [];
             foreach ($columns as $index => $column) {
-                $values[$column] = preg_replace("/^'(?='*".self::FORMULA.')/u', '', mb_trim($cells[$index] ?? ''));
+                $values[$column] = Spreadsheet::unquote(mb_trim($cells[$index] ?? ''));
             }
             $quantity = $values['quantity'] ?? '';
             // Some programs write whole numbers with decimals.
