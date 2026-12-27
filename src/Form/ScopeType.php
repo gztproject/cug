@@ -18,6 +18,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * "Kept by" and "visible to everyone". Offers only what the user is allowed to choose,
@@ -27,8 +28,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ScopeType extends AbstractType implements DataMapperInterface
 {
-    public function __construct(private readonly Security $security)
-    {
+    public function __construct(
+        private readonly Security $security,
+        private readonly TranslatorInterface $translator,
+    ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -48,8 +51,9 @@ final class ScopeType extends AbstractType implements DataMapperInterface
             'help' => 'scope.keeper_help',
             'choices' => $keepers,
             'choice_value' => static fn (?Crew $crew): string => $crew?->getId()->toRfc4122() ?? 'me',
-            'choice_label' => static fn (?Crew $crew): string => $crew?->getName() ?? 'scope.keeper_me',
-            'choice_translation_domain' => 'messages',
+            'choice_label' => fn (?Crew $crew): string => $crew?->getName() ?? $this->translator->trans('scope.keeper_me'),
+            // Crew names are not translation keys.
+            'choice_translation_domain' => false,
         ]);
         if ($user->mayShareWithEveryone()) {
             $builder->add('everyone', CheckboxType::class, [

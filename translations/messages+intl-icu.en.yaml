@@ -205,7 +205,6 @@ feedback:
     topic_rigging: Rigging
     topic_equipment: Equipment
     topic_contacts: Contacts
-    topic_other: Something else
     message: What is different now?
     message_help: Everyone who can see the venue can read this.
     send: Send
@@ -275,6 +274,18 @@ error:
     text_other: Something went wrong on the server. Try again, and tell an administrator if it keeps happening.
     home: To the venues
 activity:
+    kind:
+        Venue: 'Venue'
+        Space: 'Space'
+        Contact: 'Contact'
+        VenueContact: 'Contact at a venue'
+        EquipmentItem: 'Equipment'
+        Attachment: 'File'
+        AttachmentRevision: 'Revision of a file'
+        VenueFeedback: 'Answer to "Is this still current?"'
+        User: 'User'
+        Crew: 'Crew'
+        CrewMembership: 'Crew member'
     created: created
     changed: changed
     published: published
@@ -287,6 +298,8 @@ admin:
     users: Users
     crew: crew
     crews: Crews
+    user_column: User
+    crew_column: Crew
     membership: crew member
     memberships: Crew members
     activity: Activity

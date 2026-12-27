@@ -16,5 +16,4 @@ enum VenueTopic: string
     case Rigging = 'rigging';
     case Equipment = 'equipment';
     case Contacts = 'contacts';
-    case Other = 'other';
 }

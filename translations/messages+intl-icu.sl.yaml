@@ -205,7 +205,6 @@ feedback:
     topic_rigging: Obešanje
     topic_equipment: Oprema
     topic_contacts: Kontakti
-    topic_other: Nekaj drugega
     message: Kaj je zdaj drugače?
     message_help: To lahko prebere vsak, ki vidi prizorišče.
     send: Pošlji
@@ -275,6 +274,18 @@ error:
     text_other: Na strežniku je šlo nekaj narobe. Poskusi znova; če se ponavlja, obvesti skrbnika sistema.
     home: Na prizorišča
 activity:
+    kind:
+        Venue: 'Prizorišče'
+        Space: 'Prostor'
+        Contact: 'Kontakt'
+        VenueContact: 'Kontakt na prizorišču'
+        EquipmentItem: 'Oprema'
+        Attachment: 'Datoteka'
+        AttachmentRevision: 'Različica datoteke'
+        VenueFeedback: 'Odgovor na »Ali to še drži?«'
+        User: 'Uporabnik'
+        Crew: 'Ekipa'
+        CrewMembership: 'Član ekipe'
     created: ustvarjeno
     changed: spremenjeno
     published: objavljeno
@@ -287,6 +298,8 @@ admin:
     users: Uporabniki
     crew: ekipa
     crews: Ekipe
+    user_column: Uporabnik
+    crew_column: Ekipa
     membership: član ekipe
     memberships: Člani ekip
     activity: Dejavnost

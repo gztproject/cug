@@ -42,8 +42,8 @@ final class CrewMembershipCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield AssociationField::new('user', 'admin.user')->setSortProperty('name');
-        yield AssociationField::new('crew', 'admin.crew')->setSortProperty('name');
+        yield AssociationField::new('user', 'admin.user_column')->setSortProperty('name');
+        yield AssociationField::new('crew', 'admin.crew_column')->setSortProperty('name');
         yield ChoiceField::new('role', 'admin.role')->setTranslatableChoices([
             CrewRole::Viewer->value => t('role.viewer'),
             CrewRole::Editor->value => t('role.editor'),

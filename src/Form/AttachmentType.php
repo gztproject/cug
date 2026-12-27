@@ -23,6 +23,7 @@ use Symfony\Component\Validator\Constraints\All;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Details of a file and, with "with_files", the first upload.
@@ -34,6 +35,7 @@ final class AttachmentType extends AbstractType
     public function __construct(
         #[Autowire(env: 'int:MAX_UPLOAD_MB')]
         private readonly int $maxUploadMb,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -73,7 +75,9 @@ final class AttachmentType extends AbstractType
                 'label' => 'attachment.target',
                 'choices' => [$venue, ...$venue->getActiveSpaces()],
                 'choice_value' => static fn (Venue|Space|null $target): string => $target?->getId()->toRfc4122() ?? '',
-                'choice_label' => static fn (Venue|Space $target): string => $target instanceof Space ? $target->getName() : 'space.whole_venue',
+                'choice_label' => fn (Venue|Space $target): string => $target instanceof Space ? $target->getName() : $this->translator->trans('space.whole_venue'),
+                // Names of spaces are not translation keys.
+                'choice_translation_domain' => false,
                 'setter' => static function (Attachment $attachment, Venue|Space|null $target): void {
                     if (null !== $target) {
                         $attachment->moveTo($target);

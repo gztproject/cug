@@ -23,6 +23,11 @@ use function Symfony\Component\Translation\t;
 /** @extends AbstractCrudController<ActivityEntry> */
 final class ActivityEntryCrudController extends AbstractCrudController
 {
+    /** Short class names, as the activity log stores them. */
+    private const array KINDS = [
+        'Venue', 'Space', 'Contact', 'VenueContact', 'EquipmentItem', 'Attachment', 'AttachmentRevision', 'VenueFeedback', 'User', 'Crew', 'CrewMembership',
+    ];
+
     public static function getEntityFqcn(): string
     {
         return ActivityEntry::class;
@@ -35,7 +40,8 @@ final class ActivityEntryCrudController extends AbstractCrudController
             ->setEntityLabelInPlural('admin.activity')
             ->setDefaultSort(['occurredAt' => 'DESC'])
             ->setHelp(Crud::PAGE_INDEX, 'admin.activity_help')
-            ->setSearchFields(['subjectType', 'subjectLabel', 'actor.name']);
+            ->setSearchFields(['subjectLabel', 'actor.name'])
+            ->overrideTemplates(['label/null' => 'admin/blank.html.twig', 'label/empty' => 'admin/blank.html.twig']);
     }
 
     public function configureActions(Actions $actions): Actions
@@ -49,13 +55,17 @@ final class ActivityEntryCrudController extends AbstractCrudController
         foreach (ActivityAction::cases() as $action) {
             $actions[$action->value] = t('activity.'.$action->value);
         }
+        $kinds = [];
+        foreach (self::KINDS as $kind) {
+            $kinds[$kind] = t('activity.kind.'.$kind);
+        }
 
         yield DateTimeField::new('occurredAt', 'admin.when');
         yield AssociationField::new('actor', 'admin.who')->setSortProperty('name');
         yield ChoiceField::new('action', 'admin.what')->setTranslatableChoices($actions);
-        yield TextField::new('subjectType', 'admin.type');
+        yield ChoiceField::new('subjectType', 'admin.type')->setTranslatableChoices($kinds);
         yield TextField::new('subjectLabel', 'admin.record');
-        yield AssociationField::new('crew', 'admin.crew')->setSortProperty('name');
+        yield AssociationField::new('crew', 'admin.crew_column')->setSortProperty('name');
         yield ArrayField::new('changedFields', 'admin.fields');
     }
 }
