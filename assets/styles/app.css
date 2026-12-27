@@ -466,6 +466,10 @@ form > h2 + .field, form > h2 + .field-pair > .field { margin-top: .75rem; }
 .more-fields { margin-top: 1.25rem; }
 .more-fields > summary { min-height: 2.75rem; padding-block: .5rem; color: var(--cue); cursor: pointer; }
 .more-fields .field { margin-top: .25rem; }
+section > .more-fields { margin-top: 0; }
+section > .more-fields > summary { font-weight: 600; }
+/* A date in a heading moves to the next line as a whole. */
+.together { display: inline-block; }
 .field-pair { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
 .field-triple { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .person-row { padding-top: .75rem; border-top: 1px solid var(--line); align-items: center; }

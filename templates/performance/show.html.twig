@@ -9,7 +9,7 @@
     {% set can_edit = is_granted('EDIT', performance) %}
     <p class="crumb"><a href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ show.title }}</a></p>
     <div class="title-row">
-        <h1>{{ venue.name }}, {{ performance|dates }}</h1>
+        <h1>{{ venue.name }}, <span class="together">{{ performance|dates }}</span></h1>
         {% if can_edit %}{{ ui.quiet(path('app_performance_edit', {id: performance.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
     {% if venue.hasSeveralSpaces %}<p class="lead">{{ performance.space.name }}</p>{% endif %}

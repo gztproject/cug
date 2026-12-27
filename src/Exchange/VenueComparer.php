@@ -240,10 +240,16 @@ final readonly class VenueComparer
         return \sprintf('%s, %s', round($latitude, 6), round($longitude, 6));
     }
 
-    /** "12.50" and "12.5" are the same. */
+    /** "12.50" and "12.5" are the same, and written as the reader's language does. */
     private static function metres(?string $length): ?string
     {
-        return null === $length ? null : (string) round((float) $length, 2);
+        if (null === $length) {
+            return null;
+        }
+        $number = new \NumberFormatter(\Locale::getDefault(), \NumberFormatter::DECIMAL);
+        $number->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 2);
+
+        return (string) $number->format((float) $length);
     }
 
     private static function whole(?int $number): ?string

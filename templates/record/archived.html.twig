@@ -17,7 +17,7 @@
                             {% if group.type in ['performance', 'file', 'patch'] %}<a class="row-title" href="{{ record_url(item) }}">{{ name }}</a>{% else %}<span class="row-title">{{ name }}</span>{% endif %}
                             <span class="row-detail">{{ 'record.archived_on'|trans({date: item.archivedAt|date}) }}</span>
                         </div>
-                        <div class="reach">
+                        <div class="actions">
                             {% if is_granted('EDIT', item) %}{{ ui.action(path('app_record_restore', {type: group.type, id: item.id}), 'record.restore'|trans) }}{% endif %}
                             {{ ui.delete_link(group.type, item) }}
                         </div>

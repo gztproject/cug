@@ -9,7 +9,7 @@
     <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'seating'}) }}">{{ venue.name }}</a></p>
     <div class="title-row">
         <h1>{{ plan.name }}</h1>
-        {% if can_edit %}<a class="button button-secondary" href="{{ path('app_seating_edit', {id: plan.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+        {% if can_edit %}{{ ui.quiet(path('app_seating_edit', {id: plan.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
     <p class="lead">{{ [venue.hasSeveralSpaces ? plan.space.name : null, 'seating.seats_n'|trans({count: layout.count})]|filter(v => v)|join(', ') }}</p>
 

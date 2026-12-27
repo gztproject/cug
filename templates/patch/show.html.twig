@@ -11,7 +11,7 @@
     <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'patches'}) }}">{{ venue.name }}</a></p>
     <div class="title-row">
         <h1>{{ patch.name }}</h1>
-        {% if can_edit and is_newest %}<a class="button button-secondary" href="{{ path('app_patch_edit', {id: patch.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+        {% if can_edit and is_newest %}{{ ui.quiet(path('app_patch_edit', {id: patch.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
     <p class="lead">
         {{- [
@@ -38,7 +38,7 @@
         {{- 'patch.revision_by'|trans({number: revision.number, date: revision.createdAt|date(date_and_time), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) -}}
         {% if revision.note %}<br>{{ revision.note }}{% endif %}
     </p>
-    <div class="reach">
+    <div class="actions">
         <a class="button button-primary" href="{{ path('app_patch_file', {id: patch.id, number: revision.number}) }}" data-turbo="false">{{ 'attachment.download'|trans({size: revision.size|file_size}) }}</a>
     </div>
     <p class="hint">{{ 'patch.open_in_app'|trans }}</p>
@@ -92,13 +92,15 @@
 
         {% if form %}
             <section id="publish">
-                <h2>{{ 'patch.publish_revision'|trans }}</h2>
+                <details class="more-fields"{% if form.vars.submitted %} open{% endif %}>
+                <summary>{{ 'patch.publish_revision'|trans }}</summary>
                 <p>{{ 'patch.publish_revision_help'|trans }}</p>
                 {{ form_start(form) }}
                     {{ form_errors(form) }}
                     {{ form_widget(form) }}
-                    <div class="form-actions"><button type="submit" class="button button-secondary">{{ 'patch.publish'|trans }}</button></div>
+                    <div class="form-actions"><button type="submit" class="button button-primary">{{ 'patch.publish'|trans }}</button></div>
                 {{ form_end(form) }}
+                </details>
             </section>
         {% endif %}
     </div>

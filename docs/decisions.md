@@ -20,6 +20,7 @@ What a page is for comes first on it, and everything else is quieter:
 - "Is this still current?" stands after the access, the remarks and the stage, because that is what there is to compare. Reported changes stay at the top.
 - What is still to come and what is over are two lists. The first leads with the day, soonest first.
 - Beside a heading there is a quiet link with a sign. A framed button is for what somebody came to do, and amber only for one thing on a page.
+- A form for something rare, such as a new version of a file, is folded away. It opens by itself when it has a message to show.
 - A sign always stands beside a word, or has a name that a screen reader says.
 - On a phone the calendar begins with today, and a tick brings back the days before.
 - The country is written in the list of venues only if there is more than one, and a town isn't repeated after a name that contains it.

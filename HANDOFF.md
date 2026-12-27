@@ -55,7 +55,7 @@ The owner added these after writing it:
     - First the heads: number, name, address and universe, adding, copying and removing them, with a warning for addresses that overlap. Then groups.
     - Only what was changed may differ in the file. Everything else stays, unknown fields too, and the result has to pass `VenueFileReader`.
     - A type with `count` has no channel data on purpose. The editor says so and leaves it alone.
-13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, and the venue form. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
+13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, the venue form, and the pages of a file, patch, seating plan and crew. Not touched yet: administration, sign-in, and the other forms. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
 
 ## Notes for the next steps
 

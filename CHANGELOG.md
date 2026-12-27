@@ -44,6 +44,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - Venue and show pages show only what there is, with links to their parts that stay on top. What is still missing is listed once, at the end. Performances to come are apart from past ones.
 - On a phone, the navigation has signs and the calendar begins with today.
+- The form for a new version of a file or patch is folded away until somebody opens it.
+- File sizes and the measures in an import have a decimal comma in Slovenian.
 - Wide screens are used: lists read like tables, related parts of a page stand side by side, and forms are in the middle instead of at the left edge.
 - Files and photos are sorted by title, with "Oder 2" before "Oder 10".
 - Dates are written as 27. 12. 2026 and times as 14:30 everywhere, in both languages and also in forms, whatever the browser's language is.

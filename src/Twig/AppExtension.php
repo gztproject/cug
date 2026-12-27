@@ -76,6 +76,7 @@ final readonly class AppExtension
         return \is_string($host) ? $host : '';
     }
 
+    /** "1,5 kB" in Slovenian and "1.5 kB" in English: a request sets the language for the whole of PHP. */
     #[AsTwigFilter('file_size')]
     public function fileSize(int $bytes): string
     {
@@ -87,6 +88,9 @@ final readonly class AppExtension
             ++$unit;
         }
 
-        return \sprintf($unit > 0 && $size < 10 ? '%.1f %s' : '%.0f %s', $size, $units[$unit]);
+        $number = new \NumberFormatter(\Locale::getDefault(), \NumberFormatter::DECIMAL);
+        $number->setAttribute(\NumberFormatter::FRACTION_DIGITS, $unit > 0 && $size < 10 ? 1 : 0);
+
+        return $number->format($size).' '.$units[$unit];
     }
 }

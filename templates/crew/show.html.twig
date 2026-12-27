@@ -8,9 +8,9 @@
     <p class="crumb"><a href="{{ path('app_crew_index') }}">{{ 'crew.plural'|trans }}</a></p>
     <div class="title-row">
         <h1>{{ crew.name }}</h1>
-        {% if can_manage %}<a class="button button-secondary" href="{{ path('app_crew_edit', {id: crew.id}) }}">{{ 'record.edit'|trans }}</a>{% endif %}
+        {% if can_manage %}{{ ui.quiet(path('app_crew_edit', {id: crew.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
-    {% if crew.calendarEnabled and app.user.isMemberOf(crew) %}<p><a href="{{ path('app_calendar', {crew: crew.id}) }}">{{ 'calendar.of_crew'|trans }}</a></p>{% endif %}
+    {% if crew.calendarEnabled and app.user.isMemberOf(crew) %}<p class="reach-row"><a href="{{ path('app_calendar', {crew: crew.id}) }}">{{ ui.icon('calendar') }}{{ 'calendar.of_crew'|trans }}</a></p>{% endif %}
 
     <section id="members">
         <div class="title-row">
@@ -34,7 +34,7 @@
                         </span>
                     </div>
                     <div class="actions">
-                        {% if contact and contact.phone %}<a class="button button-secondary" href="tel:{{ contact.phone|replace({' ': '', '/': '', '-': '', '(': '', ')': ''}) }}">{{ contact.phone }}</a>{% endif %}
+                        {% if contact and contact.phone %}<a class="button-quiet" href="tel:{{ contact.phone|tel }}">{{ ui.icon('call') }}{{ contact.phone }}</a>{% endif %}
                         {% if contact %}<a class="button-plain" href="{{ path('app_contact_show', {id: contact.id}) }}">{{ 'crew.contact'|trans }}<span class="visually-hidden">: {{ membership.user.name }}</span></a>{% endif %}
                         {% if can_manage and membership.source.value != 'oidc' %}<a class="button-plain" href="{{ path('app_membership_edit', {id: membership.id}) }}">{{ 'crew.change_role'|trans }}<span class="visually-hidden">: {{ membership.user.name }}</span></a>{% endif %}
                     </div>

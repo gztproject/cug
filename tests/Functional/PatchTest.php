@@ -140,6 +140,8 @@ final class PatchTest extends AppTestCase
         $this->submit('patch_revision', [], ['file' => SampleVenueFile::upload(SampleVenueFile::json('Drug oder', ['id' => 'fedcba9876543210']))]);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('[role="alert"]', 'V datoteki je drug patch (Drug oder)');
+        self::assertSelectorExists('#publish details[open]', 'The form is folded away, but not with a message in it.');
+        self::assertCount(0, $this->get('/patches/'.$patch->getId())->filter('#publish details[open]'));
 
         self::assertSame(1, $this->rows('patch_revision'));
         self::assertSame($files, iterator_count(static::getContainer()->get(FileStorage::class)->keys()));
