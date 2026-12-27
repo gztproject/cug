@@ -33,6 +33,12 @@ class OidcIdentityReader
     /** Exchanges the code and validates the tokens, then reads who it is. */
     public function readCallback(Request $request): OidcIdentity
     {
+        // Anybody can open this address with any text in it, so only what looks like an error code reaches the log.
+        $error = $request->query->getString('error');
+        if ('' !== $error) {
+            throw new \UnexpectedValueException(\sprintf('The provider answered with the error "%s".', 1 === preg_match('/^[a-z_]{1,60}$/D', $error) ? $error : 'unknown'));
+        }
+
         $tokens = $this->client->authenticate($request);
         $claims = OidcJwtHelper::parseToken($tokens->getIdToken())->claims()->all();
 
