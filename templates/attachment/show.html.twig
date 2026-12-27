@@ -23,7 +23,7 @@
         <a class="photo-large" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'view'}) }}" data-turbo="false" target="_blank">
             <img src="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'thumbnail'}) }}" alt="{{ attachment.title }}">
         </a>
-        <p class="hint">{{ 'attachment.original_keeps_metadata'|trans }}</p>
+        <p class="hint">{{ 'attachment.original_keeps_metadata'|trans }}{% if latest.heif %} {{ 'attachment.shown_as_jpeg'|trans }}{% endif %}</p>
     {% endif %}
     <div class="reach">
         {% if latest.canBeShownInline %}<a class="button button-primary" href="{{ path('app_attachment_file', {id: attachment.id, number: latest.number, mode: 'view'}) }}" data-turbo="false" target="_blank">{{ 'attachment.open'|trans }}</a>{% endif %}

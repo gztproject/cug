@@ -6,11 +6,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
+use App\Storage\HeifDecoder;
 use App\Storage\Thumbnailer;
 use App\Tests\Support\SampleFiles;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 
 final class ThumbnailerTest extends TestCase
 {
@@ -50,6 +53,62 @@ final class ThumbnailerTest extends TestCase
             $colour = imagecolorsforindex($image, (int) imagecolorat($image, $x, $y));
             self::assertSame($corner === $redCorner, $colour['red'] > $colour['blue'], $corner);
         }
+    }
+
+    #[TestWith(['turned', 80, 160, 'right'])]
+    #[TestWith(['tiles', 128, 256, 'right'])]
+    #[TestWith(['two', 160, 80, 'left'])]
+    public function testMakesAnUprightJpegOfAHeicPhoto(string $name, int $width, int $height, string $redCorner): void
+    {
+        $thumbnail = $this->thumbnail(SampleFiles::heic($name));
+        $copy = $this->thumbnailer()->copyPath(self::KEY);
+        $jpeg = imagecreatefromjpeg($copy);
+        self::assertInstanceOf(\GdImage::class, $jpeg);
+
+        foreach ([$thumbnail, $jpeg] as $image) {
+            self::assertSame([$width, $height], [imagesx($image), imagesy($image)]);
+            foreach (['left' => 5, 'right' => $width - 6] as $corner => $x) {
+                $colour = imagecolorsforindex($image, (int) imagecolorat($image, $x, 5));
+                self::assertSame($corner === $redCorner, $colour['red'] > $colour['blue'], $corner);
+            }
+        }
+        // It is turned already, so browsers mustn't turn it once more.
+        $exif = exif_read_data($copy);
+        self::assertIsArray($exif);
+        self::assertSame(1, $exif['Orientation'] ?? 1);
+        self::assertSame(['ab', 'ab/'.basename($copy), 'ab/'.basename($copy, '.jpg').'.webp', 'source'], $this->leftBehind());
+
+        $this->thumbnailer()->remove(self::KEY);
+        self::assertSame(['ab', 'source'], $this->leftBehind());
+    }
+
+    public function testKeepsTheColourProfileOfAHeicPhoto(): void
+    {
+        $this->thumbnail(SampleFiles::heic());
+
+        self::assertStringContainsString("ICC_PROFILE\0", (string) file_get_contents($this->thumbnailer()->copyPath(self::KEY)));
+    }
+
+    public function testABrokenHeicPhotoLeavesNothingBehind(): void
+    {
+        self::assertFalse($this->make(substr(SampleFiles::heic(), 0, 700)));
+        self::assertFalse($this->make(substr(SampleFiles::heic(), 0, 100)));
+        // A header that claims 60000 by 60000 pixels.
+        self::assertFalse($this->make(str_replace('ispe'.pack('N3', 0, 160, 80), 'ispe'.pack('N3', 0, 60000, 60000), SampleFiles::heic(), $count)));
+        self::assertSame(1, $count);
+
+        self::assertNotContains('ab/'.basename(self::KEY).'.jpg', $this->leftBehind());
+        self::assertNotContains('ab/'.basename(self::KEY).'.webp', $this->leftBehind());
+        self::assertLessThanOrEqual(2, \count($this->leftBehind()));
+    }
+
+    public function testWithoutTheDecoderAHeicPhotoHasNoPreview(): void
+    {
+        file_put_contents($this->directory.'/source', SampleFiles::heic());
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning');
+
+        self::assertFalse(new Thumbnailer($this->directory, new HeifDecoder(logger: $logger, program: '/usr/bin/no-such-program'))->make($this->directory.'/source', self::KEY));
     }
 
     public function testKeepsNoMetadata(): void
@@ -98,6 +157,17 @@ final class ThumbnailerTest extends TestCase
         file_put_contents($this->directory.'/source', $contents);
 
         return $this->thumbnailer()->make($this->directory.'/source', self::KEY);
+    }
+
+    /** @return list<string> */
+    private function leftBehind(): array
+    {
+        $paths = [];
+        foreach (new Finder()->in($this->directory)->sortByName() as $file) {
+            $paths[] = $file->getRelativePathname();
+        }
+
+        return $paths;
     }
 
     private function thumbnailer(): Thumbnailer

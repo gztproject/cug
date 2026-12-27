@@ -11,7 +11,8 @@ use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Makes small WebP copies of photos. GD writes the pixels only, so location and
- * other metadata of the original never end up in a thumbnail.
+ * other metadata of the original never end up in a thumbnail. A HEIC photo also gets
+ * a JPEG copy in full size, because most browsers can't show the original.
  */
 final readonly class Thumbnailer
 {
@@ -31,12 +32,48 @@ final readonly class Thumbnailer
     public function __construct(
         #[Autowire('%app.data_dir%/thumbnails')]
         private string $directory,
+        private HeifDecoder $heif = new HeifDecoder(),
         private Filesystem $filesystem = new Filesystem(),
     ) {
     }
 
     /** @return bool false when the file is not an image that this server can really decode */
     public function make(string $source, string $key): bool
+    {
+        if (!is_file($source) || !HeifDecoder::reads((string) mime_content_type($source))) {
+            return $this->shrink($source, $key);
+        }
+
+        $info = @getimagesize($source);
+        if (false !== $info && $info[0] * $info[1] > self::MAX_PIXELS) {
+            return false;
+        }
+        $copy = $this->copyPath($key);
+        if ($this->heif->toJpeg($source, $copy) && $this->shrink($copy, $key)) {
+            return true;
+        }
+        $this->filesystem->remove($copy);
+
+        return false;
+    }
+
+    public function path(string $key): string
+    {
+        return $this->directory.'/'.FileStorage::assertKey($key).'.webp';
+    }
+
+    /** Where the JPEG copy of a HEIC photo is. Other photos have none. */
+    public function copyPath(string $key): string
+    {
+        return $this->directory.'/'.FileStorage::assertKey($key).'.jpg';
+    }
+
+    public function remove(string $key): void
+    {
+        $this->filesystem->remove([$this->path($key), $this->copyPath($key)]);
+    }
+
+    private function shrink(string $source, string $key): bool
     {
         $info = @getimagesize($source);
         if (false === $info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > self::MAX_PIXELS || !isset(self::DECODERS[$info[2]])) {
@@ -65,16 +102,6 @@ final readonly class Thumbnailer
         $this->filesystem->mkdir(\dirname($target), 0o750);
 
         return imagewebp($small, $target, 80);
-    }
-
-    public function path(string $key): string
-    {
-        return $this->directory.'/'.FileStorage::assertKey($key).'.webp';
-    }
-
-    public function remove(string $key): void
-    {
-        $this->filesystem->remove($this->path($key));
     }
 
     /** Phones store photos sideways and note the turn in the metadata, which the thumbnail won't have. */

@@ -311,6 +311,7 @@ attachment:
     upload_revision_help: Prejšnje različice ostanejo in jih je še vedno mogoče prenesti.
     edit_title: Uredi podatke
     original_keeps_metadata: Izvirna datoteka ohrani vse, kar je vanjo zapisal fotoaparat, tudi morebitni kraj posnetka. Pomanjšana slika tega nima.
+    shown_as_jpeg: Ta fotografija je v zapisu HEIC, ki ga večina brskalnikov ne zna pokazati, zato se odpre kot kopija JPEG. Preneseš izvirnik.
     location_warning: Fotografije se shranijo takšne, kot so. Kdor fotografijo vidi, lahko prenese izvirnik z vsem, kar je vanj zapisal fotoaparat, tudi z morebitnim krajem posnetka.
 patch:
     plural: Patchi

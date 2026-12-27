@@ -1,6 +1,6 @@
 # Handoff
 
-State on 27 December 2026: **milestones 1 to 3, the round after them, crews and maps, the calendar, and venue import and export are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.4`, with all of this.
+State on 27 December 2026: **milestones 1 to 3, the round after them, crews and maps, the calendar, and venue import and export are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.4`, with all of this except what [the changelog](CHANGELOG.md) lists since then.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -21,6 +21,8 @@ The owner added these after writing it:
 - **Modules** that each crew turns on for itself: the calendar, and perhaps a board.
 - **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. Until then, pages stay plain.
 - **Releases by tag:** a version tag builds the image and moves release channels.
+- **Dates as 27. 12. 2026 and times as 14:30** everywhere, whatever the language.
+- **HEIC photos,** as iPhones save them, are shown like any other.
 - **The app updates its database when it starts,** instead of by a separate command, see [how it behaves](docs/decisions.md#releases).
 
 ## Milestones
@@ -93,6 +95,7 @@ The owner added these after writing it:
 
 - **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. *Preizkus pošte* in Administration tests the real one, and says why it refuses. Whether letters reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
 - **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
+- **No HEIC photo from a real iPhone was at hand.** The ones in the tests were made with libheif: turned, tiled as phones do it, 48 megapixels, and several in one file.
 - Files were exchanged between databases on one machine, not between two installations of different people.
 - **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
