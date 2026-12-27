@@ -19,6 +19,8 @@
         <p class="venue-links">
             {% if place %}<a href="#location">{{ 'map.location'|trans }}</a>{% endif %}
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ 'venue.website'|trans }}</a>{% endif %}
+            {% if venue.phone %}<a href="tel:{{ venue.phone|tel }}">{{ venue.phone }}</a>{% endif %}
+            {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ venue.email }}</a>{% endif %}
         </p>
     </header>
 
@@ -38,6 +40,7 @@
                         {{ 'venue.never_checked'|trans }}
                     {%- endif -%}
                 </p>
+                {% if venue.uncertain %}<p><a class="tag tag-uncertain" href="#origins">{{ 'origin.uncertain'|trans }}</a> {{ 'origin.uncertain_help'|trans }}</p>{% endif %}
             </div>
             <div class="actions">
                 {{ ui.action(path('app_feedback_current', {id: venue.id}), 'feedback.yes'|trans) }}
@@ -56,6 +59,7 @@
         <a href="#shows">{{ 'nav.shows'|trans }}</a>
         <a href="#files">{{ 'attachment.files_title'|trans }}</a>
         <a href="#photos">{{ 'attachment.photos_title'|trans }}</a>
+        {% if venue.links is not empty %}<a href="#links">{{ 'link.plural'|trans }}</a>{% endif %}
     </nav>
 
     {% if venue.access or venue.remarks %}
@@ -163,7 +167,11 @@
 
     {{ include('_files.html.twig', {type: 'venue', place: venue}) }}
 
+    {{ include('venue/_links.html.twig') }}
+
     {{ include('venue/_location.html.twig') }}
+
+    {{ include('venue/_origins.html.twig') }}
 
     <footer class="record-foot">
         <p>{{ ui.scope(venue) }}</p>
@@ -177,6 +185,7 @@
             </div>
         {% endif %}
         <p>{{ 'record.updated'|trans({date: venue.updatedAt|format_date('medium'), name: venue.updatedBy ? venue.updatedBy.name : 'record.somebody'|trans}) }}</p>
+        {% if not venue.archived %}<p><a class="button-plain" href="{{ path('app_venue_export', {venue: venue.id}) }}">{{ 'export.this'|trans }}</a></p>{% endif %}
         {% if can_edit or is_granted('DELETE', venue) %}
             <div class="actions">
                 {% if can_edit %}

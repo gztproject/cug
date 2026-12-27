@@ -13,6 +13,7 @@ use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Form\PerformanceType;
+use App\Repository\AssignmentRepository;
 use App\Repository\AttachmentRepository;
 use App\Repository\PatchRepository;
 use App\Repository\ShowRepository;
@@ -63,11 +64,19 @@ final class PerformanceController extends AppController
 
     #[Route('/performances/{id:performance}', name: 'app_performance_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
-    public function show(Performance $performance): Response
+    public function show(Performance $performance, AssignmentRepository $assignments): Response
     {
+        $crew = $performance->getShow()->getCrew();
+        $canAssign = true === $crew?->isCalendarEnabled() && $this->isGranted(Permission::MANAGE, $crew);
+        $isOwnCalendar = $canAssign || (null !== $crew && \in_array($crew, $this->currentUser()->getCalendarCrews(), true));
+
         return $this->render('performance/show.html.twig', [
             'performance' => $performance,
             'attachments' => $this->attachments->findOfPerformance($performance, $this->currentUser()),
+            // Who works is for the crew alone, also when everyone sees the show.
+            'has_people' => $isOwnCalendar,
+            'people' => $isOwnCalendar ? $assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] : [],
+            'can_assign' => $canAssign,
         ]);
     }
 
@@ -84,7 +93,7 @@ final class PerformanceController extends AppController
      */
     private function handle(Request $request, Performance $performance, array $spaces, bool $new, bool $venueHidden = false): Response
     {
-        $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces, 'patches' => $this->patchesFor($performance, $spaces)])->handleRequest($request);
+        $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces, 'patches' => $this->patchesFor($performance, $spaces), 'times' => true === $performance->getShow()->getCrew()?->isCalendarEnabled()])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($performance);
             $this->entityManager->flush();

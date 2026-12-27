@@ -61,6 +61,20 @@ final readonly class RecordPresenter
         return \sprintf('%s, %s', $performance->getVenue()->getName(), $this->dates($performance));
     }
 
+    /** "zbor 14:00, začetek 19:30, konec 22:00", as far as it is known. */
+    #[AsTwigFilter('times')]
+    public function times(Performance $performance): string
+    {
+        $times = [];
+        foreach (['call' => $performance->getCallTime(), 'start' => $performance->getStartTime(), 'end' => $performance->getEndTime()] as $what => $time) {
+            if (null !== $time) {
+                $times[] = $this->translator->trans('performance.at_'.$what, ['time' => (string) \IntlDateFormatter::formatObject($time, [\IntlDateFormatter::NONE, \IntlDateFormatter::SHORT], $this->translator->getLocale())]);
+            }
+        }
+
+        return implode(', ', $times);
+    }
+
     /** "12. mar. 2026", or "12. mar. – 14. mar. 2026" for several days. */
     #[AsTwigFilter('dates')]
     public function dates(Performance $performance): string

@@ -14,7 +14,10 @@ use App\Entity\Venue;
 use App\Entity\VenueClaim;
 use App\Entity\VenueContact;
 use App\Entity\VenueFeedback;
+use App\Entity\VenueImport;
+use App\Entity\VenueLink;
 use App\Enum\CrewRole;
+use App\Tests\Support\SampleExchange;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -45,6 +48,10 @@ final class PermissionTest extends AppTestCase
         'app_invitation_accept' => 'whoever has the link, see CrewTest',
         'app_invitation_join' => 'whoever has the link, see CrewTest',
         'app_idea_new' => 'anybody may have one',
+        'app_venue_export' => 'changes nothing, and only offers what they see, see ExchangeTest',
+        'app_venue_import' => 'the same as a new venue, see ExchangeTest',
+        'app_calendar_link_new' => 'only one\'s own, see CalendarTest',
+        'app_calendar_link_remove' => 'only one\'s own, see CalendarTest',
         'app_venue_locate' => 'looks an address up and changes nothing',
     ];
 
@@ -247,11 +254,15 @@ final class PermissionTest extends AppTestCase
         $showLink = $this->em()->getRepository(ShowContact::class)->findOneBy(['contact' => $showContact]);
         \assert(null !== $showLink);
 
-        $crew = $this->crew('sever');
+        $crew = $this->crew('sever')->setCalendarEnabled(true);
         $membership = $editor->getMembershipIn($crew);
         $invitation = new Invitation($crew)->setName('Nova Oseba')->setEmail(uniqid().'@example.org');
         $invitation->renew(new \DateTimeImmutable());
         $claim = new VenueClaim($venue, $crew);
+        $sourceLink = new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf');
+        $import = $this->em()->getRepository(VenueImport::class)->findOneBy(['user' => $editor]) ?? new VenueImport($editor, SampleExchange::json(), new \DateTimeImmutable());
+        $this->em()->persist($sourceLink);
+        $this->em()->persist($import);
         $this->em()->persist($invitation);
         $this->em()->persist($claim);
         $this->em()->flush();
@@ -272,6 +283,11 @@ final class PermissionTest extends AppTestCase
             ['app_claim_decide', '/venue-claims/'.$claim->getId().'/confirm'],
             ['app_venue_release', '/venues/'.$venue->getId().'/release'],
             ['app_venue_edit', '/venues/'.$venue->getId().'/edit'],
+            ['app_venue_link_new', '/venues/'.$venue->getId().'/links/new'],
+            ['app_venue_link_edit', '/venue-links/'.$sourceLink->getId().'/edit'],
+            ['app_venue_link_remove', '/venue-links/'.$sourceLink->getId().'/remove'],
+            ['app_venue_import_preview', '/venues/import/'.$import->getId()],
+            ['app_venue_import_cancel', '/venues/import/'.$import->getId().'/cancel'],
             ['app_space_new', '/venues/'.$venue->getId().'/spaces/new'],
             ['app_space_edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit'],
             ['app_equipment_new', '/venues/'.$venue->getId().'/equipment/new'],
@@ -285,6 +301,7 @@ final class PermissionTest extends AppTestCase
             ['app_show_contact_remove', '/show-contacts/'.$showLink->getId().'/remove'],
             ['app_performance_new', '/shows/'.$show->getId().'/performances/new'],
             ['app_performance_edit', '/performances/'.$performance->getId().'/edit'],
+            ['app_performance_people', '/performances/'.$performance->getId().'/people'],
             ['app_attachment_show', '/files/'.$file->getId()],
             ['app_attachment_edit', '/files/'.$file->getId().'/edit'],
             ['app_patch_show', '/patches/'.$patch->getId()],

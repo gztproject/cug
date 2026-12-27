@@ -65,6 +65,9 @@ venue:
     latitude: Zemljepisna širina
     longitude: Zemljepisna dolžina
     website: Spletna stran
+    phone: Splošni telefon
+    phone_help: Številka hiše, na primer blagajne ali tajništva. Ljudi vpiši med kontakte, ker te podatke vidi vsak, ki vidi prizorišče, in gredo tudi v izvoz.
+    email: Splošna e-pošta
     access: Dostop in razkladanje
     access_help: Vrata, klančina ali stopnice, velikost dvigala, parkiranje, kdo odpre.
     remarks: Opombe
@@ -150,6 +153,13 @@ performance:
     starts_on: Dan
     ends_on: Zadnji dan
     ends_on_help: Samo če je trajalo več dni.
+    call_time: Zbor ekipe
+    start_time: Začetek
+    end_time: Konec
+    end_time_help: Po polnoči šteje že naslednji dan.
+    at_call: "zbor {time}"
+    at_start: "začetek {time}"
+    at_end: "konec {time}"
     notes: Zapiski
     problems: Kaj je šlo narobe
     problems_short: "Kaj je šlo narobe: {text}"
@@ -160,6 +170,51 @@ performance:
     patch: Uporabljeni patch
     patch_help: Na izbiro so patchi, objavljeni pri izbranem prizorišču.
     patch_unknown: Ni zapisano
+calendar:
+    title: Koledar
+    of_crew: Koledar ekipe
+    enabled: Ekipa uporablja koledar
+    enabled_help: Kdaj in kje so predstave, kdo dela, in povezava za Nextcloud, Google ali telefon. Vidijo ga samo člani ekipe.
+    months: Meseci
+    previous: Prejšnji
+    today: Danes
+    next: Naslednji
+    filter: Kaj pokaži
+    everything: Vse
+    mine: Samo moje
+    all_crews: Vse ekipe
+    empty: V tem mesecu ni ničesar.
+    empty_mine: V tem mesecu te ni med razporejenimi.
+    zone: "Ure veljajo za časovni pas {zone}."
+    pick_empty: Ekipa s koledarjem še nima predstave, ki bi jo lahko urejal. Najprej jo dodaj in jo daj v skrb tej ekipi.
+    people: Kdo dela
+    people_help: "Označi, kdo dela na tej izvedbi. Pokaže se jim v koledarju."
+    assign: Razporedi ljudi
+    task: Naloga
+    nobody_yet: Nihče še ni razporejen
+    has_left: ni več v ekipi
+    links: Povezave za druge koledarje
+    links_help: S povezavo se ta koledar pokaže tudi v tvojem in se sam osvežuje. Tam ga ne moreš spreminjati.
+    link_own: Moje delo
+    link_crew: "Vse, {crew}"
+    link_none: Še brez povezave
+    link_unread: Tvoj koledar je še ni prebral
+    link_read: "Nazadnje prebrana {date}"
+    link_create: Ustvari povezavo
+    link_replace: Zamenjaj
+    link_remove: Odstrani
+    link_removed: Povezava ne deluje več.
+    new_link_own: Povezava do tvojega dela
+    new_link_crew: "Povezava do vsega, {crew}"
+    link_secret: Kopiraj jo zdaj, ker se ne pokaže več. Kdor jo ima, vidi koledar brez prijave, zato je ne deli. Če pride v napačne roke, jo zamenjaj.
+    how: Kam s povezavo
+    how_nextcloud: "Nextcloud: v Koledarju dodaj novo naročnino s povezavo."
+    how_google: "Google: v Koledarju na računalniku pri drugih koledarjih izberi dodajanje z naslovom URL."
+    how_apple: "iPhone: v nastavitvah koledarja dodaj naročniški koledar."
+    how_late: Kako hitro se pokaže sprememba, določa tvoj koledar. Google jo pogosto prebere šele po več urah.
+    name_own: "CUG: moje delo"
+    name_crew: "CUG: {crew}"
+    your_task: "Tvoja naloga: {task}"
 contact:
     name: Ime
     organisation: Organizacija
@@ -301,6 +356,137 @@ patch:
         notes_too_long: "Opombe v datoteki so predolge. Največ je {limit} znakov."
         different_patch: "V datoteki je drug patch ({name}). Objavi ga kot novega."
     edit_title: Uredi podatke
+link:
+    plural: Dokumenti drugje na spletu
+    add: Dodaj povezavo
+    edit: Uredi povezavo
+    empty: Povezav do načrtov in drugih dokumentov še ni.
+    title: Naslov
+    title_help: Na primer tloris velike dvorane.
+    url: Spletni naslov
+    kind: Kaj je tam
+    kind_plan: Načrt
+    kind_seating: Razpored sedežev
+    kind_technical: Tehnični podatki
+    kind_equipment: Seznam opreme
+    kind_3d: Model 3D
+    kind_rental: Pogoji najema
+    kind_photo: Fotografije
+    kind_other: Drugo
+    format: Oblika
+    remove: Odstrani povezavo
+    removed: Povezava je odstranjena.
+origin:
+    title: Od kod so podatki
+    help: Uvoženi podatki so prepisani iz drugih virov. Na kraju samem jih ni nihče preveril, dokler jih kdo zgoraj ne potrdi.
+    from: "Vir: {name}"
+    imported: "Uvoženo {date}."
+    checked: "Vir je podatke pregledal {date}."
+    only_linked: Samo povezano. Od tam ni prevzetih podatkov.
+    confidence: Zanesljivost
+    confidence_high: zanesljivo
+    confidence_medium: srednje zanesljivo
+    confidence_low: nezanesljivo
+    uncertain: nezanesljivi podatki
+    uncertain_help: Uvoženi so iz vira, ki sam ni prepričan vanje.
+    checked_on: Dan pregleda virov
+    notes: Opombe o virih
+    sources: Viri
+    sources_count: "{count, plural, one {# vir} two {# vira} few {# viri} other {# virov}}"
+export:
+    title: Izvozi prizorišča
+    link_here: Izvozi prizorišča
+    this: Izvozi to prizorišče
+    help: Izbrana prizorišča dobiš v datoteki, ki jo lahko uvozi drug CUG.
+    left_out: V datoteki so naslov, splošni telefon in e-pošta, prostori, oprema, opombe, povezave in viri. Kontaktov, predstav, patchev in datotek v njej ni, prav tako ne, kdo je skrbnik.
+    shared: Vidijo vsi prijavljeni
+    choose_all: Označi vsa
+    private: Ne vidijo vsi
+    private_help: Kdor dobi datoteko, vidi vse o teh prizoriščih.
+    with_private: Izvozi tudi prizorišča, ki jih ne vidijo vsi
+    nothing_chosen: Izberi vsaj eno prizorišče.
+    private_unconfirmed: Med izbranimi so prizorišča, ki jih ne vidijo vsi. Če jih res želiš izvoziti, to spodaj potrdi.
+    download: Prenesi datoteko
+import:
+    title: Uvozi prizorišča
+    link_here: Uvozi prizorišča
+    help: Naloži datoteko, izvoženo iz drugega CUG-a. Najprej bo prikazano, kaj je v njej, in ničesar ne bo shranilo brez tvoje potrditve.
+    file: Datoteka
+    file_help: "Končnica je .cug.json, velikost do {size} MB."
+    look: Preglej
+    source: Vir
+    preview_title: Kaj naj se uvozi?
+    from: "Vir: {name}"
+    unverified: Teh podatkov ni nihče preveril na kraju samem. Uvožena prizorišča zato niso označena kot potrjena.
+    keeper_help: To velja za prizorišča, ki jih na novo dodaš. Pri obstoječih se skrbnik in vidnost ne spremenita.
+    count_new: "{count, plural, one {# je novo.} two {# sta novi.} few {# so nova.} other {# je novih.}}"
+    count_imported: "{count, plural, one {# je že uvoženo.} two {# sta že uvoženi.} few {# so že uvožena.} other {# je že uvoženih.}}"
+    count_similar: "{count, plural, one {# je podobno obstoječemu.} two {# sta podobni obstoječim.} few {# so podobna obstoječim.} other {# je podobnih obstoječim.}}"
+    count_invalid: "{count, plural, one {# ima napake.} two {# imata napake.} few {# imajo napake.} other {# jih ima napake.}}"
+    status_new: novo
+    status_imported: že uvoženo
+    status_similar: morda že obstaja
+    status_invalid: ni mogoče uvoziti
+    nameless: "{number}. prizorišče, brez imena"
+    position: "{number}. po vrsti"
+    already_here: "Že uvoženo kot"
+    looks_like: "Morda je to"
+    not_yours: Tega prizorišča ne moreš spreminjati.
+    no_changes: Datoteka ne prinaša ničesar novega.
+    update: "Posodobi: {name}. Prevzame se samo, kar je označeno."
+    link: "Samo poveži: {name}. Podatki ostanejo, kot so, naslednjič pa bo jasno, da gre za isto prizorišče."
+    create: Dodaj
+    create_another: Dodaj kot novo prizorišče
+    skip: Preskoči
+    before: Zdaj
+    after: V datoteki
+    adds: Doda
+    everything: Vse, kar je v datoteki
+    new_space: Nov prostor
+    space_number: "Prostor {number}"
+    new_equipment: Nova oprema
+    new_link: Nova povezava
+    save: Uvozi izbrano
+    cancel: Opusti uvoz
+    cancelled: Uvoz je opuščen. Nič ni shranjeno.
+    incomplete: Vse izbire niso prispele do strežnika, zato ni shranjeno nič. Poskusi z datoteko, v kateri je manj prizorišč.
+    changed_meanwhile: "{count, plural, one {Pri # prizorišču izbira ne velja več} two {Pri # prizoriščih izbira ne velja več} few {Pri # prizoriščih izbira ne velja več} other {Pri # prizoriščih izbira ne velja več}}, ker se je medtem kaj spremenilo ali je isto prizorišče izbrano dvakrat. Nič še ni shranjeno. Izberi znova."
+    choose_again: Izberi znova.
+    already_saved: Ta uvoz je že shranjen ali opuščen.
+    done: "Uvoženo: {what}."
+    done_create: "{count, plural, one {# novo} two {# novi} few {# nova} other {# novih}}"
+    done_update: "{count, plural, one {# posodobljeno} two {# posodobljeni} few {# posodobljena} other {# posodobljenih}}"
+    done_link: "{count, plural, one {# povezano} two {# povezani} few {# povezana} other {# povezanih}}"
+    done_nothing: Vse je preskočeno, zato ni spremenjeno nič.
+    field:
+        id: Oznaka (id)
+    refused:
+        too_large: "Datoteka je prevelika. Največja dovoljena velikost je {size} MB."
+        damaged: Datoteka je poškodovana ali ni v pravi obliki.
+        another_kind: To ni datoteka s prizorišči iz CUG-a.
+        newer: "Datoteka je iz novejšega CUG-a (oblika {version}). Najprej posodobi tega."
+        no_source: V datoteki ni zapisano, od kod je.
+        empty: V datoteki ni nobenega prizorišča.
+        too_many: "Prizorišč je preveč. V eni datoteki jih je lahko največ {limit}."
+        too_many_parts: "Prostorov, opreme in povezav je preveč. V eni datoteki jih je lahko skupaj največ {limit}."
+    problem:
+        missing: manjka.
+        not_text: ni besedilo.
+        not_number: ni število.
+        not_whole: ni celo število.
+        out_of_range: "mora biti med {from} in {to}."
+        too_long: "je predolgo. Največ je {limit} znakov."
+        characters: vsebuje nedovoljene nevidne znake.
+        not_id: ni veljaven UUID.
+        repeated: se v datoteki ponovi.
+        not_a_choice: vrednost ni ena od dovoljenih.
+        not_day: ni veljaven datum.
+        not_web_address: ni veljaven naslov http ali https.
+        not_list: ni seznam.
+        not_object: ni v pravi obliki.
+        too_many: "je preveč. Največ je {limit}."
+        half_a_location: potrebni sta širina in dolžina.
+        unknown_space: tega prostora ni v datoteki.
 feedback:
     question: Ali to še drži?
     yes: Da, še drži
@@ -453,9 +639,12 @@ activity:
         CrewMembership: 'Član ekipe'
         Invitation: 'Povabilo v ekipo'
         VenueClaim: 'Zahtevek za prizorišče'
+        VenueLink: 'Povezava'
+        VenueOrigin: 'Vir podatkov'
     created: ustvarjeno
     changed: spremenjeno
     published: objavljeno
+    imported: uvoženo
     archived: arhivirano
     restored: obnovljeno
     deleted: izbrisano

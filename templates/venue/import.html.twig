@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'import.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_home') }}">{{ 'nav.venues'|trans }}</a></p>
+    <h1>{{ 'import.title'|trans }}</h1>
+    <p>{{ 'import.help'|trans }}</p>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'import.look'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_home') }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

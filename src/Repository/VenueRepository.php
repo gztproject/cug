@@ -13,6 +13,7 @@ use App\Map\Place;
 use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /** @extends ServiceEntityRepository<Venue> */
 class VenueRepository extends ServiceEntityRepository
@@ -91,6 +92,39 @@ class VenueRepository extends ServiceEntityRepository
         return (int) $this->policy->restrict($query, 'v', $user)->getQuery()->getSingleScalarResult();
     }
 
+    /** @return list<array{id: string, name: string, city: ?string, latitude: ?float, longitude: ?float}> all that the user can see, also archived ones */
+    public function findComparable(User $user): array
+    {
+        $query = $this->createQueryBuilder('v')->select('v.id', 'v.name', 'v.city', 'v.latitude', 'v.longitude')->orderBy('v.createdAt', 'ASC')->addOrderBy('v.id', 'ASC');
+        /** @var list<array{id: Uuid, name: string, city: ?string, latitude: ?float, longitude: ?float}> $rows */
+        $rows = $this->policy->restrict($query, 'v', $user)->getQuery()->getArrayResult();
+
+        return array_map(static fn (array $row): array => [...$row, 'id' => $row['id']->toRfc4122()], $rows);
+    }
+
+    /**
+     * With everything that an exchange needs, in a few queries however many there are.
+     *
+     * @param list<string> $ids
+     *
+     * @return array<string, Venue> by id
+     */
+    public function findComplete(array $ids): array
+    {
+        $found = [];
+        foreach (array_chunk($ids, 1000) as $some) {
+            foreach (['spaces', 'links', 'origins'] as $part) {
+                /** @var list<Venue> $venues */
+                $venues = $this->createQueryBuilder('v')->addSelect('p')->leftJoin('v.'.$part, 'p')->where('v.id IN (:ids)')->setParameter('ids', $some)->getQuery()->getResult();
+                foreach ($venues as $venue) {
+                    $found[$venue->getId()->toRfc4122()] = $venue;
+                }
+            }
+        }
+
+        return $found;
+    }
+
     /** @return list<Venue> with their spaces, by name */
     public function findAllVisibleTo(User $user): array
     {
@@ -100,7 +134,8 @@ class VenueRepository extends ServiceEntityRepository
             ->where('v.archivedAt IS NULL')
             ->orderBy('v.name', 'ASC')
             ->addOrderBy('v.id', 'ASC')
-            ->addOrderBy('s.createdAt', 'ASC');
+            ->addOrderBy('s.createdAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC');
 
         /** @var list<Venue> $venues */
         $venues = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();

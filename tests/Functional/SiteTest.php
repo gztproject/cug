@@ -7,12 +7,17 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\User;
+use App\Entity\VenueImport;
+use App\Entity\VenueLink;
+use App\Enum\Confidence;
 use App\Enum\CrewRole;
+use App\Tests\Support\SampleExchange;
 use Doctrine\DBAL\Exception\DriverException;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Uid\Uuid;
 
 /** What holds on every page, and what the database and the commands guarantee. */
 final class SiteTest extends AppTestCase
@@ -22,7 +27,7 @@ final class SiteTest extends AppTestCase
     public function testEveryPageHasItsTextsInBothLanguages(): void
     {
         $user = $this->user('nina', ['sever' => CrewRole::Administrator], admin: true);
-        $crew = $this->crew('sever');
+        $crew = $this->crew('sever')->setCalendarEnabled(true);
         $member = $this->user('drago', ['sever' => CrewRole::Viewer])->getMembershipIn($crew);
         self::assertNotNull($member);
         $venue = $this->venue($user, 'sever', true)->setLatitude(46.05)->setLongitude(14.5);
@@ -35,6 +40,15 @@ final class SiteTest extends AppTestCase
         $this->attachment($performance, $user, 'sever', false);
         $patch = $this->patch($venue, $user, 'sever', false);
         $performance->setPatchRevision($patch->getLatestRevision());
+        $link = new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf');
+        $venue->addLink($link);
+        $venue->originFrom(Uuid::v4(), Uuid::v4())->describe(Confidence::Low, new \DateTimeImmutable(), 'Izmišljeno.', ['https://example.org/'], new \DateTimeImmutable());
+        $import = new VenueImport($user, SampleExchange::json([
+            SampleExchange::venue(['name' => 'Nova dvorana', 'city' => 'Novo mesto', 'provenance' => ['confidence' => 'low'], 'equipment' => [SampleExchange::item(['condition' => 'worn'])], 'links' => [SampleExchange::link()]]),
+            SampleExchange::venue(['name' => 'Gledališče Primer', 'city' => 'Škofja Loka', 'address' => 'Izmišljena 1', 'spaces' => [SampleExchange::space(), SampleExchange::space(['name' => 'Mali oder', 'capacity' => 40])]]),
+            SampleExchange::venue(['name' => '', 'spaces' => [], 'latitude' => 91]),
+        ]), new \DateTimeImmutable());
+        $this->em()->persist($import);
         $this->em()->flush();
         $this->connect($user);
         $this->signInToAdminView($this->again($user));
@@ -53,13 +67,14 @@ final class SiteTest extends AppTestCase
                 ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x']),
-                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new']),
+                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),
+                '/calendar', '/calendar?mine=1', '/calendar/new', '/calendar/links', '/shows/new?calendar=1',
                 '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/records/patch/'.$patch->getId().'/delete',
                 '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
-                '/venues/map', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
+                '/venues/map', '/venues/import', '/venues/import/'.$import->getId(), '/venues/export', '/venues/export?venue='.$venue->getId(), '/venues/'.$venue->getId().'/links/new', '/venue-links/'.$link->getId().'/edit', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
                 '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/admin/mail', '/ideas/new',
                 $consent, $refused,
             ] as $path) {
@@ -67,7 +82,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|claim|contact|crew|equipment|idea|invitation|map|feedback|flash|form|login|nav|oauth|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|equipment|export|idea|import|invitation|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }
@@ -138,6 +153,8 @@ final class SiteTest extends AppTestCase
     #[TestWith(['UPDATE performance SET space_id = NULL'])]
     #[TestWith(['INSERT INTO attachment_revision SELECT gen_random_uuid(), attachment_id, number, storage_key, original_filename, mime_type, size, sha256, preview_type, note FROM attachment_revision'])]
     #[TestWith(["UPDATE venue SET owner_confirmed_at = now(), visibility = 'crew'"])]
+    #[TestWith(['INSERT INTO installation (id) VALUES (gen_random_uuid())'])]
+    #[TestWith(["INSERT INTO venue_link (id, venue_id, title, url, kind, created_at, updated_at) SELECT gen_random_uuid(), id, 'x', 'javascript:alert(1)', 'other', now(), now() FROM venue"])]
     #[TestWith(["UPDATE app_user SET email = 'isti@example.org'"])]
     public function testTheDatabaseRefuses(string $sql): void
     {

@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'performance.pick_title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_calendar') }}">{{ 'calendar.title'|trans }}</a></p>
+    <div class="title-row">
+        <h1>{{ 'performance.pick_title'|trans }}</h1>
+        <a class="button {{ shows is empty ? 'button-primary' : 'button-secondary' }}" href="{{ path('app_show_new', {calendar: 1}) }}">{{ 'show.add'|trans }}</a>
+    </div>
+    {% if shows is empty %}
+        <p class="empty">{{ 'calendar.pick_empty'|trans }}</p>
+    {% else %}
+        <ul class="rows">
+            {% for show in shows %}
+                <li><a class="row-link" href="{{ path('app_performance_new', {id: show.id}) }}">
+                    <span class="row-title">{{ show.title }}</span><span class="row-detail">{{ [show.company, show.crew.name]|filter(v => v)|join(', ') }}</span><span class="row-side"></span>
+                </a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

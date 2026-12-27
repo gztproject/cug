@@ -39,6 +39,10 @@
             {{ form_row(form.longitude, {attr: {'data-location-target': 'longitude', 'data-action': 'location#typed'}}) }}
         </div>
         {{ form_row(form.website) }}
+        <div class="field-pair">
+            {{ form_row(form.phone) }}
+            {{ form_row(form.email) }}
+        </div>
         {{ form_row(form.access) }}
         {{ form_row(form.remarks) }}
         {% if form.scope is defined %}{{ form_row(form.scope) }}{% else %}<p class="hint">{{ 'claim.scope_is_fixed'|trans({crew: venue.owningCrew.name}) }}</p>{% endif %}

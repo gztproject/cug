@@ -13,6 +13,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -44,6 +45,14 @@ final class PerformanceType extends AbstractType
             ->add('endsOn', DateType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'input' => 'datetime_immutable', 'required' => false])
             ->add('notes', TextareaType::class, ['label' => 'performance.notes', 'help' => 'form.markdown_help', 'required' => false])
             ->add('problems', TextareaType::class, ['label' => 'performance.problems', 'help' => 'performance.problems_help', 'required' => false]);
+        // Only a crew with a calendar has a use for times.
+        if (true === $options['times']) {
+            $time = ['input' => 'datetime_immutable', 'widget' => 'single_text', 'required' => false];
+            $builder
+                ->add('callTime', TimeType::class, ['label' => 'performance.call_time', ...$time])
+                ->add('startTime', TimeType::class, ['label' => 'performance.start_time', ...$time])
+                ->add('endTime', TimeType::class, ['label' => 'performance.end_time', 'help' => 'performance.end_time_help', ...$time]);
+        }
         if ([] !== $options['patches']) {
             // After the space: moving somewhere else drops the patch that was there.
             $builder->add('patchRevision', ChoiceType::class, [
@@ -68,9 +77,10 @@ final class PerformanceType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => Performance::class, 'patches' => []]);
+        $resolver->setDefaults(['data_class' => Performance::class, 'patches' => [], 'times' => false]);
         $resolver->setRequired('spaces');
         $resolver->setAllowedTypes('spaces', 'array');
         $resolver->setAllowedTypes('patches', 'array');
+        $resolver->setAllowedTypes('times', 'bool');
     }
 }

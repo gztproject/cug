@@ -37,6 +37,15 @@ class ShowRepository extends ServiceEntityRepository
         return $shows;
     }
 
+    /** @return list<Show> those that the user may put on the calendar of a crew */
+    public function findForCalendar(User $user): array
+    {
+        /** @var list<Show> $shows */
+        $shows = $this->visibleTo($user, false)->getQuery()->getResult();
+
+        return array_values(array_filter($shows, fn (Show $show): bool => true === $show->getCrew()?->isCalendarEnabled() && $this->policy->canEdit($show, $user)));
+    }
+
     /** @return list<Show> those the user may add a performance to, at a venue that all who keep the show can see */
     public function findPlayableAt(Venue $venue, User $user): array
     {

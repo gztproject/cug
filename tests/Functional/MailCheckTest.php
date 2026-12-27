@@ -69,7 +69,8 @@ final class MailCheckTest extends AppTestCase
         yield 'letter' => [['.' => '554 5.7.1 This message looks like spam'], MailProblem::Letter, 'looks like spam'];
         yield 'domain without DMARC' => [['.' => '550 5.7.26 This mail is unauthenticated: the domain has no SPF or DKIM'], MailProblem::Unproven, '5.7.26'];
         yield 'everything from here' => [['greeting' => '554 5.7.1 Service unavailable; client host blocked using zen.example.org'], MailProblem::Machine, 'client host blocked'];
-        yield 'hanging up' => [['greeting' => ''], MailProblem::Closed, 'closed unexpectedly'];
+        // The mail library words this in two ways, depending on whether it reads before or after the server is gone.
+        yield 'hanging up' => [['greeting' => ''], MailProblem::Closed, ''];
         yield 'hanging up on a wrong password' => [['AUTH' => '535 5.7.8 Goodbye', 'RSET' => ''], MailProblem::Login, '535 5.7.8 Goodbye'];
     }
 

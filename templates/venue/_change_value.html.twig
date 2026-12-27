@@ -1,0 +1,5 @@
+{# One side of a change, as the file or the database has it. Needs: value, type. Everything is escaped. #}
+{%- if type == 'country' -%}{{ value|country_name }}
+{%- elseif type in ['condition', 'link_kind', 'confidence'] -%}{{ ({condition: 'equipment.condition_', link_kind: 'link.kind_', confidence: 'origin.confidence_'}[type] ~ value)|trans }}
+{%- else -%}{{ value }}
+{%- endif -%}

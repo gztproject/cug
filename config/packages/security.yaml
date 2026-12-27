@@ -14,6 +14,10 @@ security:
         token:
             pattern: ^/oauth/token$
             security: false
+        # Read by other calendars, which can't sign in. The address holds the key.
+        calendar:
+            pattern: ^/calendar/feed/
+            security: false
         api:
             pattern: ^/(api/|\.well-known/cug$)
             stateless: true

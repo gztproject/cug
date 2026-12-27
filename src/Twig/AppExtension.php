@@ -59,6 +59,23 @@ final readonly class AppExtension
         }, $ranges));
     }
 
+    /** The number to dial, from one written for people: only digits and a plus in front, and of several the first. */
+    #[AsTwigFilter('tel')]
+    public function tel(string $phone): string
+    {
+        $first = (string) preg_replace('~[,;].*| / .*~s', '', str_replace('(0)', '', $phone));
+
+        return (str_starts_with(trim($first), '+') ? '+' : '').preg_replace('/\D/', '', $first);
+    }
+
+    #[AsTwigFilter('web_host')]
+    public function webHost(string $url): string
+    {
+        $host = parse_url($url, \PHP_URL_HOST);
+
+        return \is_string($host) ? $host : '';
+    }
+
     #[AsTwigFilter('file_size')]
     public function fileSize(int $bytes): string
     {

@@ -13,9 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Crews with their own page, where whoever leads one invites people and sets their rights. Everybody is in at least one.
 - Invitations by mail, with a personal note, or as a link to pass on.
 - A test email for site administrators, which says why a mail server refused it and what to check.
+- A calendar that each crew can turn on: call, start and end of performances, who works on them, and private links for Nextcloud, Google and other calendars.
 - A crew can claim a venue as its own. After a site administrator confirms it, only that crew changes it.
 - Contacts can be linked with users.
 - Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.
+- Export and import of venues as a file, to share them between installations. A preview shows what is new, what differs and what may already be here, and nothing is replaced unless it is chosen. `app:venues:import` does the same from the console.
+- Venues have a general phone number and email address, links to documents elsewhere on the web, and where imported data comes from.
 - "I have an idea" on every page, kept in Administration and mailed.
 - Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.
 - "Is this still current?" on every venue. The crew that keeps the venue decides about reported changes.
