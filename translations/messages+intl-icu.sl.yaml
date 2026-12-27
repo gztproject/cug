@@ -21,6 +21,8 @@ form:
     pick_day: Izberi v koledarju
     day_placeholder: d. m. llll
     time_placeholder: 'uu:mm'
+    type_to_search: Ime ali kraj
+    not_in_list: Tega ni na seznamu.
     markdown_help: "Uporabiš lahko Markdown: **krepko**, sezname z - in [povezave](https://example.org)."
 flash:
     saved: Shranjeno.
@@ -151,6 +153,18 @@ performance:
     add: Dodaj izvedbo
     add_show_here: Dodaj predstavo
     add_another: Shrani in dodaj naslednjo
+    add_many: Dodaj več datumov
+    add_all: Dodaj vse
+    added_many: "{count, plural, one {Dodana je # izvedba.} two {Dodani sta # izvedbi.} few {Dodane so # izvedbe.} other {Dodanih je # izvedb.}}"
+    usual: Običajno
+    usual_help: Vpiši, kar velja za večino datumov. Spodaj potem vpišeš samo dneve in izjeme.
+    fill: Izpolni prazna polja
+    filled: Prazna polja so izpolnjena. Preglej jih in shrani.
+    nothing_to_fill: Ni kaj izpolniti. Vpiši dneve in tisto, kar je običajno.
+    dates: Datumi
+    dates_help: "Dovolj je »14. 3.«, leto se dopiše samo. Enter gre v naslednjo vrstico. Prazne vrstice se ne shranijo."
+    nobody: Nihče
+    remove_row: Odstrani vrstico
     edit: Uredi izvedbo
     pick_title: Katera predstava?
     pick_empty: Ni še predstave, ki bi jo bilo mogoče vpisati tu. Najprej jo dodaj.
@@ -200,6 +214,11 @@ calendar:
     people: Kdo dela
     people_help: "Označi, kdo dela na tej izvedbi. Pokaže se jim v koledarju."
     assign: Razporedi ljudi
+    assign_hint: Ljudi razporediš z desnim klikom na izvedbo ali s klikom na imena v njej. Vsaka kljukica se shrani takoj.
+    open: Odpri izvedbo
+    tasks: Naloge
+    close: Zapri
+    not_saved: Ni shranjeno. Poskusi še enkrat.
     task: Naloga
     nobody_yet: Nihče še ni razporejen
     has_left: ni več v ekipi

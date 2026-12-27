@@ -96,6 +96,7 @@ A module is something that a crew turns on for itself, off by default, so that a
 
 - **The calendar has no events of its own.** It shows performances, which already link a show, a venue and a day. Turning it on adds times to them and the people who work. A rehearsal or a meeting has no place in it yet.
 - **Whoever leads the crew assigns people,** as the owner asked. Editors plan the performances.
+- **The menu in the calendar saves every tick at once,** without a button. Somebody taken off by mistake gets their task back as long as the menu is open. The names are a link as well, because phones and keyboards have no right click.
 - **Who works is the crew's own business.** Others don't see it, even on a show that is shared with everyone. An assignment belongs to the crew that made it: if the show moves to another crew, that one doesn't see the names, and if it comes back, they are there again. Somebody who has left the crew stays on what they did, marked.
 - **Times belong to the site's time zone,** `APP_TIMEZONE`, and are stored as they were entered. One zone for all is enough for crews that work in one country, and it is what the posters say. An end before the call or the start means the next day.
 - A performance over several days has one set of times. Other calendars get it as whole days with the times in the text, because each day can differ.
@@ -117,6 +118,9 @@ A performance is one show in one space, on a day or a run of days. It is the lin
 - **A show can only play where everybody who keeps it sees the venue.** Otherwise part of a crew would miss some of its own performances. For the same reason, a show can't move to a crew that can't see every venue where it played.
 - A new show starts with the crew, not shared. A new venue starts shared.
 - The brief's three states are *planned*, *playing* and *archived*. The last one is the same archive that every record has, so it also has a date and can be undone. An archived show stays in the venue's list and in the search, marked, because old shows are what people look up.
+- **Many dates are entered on one page.** What is usual fills the empty fields only when somebody presses the button, so that they see what will be saved and can still empty a field. It isn't stored anywhere. The rows are saved together or not at all, otherwise somebody who corrects a mistake would enter the rest twice.
+- That page has no last day, notes or patch. Several evenings in a row are a row each, because each has its own times and people. A performance over several days is entered on its own page.
+- **Venues are found by typing,** in the list that the form has anyway. Without JavaScript it is that list. The whole list is in the page, for each row of many dates; with thousands of venues it would have to come from the server.
 - A performance can name the version of the patch that was used. The form offers those of its space. Somebody who can't see that patch doesn't see the name either.
 
 ## Patches

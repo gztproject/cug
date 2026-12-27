@@ -165,6 +165,45 @@ final class CalendarTest extends AppTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testAssigningFromTheCalendar(): void
+    {
+        $performance = $this->performance($this->show, $this->venue, '2031-03-30', '2031-04-01');
+        $this->assign($performance, $this->member, 'Lučni pult');
+        $stranger = $this->user('tine', ['jug' => CrewRole::Editor]);
+        $this->signIn($this->leader);
+        $page = $this->get('/calendar?month=2031-03');
+        $entry = $page->filter('.calendar-entry')->first();
+        self::assertSame('Razporedi ljudi: Vida', $entry->filter('a[href="/performances/'.$performance->getId().'/people"]')->text());
+        self::assertSame([$this->member->getId()->toRfc4122() => ['name' => 'Vida', 'task' => 'Lučni pult']], json_decode((string) $entry->attr('data-working'), true));
+        $menu = $page->filter('[data-controller="crew-menu"]');
+        self::assertSame([$this->crew('sever')->getId()->toRfc4122() => [$this->leader->getId()->toRfc4122() => 'Ana', $this->member->getId()->toRfc4122() => 'Vida']], json_decode((string) $menu->attr('data-crew-menu-crews-value'), true));
+
+        $token = (string) $menu->attr('data-crew-menu-token-value');
+        $set = function (User $user, array $fields) use ($performance): mixed {
+            $this->client->request('POST', '/performances/'.$performance->getId().'/people/'.$user->getId(), $fields);
+
+            return json_decode((string) $this->client->getResponse()->getContent(), true);
+        };
+        self::assertSame(['people' => 'Ana, Vida', 'mine' => true], $set($this->leader, ['_token' => $token, 'works' => '1']));
+        self::assertSame(['people' => 'Ana, Vida', 'mine' => true], $set($this->leader, ['_token' => $token, 'works' => '1']), 'Twice is as good as once.');
+        self::assertSame(['people' => 'Ana', 'mine' => true], $set($this->member, ['_token' => $token, 'works' => '0']));
+        self::assertSame(['people' => 'Nihče še ni razporejen', 'mine' => false], $set($this->leader, ['_token' => $token, 'works' => '0']));
+        $set($this->member, ['_token' => $token, 'works' => '1', 'task' => 'Lučni pult']);
+        self::assertSame(['Lučni pult'], $this->column('SELECT task FROM assignment'), 'After a slip, the task is back.');
+
+        $set($stranger, ['_token' => $token, 'works' => '1']);
+        self::assertResponseStatusCodeSame(404, 'Only people of the crew.');
+        $set($this->leader, ['works' => '1']);
+        self::assertResponseRedirects('http://localhost/login', 302, 'Not without the token.');
+        self::assertSame(1, $this->rows('assignment'));
+
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->again($this->member));
+        $page = $this->get('/calendar?month=2031-03');
+        self::assertCount(0, $page->filter('[data-controller="crew-menu"], .crew-menu, .calendar a[href$="/people"], [data-working]'), 'Only for whoever leads the crew.');
+        self::assertStringContainsString('Vida', $page->filter('.calendar-entry')->text());
+    }
+
     /** Who works is for the crew alone: not for others who see the show, and not for a crew that gets it later. */
     public function testOtherCrewsDoNotSeeWhoWorks(): void
     {

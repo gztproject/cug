@@ -15,6 +15,8 @@ performance.space_missing: Choose a venue.
 form.day_invalid: Enter the day as 27. 12. 2026.
 form.time_invalid: "Enter the time as 14:30."
 performance.date_missing: Enter the day.
+performance.no_dates: Enter at least one day.
+performance.too_many_dates: You can add at most {{ limit }} dates at once.
 performance.ends_before_start: The last day can't be before the first.
 performance.starts_before_call: It can't start before the crew call.
 performance.patch_elsewhere: This patch isn't from this venue.

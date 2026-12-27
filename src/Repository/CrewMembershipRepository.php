@@ -8,6 +8,7 @@ namespace App\Repository;
 
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
+use App\Entity\User;
 use App\Enum\CrewRole;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -35,6 +36,19 @@ class CrewMembershipRepository extends ServiceEntityRepository
             ->getResult();
 
         return $memberships;
+    }
+
+    /** @return array<string, User> who can be asked to work, by id and in the order of their names */
+    public function findPeople(Crew $crew): array
+    {
+        $people = [];
+        foreach ($this->findIn($crew) as $membership) {
+            if ($membership->getUser()->isActive()) {
+                $people[$membership->getUser()->getId()->toRfc4122()] = $membership->getUser();
+            }
+        }
+
+        return $people;
     }
 
     /** Whether a crew would have nobody left to look after it without this membership. */

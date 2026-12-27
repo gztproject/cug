@@ -38,7 +38,12 @@
     <section id="performances" class="half">
         <div class="title-row">
             <h2>{{ 'performance.plural'|trans }}</h2>
-            {% if can_edit and can_add %}<a class="button button-secondary" href="{{ path('app_performance_new', {id: show.id}) }}">{{ 'performance.add'|trans }}</a>{% endif %}
+            {% if can_edit and can_add %}
+                <div class="actions">
+                    <a class="button button-secondary" href="{{ path('app_performance_bulk', {id: show.id}) }}">{{ 'performance.add_many'|trans }}</a>
+                    <a class="button button-secondary" href="{{ path('app_performance_new', {id: show.id}) }}">{{ 'performance.add'|trans }}</a>
+                </div>
+            {% endif %}
         </div>
         {% if performances is empty %}
             <p class="empty">{{ 'performance.empty_of_show'|trans }}</p>

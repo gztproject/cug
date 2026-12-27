@@ -134,7 +134,11 @@ A module that each crew turns on for itself. Until then, nothing on the site men
 
 **Turn it on.** Whoever leads the crew opens it from the account page, chooses *Uredi* (Edit) and ticks *Ekipa uporablja koledar* (The crew uses the calendar). *Koledar* (Calendar) then appears in the menu of everybody in the crew.
 
-**Fill it.** What is in it are the performances of the crew's shows, past and future. With the calendar on, a performance also has times: crew call, start and end. Whoever leads the crew opens a performance and chooses *Razporedi ljudi* (Assign people). Only members of the crew see who works, also when the show itself is shared with everyone.
+**Fill it.** What is in it are the performances of the crew's shows, past and future. With the calendar on, a performance also has times: crew call, start and end.
+
+**A list of dates at once.** On the show's page choose *Dodaj več datumov* (Add several dates). Type the days one below the other, `14. 3.` is enough, and only what is out of the ordinary. Then enter the usual venue, times and people at the top and press *Izpolni prazna polja* (Fill the empty fields). Nothing is saved until *Dodaj vse* (Add all), and then all of it or, if there is a mistake somewhere, none.
+
+**Say who works.** Whoever leads the crew right-clicks a performance in the calendar, or clicks the names in it, and ticks people. Each tick is saved at once. *Razporedi ljudi* (Assign people) on the performance's page does the same and also has a task for each. Only members of the crew see who works, also when the show itself is shared with everyone.
 
 **Set `APP_TIMEZONE`,** for example to `Europe/Ljubljana`. Times are entered in that time zone, and other calendars get them converted from it. Without it, they are taken as UTC and end up an hour or two off. The calendar page says which one is used.
 

@@ -21,6 +21,8 @@ form:
     pick_day: Pick in a calendar
     day_placeholder: d. m. yyyy
     time_placeholder: 'hh:mm'
+    type_to_search: Name or town
+    not_in_list: This isn't in the list.
     markdown_help: "You can use Markdown: **bold**, lists with -, and [links](https://example.org)."
 flash:
     saved: Saved.
@@ -151,6 +153,18 @@ performance:
     add: Add performance
     add_show_here: Add show
     add_another: Save and add another
+    add_many: Add several dates
+    add_all: Add all
+    added_many: "{count, plural, one {# performance added.} other {# performances added.}}"
+    usual: The usual
+    usual_help: Enter what applies to most dates. Below, you then only enter the days and the exceptions.
+    fill: Fill the empty fields
+    filled: The empty fields are filled. Look them over and save.
+    nothing_to_fill: There is nothing to fill. Enter the days and what is usual.
+    dates: Dates
+    dates_help: "\"14. 3.\" is enough, the year is added by itself. Enter goes to the next row. Empty rows aren't saved."
+    nobody: Nobody
+    remove_row: Remove this row
     edit: Edit performance
     pick_title: Which show?
     pick_empty: You have no show yet that you could enter here. Add it first.
@@ -200,6 +214,11 @@ calendar:
     people: Who works
     people_help: "Tick who works at this performance. It appears in their calendars."
     assign: Assign people
+    assign_hint: Assign people with a right click on a performance, or a click on the names in it. Every tick is saved at once.
+    open: Open performance
+    tasks: Tasks
+    close: Close
+    not_saved: Not saved. Try again.
     task: Task
     nobody_yet: Nobody assigned yet
     has_left: no longer in the crew

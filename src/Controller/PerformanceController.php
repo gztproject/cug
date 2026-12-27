@@ -6,15 +6,19 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Assignment;
 use App\Entity\Contract\Scoped;
 use App\Entity\PatchRevision;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\Space;
+use App\Entity\User;
 use App\Entity\Venue;
+use App\Form\PerformanceBatchType;
 use App\Form\PerformanceType;
 use App\Repository\AssignmentRepository;
 use App\Repository\AttachmentRepository;
+use App\Repository\CrewMembershipRepository;
 use App\Repository\PatchRepository;
 use App\Repository\ShowRepository;
 use App\Repository\VenueRepository;
@@ -27,10 +31,14 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Which show played where. Entered from the show or from the venue, and shown on both. */
 final class PerformanceController extends AppController
 {
+    /** To begin with. The page adds more as they fill up. */
+    private const int EMPTY_ROWS = 5;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly VenueRepository $venues,
@@ -60,6 +68,47 @@ final class PerformanceController extends AppController
         $performance->setSpace(array_find($spaces, static fn (Space $space): bool => $space->getVenue()->getId()->toRfc4122() === $venue));
 
         return $this->handle($request, $performance, $spaces, true, null !== $venue && null === $performance->getSpace());
+    }
+
+    /** A whole list of dates at once, with the people for each when whoever leads the crew enters it. */
+    #[Route('/shows/{id:show}/performances/bulk', name: 'app_performance_bulk', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
+    #[IsGranted(Permission::EDIT, subject: 'show')]
+    #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
+    public function bulk(Request $request, Show $show, CrewMembershipRepository $memberships, TranslatorInterface $translator): Response
+    {
+        $crew = $show->getCrew();
+        $hasCalendar = true === $crew?->isCalendarEnabled();
+        $form = $this->createForm(PerformanceBatchType::class, ['rows' => array_map(static fn (): Performance => new Performance($show), range(1, self::EMPTY_ROWS))], [
+            'show' => $show,
+            'spaces' => $this->spacesFor(new Performance($show)),
+            'times' => $hasCalendar,
+            'people' => $hasCalendar && $this->isGranted(Permission::MANAGE, $crew) ? array_values($memberships->findPeople($crew)) : [],
+        ])->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $rows = $form->get('rows');
+            $first = null;
+            foreach ($rows as $row) {
+                /** @var Performance $performance */
+                $performance = $row->getData();
+                $this->entityManager->persist($performance);
+                $first = null === $first || $performance->getStartsOn() < $first ? $performance->getStartsOn() : $first;
+                /** @var list<User> $people */
+                $people = $row->has('people') ? $row->get('people')->getData() : [];
+                foreach ($people as $person) {
+                    \assert(null !== $crew);
+                    $this->entityManager->persist(new Assignment($performance, $crew, $person));
+                }
+            }
+            $this->entityManager->flush();
+            $this->addFlash('success', $translator->trans('performance.added_many', ['count' => \count($rows)]));
+
+            return $hasCalendar
+                ? $this->redirectToRoute('app_calendar', ['month' => $first?->format('Y-m')], Response::HTTP_SEE_OTHER)
+                : $this->redirectToRoute('app_show_show', ['id' => $show->getId(), '_fragment' => 'performances'], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('performance/bulk.html.twig', ['form' => $form, 'show' => $show]);
     }
 
     #[Route('/performances/{id:performance}', name: 'app_performance_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]

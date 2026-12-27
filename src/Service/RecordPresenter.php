@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Calendar\DateFormat;
+use App\Entity\Assignment;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\EquipmentItem;
@@ -74,6 +75,37 @@ final readonly class RecordPresenter
         }
 
         return implode(', ', $times);
+    }
+
+    /**
+     * "Ana, Vida", or that there is nobody yet.
+     *
+     * @param list<Assignment> $assignments
+     */
+    #[AsTwigFilter('who_works')]
+    public function whoWorks(array $assignments): string
+    {
+        return [] === $assignments
+            ? $this->translator->trans('calendar.nobody_yet')
+            : implode(', ', array_map(static fn (Assignment $assignment): string => $assignment->getUser()->getName(), $assignments));
+    }
+
+    /**
+     * The same for the menu in the calendar, which adds and removes people.
+     *
+     * @param list<Assignment> $assignments
+     *
+     * @return object with one field for each person, by id, also when there is none
+     */
+    #[AsTwigFunction('working')]
+    public function working(array $assignments): object
+    {
+        $people = [];
+        foreach ($assignments as $assignment) {
+            $people[$assignment->getUser()->getId()->toRfc4122()] = ['name' => $assignment->getUser()->getName(), 'task' => $assignment->getTask() ?? ''];
+        }
+
+        return (object) $people;
     }
 
     /** "12. 3. 2026", or "12. 3. – 14. 3. 2026" for several days. */

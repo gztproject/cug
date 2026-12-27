@@ -22,5 +22,6 @@ export default class extends Controller {
     pick() {
         const [year, month, day] = this.pickerTarget.value.split('-').map(Number);
         this.textTarget.value = day ? `${day}. ${month}. ${year}` : '';
+        this.textTarget.dispatchEvent(new Event('change', { bubbles: true }));
     }
 }
