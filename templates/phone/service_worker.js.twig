@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*
+ * Says that there is no connection, instead of the browser's own error page. That page and what it
+ * looks like are all it keeps: no venue, contact or show stays on a phone that gets lost.
+ */
+const CACHE = {{ ('cug-' ~ key)|json_encode|raw }};
+const FILES = {{ files|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+
+self.addEventListener('install', (event) => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE);
+        await cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })));
+        await self.skipWaiting();
+    })());
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+        const old = (await caches.keys()).filter((name) => name.startsWith('cug-') && name !== CACHE);
+        await Promise.all(old.map((name) => caches.delete(name)));
+        await self.clients.claim();
+    })());
+});
+
+self.addEventListener('fetch', (event) => {
+    const { request } = event;
+    const kept = request.mode === 'navigate' ? FILES[0] : new URL(request.url).pathname;
+    if (request.method !== 'GET' || !FILES.includes(kept)) {
+        return;
+    }
+    // Always the network first. Only without one does the kept copy count.
+    event.respondWith(fetch(request).catch(async () => (await caches.match(kept, { cacheName: CACHE })) ?? Response.error()));
+});

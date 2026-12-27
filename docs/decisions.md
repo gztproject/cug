@@ -197,7 +197,17 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 
 ## Feedback instead of approval
 
-Anyone who sees a venue can say "Yes, still current" or describe what is different. The first updates the venue's *last checked* date. The second stays on the page for its keeper, who marks it done or dismisses it. Feedback never changes the details by itself, and nothing waits for approval. The mobile app will ask the same question.
+Anyone who sees a venue can say "Yes, still current" or describe what is different. The first updates the venue's *last checked* date. The second stays on the page for its keeper, who marks it done or dismisses it. Feedback never changes the details by itself, and nothing waits for approval. A confirmation counts for everybody, for 6 months, so that the same venue isn't confirmed again at every visit. The date stays visible all the time, and so does the link to report a change. A keeper who settles a report confirms the venue too. An import from a source that isn't sure asks again at once.
+
+## On the phone
+
+- **The site itself is the app.** It is one interface to maintain, and there is no app store in between. Unbound 512 is another matter: it needs patches without a network and uses the [API](api.md).
+- It opens with the map, because whoever takes the phone out is probably standing in a venue. The nearest one is worked out in the browser, as on the map page before.
+- The question isn't asked on that first page, only announced there: to answer it, one has to see the details.
+- "You seem to be here" allows for 300 metres and for what the phone says about its own error, up to 700 metres more. Coordinates are often those of a street or a town.
+- **Nothing private is kept on the phone.** The service worker holds the page for "no connection", its two stylesheets and the logo. Keeping venues for reading without a network would mean contacts on a lost phone; the owner has yet to decide.
+- The page for "no connection" is the same for everybody. A new version, language or theme fetches it again.
+- Signing in lasts as long as anywhere else, see [Signing in](#signing-in).
 
 ## Framework and packages
 

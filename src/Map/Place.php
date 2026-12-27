@@ -20,12 +20,13 @@ final readonly class Place
         public float $latitude,
         public float $longitude,
         public ?float $distance = null,
+        public bool $dueForCheck = false,
     ) {
     }
 
-    public static function of(Venue $venue): self
+    public static function of(Venue $venue, \DateTimeImmutable $now): self
     {
-        return new self($venue->getId()->toRfc4122(), $venue->getName(), $venue->getCity(), $venue->getLatitude() ?? 0.0, $venue->getLongitude() ?? 0.0);
+        return new self($venue->getId()->toRfc4122(), $venue->getName(), $venue->getCity(), $venue->getLatitude() ?? 0.0, $venue->getLongitude() ?? 0.0, dueForCheck: $venue->isDueForCheck($now));
     }
 
     /**

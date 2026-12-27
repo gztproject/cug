@@ -25,6 +25,7 @@ use App\Repository\VenueRepository;
 use App\Security\Permission;
 use App\Service\ScopeGuard;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -85,11 +86,14 @@ final class VenueController extends AppController
         VenueFeedbackRepository $feedback,
         VenueClaimRepository $claims,
         VenueRepository $venues,
+        ClockInterface $clock,
     ): Response {
-        $place = null === $venue->getLatitude() ? null : Place::of($venue);
+        $now = $clock->now();
+        $place = null === $venue->getLatitude() ? null : Place::of($venue, $now);
 
         return $this->render('venue/show.html.twig', [
             'venue' => $venue,
+            'due_for_check' => $venue->isDueForCheck($now),
             'contacts' => $contacts->findAt($venue, $this->currentUser()),
             'equipment' => EquipmentTree::of($equipment->findAtVenue($venue)),
             'patches' => $patches->findAtVenue($venue, $this->currentUser()),
@@ -100,7 +104,7 @@ final class VenueController extends AppController
             'open_claims' => $claims->findOpenOf($venue, $this->currentUser()),
             'can_claim' => $this->isGranted(Permission::CLAIM, $venue) && [] !== $claims->findCrewsToClaimFor($venue, $this->currentUser()),
             'place' => $place,
-            'nearby' => $place?->nearest($venues->findPlaces($this->currentUser()), within: 60, limit: 5) ?? [],
+            'nearby' => $place?->nearest($venues->findPlaces($this->currentUser(), $now), within: 60, limit: 5) ?? [],
         ]);
     }
 

@@ -10,6 +10,7 @@ use App\Map\Geocoder;
 use App\Map\GeocoderUnavailable;
 use App\Map\MapSettings;
 use App\Repository\VenueRepository;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,10 +23,10 @@ final class MapController extends AppController
 {
     /** Every venue on a map. The browser sorts them by distance itself, so nobody's location comes here. */
     #[Route('/venues/map', name: 'app_venue_map', methods: ['GET'])]
-    public function map(VenueRepository $venues): Response
+    public function map(VenueRepository $venues, ClockInterface $clock): Response
     {
         return $this->render('venue/map.html.twig', [
-            'places' => $venues->findPlaces($this->currentUser()),
+            'places' => $venues->findPlaces($this->currentUser(), $clock->now()),
             'without_location' => $venues->countWithoutLocation($this->currentUser()),
         ]);
     }

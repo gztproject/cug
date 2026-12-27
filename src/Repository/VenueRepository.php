@@ -72,9 +72,12 @@ class VenueRepository extends ServiceEntityRepository
     }
 
     /** @return list<Place> venues with a location that the user can see, by name */
-    public function findPlaces(User $user): array
+    public function findPlaces(User $user, \DateTimeImmutable $now): array
     {
+        // Where a venue comes from is needed to tell whether somebody should check it.
         $query = $this->createQueryBuilder('v')
+            ->leftJoin('v.origins', 'o')
+            ->addSelect('o')
             ->where('v.archivedAt IS NULL')
             ->andWhere('v.latitude IS NOT NULL')
             ->orderBy('v.name', 'ASC');
@@ -82,7 +85,7 @@ class VenueRepository extends ServiceEntityRepository
         /** @var list<Venue> $venues */
         $venues = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
 
-        return array_map(Place::of(...), $venues);
+        return array_map(static fn (Venue $venue): Place => Place::of($venue, $now), $venues);
     }
 
     public function countWithoutLocation(User $user): int

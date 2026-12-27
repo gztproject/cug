@@ -58,6 +58,8 @@ security:
         - { path: ^/api/, roles: ROLE_OAUTH2_LIBRARY.PUBLISH }
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/healthz$, roles: PUBLIC_ACCESS }
+        # Phones ask for these on their own. They say nothing about whoever is signed in.
+        - { path: ^/(manifest\.webmanifest|service-worker\.js|offline)$, roles: PUBLIC_ACCESS }
         - { path: ^/preferences/, roles: PUBLIC_ACCESS }
         # Administrators switch to this view first, see App\Security\AdminView.
         - { path: ^/admin, roles: ADMIN_VIEW }

@@ -31,6 +31,9 @@ class Venue implements Scoped, Tracked, Archivable
 
     public const DEFAULT_SPACE_NAME = 'Velika dvorana';
 
+    /** How long a confirmation counts. */
+    private const string CHECK_AGAIN_AFTER = '6 months';
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
@@ -275,6 +278,12 @@ class Venue implements Scoped, Tracked, Archivable
     public function hasCompleteCoordinates(): bool
     {
         return (null === $this->latitude) === (null === $this->longitude);
+    }
+
+    /** Whether to ask "Is this still current?". Once somebody has confirmed it, nobody is asked for a while. */
+    public function isDueForCheck(\DateTimeImmutable $now): bool
+    {
+        return null === $this->lastCheckedAt || $this->lastCheckedAt <= $now->modify('-'.self::CHECK_AGAIN_AFTER) || $this->isUncertain();
     }
 
     public function markChecked(\DateTimeImmutable $at, User $by): void

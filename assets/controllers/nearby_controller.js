@@ -8,7 +8,7 @@ import { addPlace, createMap, L, pin, whereAmI } from '../map.js';
  * used here, in the browser, and never sent anywhere.
  */
 export default class extends Controller {
-    static targets = ['button', 'status', 'map', 'list', 'place'];
+    static targets = ['button', 'status', 'map', 'list', 'place', 'nearest', 'how', 'name', 'due'];
     static values = { settings: Object, texts: Object };
 
     async connect() {
@@ -38,9 +38,9 @@ export default class extends Controller {
         this.statusTarget.textContent = this.textsValue.searching;
         this.buttonTarget.disabled = true;
         try {
-            const { latitude, longitude } = await whereAmI();
+            const { latitude, longitude, accuracy } = await whereAmI();
             if (this.element.isConnected) {
-                this.sort(L.latLng(latitude, longitude));
+                this.sort(L.latLng(latitude, longitude), accuracy);
                 this.statusTarget.textContent = this.textsValue.sorted;
             }
         } catch {
@@ -50,15 +50,15 @@ export default class extends Controller {
         }
     }
 
-    sort(me) {
-        const format = new Intl.NumberFormat(document.documentElement.lang, { style: 'unit', unit: 'kilometer', maximumSignificantDigits: 2 });
+    sort(me, accuracy) {
         const sorted = this.placeTargets
             .map((item) => ({ item, metres: me.distanceTo([item.dataset.latitude, item.dataset.longitude]) }))
             .sort((a, b) => a.metres - b.metres);
         for (const { item, metres } of sorted) {
-            item.querySelector('.row-side').textContent = format.format(metres / 1000);
+            item.querySelector('.row-side').textContent = distance(metres);
         }
         this.listTarget.append(...sorted.map(({ item }) => item));
+        this.showNearest(sorted[0], accuracy);
 
         if (this.map) {
             this.me?.remove();
@@ -67,4 +67,22 @@ export default class extends Controller {
             this.map.fitBounds([me, ...near], { padding: [40, 40], maxZoom: 15 });
         }
     }
+
+    /** Being there is a good moment to ask whether everything is still like that. */
+    showNearest({ item, metres }, accuracy) {
+        // Inside a building a phone is often wrong by a few hundred metres, and says so.
+        const here = metres <= 300 + Math.min(accuracy, 700);
+        const link = item.querySelector('a');
+        this.nearestTarget.href = link.href;
+        this.howTarget.textContent = `${here ? this.textsValue.here : this.textsValue.nearest}, ${distance(metres)}`;
+        this.nameTarget.textContent = link.querySelector('.row-title').textContent;
+        this.dueTarget.hidden = !here || !('due' in item.dataset);
+        this.nearestTarget.hidden = false;
+    }
+}
+
+function distance(metres) {
+    const [value, unit] = metres < 995 ? [Math.round(metres / 10) * 10, 'meter'] : [metres / 1000, 'kilometer'];
+
+    return new Intl.NumberFormat(document.documentElement.lang, { style: 'unit', unit, maximumSignificantDigits: 2 }).format(value);
 }

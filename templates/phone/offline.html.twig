@@ -1,0 +1,24 @@
+{# Kept on the phone, so nothing in here may depend on who is signed in. #}
+{% set theme = app.request.cookies.get('theme') == 'light' ? 'light' : 'dark' %}
+<!DOCTYPE html>
+<html lang="{{ app.locale }}" data-theme="{{ theme }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="{{ theme }}">
+        <meta name="robots" content="noindex">
+        <title>{{ 'phone.offline_title'|trans }}, CUG</title>
+        <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
+        <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body>
+        <header class="site-header fly">{{ include('_wordmark.html.twig') }}</header>
+        <main class="narrow">
+            <h1>{{ 'phone.offline_title'|trans }}</h1>
+            <p>{{ 'phone.offline_text'|trans }}</p>
+            {# An empty address is the page that couldn't be opened. #}
+            <p><a class="button button-primary" href="">{{ 'phone.offline_retry'|trans }}</a></p>
+        </main>
+    </body>
+</html>

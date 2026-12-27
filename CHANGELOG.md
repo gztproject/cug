@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.
 - Export and import of venues as a file, to share them between installations. A preview shows what is new, what differs and what may already be here, and nothing is replaced unless it is chosen. `app:venues:import` does the same from the console.
 - Venues have a general phone number and email address, links to documents elsewhere on the web, and where imported data comes from.
+- CUG can be put on a phone's home screen. It opens with the nearest venue, and says so when there is no connection.
+- "Is this still current?" isn't asked for 6 months after somebody has confirmed a venue.
 - Seating plans for each space: rows are typed as short lines and drawn at once, with aisles, missing seats, wheelchair places and restricted views. They can be exported for the ticketing system pretix, and as a table.
 - Equipment is sorted into sound, light, video and other, with kinds such as fixtures, consoles or microphones in each. The free text stays, and is now optional. Equipment from before is listed as not sorted yet until somebody chooses its category.
 - "I have an idea" on every page, kept in Administration and mailed.

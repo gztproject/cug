@@ -249,6 +249,15 @@ abstract class AppTestCase extends WebTestCase
         return $this->client->request('POST', $filled->getUri(), $data, [] === $files ? [] : [$form => $files]);
     }
 
+    /** Puts it on the map. */
+    protected function at(Venue $venue, float $latitude, float $longitude): Venue
+    {
+        $venue->setLatitude($latitude)->setLongitude($longitude);
+        $this->em()->flush();
+
+        return $venue;
+    }
+
     /** The token of the one-button forms. Everybody who sees a venue has it, so it can't be what stops a request. */
     protected function actionToken(Venue $venue): string
     {

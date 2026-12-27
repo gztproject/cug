@@ -658,7 +658,7 @@ feedback:
     message: Kaj je zdaj drugače?
     message_help: To lahko prebere vsak, ki vidi prizorišče.
     send: Pošlji
-    thanks_current: "Hvala, zabeleženo je, da podatki še držijo."
+    thanks_current: "Hvala, zabeleženo je, da podatki še držijo. Vprašanje se vrne čez 6 mesecev."
     thanks_changed: Hvala. Sporočilo bo vidno ob prizorišču, dokler ne bo urejeno.
     open_title: "{count, plural, one {# sporočena sprememba} two {# sporočeni spremembi} few {# sporočene spremembe} other {# sporočenih sprememb}}"
     reported: "{name}, {date}:"
@@ -728,6 +728,18 @@ account:
     device_disconnect: Odklopi
     device_disconnected: Naprava je odklopljena.
     devices_help: "Odklopljena naprava takoj izgubi dostop. Kar je že shranjeno na njej, ostane."
+phone:
+    description: Prizorišča in predstave za tehnične ekipe.
+    title: CUG na telefonu
+    help: "CUG lahko namestiš na začetni zaslon. Odpre se kot aplikacija in poišče prizorišče, pri katerem si."
+    install: Namesti CUG
+    android: "Android: v meniju brskalnika izberi »Namesti aplikacijo« ali »Dodaj na začetni zaslon«."
+    iphone: "iPhone: pritisni Deli in izberi »Dodaj na začetni zaslon« (Add to Home Screen)."
+    offline_title: Ni povezave
+    offline_text: Ta stran potrebuje omrežje. Ko bo povezava spet tu, poskusi znova.
+    offline_retry: Poskusi znova
+    lost: Ni povezave. Sprememb zdaj ni mogoče shraniti.
+    failed: Strežnik se ni odzval. Preveri, ali je zadnja sprememba shranjena.
 oauth:
     title: "Naj {app} dostopa do CUG?"
     signed_in_as: "Tvoj račun: {name}, {email}"
@@ -1018,6 +1030,9 @@ map:
     you: Ti
     empty: Nobeno prizorišče še nima lokacije. Nastaviš jo pri urejanju prizorišča.
     without_location: "{count, plural, one {# prizorišče še nima lokacije.} two {# prizorišči še nimata lokacije.} few {# prizorišča še nimajo lokacije.} other {# prizorišč še nima lokacije.}}"
+    here_now: Videti je, da si tukaj
+    nearest: Najbližje prizorišče
+    due: Ali podatki še držijo? Odpri in preveri.
     location: Lokacija
     nearby: V bližini
     distance: "{km, number} km"

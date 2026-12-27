@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\User;
-use App\Entity\Venue;
 use App\Enum\CrewRole;
 use App\Tests\Support\FakeGeocoder;
 
@@ -91,14 +90,6 @@ final class MapTest extends AppTestCase
         $this->restartWith(['MAP_TILE_URL' => 'https://{s}.tiles.example.org:8443/{z}/{x}/{y}.png']);
         $this->get('/login');
         self::assertStringContainsString('https://*.tiles.example.org:8443', (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
-    }
-
-    private function at(Venue $venue, float $latitude, float $longitude): Venue
-    {
-        $venue->setLatitude($latitude)->setLongitude($longitude);
-        $this->em()->flush();
-
-        return $venue;
     }
 
     /** @param array<string, string> $fields */

@@ -14,6 +14,9 @@
         <meta name="csp-nonce" content="{{ csp_nonce('script') }}">
         <title>{% block title %}{% endblock %}, CUG</title>
         <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('images/icon-apple.png') }}">
+        {# With cookies, for the language and the theme. #}
+        <link rel="manifest" href="{{ path('app_phone_manifest') }}" crossorigin="use-credentials">
         <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}" data-turbo-track="reload">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}" data-turbo-track="reload">
         {% block head %}{% endblock %}
@@ -21,6 +24,7 @@
     </head>
     <body{% if app.user %} class="signed-in"{% endif %}>
         <a class="skip-link" href="#content">{{ 'nav.skip'|trans }}</a>
+        <p {{ stimulus_controller('connection', {lost: 'phone.lost'|trans, failed: 'phone.failed'|trans}) }} data-action="offline@window->connection#lost online@window->connection#back turbo:fetch-request-error@document->connection#failed" class="connection" hidden></p>
         {% set inside = app.user and (app.user.hasCrew or is_granted('ADMIN_VIEW')) %}
         {% if app.user and is_granted('ADMIN_VIEW') %}
             <div class="admin-bar" role="region" aria-label="{{ 'admin_view.title'|trans }}">

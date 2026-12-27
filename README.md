@@ -290,7 +290,16 @@ Add `--make-admin` if that account should also become a site administrator.
 
 ## Phones
 
-An app signs in through the browser, with the same account as on the site. Everybody sees their connected devices on the account page and can disconnect them there. A phone has to sign in again after 90 days, or what you set in `DEVICE_LIFETIME_DAYS`.
+CUG can be put on the home screen of a phone, from the browser's menu or with the button on the account page. It then opens like an app, on the page with the map.
+
+- **The nearest venue** comes first once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
+- **"Ali to še drži?"** (Is this still current?) is asked at a venue until somebody confirms it, and then again after 6 months. This counts for everybody, and a change can be reported at any time.
+- **Without a connection** there is a page that says so. Nothing else is kept on the phone, so venues and contacts need a network.
+- **HTTPS is required** for all of this.
+
+### Connected apps
+
+An app such as Unbound 512 signs in through the browser, with the same account as on the site. Everybody sees their connected devices on the account page and can disconnect them there. A phone has to sign in again after 90 days, or what you set in `DEVICE_LIFETIME_DAYS`.
 
 - **Rights from groups** are read when somebody signs in, on the site or on the phone. To take them away from a phone at once, switch the user off in administration.
 - **HTTPS is required.** If a phone gets "HTTPS required" although the address begins with `https://`, the proxy doesn't pass on `X-Forwarded-Proto`, or its address is missing in `TRUSTED_PROXIES`.
