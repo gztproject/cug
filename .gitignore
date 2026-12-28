@@ -6,7 +6,6 @@
 /vendor/
 /public/assets/
 /public/bundles/
-/assets/vendor/
 /.php-cs-fixer.cache
 /.phpunit.cache/
 /.phpunit.result.cache
@@ -24,7 +23,6 @@
 
 ###> symfony/asset-mapper ###
 /public/assets/
-/assets/vendor/
 ###< symfony/asset-mapper ###
 
 ###> friendsofphp/php-cs-fixer ###

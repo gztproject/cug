@@ -49,7 +49,6 @@ COPY --chown=app:app . .
 # Preparing the cache asks for these two, but only their real values at run time are used.
 RUN export APP_SECRET=build DATABASE_URL='postgresql://build@build/build?serverVersion=18'; \
     composer dump-autoload --no-dev --classmap-authoritative \
-    && php bin/console importmap:install \
     && php bin/console assets:install public \
     && php bin/console asset-map:compile \
     && php bin/console cache:clear

@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.woff2 binary
+# Written by others, and kept as they come.
+/assets/vendor/** -text linguist-vendored

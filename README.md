@@ -385,10 +385,22 @@ scripts/check.sh
 
 The second command installs everything that is missing, updates the development database, and runs all the checks that CI runs. The functional tests run in four parts, each with its own database. The site is on `http://localhost:8081`; set `DEV_PORT` for another port. Create an administrator with `docker compose -f compose.dev.yaml exec app php bin/console app:user:create-admin`. The development database lives in memory and is empty after a restart.
 
+**JavaScript libraries** are in `assets/vendor`, so neither the checks nor the image build fetch them. To see whether there are newer ones, and to get them:
+
+```bash
+docker compose -f compose.dev.yaml exec app php bin/console importmap:outdated
+```
+
+```bash
+docker compose -f compose.dev.yaml exec app php bin/console importmap:update
+```
+
+Commit `importmap.php` together with `assets/vendor`; a test compares the two. A new library needs its licence in `LICENSES` and in that test.
+
 **Another language.** Copy the two `.sl.yaml` files in `translations/` to the new language code, translate them, and add the code to `enabled_locales` in `config/packages/framework.yaml`. The tests then check that no text is missing. Country names and dates come from the system; administration has its own translations in EasyAdmin.
 
 **Releases.** See [docs/releasing.md](docs/releasing.md).
 
 ## Licence
 
-AGPL-3.0-or-later, see [LICENSE](LICENSE). The typeface Inter and the map library Leaflet come with their own licences, the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt) and the [BSD 2-Clause License](LICENSES/Leaflet-BSD-2-Clause.txt). Map data is © OpenStreetMap contributors. The GDTF logo isn't part of this licence: it stands beside "Powered by GDTF", as GDTF Share asks of those who use its list. If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.
+AGPL-3.0-or-later, see [LICENSE](LICENSE). The files in `assets/vendor` were written by others and come with their own licences: the typeface Inter with the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt), the map library Leaflet with the [BSD 2-Clause License](LICENSES/Leaflet-BSD-2-Clause.txt), and [Stimulus](LICENSES/Stimulus-MIT.txt) and [Turbo](LICENSES/Turbo-MIT.txt) with the MIT License. Map data is © OpenStreetMap contributors. The GDTF logo isn't part of this licence: it stands beside "Powered by GDTF", as GDTF Share asks of those who use its list. If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.

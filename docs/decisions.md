@@ -263,6 +263,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **`drenso/symfony-oidc-bundle` for OpenID Connect.** Symfony 7.4 can check tokens but doesn't have the sign-in itself; 8.2 does, which is worth a look at the next LTS. Two checks were added in front of the bundle's own: the ID token must have an expiry and a subject and be meant for this client (`CompleteIdToken`), and the discovery document must belong to the configured issuer (`DiscoveryGuard`).
 - **FrankenPHP, in its ordinary one-request-at-a-time mode.** One container with the web server and PHP together, so there is no second service and no shared volume for assets, and an upload goes straight to PHP. Worker mode would be faster, but then state can leak from one request to the next.
 - **PostgreSQL 18** with its own `unaccent`, so a search for "skofja" finds "Škofja". No separate search service.
+- **The JavaScript libraries are in the repository,** unlike those of PHP. They used to come from jsDelivr with every image and every run of the checks, and it twice refused and held up a release. They are 700 KB, and a new version shows up as an ordinary change. The files are the ones that jsDelivr bundles, because the framework's own commands fetch them from there.
 - `scripts/check-licences.php` stops the checks when a dependency has a licence that isn't on its list.
 
 ## Signing in

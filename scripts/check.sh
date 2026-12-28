@@ -15,7 +15,6 @@ trap 'rm -rf "$logs"' EXIT
 echo "Preparing..."
 {
     app composer install --no-interaction --no-progress \
-        && app php bin/console importmap:install \
         && app php bin/console assets:install public \
         && app php bin/console cache:clear \
         && app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
@@ -38,7 +37,7 @@ check() {
 spdx() {
     local without
     without="$(git ls-files --cached --others --exclude-standard '*.php' '*.sh' '*.py' '*.js' '*.css' '*.yaml' '*.neon' bin/console docker Dockerfile \
-        | grep -vE '^(config/|importmap\.php|translations/)' | xargs grep -L 'SPDX-License-Identifier: AGPL-3.0-or-later')"
+        | grep -vE '^(assets/vendor/|config/|importmap\.php|translations/)' | xargs grep -L 'SPDX-License-Identifier: AGPL-3.0-or-later')"
     [ -z "$without" ] || { echo "No SPDX line in:"; echo "$without"; return 1; }
 }
 # The functional tests take the longest, so they run in parts. Each has a database, files and a cache of its own.

@@ -10,7 +10,6 @@ tests
 docs
 public/assets
 public/bundles
-assets/vendor
 .php-cs-fixer.cache
 .phpunit.cache
 compose*.yaml

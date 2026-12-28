@@ -124,7 +124,6 @@ The owner added these after writing it:
 - **The page for Unbound 512 was tried with an invented file of 60 MB,** not with the real app, and nothing was installed on a phone from it.
 - No released version of the Unbound 512 app talks to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. One file that the app itself saved was tried on the owner's machine, with dimmers only: it was read and changed, and everything else in it stayed the same. No real file with moving heads was at hand.
-- **Every image build fetches the JavaScript libraries from jsDelivr.** It refused once, which stopped a release until the run was started again. Keeping `assets/vendor` in the repository would avoid that. Not decided.
 - The publish workflow has run on GitHub for beta tags only. The other channels were only rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye. The owner has settled two: a DMX universe is *univerza*, and moving heads stay *moving-head*.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
