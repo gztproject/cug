@@ -20,8 +20,10 @@ final class ExchangeFormat
     public const int MAX_BYTES = 4_000_000;
     public const int MAX_DEPTH = 12;
     public const int MAX_VENUES = 500;
-    /** Spaces, equipment and links of all venues together. */
+    /** Spaces, equipment, links and seating plans of all venues together. */
     public const int MAX_PARTS = 5000;
+    /** Of all seating plans together. A short line can stand for hundreds of seats, so the size of the file says little. */
+    public const int MAX_SEATS = 500_000;
     public const int MAX_ORIGINS = 20;
     public const int MAX_SOURCES = 50;
 

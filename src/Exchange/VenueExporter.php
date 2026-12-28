@@ -8,12 +8,15 @@ namespace App\Exchange;
 
 use App\Api\Presenter;
 use App\Entity\EquipmentItem;
+use App\Entity\SeatingPlan;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Entity\VenueLink;
 use App\Entity\VenueOrigin;
 use App\Repository\EquipmentItemRepository;
+use App\Repository\SeatingPlanRepository;
 use App\Repository\VenueRepository;
+use App\Seating\Section;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -26,6 +29,7 @@ final readonly class VenueExporter
     public function __construct(
         private VenueRepository $venues,
         private EquipmentItemRepository $equipment,
+        private SeatingPlanRepository $seating,
         private InstallationId $installation,
         private ClockInterface $clock,
         #[Autowire('%env(SITE_NAME)%')]
@@ -45,6 +49,7 @@ final readonly class VenueExporter
         }
         $complete = $this->venues->findComplete(array_map(static fn (Venue $venue): string => $venue->getId()->toRfc4122(), $venues));
         $equipment = $this->equipment->findOfVenues($venues);
+        $seating = $this->seating->findOfVenues($venues);
         $data = [
             'format' => ExchangeFormat::NAME,
             'version' => ExchangeFormat::VERSION,
@@ -53,14 +58,19 @@ final readonly class VenueExporter
             'venues' => [],
         ];
         $parts = 0;
+        $seats = 0;
         foreach ($venues as $venue) {
             $id = $venue->getId()->toRfc4122();
-            $one = $this->venue($complete[$id] ?? $venue, array_values(array_filter($equipment[$id] ?? [], static fn (EquipmentItem $item): bool => !$item->isArchived())));
-            $parts += \count($one['spaces']) + \count($one['equipment']) + \count($one['links']);
+            $one = $this->venue($complete[$id] ?? $venue, array_values(array_filter($equipment[$id] ?? [], static fn (EquipmentItem $item): bool => !$item->isArchived())), $plans = array_values(array_filter($seating[$id] ?? [], static fn (SeatingPlan $plan): bool => !$plan->isArchived())));
+            $parts += \count($one['spaces']) + \count($one['equipment']) + \count($one['links']) + \count($plans);
+            $seats += array_sum(array_map(static fn (SeatingPlan $plan): int => $plan->getLayout()->count(), $plans));
             $data['venues'][] = $one;
         }
         if ($parts > ExchangeFormat::MAX_PARTS) {
             throw new InvalidExchangeFile('import.refused.too_many_parts', ['limit' => ExchangeFormat::MAX_PARTS]);
+        }
+        if ($seats > ExchangeFormat::MAX_SEATS) {
+            throw new InvalidExchangeFile('import.refused.too_many_seats', ['limit' => ExchangeFormat::MAX_SEATS]);
         }
         $json = json_encode($data, \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES)."\n";
         if (\strlen($json) > ExchangeFormat::MAX_BYTES) {
@@ -72,10 +82,11 @@ final readonly class VenueExporter
 
     /**
      * @param list<EquipmentItem> $equipment
+     * @param list<SeatingPlan>   $seating
      *
      * @return array{spaces: list<array<string, mixed>>, equipment: list<array<string, mixed>>, links: list<array<string, mixed>>}&array<string, mixed>
      */
-    private function venue(Venue $venue, array $equipment): array
+    private function venue(Venue $venue, array $equipment, array $seating): array
     {
         return [
             'id' => $venue->getId()->toRfc4122(),
@@ -91,7 +102,7 @@ final readonly class VenueExporter
             'email' => self::clean($venue->getEmail()),
             'access' => self::clean($venue->getAccess()),
             'remarks' => self::clean($venue->getRemarks()),
-            'spaces' => array_map(self::space(...), $venue->getActiveSpaces()),
+            'spaces' => array_map(static fn (Space $space): array => self::space($space, array_values(array_filter($seating, static fn (SeatingPlan $plan): bool => $plan->getSpace() === $space))), $venue->getActiveSpaces()),
             'equipment' => array_map(self::item(...), $equipment),
             'links' => array_map(self::link(...), array_values($venue->getLinks()->toArray())),
             // The oldest first. Past the limit the newest go, because the first ones say where it all began.
@@ -99,8 +110,12 @@ final readonly class VenueExporter
         ];
     }
 
-    /** @return array<string, mixed> */
-    private static function space(Space $space): array
+    /**
+     * @param list<SeatingPlan> $seating
+     *
+     * @return array<string, mixed>
+     */
+    private static function space(Space $space, array $seating): array
     {
         return [
             'id' => $space->getId()->toRfc4122(),
@@ -113,6 +128,18 @@ final readonly class VenueExporter
             'dmx_points' => self::clean($space->getDmxPoints()),
             'rigging' => self::clean($space->getRigging()),
             'remarks' => self::clean($space->getRemarks()),
+            'seating' => array_map(self::seating(...), $seating),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function seating(SeatingPlan $plan): array
+    {
+        return [
+            'id' => $plan->getId()->toRfc4122(),
+            'name' => self::clean($plan->getName()),
+            'remarks' => self::clean($plan->getRemarks()),
+            'sections' => array_map(static fn (Section $section): array => array_map(self::clean(...), $section->toArray()), $plan->getSections()),
         ];
     }
 

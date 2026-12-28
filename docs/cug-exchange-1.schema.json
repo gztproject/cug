@@ -67,7 +67,30 @@
         "power": { "$ref": "#/$defs/text" },
         "dmx_points": { "$ref": "#/$defs/text" },
         "rigging": { "$ref": "#/$defs/text" },
-        "remarks": { "$ref": "#/$defs/text" }
+        "remarks": { "$ref": "#/$defs/text" },
+        "seating": { "type": ["array", "null"], "items": { "$ref": "#/$defs/seating" } }
+      }
+    },
+    "seating": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "remarks": { "$ref": "#/$defs/text" },
+        "sections": { "type": ["array", "null"], "maxItems": 60, "items": { "$ref": "#/$defs/section" } }
+      }
+    },
+    "section": {
+      "$comment": "docs/seating.md says how rows are written. A reader takes a side that it does not know as centre.",
+      "type": "object",
+      "required": ["name", "rows"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "side": { "type": ["string", "null"], "maxLength": 20, "examples": ["centre", "left", "right"] },
+        "rows": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "accessible": { "$ref": "#/$defs/text" },
+        "restricted": { "$ref": "#/$defs/text" }
       }
     },
     "equipment": {

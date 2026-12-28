@@ -8,9 +8,11 @@ namespace App\Exchange;
 
 use App\Entity\EquipmentItem;
 use App\Entity\Scope;
+use App\Entity\SeatingPlan;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Repository\EquipmentItemRepository;
+use App\Repository\SeatingPlanRepository;
 use App\Repository\VenueOriginRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
@@ -29,6 +31,7 @@ final readonly class ImportPlanner
         private VenueRepository $venues,
         private VenueOriginRepository $origins,
         private EquipmentItemRepository $equipment,
+        private SeatingPlanRepository $seating,
         private VenueComparer $comparer,
         private InstallationId $installation,
         private ValidatorInterface $validator,
@@ -65,13 +68,14 @@ final readonly class ImportPlanner
 
         $found = $this->venues->findComplete(array_values(array_unique(array_merge(...array_map(array_keys(...), $matches)))));
         $equipment = $this->equipment->findOfVenues(array_values($found));
+        $seating = $this->seating->findOfVenues(array_values($found));
         $planned = [];
         foreach ($file->venues as $record) {
             $candidates = [];
             if ([] === $record->problems) {
                 foreach ($matches[$record->number] as $id => $known) {
                     if (isset($found[$id])) {
-                        $candidates[] = $this->candidate($record, $found[$id], $equipment[$id] ?? [], $known, $here);
+                        $candidates[] = $this->candidate($record, $found[$id], $equipment[$id] ?? [], $seating[$id] ?? [], $known, $here);
                     }
                 }
                 // Of two that are equally likely, the one that the user can do something about.
@@ -90,15 +94,18 @@ final readonly class ImportPlanner
             return new PlannedVenue($record, $record->problems, [], null, null);
         }
         $new = $this->comparer->blank(new Venue($user, $scope));
-        $facts = $this->comparer->compare($record, $new, [], []);
+        $facts = $this->comparer->compare($record, $new, [], [], []);
         $facts->apply();
         $problems = $this->validate($new, $facts);
 
         return new PlannedVenue($record, $problems, [] === $problems ? $candidates : [], $new, $facts);
     }
 
-    /** @param list<EquipmentItem> $equipment */
-    private function candidate(VenueRecord $record, Venue $venue, array $equipment, bool $known, string $here): Candidate
+    /**
+     * @param list<EquipmentItem> $equipment
+     * @param list<SeatingPlan>   $seating
+     */
+    private function candidate(VenueRecord $record, Venue $venue, array $equipment, array $seating, bool $known, string $here): Candidate
     {
         if (!$this->security->isGranted(Permission::EDIT, $venue)) {
             return new Candidate($venue, $known, null);
@@ -107,11 +114,11 @@ final readonly class ImportPlanner
         $parts = $venue->getOrigin($own->sourceUuid(), $own->recordUuid())?->getParts() ?? [];
         if ($own->sourceId === $here) {
             // Our own file: their ids are ours.
-            foreach ([...$venue->getSpaces(), ...$equipment] as $part) {
+            foreach ([...$venue->getSpaces(), ...$equipment, ...$seating] as $part) {
                 $parts[$part->getId()->toRfc4122()] = $part->getId()->toRfc4122();
             }
         }
-        $comparison = $this->comparer->compare($record, $venue, $equipment, $parts);
+        $comparison = $this->comparer->compare($record, $venue, $equipment, $seating, $parts);
         $comparison->add($this->provenance($record, $venue));
 
         return new Candidate($venue, $known, $comparison);
@@ -151,6 +158,8 @@ final readonly class ImportPlanner
             ['venue', [$venue]],
             ['space', array_values($venue->getSpaces()->toArray())],
             ['equipment', $facts->newEquipment()],
+            ['seating', $facts->newSeating()],
+            ['seating', array_merge(...array_map(static fn (SeatingPlan $plan): array => $plan->getSections(), $facts->newSeating()))],
             ['link', array_values($venue->getLinks()->toArray())],
         ] as [$group, $entities]) {
             foreach ($entities as $index => $entity) {

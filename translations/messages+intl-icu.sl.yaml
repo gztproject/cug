@@ -561,7 +561,7 @@ export:
     link_here: Izvozi prizorišča
     this: Izvozi to prizorišče
     help: Izbrana prizorišča dobiš v datoteki, ki jo lahko uvozi drug CUG.
-    left_out: V datoteki so naslov, splošni telefon in e-pošta, prostori, oprema, opombe, povezave in viri. Kontaktov, predstav, patchev in datotek v njej ni, prav tako ne, kdo je skrbnik.
+    left_out: V datoteki so naslov, splošni telefon in e-pošta, prostori, sedežni redi, oprema, opombe, povezave in viri. Kontaktov, predstav, patchev in datotek v njej ni, prav tako ne, kdo je skrbnik.
     shared: Vidijo vsi prijavljeni
     choose_all: Označi vsa
     private: Ne vidijo vsi
@@ -608,6 +608,7 @@ import:
     new_space: Nov prostor
     space_number: "Prostor {number}"
     new_equipment: Nova oprema
+    new_seating: Nov sedežni red
     new_link: Nova povezava
     save: Uvozi izbrano
     cancel: Opusti uvoz
@@ -632,6 +633,7 @@ import:
         empty: V datoteki ni nobenega prizorišča.
         too_many: "Prizorišč je preveč. V eni datoteki jih je lahko največ {limit}."
         too_many_parts: "Prostorov, opreme in povezav je preveč. V eni datoteki jih je lahko skupaj največ {limit}."
+        too_many_seats: "V datoteki bi bilo preveč sedežev. Največ jih je {limit}. Izvozi prizorišča v več delih."
     problem:
         missing: manjka.
         not_text: ni besedilo.
@@ -649,6 +651,7 @@ import:
         not_object: ni v pravi obliki.
         too_many: "je preveč. Največ je {limit}."
         half_a_location: potrebni sta širina in dolžina.
+        too_many_seats: "v celi datoteki je preveč sedežev. Največ jih je {limit}."
         unknown_space: tega prostora ni v datoteki.
         unknown_value: "vrednosti {value} ni med možnostmi."
         archived_item: ta kos je v arhivu. Najprej ga obnovi.

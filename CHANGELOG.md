@@ -29,7 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - A first page for today: where your crews go next, when and with whom, the way there, whom to call, what is near and which reported changes wait for you. The list of venues has moved to `/venues`.
 - The list of shows says when and where each one plays next.
 - "Is this still current?" isn't asked for 6 months after somebody has confirmed a venue.
-- Seating plans for each space: rows are typed as short lines and drawn at once, with aisles, missing seats, wheelchair places and restricted views. They can be exported for the ticketing system pretix, and as a table.
+- Seating plans for each space: rows are typed as short lines and drawn at once, with aisles, missing seats, wheelchair places and restricted views. They can be exported for the ticketing system pretix, and as a table, and go along when a venue is shared with another CUG.
 - Equipment is sorted into sound, light, video and other, with kinds such as fixtures, consoles or microphones in each. The free text stays, and is now optional. Equipment from before is listed as not sorted yet until somebody chooses its category.
 - "I have an idea" on every page, kept in Administration and mailed.
 - Venues, shows, patches, contacts and files are visible to everyone signed in, to a crew, or only to their owner.

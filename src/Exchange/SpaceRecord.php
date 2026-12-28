@@ -9,6 +9,7 @@ namespace App\Exchange;
 /** A space as the file has it. Lengths are written the way the database gives them back. */
 final readonly class SpaceRecord
 {
+    /** @param list<SeatingRecord> $seating */
     public function __construct(
         public string $id,
         public ?string $name,
@@ -20,6 +21,7 @@ final readonly class SpaceRecord
         public ?string $dmxPoints,
         public ?string $rigging,
         public ?string $remarks,
+        public array $seating = [],
     ) {
     }
 }

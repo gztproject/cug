@@ -29,7 +29,18 @@
           "power": "CEE 63 A, stage left",
           "dmx_points": null,
           "rigging": "12 manual bars",
-          "remarks": null
+          "remarks": null,
+          "seating": [
+            {
+              "id": "5c1c1a4e-7a55-4a53-9b0e-3d0f0f5a7b11",
+              "name": "With the orchestra pit",
+              "remarks": null,
+              "sections": [
+                { "name": "Stalls", "side": "centre", "rows": "1-10: 1-12 | 13-24", "accessible": "10: 1 24", "restricted": "" },
+                { "name": "Box 1", "side": "left", "rows": "1: 1-4", "accessible": "", "restricted": "1: 4" }
+              ]
+            }
+          ]
         }
       ],
       "equipment": [

@@ -203,6 +203,7 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - **The export is made for [pretix](https://pretix.eu),** which is open source and has a documented form for this. Only its schema was used, and that file is under the Apache License 2.0; no code of pretix is here. A CSV table is for everything else.
 - A plan is part of its venue: whoever may change the venue changes it, and whoever sees the venue may download it.
 - A plan's count of seats doesn't overwrite the number in the stage details. The page says when they differ, because both can be right: a space can have several plans.
+- **In an exchange file a plan stays the text that was typed,** and belongs to its space. Another crew's rows replace ours only as a whole, because half of one numbering and half of another would be no auditorium. The reader counts the seats of the whole file: a line of 20 characters can stand for 10,000 of them, so the size of a file doesn't say how much work it is.
 
 ## The sheet to print
 

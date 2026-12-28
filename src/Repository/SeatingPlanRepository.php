@@ -19,6 +19,31 @@ class SeatingPlanRepository extends ServiceEntityRepository
         parent::__construct($registry, SeatingPlan::class);
     }
 
+    /**
+     * @param list<Venue> $venues
+     *
+     * @return array<string, list<SeatingPlan>> by the venue's id, also archived ones
+     */
+    public function findOfVenues(array $venues): array
+    {
+        /** @var list<SeatingPlan> $plans */
+        $plans = [] === $venues ? [] : $this->createQueryBuilder('p')
+            ->addSelect('s')
+            ->join('p.space', 's')
+            ->where('s.venue IN (:venues)')
+            ->setParameter('venues', $venues)
+            ->orderBy('p.createdAt', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+        $found = [];
+        foreach ($plans as $plan) {
+            $found[$plan->getVenue()->getId()->toRfc4122()][] = $plan;
+        }
+
+        return $found;
+    }
+
     /** @return list<SeatingPlan> */
     public function findAtVenue(Venue $venue, bool $archived = false): array
     {

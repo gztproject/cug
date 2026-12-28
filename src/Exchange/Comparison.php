@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Exchange;
 
 use App\Entity\EquipmentItem;
+use App\Entity\SeatingPlan;
 use App\Entity\Space;
 
 /** What a record from a file would change about a venue, and which of their spaces and items are which of ours. */
@@ -23,6 +24,9 @@ final class Comparison
 
     /** @var list<EquipmentItem> new ones, which nothing else would save */
     private array $newEquipment = [];
+
+    /** @var list<SeatingPlan> the same */
+    private array $newSeating = [];
 
     public function add(?Change $change): void
     {
@@ -51,6 +55,14 @@ final class Comparison
         }
     }
 
+    public function isPlan(string $theirs, SeatingPlan $ours, bool $new = false): void
+    {
+        $this->parts[$theirs] = $ours->getId()->toRfc4122();
+        if ($new) {
+            $this->newSeating[] = $ours;
+        }
+    }
+
     /** Null also when the space is new and wasn't chosen. */
     public function space(?string $theirs): ?Space
     {
@@ -67,6 +79,12 @@ final class Comparison
     public function newEquipment(): array
     {
         return $this->newEquipment;
+    }
+
+    /** @return list<SeatingPlan> */
+    public function newSeating(): array
+    {
+        return $this->newSeating;
     }
 
     /** @param ?list<string> $keys all of them when null */

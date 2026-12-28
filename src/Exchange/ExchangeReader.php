@@ -6,10 +6,16 @@ declare(strict_types=1);
 
 namespace App\Exchange;
 
+use App\Entity\SeatingPlan;
 use App\Enum\Confidence;
 use App\Enum\EquipmentCondition;
 use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
+use App\Enum\SeatingSide;
+use App\Seating\InvalidRows;
+use App\Seating\Row;
+use App\Seating\RowReader;
+use App\Seating\Section;
 
 /**
  * Reads an exchange file. It comes from somebody else, so everything in it is checked, and nothing is opened
@@ -67,6 +73,9 @@ final readonly class ExchangeReader
             foreach (['spaces', 'equipment', 'links'] as $list) {
                 $parts += \is_array($venue) && \is_array($venue[$list] ?? null) ? \count($venue[$list]) : 0;
             }
+            foreach (\is_array($venue) && \is_array($venue['spaces'] ?? null) ? $venue['spaces'] : [] as $space) {
+                $parts += \is_array($space) && \is_array($space['seating'] ?? null) ? \count($space['seating']) : 0;
+            }
         }
         if ($parts > ExchangeFormat::MAX_PARTS) {
             throw new InvalidExchangeFile('import.refused.too_many_parts', ['limit' => ExchangeFormat::MAX_PARTS]);
@@ -74,8 +83,9 @@ final readonly class ExchangeReader
 
         $records = [];
         $seen = [];
+        $seats = 0;
         foreach ($venues as $index => $venue) {
-            $records[] = $this->venue($index + 1, \is_array($venue) ? $venue : [], $sourceId, $sourceName, $seen);
+            $records[] = $this->venue($index + 1, \is_array($venue) ? $venue : [], $sourceId, $sourceName, $seen, $seats);
         }
 
         return new ExchangeFile($sourceId, $sourceName, $records);
@@ -84,8 +94,9 @@ final readonly class ExchangeReader
     /**
      * @param array<mixed>        $values
      * @param array<string, true> $seen   the ids so far
+     * @param int                 $seats  how many there were so far
      */
-    private function venue(int $number, array $values, string $sourceId, string $sourceName, array &$seen): VenueRecord
+    private function venue(int $number, array $values, string $sourceId, string $sourceName, array &$seen, int &$seats): VenueRecord
     {
         $venue = new Fields($values);
         $id = $venue->id('id');
@@ -100,7 +111,7 @@ final readonly class ExchangeReader
             $venue->complain('map.location', 'half_a_location');
         }
 
-        $spaces = $this->spaces($venue);
+        $spaces = $this->spaces($venue, $seats);
         $equipment = $this->equipment($venue, array_column($spaces, 'id'));
         $links = $this->links($venue);
         $identities = [];
@@ -157,10 +168,11 @@ final readonly class ExchangeReader
     }
 
     /** @return list<SpaceRecord> */
-    private function spaces(Fields $venue): array
+    private function spaces(Fields $venue, int &$seats): array
     {
         $spaces = [];
         $seen = [];
+        $seenPlans = [];
         foreach ($venue->objects('spaces', 'space.plural', ExchangeFormat::MAX_PARTS, needed: true) as $space) {
             $id = $this->partId($space, $seen);
             $spaces[] = new SpaceRecord(
@@ -174,11 +186,60 @@ final readonly class ExchangeReader
                 $space->text('dmx_points', 'space.dmx_points'),
                 $space->text('rigging', 'space.rigging'),
                 $space->text('remarks', 'space.remarks'),
+                $this->seating($space, $seenPlans, $seats),
             );
             $venue->adopt($space);
         }
 
         return $spaces;
+    }
+
+    /**
+     * Whether the rows can be read, ImportPlanner finds out. Here they are only counted.
+     *
+     * @param array<string, true> $seen
+     *
+     * @return list<SeatingRecord>
+     */
+    private function seating(Fields $space, array &$seen, int &$seats): array
+    {
+        $plans = [];
+        foreach ($space->objects('seating', 'seating.plural', ExchangeFormat::MAX_PARTS) as $plan) {
+            $id = $this->partId($plan, $seen);
+            $name = $plan->text('name', 'seating.name', 120, needed: true);
+            $sections = [];
+            foreach ($plan->objects('sections', 'seating.sections', SeatingPlan::MOST_SECTIONS) as $part) {
+                $section = new Section();
+                $section->name = $part->text('name', 'seating.section_name', 80, needed: true) ?? '';
+                // A newer CUG may know more sides. The rows are right all the same.
+                $section->side = SeatingSide::tryFrom($part->text('side', 'seating.side', 20) ?? '') ?? SeatingSide::Centre;
+                $section->rows = $part->text('rows', 'seating.rows', needed: true) ?? '';
+                $section->accessible = $part->text('accessible', 'seating.accessible') ?? '';
+                $section->restricted = $part->text('restricted', 'seating.restricted') ?? '';
+                if ($seats <= ExchangeFormat::MAX_SEATS) {
+                    $seats += self::seatsIn($section);
+                }
+                $sections[] = $section;
+                $plan->adopt($part);
+            }
+            $plans[] = new SeatingRecord($id, $name, $plan->text('remarks', 'seating.remarks'), $sections);
+            $space->adopt($plan);
+        }
+        if ($seats > ExchangeFormat::MAX_SEATS) {
+            $space->complain('seating.plural', 'too_many_seats', ['limit' => ExchangeFormat::MAX_SEATS]);
+        }
+
+        return $plans;
+    }
+
+    private static function seatsIn(Section $section): int
+    {
+        try {
+            return array_sum(array_map(static fn (Row $row): int => \count($row->seats()), $section->read()));
+        } catch (InvalidRows) {
+            // It may have been the last line, after all the work was done.
+            return RowReader::MOST_SEATS;
+        }
     }
 
     /**

@@ -9,7 +9,7 @@ A venue can go from one CUG to another as a file. This page describes that file,
 
 - One JSON file in UTF-8, named `something.cug.json`. `format` is `cug-exchange` and `version` is `1`. A reader refuses a higher version. It ignores fields that it doesn't know.
 - `source` says who wrote the file. `source.id` is a UUID that never changes, `source.name` is for people. A CUG makes its own id when its database is set up, and a backup keeps it.
-- Every venue, space and piece of equipment has an `id`, a UUID that is the same in every file from that source. **The pair of `source.id` and the venue's `id` decides whether it is the same venue,** never its name. A link has no id; its address is what makes it the same.
+- Every venue, space, piece of equipment and seating plan has an `id`, a UUID that is the same in every file from that source. **The pair of `source.id` and the venue's `id` decides whether it is the same venue,** never its name. A link has no id; its address is what makes it the same.
 - **Missing, `null` and empty all mean "not known".** They never erase anything.
 - A venue needs an `id`, a `name` and at least one space.
 - Lengths are in metres, times in ISO 8601 with a time zone, countries in ISO 3166-1 alpha-2. Coordinates come in pairs.
@@ -39,6 +39,14 @@ A venue can go from one CUG to another as a file. This page describes that file,
 - `kind` may be missing, and files from before it existed don't have it. The list can grow: a reader takes a value that it doesn't know as missing, and doesn't refuse the venue.
 - `category` is always there, because older readers insist on it. When nobody wrote anything, it repeats the value of `kind`, and a reader that knows `kind` leaves it out.
 
+## Seating plans
+
+A space has them in `seating`, each with a `name`, `remarks` and up to 60 `sections`. A section has a `name`, a `side` (`centre`, `left` or `right`, for somebody who looks at the stage) and `rows`, the text that [seating plans](seating.md) are written in. `accessible` and `restricted` name places for wheelchairs and seats with a restricted view in the same way.
+
+- `side` may be missing, and a reader takes a value that it doesn't know as `centre`.
+- A plan is compared as a whole: whoever imports takes all of its sections or none.
+- Readers from before 0.1.0-beta.8 leave the plans out.
+
 ## Passed on
 
 When B imports a venue from A and exports it, the venue has B's `id`. `origins` keeps the others, the oldest first:
@@ -56,11 +64,11 @@ When B imports a venue from A and exports it, the venue has B's `id`. `origins` 
 
 C remembers all of them and B's own. So C recognises the venue again whether the next file comes from A or from B.
 
-Spaces and equipment only have the id of whoever wrote the file. If C first hears from B and then from A, it finds the venue by its origin and the spaces by name.
+Spaces, equipment and seating plans only have the id of whoever wrote the file. If C first hears from B and then from A, it finds the venue by its origin, and the spaces and seating plans by name.
 
 ## Limits
 
-4 MB, 500 venues, 5000 spaces, pieces of equipment and links together, and for each venue 20 origins. A file that is too large, or isn't such a file at all, is refused as a whole. A mistake in one venue only stops that venue.
+4 MB, 500 venues, 5000 spaces, pieces of equipment, links and seating plans together, and for each venue 20 origins. All seating plans together may have 500,000 seats, one plan 10,000. A file that is too large, or isn't such a file at all, is refused as a whole. A mistake in one venue only stops that venue.
 
 ## Not in the file
 

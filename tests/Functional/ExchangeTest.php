@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\Installation;
+use App\Entity\SeatingPlan;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueLink;
@@ -14,6 +15,8 @@ use App\Enum\Confidence;
 use App\Enum\CrewRole;
 use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
+use App\Exchange\ExchangeReader;
+use App\Exchange\Problem;
 use App\Tests\Support\SampleExchange;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -462,6 +465,67 @@ final class ExchangeTest extends AppTestCase
         self::assertSelectorTextContains('.import-candidate', 'ničesar novega');
     }
 
+    // Seating
+
+    public function testSeatingPlansComeAlong(): void
+    {
+        $this->editor();
+        $ids = [SampleExchange::id(), SampleExchange::id(), SampleExchange::id(), SampleExchange::id(), SampleExchange::id()];
+        $file = static fn (string $rows): string => SampleExchange::json([SampleExchange::venue(['id' => $ids[0], 'spaces' => [
+            SampleExchange::space(['id' => $ids[1], 'name' => 'Velika dvorana', 'seating' => [SampleExchange::seating(['id' => $ids[2], 'sections' => [['name' => 'Parter', 'rows' => $rows]]])]]),
+            SampleExchange::space(['id' => $ids[3], 'name' => 'Mala dvorana', 'seating' => [SampleExchange::seating(['id' => $ids[4], 'name' => 'Tribuna'])]]),
+        ]])]);
+        $this->import($file('1-3: 1-12'));
+        self::assertSame(['Mala dvorana/Tribuna', 'Velika dvorana/Običajna'], $this->column("SELECT s.name || '/' || p.name FROM seating_plan p JOIN space s ON s.id = p.space_id ORDER BY 1"));
+
+        // Again, and nothing is new. With other rows, all of them are offered as one change.
+        $this->upload($file('1-3: 1-12'));
+        self::assertSelectorTextContains('.import-candidate', 'ničesar novega');
+        $page = $this->upload($file('1-2: 1-6'));
+        self::assertStringContainsString('1-2: 1-6', $page->filter('.import-candidate')->text());
+        self::assertCount(1, $page->filter('.import-candidate input[name*="keys"]'));
+    }
+
+    public function testAPlanOfTheSameNameIsTheSamePlan(): void
+    {
+        $user = $this->editor();
+        $venue = $this->venue($user, 'sever', true, 'Dom kulture Izmislek')->setCity('Izmislek');
+        $this->plan($venue, [['name' => 'Parter', 'rows' => '1: 1-6']]);
+        $archived = $this->plan($venue, [['name' => 'Parter', 'rows' => '1: 1-2']], 'Stara');
+        $archived->archive(new \DateTimeImmutable());
+        $this->em()->flush();
+
+        $page = $this->upload(SampleExchange::json([SampleExchange::venue(['spaces' => [SampleExchange::space(['seating' => [SampleExchange::seating()]])]])]));
+        self::assertStringNotContainsString('Nov sedežni red', $page->filter('.import-candidate')->text());
+        self::assertStringContainsString('1: 1-6', $page->filter('.import-candidate')->text(), 'What is here now.');
+        self::assertStringNotContainsString('Stara', $page->filter('.import-candidate')->text());
+    }
+
+    /** @param array<string, mixed> $section */
+    #[TestWith([['rows' => '1: 1-6 1'], 'dvakrat'])]
+    #[TestWith([['rows' => 'brez dvopičja'], 'nekaj manjka'])]
+    #[TestWith([['rows' => '1: 1-6', 'accessible' => '2: 1'], 'ni'])]
+    #[TestWith([['rows' => ''], 'manjka'])]
+    #[TestWith([['rows' => '1: 1-6', 'name' => ''], 'manjka'])]
+    public function testRowsThatCannotBeReadAreExplained(array $section, string $explanation): void
+    {
+        $this->editor();
+        $page = $this->upload(SampleExchange::json([SampleExchange::venue(['spaces' => [SampleExchange::space(['seating' => [SampleExchange::seating(['sections' => [['name' => 'Parter', ...$section]]])]])]])]));
+        self::assertStringContainsString($explanation, $page->filter('.import-problems')->text());
+        self::assertSame(0, $this->rows('venue'));
+    }
+
+    /** A few characters stand for thousands of seats, so a small file could keep the server busy for hours. */
+    public function testAFileFullOfSeatsIsStoppedEarly(): void
+    {
+        $section = ['name' => 'Parter', 'rows' => '1-100: 1-100'];
+        $plans = array_map(static fn (int $number): array => SampleExchange::seating(['name' => 'Red '.$number, 'sections' => array_map(static fn (int $part): array => [...$section, 'name' => 'Del '.$part], range(1, 60))]), range(1, 100));
+        $started = microtime(true);
+        $file = new ExchangeReader()->read(SampleExchange::json([SampleExchange::venue(['spaces' => [SampleExchange::space(['seating' => $plans])]])]));
+        self::assertLessThan(5, microtime(true) - $started);
+        self::assertContains('too_many_seats', array_map(static fn (Problem $problem): string => str_replace('import.problem.', '', $problem->message), $file->venues[0]->problems));
+    }
+
     // Export
 
     public function testAnExportSaysOnlyWhatTheVenueIs(): void
@@ -527,6 +591,7 @@ final class ExchangeTest extends AppTestCase
 
         self::assertSame($this->withoutIds($first), $this->withoutIds($second));
         self::assertStringContainsString('Po načrtu.', $second);
+        self::assertSame([98, 2, 1], [($layout = $this->seating()->getLayout())->count(), $layout->countAccessible(), $layout->countRestricted()]);
         self::assertSame(1, $this->rows('equipment_item', "model = 'SM58' AND kind = 'sound_microphone' AND category IS NULL"));
     }
 
@@ -696,6 +761,14 @@ final class ExchangeTest extends AppTestCase
         return $venues[0];
     }
 
+    private function seating(): SeatingPlan
+    {
+        $plan = $this->em()->getRepository(SeatingPlan::class)->findOneBy([]);
+        self::assertNotNull($plan);
+
+        return $plan;
+    }
+
     private function filled(User $user, string $crew, bool $everyone): Venue
     {
         $venue = $this->venue($user, $crew, $everyone);
@@ -704,6 +777,7 @@ final class ExchangeTest extends AppTestCase
         $this->equipment($venue)->setSpace($venue->getActiveSpaces()[0])->setLocation('Cug 2')->setRemarks('Dva brez filtrov');
         $this->equipment($venue, 'SM58')->setKind(EquipmentKind::SoundMicrophone)->setCategory(null);
         $venue->addLink(new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf')->setKind(LinkKind::Plan)->setFormat('pdf'));
+        $this->plan($venue, [['name' => 'Parter', 'rows' => "1-3: 1-12 | 13-24\r\n\r\n4: 1-10 _ _ | 13-24", 'accessible' => '4: 1 24'], ['name' => 'Loža 1', 'side' => 'left', 'rows' => '1: 1-4', 'restricted' => '1: 4']])->setRemarks('Brez jame.');
         $origin = $venue->originFrom(Uuid::v4(), Uuid::v4());
         $origin->setSourceName('Prvi vir');
         $origin->describe(Confidence::Medium, new \DateTimeImmutable('2026-05-01'), 'Po načrtu.', ['https://example.org/vir'], new \DateTimeImmutable());
@@ -730,7 +804,8 @@ final class ExchangeTest extends AppTestCase
         $venue = $data['venues'][0];
         \assert(\is_array($venue['spaces']) && \is_array($venue['spaces'][0]) && \is_array($venue['equipment']) && \is_array($venue['equipment'][0]) && \is_array($venue['equipment'][1]) && \is_array($venue['origins']));
         self::assertSame($venue['spaces'][0]['id'], $venue['equipment'][0]['space_id']);
-        unset($venue['id'], $venue['updated_at'], $venue['spaces'][0]['id'], $venue['equipment'][0]['id'], $venue['equipment'][0]['space_id'], $venue['equipment'][1]['id']);
+        \assert(\is_array($venue['spaces'][0]['seating']) && \is_array($venue['spaces'][0]['seating'][0]));
+        unset($venue['id'], $venue['updated_at'], $venue['spaces'][0]['id'], $venue['spaces'][0]['seating'][0]['id'], $venue['equipment'][0]['id'], $venue['equipment'][0]['space_id'], $venue['equipment'][1]['id']);
         $venue['origins'] = [$venue['origins'][0]];
 
         return $venue;

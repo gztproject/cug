@@ -7,10 +7,13 @@ declare(strict_types=1);
 namespace App\Exchange;
 
 use App\Entity\EquipmentItem;
+use App\Entity\SeatingPlan;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Entity\VenueLink;
 use App\Enum\EquipmentCondition;
+use App\Enum\SeatingSide;
+use App\Seating\Section;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -28,9 +31,10 @@ final readonly class VenueComparer
 
     /**
      * @param list<EquipmentItem>   $equipment all of the venue's, also archived
+     * @param list<SeatingPlan>     $seating   the same
      * @param array<string, string> $known     which part of ours each of theirs is, from last time
      */
-    public function compare(VenueRecord $record, Venue $venue, array $equipment, array $known): Comparison
+    public function compare(VenueRecord $record, Venue $venue, array $equipment, array $seating, array $known): Comparison
     {
         $comparison = new Comparison();
         $location = null === $record->latitude || null === $record->longitude ? null : self::location($record->latitude, $record->longitude);
@@ -54,7 +58,7 @@ final readonly class VenueComparer
         ] as $change) {
             $comparison->add($change);
         }
-        $this->compareSpaces($comparison, $record, $venue, $known);
+        $this->compareSpaces($comparison, $record, $venue, $seating, $known);
         $this->compareEquipment($comparison, $record->equipment, $venue, $equipment, $known);
         $this->compareLinks($comparison, $record, $venue);
 
@@ -69,8 +73,11 @@ final readonly class VenueComparer
         return $venue;
     }
 
-    /** @param array<string, string> $known */
-    private function compareSpaces(Comparison $comparison, VenueRecord $record, Venue $venue, array $known): void
+    /**
+     * @param list<SeatingPlan>     $seating
+     * @param array<string, string> $known
+     */
+    private function compareSpaces(Comparison $comparison, VenueRecord $record, Venue $venue, array $seating, array $known): void
     {
         $ours = [];
         foreach ($venue->getSpaces() as $space) {
@@ -96,11 +103,12 @@ final readonly class VenueComparer
                     $context = \count($record->spaces) > 1 || $venue->hasSeveralSpaces() ? $space->getName() : null;
                     $comparison->add(self::text('space:'.$theirs->id.':name', 'space.name', $space->getName(), $theirs->name, static fn (string $value) => $space->setName($value), $context));
                     array_map($comparison->add(...), self::spaceFacts($theirs, $space, $context));
+                    $this->compareSeating($comparison, $theirs->seating, $space, $seating, $known);
                 }
                 continue;
             }
             $space = new Space($venue, $theirs->name ?? $this->translator->trans('import.space_number', ['number' => $index + 1]));
-            $facts = self::spaceFacts($theirs, $space);
+            $facts = [...self::spaceFacts($theirs, $space), ...array_map(fn (SeatingRecord $plan): Change => $this->newSeating($comparison, $plan, $space), $theirs->seating)];
             $comparison->add(new Change('space:'.$theirs->id, 'import.new_space', null, $space->getName(), static function () use ($comparison, $venue, $theirs, $space, $facts): void {
                 self::applyAll($facts);
                 $venue->addSpace($space);
@@ -124,6 +132,69 @@ final readonly class VenueComparer
             self::text($key.'rigging', 'space.rigging', $space->getRigging(), $theirs->rigging, static fn (string $value) => $space->setRigging($value), $context),
             self::text($key.'remarks', 'space.remarks', $space->getRemarks(), $theirs->remarks, static fn (string $value) => $space->setRemarks($value), $context),
         ]));
+    }
+
+    /**
+     * @param list<SeatingRecord>   $records
+     * @param list<SeatingPlan>     $seating what the venue has, in all of its spaces
+     * @param array<string, string> $known   which of our plans each of theirs is
+     */
+    private function compareSeating(Comparison $comparison, array $records, Space $space, array $seating, array $known): void
+    {
+        $taken = array_flip($known);
+        $ours = [];
+        $free = [];
+        foreach ($seating as $plan) {
+            if ($plan->getSpace() === $space) {
+                $id = $plan->getId()->toRfc4122();
+                $ours[$id] = $plan;
+                if (!isset($taken[$id])) {
+                    $free[SimilarVenues::plain($plan->getName())][] = $plan;
+                }
+            }
+        }
+        foreach ($records as $theirs) {
+            $name = SimilarVenues::plain($theirs->name ?? '');
+            $plan = $ours[$known[$theirs->id] ?? ''] ?? (isset($free[$name]) ? array_shift($free[$name]) : null);
+            if (null === $plan) {
+                $comparison->add($this->newSeating($comparison, $theirs, $space));
+                continue;
+            }
+            $comparison->isPlan($theirs->id, $plan);
+            if ($plan->isArchived()) {
+                continue;
+            }
+            $key = 'seating:'.$theirs->id.':';
+            $context = $plan->getName();
+            $comparison->add(self::text($key.'name', 'seating.name', $plan->getName(), $theirs->name, static fn (string $value) => $plan->setName($value), $context));
+            $comparison->add(self::text($key.'remarks', 'seating.remarks', $plan->getRemarks(), $theirs->remarks, static fn (string $value) => $plan->setRemarks($value), $context));
+            $comparison->add(self::text($key.'sections', 'seating.sections', $this->rows($plan->getSections()), $this->rows($theirs->sections), static fn () => $plan->setSections($theirs->sections), $context));
+        }
+    }
+
+    private function newSeating(Comparison $comparison, SeatingRecord $theirs, Space $space): Change
+    {
+        $name = $theirs->name ?? '';
+        $what = implode(', ', array_filter([$name, implode(', ', array_map(static fn (Section $section): string => $section->name, $theirs->sections))]));
+
+        return new Change('seating:'.$theirs->id, 'import.new_seating', null, $what, static function () use ($comparison, $theirs, $name, $space): void {
+            $comparison->isPlan($theirs->id, new SeatingPlan($space)->setName($name)->setRemarks($theirs->remarks)->setSections($theirs->sections), new: true);
+        });
+    }
+
+    /**
+     * All of it as text, the way it was typed.
+     *
+     * @param list<Section> $sections
+     */
+    private function rows(array $sections): string
+    {
+        return implode("\n\n", array_map(fn (Section $section): string => implode("\n", array_filter([
+            $section->name.(SeatingSide::Centre === $section->side ? '' : ' ('.$this->translator->trans('seating.side_'.$section->side->value).')'),
+            trim($section->rows),
+            '' === trim($section->accessible) ? '' : $this->translator->trans('seating.accessible').":\n".trim($section->accessible),
+            '' === trim($section->restricted) ? '' : $this->translator->trans('seating.restricted').":\n".trim($section->restricted),
+        ])), $sections));
     }
 
     /**

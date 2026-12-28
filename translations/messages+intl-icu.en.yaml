@@ -561,7 +561,7 @@ export:
     link_here: Export venues
     this: Export this venue
     help: You get the chosen venues in a file that another CUG can import.
-    left_out: The file has the address, general phone and email, spaces, equipment, remarks, links and sources. It has no contacts, shows, patches or files, and doesn't say who keeps the venue.
+    left_out: The file has the address, general phone and email, spaces, seating plans, equipment, remarks, links and sources. It has no contacts, shows, patches or files, and doesn't say who keeps the venue.
     shared: Visible to everyone signed in
     choose_all: Tick all
     private: Not visible to everyone
@@ -608,6 +608,7 @@ import:
     new_space: New space
     space_number: "Space {number}"
     new_equipment: New equipment
+    new_seating: New seating plan
     new_link: New link
     save: Import what is chosen
     cancel: Drop this import
@@ -632,6 +633,7 @@ import:
         empty: There is no venue in the file.
         too_many: "Too many venues. One file can have at most {limit}."
         too_many_parts: "Too many spaces, equipment and links. One file can have at most {limit} together."
+        too_many_seats: "There would be too many seats in the file. The most is {limit}. Export the venues in several parts."
     problem:
         missing: is missing.
         not_text: isn't text.
@@ -649,6 +651,7 @@ import:
         not_object: isn't in the right form.
         too_many: "are too many. The limit is {limit}."
         half_a_location: takes both latitude and longitude.
+        too_many_seats: "there are too many seats in the whole file. The most is {limit}."
         unknown_space: this space isn't in the file.
         unknown_value: "{value} is not one of the choices."
         archived_item: this item is in the archive. Restore it first.

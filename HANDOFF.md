@@ -75,7 +75,6 @@ The owner added these after writing it:
 **Exchanging venues:**
 
 - [docs/exchange.md](docs/exchange.md) is the contract. The reader, the schema and the example are compared by a test, so change them together. A new optional field doesn't need a new version, a changed meaning does.
-- Seating plans aren't in the file.
 - A new field of a venue, space or piece of equipment belongs in the record class, `ExchangeReader`, `VenueComparer`, `VenueExporter` and the schema. One of equipment also belongs in `EquipmentTable`.
 - Not built: shows, contacts and patches in the file, a ZIP with stored files, and anything automatic between installations. Contacts need a decision about consent first.
 - The API doesn't give out the general phone number, email address, links and origins yet.

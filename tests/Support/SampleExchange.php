@@ -70,6 +70,16 @@ final class SampleExchange
         return ['title' => 'Tloris odra', 'url' => 'https://example.org/tloris.pdf', 'kind' => 'plan', 'format' => 'PDF', ...$changes];
     }
 
+    /**
+     * @param array<string, mixed> $changes
+     *
+     * @return array<string, mixed>
+     */
+    public static function seating(array $changes = []): array
+    {
+        return ['id' => self::id(), 'name' => 'Običajna', 'remarks' => null, 'sections' => [['name' => 'Parter', 'side' => 'centre', 'rows' => '1-3: 1-12 | 13-24', 'accessible' => '3: 1', 'restricted' => '']], ...$changes];
+    }
+
     public static function id(): string
     {
         return Uuid::v4()->toRfc4122();

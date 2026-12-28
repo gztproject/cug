@@ -121,7 +121,7 @@ final readonly class VenueImporter
 
     private function save(VenueRecord $record, Venue $venue, Comparison $comparison, bool $withFacts): void
     {
-        foreach ($comparison->newEquipment() as $item) {
+        foreach ([...$comparison->newEquipment(), ...$comparison->newSeating()] as $item) {
             $this->entityManager->persist($item);
         }
         $here = $this->installation->get();
