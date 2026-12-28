@@ -232,7 +232,7 @@ Phones only tell a site where they are over HTTPS.
 In the patch editor, moving heads and other fixtures can be added from a GDTF file or found on [GDTF Share](https://gdtf-share.com/).
 
 - **A file** is read in the browser and isn't uploaded. This needs no connection.
-- **GDTF Share** needs an account there, which is free. Each person signs in with their own. The password goes through your server to `gdtf-share.com` once and isn't stored or logged. The list of fixtures is kept for that person for 24 hours at most. No fixture files are fetched.
+- **GDTF Share** needs an account there, which is free. Each person signs in with their own. The password goes through your server to `gdtf-share.com` and isn't stored or logged there. Whoever ticks *Zapomni si prijavo v tej napravi* (Remember this sign-in) keeps it in their own browser, encrypted with a key made from `APP_SECRET`. The list of fixtures is kept for that person for 24 hours at most. No fixture files are fetched.
 
 Only the manufacturer, model, mode and number of channels go into the patch. Unbound 512 takes what each channel does from the same GDTF file on the phone.
 
@@ -318,7 +318,7 @@ An app such as Unbound 512 signs in through the browser, with the same account a
 
 - **Rights from groups** are read when somebody signs in, on the site or on the phone. To take them away from a phone at once, switch the user off in administration.
 - **HTTPS is required.** If a phone gets "HTTPS required" although the address begins with `https://`, the proxy doesn't pass on `X-Forwarded-Proto`, or its address is missing in `TRUSTED_PROXIES`.
-- **Keep `APP_SECRET`.** With a new one, every phone has to sign in again.
+- **Keep `APP_SECRET`.** With a new one, every phone has to sign in again, and saved sign-ins for GDTF Share are lost.
 
 [docs/api.md](docs/api.md) is for whoever writes an app. To try the API without one, use [scripts/api-client.py](scripts/api-client.py); how to set it up is at its top.
 

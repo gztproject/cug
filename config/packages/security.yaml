@@ -57,6 +57,9 @@ security:
                 target: app_login
                 # What the installed app keeps for reading without a connection. The page's own script does it too.
                 clear_site_data: ['storage']
+                # The account at GDTF Share, see App\GdtfShare\SavedAccount.
+                delete_cookies:
+                    cug_gdtf: { path: /fixtures/library, samesite: strict }
 
     # What a user may do with a record is decided by voters, see src/Security/Voter.
     access_control:

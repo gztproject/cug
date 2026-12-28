@@ -5,10 +5,10 @@ import { isReachable } from '../waiting.js';
 /* stimulusFetch: 'lazy' */
 /*
  * Finds a fixture on GDTF Share, through this server. Everybody signs in with their own account
- * there. What is chosen goes to whoever listens to "library:chosen", with all its modes.
+ * there; if they had it saved, it opens by itself, see src/GdtfShare/SavedAccount.php. What is chosen goes to whoever listens to "library:chosen", with all its modes.
  */
 export default class extends Controller {
-    static targets = ['dialog', 'signIn', 'submit', 'shelf', 'query', 'found', 'problem'];
+    static targets = ['dialog', 'signIn', 'submit', 'shelf', 'query', 'found', 'busy', 'problem'];
     static values = { url: String, token: String, texts: Object };
 
     disconnect() {
@@ -33,9 +33,14 @@ export default class extends Controller {
         this.waiting = setTimeout(() => this.look(), 200);
     }
 
-    async look() {
+    async look(mayOpen = true) {
         const asked = this.queryTarget.value.trim();
         const answer = await this.ask(`?${new URLSearchParams({ q: asked })}`);
+        // The list is kept for a day. After that it is fetched again.
+        if (answer?.saved && !answer.open && mayOpen) {
+            await this.openSaved();
+            return;
+        }
         // Somebody may have typed on in the meantime.
         if (!answer || asked !== this.queryTarget.value.trim()) {
             return;
@@ -47,6 +52,24 @@ export default class extends Controller {
             nothing.className = 'empty';
             nothing.textContent = this.textsValue[asked ? 'nothing' : 'none'];
             this.foundTarget.append(nothing);
+        }
+    }
+
+    async openSaved() {
+        if (this.isOpening) {
+            return;
+        }
+        this.isOpening = true;
+        this.busyTarget.hidden = false;
+        const answer = await this.ask('', new URLSearchParams({ saved: '1' }));
+        this.busyTarget.hidden = true;
+        this.isOpening = false;
+        if (answer?.open) {
+            await this.look(false);
+            this.queryTarget.focus();
+        } else if (answer) {
+            this.show(false);
+            this.say(answer.message);
         }
     }
 
@@ -79,7 +102,7 @@ export default class extends Controller {
         this.submitTarget.disabled = false;
         password.value = '';
         if (answer?.open) {
-            await this.look();
+            await this.look(false);
             this.queryTarget.focus();
         } else if (answer) {
             this.say(answer.message);

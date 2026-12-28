@@ -709,7 +709,7 @@ patch:
 library:
     title: GDTF Share
     close: Zapri
-    sign_in_help: Prijavi se s svojim računom GDTF Share. Geslo gre prek strežnika CUG naravnost tja in se nikjer ne shrani. Seznam naprav ostane tu največ 24 ur, potem se prijaviš znova.
+    sign_in_help: Prijavi se s svojim računom GDTF Share. Geslo gre prek strežnika CUG naravnost tja. Seznam naprav ostane tu največ 24 ur.
     user: Uporabniško ime na GDTF Share
     password: Geslo za GDTF Share
     sign_in: Odpri knjižnico
@@ -720,7 +720,11 @@ library:
     by_manufacturer: Naložil proizvajalec
     by_user: Naložil uporabnik
     modes: kanalov v načinih
-    sign_out: Zapri knjižnico in pozabi seznam
+    sign_out: Odjavi se iz GDTF Share
+    save: Zapomni si prijavo v tej napravi
+    save_help: Geslo ostane šifrirano v tem brskalniku, ključ zanj pa ima samo strežnik CUG. Izbriše se, ko se odjaviš, ali po 90 dneh brez uporabe. Če tega ne izbereš, se vsak dan prijaviš znova.
+    opening: Odpiram knjižnico …
+    saved_unreadable: Shranjene prijave ni več mogoče prebrati. Prijavi se znova.
     refused: GDTF Share tega uporabniškega imena ali gesla ne sprejme.
     too_often: Preveč poskusov. Počakaj četrt ure.
     unreachable: GDTF Share se ne odzove, kot bi se moral. Poskusi pozneje.

@@ -709,7 +709,7 @@ patch:
 library:
     title: GDTF Share
     close: Close
-    sign_in_help: Sign in with your own GDTF Share account. The password goes through the CUG server straight to them and isn't kept anywhere. The list of fixtures stays here for 24 hours at most, then you sign in again.
+    sign_in_help: Sign in with your own GDTF Share account. The password goes through the CUG server straight to them. The list of fixtures stays here for 24 hours at most.
     user: User name on GDTF Share
     password: Password for GDTF Share
     sign_in: Open the library
@@ -720,7 +720,11 @@ library:
     by_manufacturer: Uploaded by the manufacturer
     by_user: Uploaded by a user
     modes: channels in its modes
-    sign_out: Close the library and forget the list
+    sign_out: Sign out of GDTF Share
+    save: Remember this sign-in on this device
+    save_help: The password stays encrypted in this browser, and only the CUG server has the key to it. It is deleted when you sign out, or after 90 days without use. If you don't choose this, you sign in again every day.
+    opening: Opening the library …
+    saved_unreadable: The saved sign-in can't be read any more. Sign in again.
     refused: GDTF Share doesn't accept this user name or password.
     too_often: Too many attempts. Wait a quarter of an hour.
     unreachable: GDTF Share doesn't answer as it should. Try again later.

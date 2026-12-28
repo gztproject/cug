@@ -23,8 +23,8 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  * 24 hours, and each fixture says who uploaded it. Only the list is fetched, because it has all
  * that a patch needs: names, modes and how many channels they have. The files stay there.
  *
- * The password is used once and is kept nowhere, and neither is the session it opens. So after
- * a day one signs in again.
+ * Neither the password nor the session it opens is kept here. Whoever wants the password saved
+ * has it in their own browser, see SavedAccount.
  *
  * @phpstan-type Fixture array{brand: string, model: string, by_manufacturer: bool, modes: list<array{name: string, channels: int}>}
  */

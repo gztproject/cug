@@ -120,6 +120,10 @@
                     <p>{{ 'library.sign_in_help'|trans }}</p>
                     <p class="field"><label for="library-user">{{ 'library.user'|trans }}</label><input id="library-user" name="user" autocomplete="section-gdtf username" autocapitalize="none" spellcheck="false" maxlength="200" required></p>
                     <p class="field"><label for="library-password">{{ 'library.password'|trans }}</label><input id="library-password" name="password" type="password" autocomplete="section-gdtf current-password" maxlength="200" required></p>
+                    <div class="field">
+                        <label class="choice"><input type="checkbox" name="save" value="1" aria-describedby="library-save-help"> {{ 'library.save'|trans }}</label>
+                        <p id="library-save-help" class="hint">{{ 'library.save_help'|trans }}</p>
+                    </div>
                     <button type="submit" class="button button-primary" data-library-target="submit">{{ 'library.sign_in'|trans }}</button>
                     <p class="hint">{{ 'library.account'|trans }} <a href="https://gdtf-share.com/" target="_blank" rel="noreferrer">gdtf-share.com</a></p>
                 </form>
@@ -128,6 +132,7 @@
                     <ul class="library-found" data-library-target="found"></ul>
                     <button type="button" class="button-plain" data-action="library#signOut">{{ 'library.sign_out'|trans }}</button>
                 </div>
+                <p class="hint" role="status" data-library-target="busy" hidden>{{ 'library.opening'|trans }}</p>
                 <p class="form-error" role="alert" data-library-target="problem" hidden></p>
                 <p class="library-credit"><img src="{{ asset('images/gdtf.svg') }}" alt="GDTF" width="40" height="40"> Powered by GDTF</p>
             </dialog>

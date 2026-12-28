@@ -16,12 +16,14 @@ final class FakeGdtfShare
     public const string PASSWORD = 'izmišljeno & geslo';
 
     public static bool $isDown = false;
+    /** As if they had changed it over there. */
+    public static bool $hasNewPassword = false;
     /** @var list<string> */
     public static array $asked = [];
 
     public static function reset(): void
     {
-        self::$isDown = false;
+        self::$isDown = self::$hasNewPassword = false;
         self::$asked = [];
     }
 
@@ -38,7 +40,7 @@ final class FakeGdtfShare
         if ('login.php' === $function) {
             $sent = json_decode(\is_string($options['body'] ?? null) ? $options['body'] : '', true);
 
-            return $sent === ['user' => rawurlencode(self::USER), 'password' => rawurlencode(self::PASSWORD)]
+            return !self::$hasNewPassword && $sent === ['user' => rawurlencode(self::USER), 'password' => rawurlencode(self::PASSWORD)]
                 ? $say(['result' => true, 'notice' => ''], headers: ['Set-Cookie: PHPSESSID=abc123; path=/; secure; HttpOnly', 'Set-Cookie: old=deleted; expires=Thu, 01-Jan-1970 00:00:01 GMT'])
                 : $say(['result' => false, 'error' => 'No valid user or password provided.'], 401);
         }

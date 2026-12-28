@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "758757303a4f60b71a25896f8b4a420c",
+    "content-hash": "e470e51ad44ce37db034c0bdc5db885e",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -14611,7 +14611,8 @@
         "ext-gd": "*",
         "ext-iconv": "*",
         "ext-intl": "*",
-        "ext-pdo_pgsql": "*"
+        "ext-pdo_pgsql": "*",
+        "ext-sodium": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"
