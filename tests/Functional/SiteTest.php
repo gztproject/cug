@@ -94,7 +94,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|rig|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|library|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|rig|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }

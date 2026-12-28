@@ -10,7 +10,8 @@ namespace App\Patch;
  * What somebody changed in the heads of one revision, as the editor in the browser sends it:
  * {"changed": {"<position in the file>": {"name", "universe", "address", "number"}},
  *  "removed": [<position>, ...],
- *  "added": [{"type": <index in the file, or a simple type>, "name", "universe", "address", "number"}, ...]}.
+ *  "added": [{"type": <index in the file, a simple type, or {"brand", "model", "mode", "channels"}>,
+ *             "name", "universe", "address", "number"}, ...]}.
  *
  * Only what is changed, because the rest stays as it is in the file. Whether the positions and
  * types are there, VenueFileEditor finds out.
@@ -24,9 +25,9 @@ final readonly class HeadChanges
     private const int MAX_BYTES = 2 * 1024 * 1024;
 
     /**
-     * @param array<int, Values>                                                                          $changed
-     * @param list<int>                                                                                   $removed
-     * @param list<array{type: int|SimpleHead, name: string, universe: int, address: int, number?: ?int}> $added
+     * @param array<int, Values>                                                                                      $changed
+     * @param list<int>                                                                                               $removed
+     * @param list<array{type: int|SimpleHead|LibraryHead, name: string, universe: int, address: int, number?: ?int}> $added
      */
     public function __construct(
         public array $changed = [],
@@ -59,9 +60,13 @@ final readonly class HeadChanges
         $added = [];
         foreach (self::list($data, 'added') as $values) {
             $type = \is_array($values) ? $values['type'] ?? null : null;
-            $type = \is_string($type) ? SimpleHead::tryFrom($type) : $type;
+            $type = match (true) {
+                \is_string($type) => SimpleHead::tryFrom($type),
+                \is_array($type) => LibraryHead::fromData($type),
+                default => $type,
+            };
             $read = \is_array($values) ? self::values($values) : [];
-            if (!\is_int($type) && !$type instanceof SimpleHead || !isset($read['name'], $read['universe'], $read['address'])) {
+            if (!\is_int($type) && !$type instanceof SimpleHead && !$type instanceof LibraryHead || !isset($read['name'], $read['universe'], $read['address'])) {
                 throw new InvalidVenueFile('patch.editor.unreadable');
             }
             $added[] = ['type' => $type, ...$read];

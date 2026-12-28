@@ -21,6 +21,8 @@ parameters:
     env(MAP_TILE_URL): ''
     env(MAP_ATTRIBUTION): ''
     env(GEOCODER_URL): ''
+    env(GDTF_SHARE_ENABLED): 'true'
+    env(GDTF_SHARE_URL): 'https://gdtf-share.com/apis/public/'
     env(LOCAL_LOGIN_ENABLED): 'true'
     env(OIDC_ENABLED): 'false'
     env(OIDC_LABEL): ''
@@ -56,7 +58,7 @@ when@test:
         app.data_dir: '%kernel.project_dir%/var/test-data%env(default::TEST_TOKEN)%'
 
     services:
-        App\Tests\Support\FakeGeocoder: ~
+        App\Tests\Support\FakeInternet: ~
         # Answers in place of the network. Everything after that is the real thing.
         drenso.oidc.url_fetcher.default:
             class: App\Tests\Support\FakeIdentityProvider

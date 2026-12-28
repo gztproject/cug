@@ -9,6 +9,7 @@
     bad_name: 'patch.editor.name_missing', bad_number: 'patch.editor.number', bad_universe: 'patch.editor.universe', bad_address: 'patch.editor.address', bad_end: 'patch.editor.end',
     no_connection: 'patch.editor.no_connection', failed: 'patch.editor.failed', signed_out: 'patch.editor.signed_out', newer: 'patch.editor.newer', full: 'patch.editor.full',
     discard: 'patch.editor.discard_sure', no_room: 'patch.editor.no_room',
+    file_not_gdtf: 'patch.editor.file_not_gdtf', file_no_modes: 'patch.editor.file_no_modes', file_too_large: 'patch.editor.file_too_large',
 } %}
 {% block title %}{{ 'patch.editor.title'|trans }}, {{ patch.name }}{% endblock %}
 
@@ -27,7 +28,11 @@
         types: types,
         simple: simple,
         texts: texts|map(text => text|trans({number: '#number', name: '#name', limit: '#limit', last: '#last', value: '#value'})),
-    }) }} hidden>
+    })|stimulus_controller('library', {
+        url: path('app_library'),
+        token: csrf_token('action'),
+        texts: {manufacturer: 'library.by_manufacturer'|trans, user: 'library.by_user'|trans, modes: 'library.modes'|trans, nothing: 'library.nothing'|trans, none: 'library.search_help'|trans, failed: 'library.failed'|trans, no_connection: 'library.no_connection'|trans},
+    }) }} data-action="library:chosen->heads#offer" hidden>
         <div class="notice notice-stacked" data-heads-target="conflict" hidden>
             <p data-heads-target="conflictText"></p>
             <div class="actions">
@@ -47,6 +52,11 @@
                     <select id="new-type" data-heads-target="newType" data-action="heads#suggest"></select>
                     <span class="help-text">{{ 'patch.editor.type_help'|trans }}</span>
                 </p>
+                <div class="head-sources">
+                    <label class="button button-secondary">{{ 'patch.editor.from_file'|trans }}<input class="visually-hidden" type="file" data-action="heads#openFile"></label>
+                    {% if library_enabled %}<button type="button" class="button button-secondary" data-action="library#open">{{ 'patch.editor.from_library'|trans }}</button>{% endif %}
+                    <p class="help-text">{{ 'patch.editor.file_help'|trans }}</p>
+                </div>
                 <div class="field-triple">
                     <p class="field"><label for="new-count">{{ 'patch.editor.how_many'|trans }}</label><input id="new-count" inputmode="numeric" pattern="[1-9][0-9]{0,2}" maxlength="3" value="1" required data-heads-target="newCount" data-action="heads#suggest"></p>
                     <p class="field"><label for="new-universe">{{ 'patch.editor.universe_label'|trans }}</label><input id="new-universe" inputmode="numeric" pattern="[1-9][0-9]{0,4}" maxlength="5" value="1" required data-heads-target="newUniverse" data-action="heads#suggest"></p>
@@ -99,5 +109,28 @@
                 <button type="button" class="button-plain" data-action="heads#discard">{{ 'patch.editor.discard'|trans }}</button>
             </div>
         </dialog>
+
+        {% if library_enabled %}
+            <dialog class="review library" aria-labelledby="library-title" data-library-target="dialog">
+                <div class="title-row">
+                    <h2 id="library-title">{{ 'library.title'|trans }}</h2>
+                    <button type="button" class="button-plain" data-action="library#dismiss">{{ 'library.close'|trans }}</button>
+                </div>
+                <form data-library-target="signIn" data-action="library#signIn:prevent" hidden>
+                    <p>{{ 'library.sign_in_help'|trans }}</p>
+                    <p class="field"><label for="library-user">{{ 'library.user'|trans }}</label><input id="library-user" name="user" autocomplete="section-gdtf username" autocapitalize="none" spellcheck="false" maxlength="200" required></p>
+                    <p class="field"><label for="library-password">{{ 'library.password'|trans }}</label><input id="library-password" name="password" type="password" autocomplete="section-gdtf current-password" maxlength="200" required></p>
+                    <button type="submit" class="button button-primary" data-library-target="submit">{{ 'library.sign_in'|trans }}</button>
+                    <p class="hint">{{ 'library.account'|trans }} <a href="https://gdtf-share.com/" target="_blank" rel="noreferrer">gdtf-share.com</a></p>
+                </form>
+                <div data-library-target="shelf" hidden>
+                    <p class="field"><label for="library-search">{{ 'library.search'|trans }}</label><input id="library-search" type="search" autocomplete="off" enterkeyhint="search" data-library-target="query" data-action="input->library#typed"></p>
+                    <ul class="library-found" data-library-target="found"></ul>
+                    <button type="button" class="button-plain" data-action="library#signOut">{{ 'library.sign_out'|trans }}</button>
+                </div>
+                <p class="form-error" role="alert" data-library-target="problem" hidden></p>
+                <p class="library-credit"><img src="{{ asset('images/gdtf.svg') }}" alt="GDTF" width="40" height="40"> Powered by GDTF</p>
+            </dialog>
+        {% endif %}
     </div>
 {% endblock %}

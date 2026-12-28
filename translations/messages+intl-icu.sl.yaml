@@ -663,7 +663,13 @@ patch:
         add: Dodaj naprave
         add_button: Dodaj na seznam
         type: Vrsta
-        type_help: Moving-head in druge posebne naprave lahko dodaš, če je njihova vrsta že v tem patchu. Novo vrsto dodaj v aplikaciji Unbound 512.
+        type_help: Moving-head in druge naprave iz tega patcha so že na seznamu.
+        from_file: Odpri datoteko GDTF
+        from_library: Poišči v GDTF Share
+        file_help: Za moving-head in druge naprave, ki jih še ni na seznamu. Datoteka ostane pri tebi, v patch gredo samo ime, način in število kanalov. Kaj kateri kanal dela, doda Unbound 512 iz datoteke na telefonu.
+        file_not_gdtf: To ni veljavna datoteka GDTF.
+        file_no_modes: V tej datoteki ni nobenega načina, ki bi ga bilo mogoče uporabiti.
+        file_too_large: Ta datoteka je prevelika.
         how_many: Koliko
         number_label: Številka
         universe_label: Univerza
@@ -700,6 +706,26 @@ patch:
         outdated: "Medtem je bila objavljena različica {number} ({name}). Tvoje spremembe so narejene iz starejše, zato jih ni mogoče objaviti za njo. Še vedno so tu."
         see_newest: Poglej najnovejšo
         separate: Shrani moje kot ločen patch
+library:
+    title: GDTF Share
+    close: Zapri
+    sign_in_help: Prijavi se s svojim računom GDTF Share. Geslo gre prek strežnika CUG naravnost tja in se nikjer ne shrani. Seznam naprav ostane tu največ 24 ur, potem se prijaviš znova.
+    user: Uporabniško ime na GDTF Share
+    password: Geslo za GDTF Share
+    sign_in: Odpri knjižnico
+    account: "Računa še nimaš? Brezplačno ga narediš na"
+    search: Proizvajalec ali model
+    search_help: Vpiši proizvajalca ali model.
+    nothing: Ni zadetkov.
+    by_manufacturer: Naložil proizvajalec
+    by_user: Naložil uporabnik
+    modes: kanalov v načinih
+    sign_out: Zapri knjižnico in pozabi seznam
+    refused: GDTF Share tega uporabniškega imena ali gesla ne sprejme.
+    too_often: Preveč poskusov. Počakaj četrt ure.
+    unreachable: GDTF Share se ne odzove, kot bi se moral. Poskusi pozneje.
+    failed: Ni uspelo. Osveži stran in poskusi še enkrat. Spremembe v patchu so shranjene.
+    no_connection: Ni povezave. Knjižnica jo potrebuje, datoteko GDTF pa lahko odpreš tudi brez nje.
 link:
     plural: Dokumenti drugje na spletu
     add: Dodaj povezavo

@@ -227,6 +227,17 @@ For more than a few crews, use a provider or a server of your own: `MAP_TILE_URL
 
 Phones only tell a site where they are over HTTPS.
 
+## Fixture library
+
+In the patch editor, moving heads and other fixtures can be added from a GDTF file or found on [GDTF Share](https://gdtf-share.com/).
+
+- **A file** is read in the browser and isn't uploaded. This needs no connection.
+- **GDTF Share** needs an account there, which is free. Each person signs in with their own. The password goes through your server to `gdtf-share.com` once and isn't stored or logged. The list of fixtures is kept for that person for 24 hours at most. No fixture files are fetched.
+
+Only the manufacturer, model, mode and number of channels go into the patch. Unbound 512 takes what each channel does from the same GDTF file on the phone.
+
+Your server has to reach `gdtf-share.com` over HTTPS. `GDTF_SHARE_ENABLED=false` turns the library off; files still work.
+
 ## Single sign-on with Authentik
 
 Tested with Authentik 2026.11. Other OpenID Connect providers work the same way if they sign tokens with RS256 and send a list of groups.
@@ -373,4 +384,4 @@ The second command installs everything that is missing, updates the development 
 
 ## Licence
 
-AGPL-3.0-or-later, see [LICENSE](LICENSE). The typeface Inter and the map library Leaflet come with their own licences, the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt) and the [BSD 2-Clause License](LICENSES/Leaflet-BSD-2-Clause.txt). Map data is © OpenStreetMap contributors. If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.
+AGPL-3.0-or-later, see [LICENSE](LICENSE). The typeface Inter and the map library Leaflet come with their own licences, the [SIL Open Font License](LICENSES/Inter-OFL-1.1.txt) and the [BSD 2-Clause License](LICENSES/Leaflet-BSD-2-Clause.txt). Map data is © OpenStreetMap contributors. The GDTF logo isn't part of this licence: it stands beside "Powered by GDTF", as GDTF Share asks of those who use its list. If you run a changed copy for other people, set `SOURCE_CODE_URL` to the source of that copy; the footer links to it.

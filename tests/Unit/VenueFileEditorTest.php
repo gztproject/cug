@@ -73,6 +73,23 @@ final class VenueFileEditorTest extends TestCase
         self::assertCount(7, new VenueFileReader()->read($edited)->heads ?? []);
     }
 
+    /** The file may have the same one already, with its channels or only their number. */
+    public function testATypeOutOfAFixtureFileIsWrittenOnce(): void
+    {
+        $new = ['name' => 'Nova', 'universe' => 4, 'address' => 1];
+        $known = ['brand' => 'Izmislek', 'model' => 'Žarek', 'mode' => 'Mode 1', 'channels' => 24];
+        $after = self::decode($this->edit(SampleVenueFile::json(), ['added' => [['type' => $known, ...$new], ['type' => [...$known, 'mode' => 'Mode 2'], ...$new, 'address' => 101], ['type' => [...$known, 'mode' => 'Mode 2'], ...$new, 'address' => 201]]]));
+
+        self::assertCount(4, $after['patch']['types']);
+        self::assertSame(['name' => 'Izmislek Žarek', 'lib' => ['source' => 'Your GDTF file', 'brand' => 'Izmislek', 'model' => 'Žarek', 'mode' => 'Mode 2'], 'count' => 24], $after['patch']['types'][3]);
+        self::assertSame([2, 3, 3], array_column(\array_slice($after['patch']['heads'], -3), 'type'));
+
+        $lib = ['source' => 'Your GDTF file', 'brand' => 'Izmislek', 'model' => 'Žarek', 'mode' => 'Mode 1'];
+        $full = SampleVenueFile::json(patch: ['heads' => [], 'types' => [['name' => 'Izmislek Žarek', 'lib' => $lib, 'channels' => array_fill(0, 24, ['Pan', 0, 0, 0, 0])]]]);
+        self::assertCount(1, self::decode($this->edit($full, ['added' => [['type' => $known, ...$new]]]))['patch']['types']);
+        self::assertCount(2, self::decode($this->edit($full, ['added' => [['type' => [...$known, 'channels' => 23], ...$new]]]))['patch']['types'], 'Another revision of the file, so another type.');
+    }
+
     public function testEverySimpleTypeCanBeRead(): void
     {
         foreach (SimpleHead::cases() as $type) {
@@ -128,6 +145,12 @@ final class VenueFileEditorTest extends TestCase
         yield 'a number below 0' => ['patch.editor.number', ['changed' => ['1' => ['number' => -1]]]];
         yield 'an unknown simple type' => ['patch.editor.unreadable', ['added' => [[...$new, 'type' => 'laser']]]];
         yield 'a type that is not in the file' => ['patch.refused.damaged_head', ['added' => [[...$new, 'type' => 3]]]];
+        $library = ['brand' => 'Izmislek', 'model' => 'Wash', 'mode' => 'Osnovni', 'channels' => 20];
+        yield 'a library type without a mode' => ['patch.editor.unreadable', ['added' => [[...$new, 'type' => [...$library, 'mode' => " \n "]]]]];
+        yield 'a library type with a long name' => ['patch.editor.unreadable', ['added' => [[...$new, 'type' => [...$library, 'model' => str_repeat('a', 101)]]]]];
+        yield 'a library type without channels' => ['patch.editor.unreadable', ['added' => [[...$new, 'type' => [...$library, 'channels' => 0]]]]];
+        yield 'a library type with too many channels' => ['patch.editor.unreadable', ['added' => [[...$new, 'type' => [...$library, 'channels' => 513]]]]];
+        yield 'a library type past the end' => ['patch.editor.too_far', ['added' => [[...$new, 'type' => $library, 'address' => 494]]]];
         yield 'a new one without an address' => ['patch.editor.unreadable', ['added' => [['type' => 'dimmer', 'name' => 'Nova', 'universe' => 1]]]];
         yield 'too many' => ['patch.refused.too_many_heads', ['added' => array_fill(0, 4096, $new)]];
         yield 'far too many' => ['patch.editor.unreadable', ['added' => array_fill(0, 4097, $new)]];

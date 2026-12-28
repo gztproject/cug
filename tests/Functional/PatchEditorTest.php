@@ -37,7 +37,7 @@ final class PatchEditorTest extends AppTestCase
         $page = $this->get('/patches/'.$this->patch->getId());
         self::assertSelectorExists('a[href="/patches/'.$this->patch->getId().'/heads"]');
         $page = $this->get('/patches/'.$this->patch->getId().'/heads');
-        $editor = $page->filter('[data-controller="heads"]');
+        $editor = $page->filter('[data-controller~="heads"]');
 
         self::assertSame('1', $editor->attr('data-heads-base-value'));
         self::assertSame(['at' => 2, 'type' => 0, 'name' => 'Par 1', 'universe' => 1, 'address' => 1, 'number' => 7], self::decode((string) $editor->attr('data-heads-heads-value'))[0] ?? null);
@@ -62,6 +62,24 @@ final class PatchEditorTest extends AppTestCase
         $this->get('/patches/'.$this->patch->getId().'/revisions/2/file');
         self::assertStringContainsString('"nekaj_novega":{"a":1.0}', (string) $this->client->getInternalResponse()->getContent());
         self::assertSame([SampleVenueFile::ID], $this->column('SELECT external_id FROM patch'), 'The app still knows it as the same one.');
+    }
+
+    /** Written as the app shares it: names and how many channels, so that the phone adds the rest from its own file. */
+    public function testATypeOutOfAFixtureFileComesWithItsNamesOnly(): void
+    {
+        $type = ['brand' => 'Žarnica', 'model' => 'Wash 600 LED', 'mode' => 'Razširjeni', 'channels' => 37, 'nekaj' => 'odveč'];
+        $this->publish(['added' => [
+            ['type' => $type, 'name' => 'Wash 1', 'universe' => 3, 'address' => 1, 'number' => 41],
+            ['type' => $type, 'name' => 'Wash 2', 'universe' => 3, 'address' => 38, 'number' => 42],
+        ]]);
+        self::assertResponseStatusCodeSame(201);
+
+        $this->get('/patches/'.$this->patch->getId().'/revisions/2/file');
+        $file = (string) $this->client->getInternalResponse()->getContent();
+        self::assertSame(1, substr_count($file, '{"name":"Žarnica Wash 600 LED","lib":{"source":"Your GDTF file","brand":"Žarnica","model":"Wash 600 LED","mode":"Razširjeni"},"count":37}'), 'Once for both.');
+        self::assertStringNotContainsString('odveč', $file);
+        $this->get('/patches/'.$this->patch->getId());
+        self::assertSelectorTextContains('.heads', 'Razširjeni');
     }
 
     /** Never merged and never overwritten. What they made may become a patch of its own. */

@@ -2,6 +2,7 @@
 import { Controller } from '@hotwired/stimulus';
 import * as Turbo from '@hotwired/turbo';
 import * as drafts from '../drafts.js';
+import { GdtfProblem, readGdtf } from '../gdtf.js';
 import { isReachable } from '../waiting.js';
 
 /* stimulusFetch: 'lazy' */
@@ -12,7 +13,8 @@ import { isReachable } from '../waiting.js';
  * only what was changed is sent.
  *
  * A row is {at, type, name, universe, address, number, was, gone}. "at" is its place in the file and
- * "was" what is there; a new row has neither. "type" is an index in the file or the name of a simple type.
+ * "was" what is there; a new row has neither. "type" is an index in the file, the name of a simple type,
+ * or the key of a type out of a GDTF file, which has its names in "lib".
  */
 const FIELDS = ['number', 'name', 'universe', 'address'];
 const LIMITS = { number: 999999, universe: 63999, address: 512 };
@@ -30,7 +32,7 @@ export default class extends Controller {
         this.draft = drafts.read(this.patchValue);
         this.base = this.draft?.base ?? this.baseValue;
         // The rows of a draft may be of an older revision, and so are its types.
-        Object.entries(this.draft?.types ?? {}).forEach(([key, type]) => this.types.set(Number(key), type));
+        Object.entries(this.draft?.types ?? {}).forEach(([key, type]) => this.types.set(type.lib ? key : Number(key), type));
         this.heads = this.draft?.heads ?? this.headsValue.map((head) => ({ ...head, was: Object.fromEntries(FIELDS.map((field) => [field, head[field]])) }));
         this.noteTarget.value = this.draft?.note ?? '';
         this.rowOf = new Map();
@@ -196,8 +198,56 @@ export default class extends Controller {
         const option = ([key, type]) => new Option(type.channels > 1 ? `${type.label} (${type.channels})` : type.label, key);
         const inFile = [...this.types].filter(([key]) => typeof key === 'number').filter(([, type], index, all) => all.findIndex(([, other]) => other.label === type.label && other.channels === type.channels) === index);
         // A simple one that is in the file already is offered once.
-        const simple = [...this.types].filter(([key, type]) => typeof key === 'string' && !inFile.some(([, other]) => other.label === type.label && other.channels === type.channels));
-        this.newTypeTarget.replaceChildren(...[...inFile, ...simple].map(option));
+        const simple = [...this.types].filter(([key, type]) => typeof key === 'string' && !type.lib && !inFile.some(([, other]) => other.label === type.label && other.channels === type.channels));
+        // Those out of GDTF files with their modes, the last one that was opened first.
+        const groups = new Map();
+        [...this.types].filter(([, type]) => type.lib).forEach(([key, type]) => {
+            const name = `${type.lib.brand} ${type.lib.model}`;
+            const options = [...groups.get(name) ?? [], new Option(`${type.lib.model}, ${type.lib.mode} (${type.channels})`, key)];
+            groups.delete(name);
+            groups.set(name, options);
+        });
+        const opened = [...groups].reverse().map(([name, options]) => {
+            const group = document.createElement('optgroup');
+            group.label = name;
+            group.append(...options);
+
+            return group;
+        });
+        this.newTypeTarget.replaceChildren(...opened, ...[...inFile, ...simple].map(option));
+    }
+
+    async openFile(event) {
+        const [file] = event.target.files;
+        event.target.value = '';
+        if (!file) {
+            return;
+        }
+        this.newProblemTarget.hidden = true;
+        try {
+            this.offer({ detail: await readGdtf(file) });
+        } catch (error) {
+            this.newProblemTarget.textContent = this.text(`file_${error instanceof GdtfProblem ? error.message : 'not_gdtf'}`);
+            this.newProblemTarget.hidden = false;
+        }
+    }
+
+    /** Puts a fixture with all its modes among the types, and chooses its first one. */
+    offer({ detail: { brand, model, modes } }) {
+        // Modes of another revision of the file, unless a head has one.
+        [...this.types].filter(([key, type]) => type.lib?.brand === brand && type.lib.model === model && !this.heads.some((head) => head.type === key)).forEach(([key]) => this.types.delete(key));
+        const keys = modes.map(({ name, channels }) => {
+            const key = JSON.stringify([brand, model, name, channels]);
+            this.types.delete(key);
+            this.types.set(key, { label: `${brand} ${model}, ${name}`, channels, lib: { brand, model, mode: name } });
+
+            return key;
+        });
+        this.newProblemTarget.hidden = true;
+        this.fillTypes();
+        this.newTypeTarget.value = keys[0];
+        this.suggest();
+        this.newTypeTarget.focus();
     }
 
     newType() {
@@ -253,7 +303,7 @@ export default class extends Controller {
             this.draft = null;
             return;
         }
-        const types = Object.fromEntries([...this.types].filter(([key]) => typeof key === 'number'));
+        const types = Object.fromEntries([...this.types].filter(([key, type]) => typeof key === 'number' || (type.lib && this.heads.some((head) => head.type === key))));
         this.draft = { title: this.titleValue, base: this.base, types, heads: this.heads, note: this.noteTarget.value.trim() };
         if (!drafts.write(this.patchValue, this.draft)) {
             this.barTarget.querySelector('.publish-kept').textContent = this.text('full');
@@ -379,7 +429,11 @@ export default class extends Controller {
         return {
             changed: Object.fromEntries(this.heads.filter((head) => !head.gone && this.changes(head).length > 0).map((head) => [head.at, pick(head, this.changes(head))])),
             removed: this.heads.filter((head) => head.gone).map((head) => head.at),
-            added: this.heads.filter((head) => !head.was).map((head) => pick(head, ['type', ...FIELDS])),
+            added: this.heads.filter((head) => !head.was).map((head) => {
+                const { lib, channels } = this.types.get(head.type);
+
+                return { ...pick(head, FIELDS), type: lib ? { ...lib, channels } : head.type };
+            }),
         };
     }
 

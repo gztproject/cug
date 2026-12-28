@@ -50,7 +50,8 @@ The owner added these after writing it:
     - Not planned: full CAD, realistic beams. WYSIWYG and CAD files stay downloads unless they are exported as MVR.
     - An idea, not decided: a simple stage drawn from the venue's dimensions, with its bars. CUG has no positions of bars yet.
 12. **Patch editor.** Heads of a patch can be changed on the web, also without a connection, and published as a new revision. Done, waits for review. [What can be changed, and why not more](docs/decisions.md#patches).
-    - Left out until somebody misses it: moving several heads by the same amount, sorting, and new types from fixture files.
+    - New types come out of a GDTF file or from [GDTF Share](README.md#fixture-library), by name, mode and number of channels.
+    - Left out until somebody misses it: moving several heads by the same amount, sorting, and showing what each channel of a fixture does.
 13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, the venue form, and the pages of a file, patch, seating plan and crew. Not touched yet: administration, sign-in, and the other forms. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
 
 ## Notes for the next steps
@@ -85,6 +86,13 @@ The owner added these after writing it:
 - Test a changed file by opening it in the real program.
 - Real show files stay out of this public repository. The tests use invented ones.
 
+**Fixture library:**
+
+- `assets/gdtf.js` counts channels as `gdtf.dart` in the app does, and `LibraryHead` writes the type as the app shares it. If either changes there, change it here too.
+- 23 real GDTF files, out of the example rigs below, were opened in a browser, and all their 458 modes had the same number of channels as an independent count. They aren't in this repository.
+- Some files of a well-known manufacturer have a zero byte after the last line. CUG accepts them. Whether the app does wasn't tried.
+- To try the library without an account, let `GDTF_SHARE_URL` point at a stand-in, as `FakeGdtfShare` does in the tests.
+
 **3D rigs:**
 
 - The format is MVR 1.6, DIN SPEC 15801, with a [public specification](https://github.com/mvrdevelopment/spec) that states no licence. Only parts of it were read. `src/Rig/Sealed` runs inside the lock and must not use Composer or the framework; `src/Rig` is the rest.
@@ -100,6 +108,8 @@ The owner added these after writing it:
 - The sheet was printed to PDF with Chromium only, not with Safari or Firefox, and not on paper.
 - **Which Linux kernels are recent enough for rigs** was not tried. It works on 7.0. The log message says 6.2, after what is known about Landlock; an older one may do.
 - **No seating plan was imported into a real pretix.** The export is compared with pretix's schema and with the two rules that its import adds. Which versions of pretix show plans in their shop wasn't checked either.
+- **Nobody has signed in to the real GDTF Share from here.** That needs somebody's account. It was built after the API's description and tried with a stand-in; without a sign-in the real server answers as described.
+- **A changed patch hasn't been opened in the real Unbound 512 app,** neither with a new type nor without one.
 - Swiping through photos was tried with made-up touches in a desktop browser, not on a phone.
 - Files were exchanged between databases on one machine, not between two installations of different people.
 - **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.

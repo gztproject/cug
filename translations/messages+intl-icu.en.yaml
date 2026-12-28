@@ -663,7 +663,13 @@ patch:
         add: Add fixtures
         add_button: Add to the list
         type: Type
-        type_help: You can add moving heads and other special fixtures if their type is already in this patch. Add a new type in the Unbound 512 app.
+        type_help: Moving heads and other fixtures of this patch are on the list already.
+        from_file: Open a GDTF file
+        from_library: Search GDTF Share
+        file_help: For moving heads and other fixtures that aren't on the list yet. The file stays with you, only the name, mode and number of channels go into the patch. What each channel does, Unbound 512 adds from the file on the phone.
+        file_not_gdtf: This isn't a valid GDTF file.
+        file_no_modes: There is no mode in this file that could be used.
+        file_too_large: This file is too large.
         how_many: How many
         number_label: Number
         universe_label: Universe
@@ -700,6 +706,26 @@ patch:
         outdated: "Revision {number} was published meanwhile ({name}). Your changes were made from an older one, so they can't follow it. They are still here."
         see_newest: Look at the newest
         separate: Save mine as a separate patch
+library:
+    title: GDTF Share
+    close: Close
+    sign_in_help: Sign in with your own GDTF Share account. The password goes through the CUG server straight to them and isn't kept anywhere. The list of fixtures stays here for 24 hours at most, then you sign in again.
+    user: User name on GDTF Share
+    password: Password for GDTF Share
+    sign_in: Open the library
+    account: "No account yet? You can make one for free at"
+    search: Manufacturer or model
+    search_help: Type a manufacturer or a model.
+    nothing: Nothing found.
+    by_manufacturer: Uploaded by the manufacturer
+    by_user: Uploaded by a user
+    modes: channels in its modes
+    sign_out: Close the library and forget the list
+    refused: GDTF Share doesn't accept this user name or password.
+    too_often: Too many attempts. Wait a quarter of an hour.
+    unreachable: GDTF Share doesn't answer as it should. Try again later.
+    failed: That didn't work. Reload the page and try again. Your changes to the patch are kept.
+    no_connection: There is no connection. The library needs one, but you can open a GDTF file without it.
 link:
     plural: Documents elsewhere on the web
     add: Add a link

@@ -49,6 +49,8 @@ final class PermissionTest extends AppTestCase
         'app_invitation_join' => 'whoever has the link, see CrewTest',
         'app_idea_new' => 'anybody may have one',
         'app_share' => 'stores nothing, see PhoneTest',
+        'app_library_open' => 'their own account at GDTF Share, see FixtureLibraryTest',
+        'app_library_close' => 'the same',
         'app_venue_export' => 'changes nothing, and only offers what they see, see ExchangeTest',
         'app_venue_import' => 'the same as a new venue, see ExchangeTest',
         'app_calendar_link_new' => 'only one\'s own, see CalendarTest',

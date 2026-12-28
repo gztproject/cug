@@ -13,6 +13,7 @@ use App\Entity\PatchRevision;
 use App\Entity\Venue;
 use App\Form\PatchRevisionType;
 use App\Form\PatchType;
+use App\GdtfShare\GdtfShare;
 use App\Patch\HeadChanges;
 use App\Patch\HeadType;
 use App\Patch\InvalidVenueFile;
@@ -150,7 +151,7 @@ final class PatchController extends AppController
     #[Route('/patches/{id:patch}/heads', name: 'app_patch_heads', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::VIEW, subject: 'patch', statusCode: 404)]
     #[IsGranted(Permission::EDIT, subject: 'patch')]
-    public function heads(Patch $patch): Response
+    public function heads(Patch $patch, GdtfShare $library): Response
     {
         $revision = $patch->getLatestRevision();
         $content = $this->manager->read($revision);
@@ -166,6 +167,7 @@ final class PatchController extends AppController
             ], $content->heads),
             // Of the file by their index, and then the simple ones by their name. An object, because Stimulus takes no list for it.
             'types' => (object) array_filter(array_map(static fn (?HeadType $type): ?array => null === $type ? null : ['label' => $type->label(), 'channels' => $type->channels], $content->types)),
+            'library_enabled' => $library->enabled,
             'simple' => array_combine(array_column(SimpleHead::cases(), 'value'), array_map(static fn (SimpleHead $type): array => ['label' => $type->label(), 'channels' => \count($type->roles())], SimpleHead::cases())),
         ]);
     }

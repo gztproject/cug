@@ -708,6 +708,23 @@ h2 + .changes { margin-top: .75rem; }
     .cue-body:has(> .cue-text + .cue-facts) > h3 { grid-column: 1 / -1; }
 }
 
+/* Types out of GDTF files, and the library that has them */
+.head-sources { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.head-sources .help-text { flex-basis: 100%; margin: 0; }
+.head-sources label:focus-within { outline: 2px solid var(--cue); outline-offset: 2px; }
+.library { width: min(36rem, calc(100vw - 2rem)); }
+.library .title-row { margin: 0; }
+.library h2 { margin: 0; }
+.library form > .button { margin-block: 1.25rem .75rem; }
+.library .form-error { margin-block: .75rem 0; }
+.library-found { margin: 1rem 0; padding: 0; list-style: none; max-height: 45dvh; overflow-y: auto; border-block: 1px solid var(--line); }
+.library-found li + li { border-top: 1px solid var(--line); }
+.library-found .empty { padding: .75rem 0; }
+.library-found button { display: block; width: 100%; min-height: 3rem; padding: .625rem .25rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.library-found :is(.row-title, .row-detail) { display: block; }
+.library-found button:is(:hover, :focus-visible) .row-title { color: var(--cue); }
+.library-credit { display: flex; align-items: center; gap: .5rem; margin: 1.25rem 0 0; color: var(--quiet); font-size: .9375rem; }
+
 /* A rig from an MVR file: two flat views, and one to turn */
 .rig-views { display: grid; gap: 1.5rem 2.5rem; margin-top: 1.25rem; }
 .rig-views figure { margin: 0; min-width: 0; }

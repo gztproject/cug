@@ -63,7 +63,11 @@ final readonly class VenueFileEditor
             if (isset($values['number'])) {
                 $head->number = $values['number'];
             }
-            $head->type = $values['type'] instanceof SimpleHead ? $this->simple($types, $values['type']) : $values['type'];
+            $head->type = match (true) {
+                $values['type'] instanceof SimpleHead => $this->simple($types, $values['type']),
+                $values['type'] instanceof LibraryHead => $this->library($types, $values['type'], $content->types),
+                default => $values['type'],
+            };
             $heads[] = $head;
         }
         $patch->heads = array_values($heads);
@@ -128,6 +132,22 @@ final readonly class VenueFileEditor
             }
         }
         $types[] = (object) ['name' => $simple->label(), 'roles' => $simple->roles()];
+
+        return \count($types) - 1;
+    }
+
+    /**
+     * @param list<mixed>     $types
+     * @param list<?HeadType> $known what the types that were there before are
+     */
+    private function library(array &$types, LibraryHead $head, array $known): int
+    {
+        foreach ($types as $index => $type) {
+            if ($head->is($type, isset($known[$index]) ? $known[$index]->channels : null)) {
+                return $index;
+            }
+        }
+        $types[] = $head->toType();
 
         return \count($types) - 1;
     }
