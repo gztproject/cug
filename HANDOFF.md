@@ -1,6 +1,6 @@
 # Handoff
 
-State on 28 December 2026: **milestones 1 to 3, 5 to 7 and 10 to 12, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.7`. It has all of this and the first part of the redesign, but not milestones 10 to 12, reading without a connection, staying signed in for 30 days, suggestions in the search, the page for Unbound 512, pictures of people, postal codes, or directions in the phone's own app.
+State on 28 December 2026: **milestones 1 to 3, 5 to 7 and 10 to 12, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.8`. It has all of this and the first part of the redesign.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
