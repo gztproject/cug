@@ -146,7 +146,8 @@ async function remember(store, key, response) {
     if (store === PAGES) {
         body = await response.text();
         headers.set('X-Title', encodeURIComponent(body.match(/<title>([^<]*)<\/title>/)?.[1] ?? key));
-        await Promise.all([...new Set(body.match(/\/assets\/[\w@./-]+/g) ?? [])].map(fetchAsset));
+        // Only names with their version in them. The import map also has plain ones, which nobody serves.
+        await Promise.all([...new Set(body.match(/\/assets\/[\w@./-]+-[\w-]{7}\.\w+/g) ?? [])].map(fetchAsset));
     } else {
         body = await response.blob();
     }
