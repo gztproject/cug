@@ -53,6 +53,7 @@
                 </li>
             {% endfor %}
         </ol>
+        {% if show and attachment.revisions|length > 1 %}<p><a class="button-plain" href="{{ path('app_attachment_changes', {id: attachment.id}) }}">{{ 'cue.compare'|trans }}</a></p>{% endif %}
     </section>
 
     {% if form and not attachment.archived %}
@@ -70,6 +71,8 @@
     {% endif %}
 
     {% if latest.image %}</div>{% endif %}
+
+    {% if show or show_refused %}{{ include('attachment/_cues.html.twig') }}{% endif %}
 
     <footer class="record-foot">
         <p>{{ ui.scope(attachment) }}</p>

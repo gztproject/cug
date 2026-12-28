@@ -151,6 +151,14 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 - Heads on the same channels are mentioned before publishing and not refused, because dimmers often share an address on purpose. Channels past 512 are refused for heads that were moved or added.
 - Heads with a type that has only a channel count are fine. The app leaves the channels out on purpose when they may not be passed on, and the server doesn't look for them.
 
+## Show files
+
+- **Shows of Linux Show Player can be read on the page of the file:** the cues with their notes, what each does, what to check before the performance, and what changed between two versions. The format is open JSON, so the brief's rule against proprietary show files doesn't apply. The program is GPL-3.0; the names of its fields were read there, none of its code was copied.
+- **Nothing in a show is run, played or looked up.** What a command cue would start is shown as text, and mentioned among the things to check.
+- **The checks are about what goes wrong quietly:** a target that isn't there, a fade without a time, a follow-up of the last cue or of one that repeats for ever, and recordings outside the show's folder, which don't come along when the folder is copied.
+- **Cues are recognised by their id,** so one that was renamed is "changed" and not removed and added. One that was moved is listed once, not everything it passed.
+- A show that can't be read is a download like any other file. So is one above 8 MB or 2000 cues.
+
 ## The app and the API
 
 [docs/api.md](api.md) is the contract. The reasons:

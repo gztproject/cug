@@ -294,6 +294,100 @@ contact:
     unlink_help: Sam kontakt ostane.
     unlinked_from_venue: Odstranjeno s prizorišča. Sam kontakt ostane.
     unlinked_from_show: Odstranjeno s predstave. Sam kontakt ostane.
+cue:
+    title: Seznam cuejev
+    summary: "{count, plural, =0 {V predstavi ni cuejev.} one {# cue.} two {# cueja.} few {# cueji.} other {# cuejev.}}"
+    saved_with: "Shranjeno z Linux Show Player {version}."
+    cart: Gumbi v poljubnem vrstnem redu, ne seznam.
+    not_played: CUG predstavo samo pokaže. Zvočni posnetki niso v datoteki, zato jih mora imeti računalnik, na katerem jo odpreš.
+    unnamed: Brez imena
+    name: Ime
+    text: Zapis
+    colour: Barva
+    position: Mesto
+    audio: Posnetek
+    volume: Glasnost
+    does: Naredi
+    detail: Vsebina
+    pre_wait: Čaka pred začetkom
+    fade_in: Vzpenjanje
+    fade_out: Pojemanje
+    start: Ob zagonu
+    stop: Ob ustavitvi
+    next: Potem
+    triggers: Sproži
+    silent: utišano
+    decibels: "{level, number} dB"
+    seconds: "{seconds, number} s"
+    from: "od {time}"
+    until: "do {time}"
+    loops: ponavlja se brez konca
+    repeats: "{count, plural, one {ponovi se še #-krat} other {ponovi se še #-krat}}"
+    no_audio: ni izbran
+    missing_target: cue, ki ga ni
+    when:
+        Started: Ko se začne
+        Paused: Ob premoru
+        Stopped: Ko ga ustaviš
+        Ended: Ko se konča
+    next_action:
+        TriggerAfterWait: "{seconds, plural, =0 {takoj zažene naslednjega} other {po {seconds, number} s zažene naslednjega}}"
+        TriggerAfterEnd: ko se konča, zažene naslednjega
+        SelectAfterWait: "{seconds, plural, =0 {takoj izbere naslednjega} other {po {seconds, number} s izbere naslednjega}}"
+        SelectAfterEnd: ko se konča, izbere naslednjega
+    action:
+        Default: Zaženi ali ustavi
+        FadeIn: Vzpenjanje
+        FadeOut: Pojemanje
+        FadeInStart: Zaženi z vzpenjanjem
+        FadeInResume: Nadaljuj z vzpenjanjem
+        FadeOutPause: Premor s pojemanjem
+        FadeOutStop: Ustavi s pojemanjem
+        FadeOutInterrupt: Prekini s pojemanjem
+        Interrupt: Prekini
+        Start: Zaženi
+        Resume: Nadaljuj
+        Pause: Premor
+        Stop: Ustavi
+        DoNothing: Ne naredi ničesar
+        LoopRelease: Končaj ponavljanje
+        SeekCue: Skoči na mesto v
+        VolumeControl: Spremeni glasnost
+    type:
+        GstMediaCue: Zvok ali video
+        IndexActionCue: Dejanje na drugem cueju
+        CollectionCue: Več cuejev hkrati
+        SeekCue: Skok v posnetku
+        VolumeControl: Sprememba glasnosti
+        StopAll: Vsi cueji
+        CommandCue: Ukaz računalniku
+        MidiCue: Sporočilo MIDI
+        OscCue: Sporočilo OSC
+    check:
+        title: "{count, plural, one {Pred predstavo preveri # stvar} two {Pred predstavo preveri # stvari} few {Pred predstavo preveri # stvari} other {Pred predstavo preveri # stvari}}"
+        fine: Preverjeno je, da cueji kažejo na cueje, ki obstajajo, in da so posnetki v mapi predstave. Ali posnetki tam res so, CUG ne more vedeti.
+        no_target: ne naredi ničesar, ker cueja, na katerega kaže, ni.
+        no_trigger_target: sproži cue, ki ga ni.
+        no_fade: "ustavi s pojemanjem, vendar »{name}« nima nastavljenega časa pojemanja, zato bo rez."
+        no_next: zažene naslednjega, vendar je zadnji.
+        never_ends: naslednji se zažene, ko se ta konča, vendar se ta ponavlja brez konca.
+        no_audio: nima izbranega posnetka.
+        outside: "posnetek je zunaj mape predstave: {path}"
+        command: zažene ukaz na računalniku. Preberi ga, preden predstavo odpreš.
+    refused:
+        not_a_show: To ni predstava programa Linux Show Player, zato je ni mogoče pokazati. Datoteko lahko preneseš.
+        too_large: Predstava je prevelika, da bi jo CUG pokazal. Datoteko lahko preneseš.
+    compare: Primerjaj različici
+    compare_from: Od
+    compare_to: Do
+    compare_show: Primerjaj
+    changes_title: Kaj se je spremenilo
+    changes_count: "{count, plural, one {# spremenjen cue} two {# spremenjena cueja} few {# spremenjeni cueji} other {# spremenjenih cuejev}}"
+    no_changes: Cueji so v obeh različicah enaki.
+    was_new: nov
+    was_gone: odstranjen
+    was_moved: prestavljen
+    was_changed: spremenjen
 seating:
     title: Sedežni red
     plural: Sedežni redi

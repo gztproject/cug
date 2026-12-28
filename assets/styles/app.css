@@ -681,6 +681,33 @@ h2 + .changes { margin-top: .75rem; }
 .seating-figure { margin: 1.5rem 0 0; }
 .seating-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .seating-legend li { display: flex; align-items: center; gap: .5rem; }
+/* A show of Linux Show Player, and what changed in it */
+.cues { list-style: none; margin: 1.25rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.cues > li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 .5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
+.cues > li:target { background: var(--raised); box-shadow: 0 0 0 .5rem var(--raised); }
+.cue-number { color: var(--quiet); font-variant-numeric: tabular-nums; line-height: 1.5; }
+.cue-body > :is(.cue-text, .cue-facts) { margin: .375rem 0 0; }
+.cue-body h3 { margin: 0; color: var(--text); font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cue-type { margin-left: .5rem; font-size: .9375rem; font-weight: 400; color: var(--quiet); }
+.cue-colour { width: .75rem; height: .75rem; margin-right: .5rem; }
+.cue-text { max-width: var(--reading); }
+.cue-text > :is(h1, h2, h3, h4) { font-size: 1rem; margin: 0; }
+.cue-facts { display: grid; gap: .25rem 2rem; }
+.cue-facts > div { display: grid; grid-template-columns: minmax(6.5rem, 9rem) minmax(60%, 1fr); gap: 0 1rem; }
+.cue-facts dt { color: var(--quiet); }
+.cue-facts dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.cue-changes :is(del, ins) { display: block; text-decoration: none; }
+.cue-changes del { color: var(--quiet); text-decoration: line-through; }
+.cue-warnings ul { margin: .75rem 0 0; padding-left: 1.25rem; }
+.cue-warnings h3 { margin: 0; color: var(--text); }
+.compare-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1.25rem; }
+.compare-form span { display: flex; align-items: center; gap: .5rem; max-width: 100%; }
+.compare-form :is(label, select, button) { margin: 0; width: auto; max-width: 100%; }
+@media (min-width: 64rem) {
+    .cue-body:has(> .cue-text + .cue-facts) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
+    .cue-body:has(> .cue-text + .cue-facts) > h3 { grid-column: 1 / -1; }
+}
+
 .seating-table { width: 100%; border-collapse: collapse; }
 .seating-table :is(th, td) { overflow-wrap: normal; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
 .seating-table .figure { text-align: right; font-variant-numeric: tabular-nums; }

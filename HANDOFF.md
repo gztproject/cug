@@ -41,10 +41,10 @@ The owner added these after writing it:
    - Many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
    - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.
 9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. The owner hasn't decided about it yet.
-10. **Linux Show Player files,** a small one that can come any time. The owner wants to look at a `.lsp` show in the browser, check it and perhaps change small things, without playing it. The scope below is a proposal that they haven't gone through in detail.
-    - First a page for an uploaded `.lsp` file at a show or performance: the list of cues with their details, a comparison of two versions, and checks for targets that no longer exist, follow-ups that are missing or disabled, and audio outside the show's folder.
-    - Then small changes: name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version.
-    - Not planned: playback, adding audio cues, routing, effects.
+10. **Linux Show Player files.** The cue list, checks and a comparison of two versions are done and wait for review. [Why it is this way](docs/decisions.md#show-files).
+    - Next, once the owner has looked at it: small changes to name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version. The patch editor shows how.
+    - **Recordings, proposed and not decided:** upload them next to the show, only if somebody wants to. CUG matches them by path and name, says which are missing, and each can be listened to. Only the crew sees them, because of music rights and size, and phones don't keep them unless somebody asks for it. The folder can be downloaded as one ZIP, ready to open.
+    - Not planned: playing a show, adding audio cues, routing, effects.
 11. **3D rigs from MVR files,** after Linux Show Player. The owner wants to see a rig on the page, and later make small adjustments. The scope and the order are a proposal that they haven't gone through in detail.
     - First a table of fixtures and flat views from the top and the front, which have to be enough on a phone, and a comparison with the venue's patch: heads that are missing, addresses that differ.
     - Then a 3D view: turn, zoom, layers, and a fixture's details when it is picked.
@@ -82,8 +82,7 @@ The owner added these after writing it:
 
 **Linux Show Player:**
 
-- The format is open, so the brief's rule against proprietary show files doesn't apply. The program is GPL-3.0; none of its code was copied.
-- Read from the source of version 0.6.5, not tried with a real file, and older versions weren't looked at: a `.lsp` file is JSON in UTF-8 with `meta`, `session` and `cues`. Each cue has `_type_`, `id`, `index`, `name`, `description`, `stylesheet`, `duration` in milliseconds, waits and fades in seconds, `next_action`, and fields of its own type. A media cue has the address of its audio file in `media.elements`; the audio itself isn't in the file.
+- Read from the source of version 0.6.5 and tried with one real file of that version. Older versions weren't looked at. A `.lsp` file is JSON in UTF-8 with `meta`, `session` and `cues`; `src/Cues` has the rest. Waits and fades are in seconds, durations in milliseconds.
 - The file is untrusted, and nothing in it is ever run. Command cues start programs on the show computer: show them clearly, and don't let them be edited.
 - Test a changed file by opening it in the real program.
 - Real show files stay out of this public repository. The tests use invented ones.
@@ -121,5 +120,5 @@ The owner added these after writing it:
 1. The Authentik groups and the crews they belong to, now also for whoever leads each. Until then: `cug-viewers`, `cug-editors`, `cug-admins`.
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
-4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
+4. For Linux Show Player: whether recordings should be stored too, and which small changes are worth making in the browser.
 5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.

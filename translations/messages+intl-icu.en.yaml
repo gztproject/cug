@@ -294,6 +294,100 @@ contact:
     unlink_help: The contact itself stays.
     unlinked_from_venue: Removed from the venue. The contact itself is still there.
     unlinked_from_show: Removed from the show. The contact itself is still there.
+cue:
+    title: Cue list
+    summary: "{count, plural, =0 {There are no cues in this show.} one {# cue.} other {# cues.}}"
+    saved_with: "Saved with Linux Show Player {version}."
+    cart: Buttons in any order, not a list.
+    not_played: CUG only shows this. The recordings aren't in the file, so the computer that opens it has to have them.
+    unnamed: No name
+    name: Name
+    text: Text
+    colour: Colour
+    position: Place
+    audio: Recording
+    volume: Volume
+    does: Does
+    detail: Content
+    pre_wait: Waits before it starts
+    fade_in: Fade in
+    fade_out: Fade out
+    start: When started
+    stop: When stopped
+    next: Then
+    triggers: Triggers
+    silent: silent
+    decibels: "{level, number} dB"
+    seconds: "{seconds, number} s"
+    from: "from {time}"
+    until: "until {time}"
+    loops: repeats for ever
+    repeats: "{count, plural, one {repeats once more} other {repeats # more times}}"
+    no_audio: none chosen
+    missing_target: a cue that isn't there
+    when:
+        Started: When it starts
+        Paused: When it's paused
+        Stopped: When it's stopped
+        Ended: When it ends
+    next_action:
+        TriggerAfterWait: "{seconds, plural, =0 {starts the next one at once} other {starts the next one after {seconds, number} s}}"
+        TriggerAfterEnd: starts the next one when it ends
+        SelectAfterWait: "{seconds, plural, =0 {selects the next one at once} other {selects the next one after {seconds, number} s}}"
+        SelectAfterEnd: selects the next one when it ends
+    action:
+        Default: Start or stop
+        FadeIn: Fade in
+        FadeOut: Fade out
+        FadeInStart: Fade in and start
+        FadeInResume: Fade in and resume
+        FadeOutPause: Fade out and pause
+        FadeOutStop: Fade out and stop
+        FadeOutInterrupt: Fade out and interrupt
+        Interrupt: Interrupt
+        Start: Start
+        Resume: Resume
+        Pause: Pause
+        Stop: Stop
+        DoNothing: Do nothing
+        LoopRelease: Stop repeating
+        SeekCue: Jump within
+        VolumeControl: Change the volume of
+    type:
+        GstMediaCue: Sound or video
+        IndexActionCue: Action on another cue
+        CollectionCue: Several cues at once
+        SeekCue: Jump in a recording
+        VolumeControl: Volume change
+        StopAll: All cues
+        CommandCue: Command for the computer
+        MidiCue: MIDI message
+        OscCue: OSC message
+    check:
+        title: "{count, plural, one {Check # thing before the show} other {Check # things before the show}}"
+        fine: Every cue points to one that exists, and the recordings are in the show's folder. Whether they really are there, CUG can't know.
+        no_target: does nothing, because the cue that it points to isn't there.
+        no_trigger_target: triggers a cue that isn't there.
+        no_fade: "fades out and stops, but “{name}” has no fade-out time, so it will be a cut."
+        no_next: starts the next one, but it is the last.
+        never_ends: the next one starts when this one ends, but it repeats for ever.
+        no_audio: has no recording.
+        outside: "the recording is outside the show's folder: {path}"
+        command: runs a command on the computer. Read it before you open the show.
+    refused:
+        not_a_show: This isn't a show of Linux Show Player, so it can't be shown. You can download the file.
+        too_large: This show is too large to be shown here. You can download the file.
+    compare: Compare two versions
+    compare_from: From
+    compare_to: To
+    compare_show: Compare
+    changes_title: What has changed
+    changes_count: "{count, plural, one {# cue changed} other {# cues changed}}"
+    no_changes: The cues are the same in both versions.
+    was_new: new
+    was_gone: removed
+    was_moved: moved
+    was_changed: changed
 seating:
     title: Seating plan
     plural: Seating plans

@@ -6,6 +6,13 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Cues\Cue;
+use App\Cues\CueChecks;
+use App\Cues\CuePresenter;
+use App\Cues\InvalidShowFile;
+use App\Cues\ShowComparer;
+use App\Cues\ShowFile;
+use App\Cues\ShowFileReader;
 use App\Entity\Attachment;
 use App\Entity\AttachmentRevision;
 use App\Entity\Performance;
@@ -43,6 +50,9 @@ final class AttachmentController extends AppController
         private readonly PerformanceRepository $performances,
         private readonly AttachmentRepository $attachments,
         private readonly RecordPresenter $presenter,
+        private readonly ShowFileReader $shows,
+        private readonly CuePresenter $cues,
+        private readonly ShowComparer $comparer,
     ) {
     }
 
@@ -92,10 +102,42 @@ final class AttachmentController extends AppController
             throw $this->createAccessDeniedException();
         }
 
+        $show = $this->showIn($attachment->getLatestRevision());
+
         return $this->render('attachment/show.html.twig', [
             'attachment' => $attachment,
             'form' => $form,
             'neighbours' => $this->neighbours($attachment),
+            'show' => $show instanceof ShowFile ? $show : null,
+            'show_refused' => \is_string($show) ? $show : null,
+            'cues' => $show instanceof ShowFile ? array_map(fn (Cue $cue): array => ['cue' => $cue, 'type' => $this->cues->type($cue), 'facts' => $this->cues->facts($cue, $show)], $show->cues) : [],
+            'warnings' => $show instanceof ShowFile ? CueChecks::of($show) : [],
+        ]);
+    }
+
+    #[Route('/files/{id:attachment}/changes', name: 'app_attachment_changes', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'attachment', statusCode: 404)]
+    public function changes(Attachment $attachment, #[MapQueryParameter] ?int $from = null, #[MapQueryParameter] ?int $to = null): Response
+    {
+        $revisions = [];
+        foreach ($attachment->getRevisions() as $revision) {
+            $revisions[$revision->getNumber()] = $revision;
+        }
+        krsort($revisions);
+        $to ??= array_key_first($revisions);
+        $from ??= max(1, $to - 1);
+        $older = $revisions[$from] ?? throw $this->createNotFoundException();
+        $newer = $revisions[$to] ?? throw $this->createNotFoundException();
+        $before = $this->showIn($older) ?? throw $this->createNotFoundException();
+        $after = $this->showIn($newer) ?? throw $this->createNotFoundException();
+
+        return $this->render('attachment/changes.html.twig', [
+            'attachment' => $attachment,
+            'revisions' => $revisions,
+            'older' => $older,
+            'newer' => $newer,
+            'refused' => \is_string($before) ? $before : (\is_string($after) ? $after : null),
+            'differences' => $before instanceof ShowFile && $after instanceof ShowFile ? $this->comparer->compare($before, $after) : [],
         ]);
     }
 
@@ -172,6 +214,23 @@ final class AttachmentController extends AppController
         }
 
         return $this->render('attachment/upload.html.twig', ['form' => $form, 'place' => $place, 'kind' => $draft->getKind()]);
+    }
+
+    /** @return ShowFile|string|null a show of Linux Show Player, why it can't be read, or null for any other file */
+    private function showIn(AttachmentRevision $revision): ShowFile|string|null
+    {
+        if (ShowFileReader::EXTENSION !== strtolower($revision->getExtension() ?? '')) {
+            return null;
+        }
+        try {
+            if ($revision->getSize() > ShowFileReader::MAX_BYTES) {
+                throw new InvalidShowFile('cue.refused.too_large');
+            }
+
+            return $this->shows->read((string) file_get_contents($this->storage->path($revision->getStorageKey())));
+        } catch (InvalidShowFile $refused) {
+            return $refused->reason;
+        }
     }
 
     /**

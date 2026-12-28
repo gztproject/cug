@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'cue.changes_title'|trans }}, {{ attachment.title }}{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_attachment_show', {id: attachment.id}) }}">{{ attachment.title }}</a></p>
+    <h1>{{ 'cue.changes_title'|trans }}</h1>
+    <form class="compare-form" method="get" action="{{ path('app_attachment_changes', {id: attachment.id}) }}">
+        {% for name, chosen in {from: older.number, to: newer.number} %}
+            <span><label for="compare-{{ name }}">{{ ('cue.compare_' ~ name)|trans }}</label>
+            <select id="compare-{{ name }}" name="{{ name }}">
+                {% for number, revision in revisions %}<option value="{{ number }}"{% if number == chosen %} selected{% endif %}>{{ 'attachment.revision_n'|trans({number: number}) }}, {{ revision.createdAt|date(date_and_time) }}</option>{% endfor %}
+            </select></span>
+        {% endfor %}
+        <button type="submit" class="button button-secondary">{{ 'cue.compare_show'|trans }}</button>
+    </form>
+    <section>
+        {% if refused %}
+            <p class="empty">{{ refused|trans }}</p>
+        {% elseif differences is empty %}
+            <p class="empty">{{ 'cue.no_changes'|trans }}</p>
+        {% else %}
+            <h2>{{ 'cue.changes_count'|trans({count: differences|length}) }}</h2>
+            <ol class="cues">
+                {% for difference in differences %}
+                    <li>
+                        <span class="cue-number">{{ difference.what == 'gone' ? '' : difference.cue.position }}</span>
+                        <div class="cue-body">
+                            <h3>{{ difference.cue.name ?: 'cue.unnamed'|trans }} <span class="cue-type">{{ ('cue.was_' ~ difference.what)|trans }}</span></h3>
+                            {% if difference.facts is not empty %}
+                                <dl class="cue-facts cue-changes">
+                                    {% for label, fact in difference.facts %}
+                                        <div><dt>{{ label|trans }}</dt><dd>{% if fact.before %}<del>{{ fact.before }}</del>{% endif %}{% if fact.after %}<ins>{{ fact.after }}</ins>{% endif %}</dd></div>
+                                    {% endfor %}
+                                </dl>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{# A show of Linux Show Player, to read. The file itself is a download as always. #}
+<section>
+    <h2 id="cues">{{ 'cue.title'|trans }}</h2>
+    {% if show_refused %}
+        <p class="empty">{{ show_refused|trans }}</p>
+    {% else %}
+        <p>{{ 'cue.summary'|trans({count: cues|length}) }}{% if show.version %} {{ 'cue.saved_with'|trans({version: show.version}) }}{% endif %}{% if show.isCart %} {{ 'cue.cart'|trans }}{% endif %}</p>
+        {% if warnings is not empty %}
+            <div class="notice notice-stacked cue-warnings">
+                <h3>{{ 'cue.check.title'|trans({count: warnings|length}) }}</h3>
+                <ul>
+                    {% for warning in warnings %}
+                        <li><a href="#cue-{{ warning.cue.position }}">{{ warning.cue.position }} {{ warning.cue.name }}</a>: {{ warning.message|trans(warning.parameters) }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% elseif cues is not empty %}
+            <p class="hint">{{ 'cue.check.fine'|trans }}</p>
+        {% endif %}
+        <ol class="cues">
+            {% for row in cues %}
+                {% set cue = row.cue %}
+                <li id="cue-{{ cue.position }}">
+                    <span class="cue-number">{{ cue.position }}</span>
+                    <div class="cue-body">
+                        <h3>{% if cue.colour %}<svg class="cue-colour" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="{{ cue.colour }}"/></svg>{% endif %}{{ cue.name ?: 'cue.unnamed'|trans }} <span class="cue-type">{{ row.type }}</span></h3>
+                        {% if cue.text %}<div class="cue-text">{{ cue.text|remarks }}</div>{% endif %}
+                        {% if row.facts is not empty %}
+                            <dl class="cue-facts">
+                                {% for label, fact in row.facts %}<div><dt>{{ label|trans }}</dt><dd>{{ fact }}</dd></div>{% endfor %}
+                            </dl>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+        {% if cues is not empty %}<p class="hint">{{ 'cue.not_played'|trans }}</p>{% endif %}
+    {% endif %}
+</section>
