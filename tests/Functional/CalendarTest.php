@@ -166,7 +166,7 @@ final class CalendarTest extends AppTestCase
         $this->get($path.'/people');
         $this->submit('form', [$this->member->getId()->toRfc4122() => ['works' => '1', 'task' => 'Lučni pult'], $this->leader->getId()->toRfc4122() => ['works' => '1']]);
         self::assertResponseRedirects($path.'#people');
-        self::assertSame(['Ana', 'Vida Lučni pult'], $this->client->followRedirect()->filter('#people li')->each(static fn ($row): string => $row->text()));
+        self::assertSame(['Ana', 'Vida Lučni pult'], $this->client->followRedirect()->filter('#people li > div')->each(static fn ($row): string => $row->text()));
 
         $this->get($path.'/people');
         $this->submit('form', [$this->member->getId()->toRfc4122() => ['task' => 'Ton']]);
@@ -260,7 +260,7 @@ final class CalendarTest extends AppTestCase
 
         self::assertSame([], $this->events($token));
         $this->signIn($this->leader);
-        self::assertSame('Vida Luč, ni več v ekipi', $this->get('/performances/'.$performance->getId())->filter('#people li')->text());
+        self::assertSame('Vida Luč, ni več v ekipi', $this->get('/performances/'.$performance->getId())->filter('#people li > div')->text());
         $this->get('/performances/'.$performance->getId().'/people');
         $this->submitWithout('form', $this->member->getId()->toRfc4122(), 'works');
         self::assertSame(0, $this->rows('assignment'));

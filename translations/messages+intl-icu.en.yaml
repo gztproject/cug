@@ -7,7 +7,7 @@ nav:
     venues: Venues
     shows: Shows
     contacts: Contacts
-    account: Account
+    account: My profile
     previous: Previous page
     next: Next page
     theme_dark: Dark theme
@@ -967,6 +967,13 @@ login:
 account:
     administration: Administration
     sign_out: Sign out
+    picture: Your picture
+    picture_file: Picture
+    picture_help: Everybody who sees your name sees it. It is cut to a small square, and the original isn't kept.
+    picture_save: Save the picture
+    picture_remove: Remove the picture
+    picture_removed: The picture has been removed.
+    picture_unreadable: This picture can't be read. Choose a JPEG, PNG, WebP or HEIC.
     sign_out_unsent: "There are photos on this device that aren't uploaded, or patch changes that aren't published. Signing out deletes them. Sign out all the same?"
     crews: Your crews
     contacts: You as a contact
@@ -1038,7 +1045,7 @@ oauth:
     scope:
         read: "read everything you can see here: venues, contacts, patches, files and shows"
         publish: "publish patches and add venues in your name, where you have the right to"
-    explain: "The app doesn't learn your password. You can end its access at any time on the Account page."
+    explain: "The app doesn't learn your password. You can end its access at any time in your profile."
     allow: Allow
     deny: Refuse
     refused: The app couldn't sign in

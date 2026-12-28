@@ -4,8 +4,13 @@
 {% block title %}{{ 'nav.account'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>{{ app.user.name }}</h1>
-    <p class="lead">{{ app.user.email }}</p>
+    <div class="person-head">
+        {{ ui.person(app.user, 'large') }}
+        <div>
+            <h1>{{ app.user.name }}</h1>
+            <p class="lead">{{ app.user.email }}</p>
+        </div>
+    </div>
     <div class="actions">
         {{ ui.sign_out() }}
     </div>
@@ -23,6 +28,15 @@
                 {% endfor %}
             </ul>
         {% endif %}
+    </section>
+
+    <section id="picture" class="half">
+        <h2>{{ 'account.picture'|trans }}</h2>
+        {{ form_start(picture_form) }}
+            {{ form_widget(picture_form) }}
+            <div class="form-actions"><button type="submit" class="button button-secondary">{{ 'account.picture_save'|trans }}</button></div>
+        {{ form_end(picture_form) }}
+        {% if app.user.avatarKey %}{{ ui.action(path('app_avatar_remove'), 'account.picture_remove'|trans) }}{% endif %}
     </section>
 
     {% if app.user.admin %}

@@ -30,7 +30,6 @@
         show: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14.5 7v2M14.5 11v2M14.5 15v2',
         calendar: 'M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5',
         contact: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4 20.5c.8-3.8 3.8-6 8-6s7.2 2.2 8 6',
-        account: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7a3 3 0 1 0 0 6a3 3 0 0 0 0-6M6.5 19c.7-2.6 2.8-4 5.5-4s4.8 1.4 5.5 4',
         call: 'M6 3.5h3.5l1.7 4.5-2.2 1.6a12 12 0 0 0 5.4 5.4l1.6-2.2 4.5 1.7V18a2.5 2.5 0 0 1-2.5 2.5A15 15 0 0 1 3.5 6A2.5 2.5 0 0 1 6 3.5z',
         route: 'M12 3l7 17.5-7-4-7 4z',
         mail: 'M3 6h18v12.5H3zM3.5 6.5L12 13l8.5-6.5',
@@ -48,6 +47,15 @@
 
 {# To add or change something beside a heading. Quieter than what the page is there for. #}
 {% macro quiet(url, label, icon = 'plus') %}<a class="button-quiet" href="{{ url }}">{{ _self.icon(icon) }}{{ label }}</a>{% endmacro %}
+
+{# Their picture, or the first letters of their name. The name itself has to stand beside it. #}
+{% macro person(user, size = '') %}
+    {%- if user.avatarKey -%}
+        <img class="person{{ size ? ' person-' ~ size }}" src="{{ path('app_avatar', {id: user.id, key: user.avatarKey}) }}" alt="" width="256" height="256">
+    {%- else -%}
+        <span class="person{{ size ? ' person-' ~ size }}" aria-hidden="true">{{ user.initials }}</span>
+    {%- endif -%}
+{% endmacro %}
 
 {# How to get hold of somebody, in a list. #}
 {% macro reach(contact) %}

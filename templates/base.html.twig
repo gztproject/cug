@@ -57,7 +57,7 @@
                         <a href="{{ path(entry[0]) }}"{% if entry[3]|filter(start => route starts with start) is not empty %} aria-current="true"{% endif %}>{{ ui.icon(entry[1]) }}<span>{{ entry[2]|trans }}</span></a>
                     {% endfor %}
                 </nav>
-                <a class="site-account" href="{{ path('app_account') }}"{% if route == 'app_account' or route starts with 'app_crew_' or route starts with 'app_invitation_' or route starts with 'app_membership_' %} aria-current="true"{% endif %}>{{ ui.icon('account') }}<span>{{ 'nav.account'|trans }}</span></a>
+                <a class="site-account" href="{{ path('app_account') }}" title="{{ 'nav.account'|trans }}"{% if route == 'app_account' or route starts with 'app_crew_' or route starts with 'app_invitation_' or route starts with 'app_membership_' %} aria-current="true"{% endif %}>{{ ui.person(app.user) }}<span class="visually-hidden">{{ 'nav.account'|trans }}: {{ app.user.name }}</span></a>
             {% endif %}
         </header>
         {% endblock %}

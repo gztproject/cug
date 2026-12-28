@@ -75,6 +75,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
+    /** Part of the address of their picture, see App\Entity\Avatar. Null: they have none. */
+    #[ORM\Column(length: 16, nullable: true)]
+    private ?string $avatarKey = null;
+
     /** @var Collection<int, CrewMembership> */
     #[ORM\OneToMany(targetEntity: CrewMembership::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
     private Collection $memberships;
@@ -105,6 +109,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         $this->name = $name;
 
         return $this;
+    }
+
+    /** For the badge when there is no picture: of the first and the last word. */
+    public function getInitials(): string
+    {
+        preg_match_all('/(?<![\p{L}\p{M}\p{N}\'’-])[\p{L}\p{N}]/u', $this->name, $starts);
+        $letters = $starts[0];
+
+        return [] === $letters ? '?' : mb_strtoupper($letters[0].(\count($letters) > 1 ? end($letters) : ''));
+    }
+
+    public function getAvatarKey(): ?string
+    {
+        return $this->avatarKey;
+    }
+
+    public function setAvatarKey(?string $avatarKey): void
+    {
+        $this->avatarKey = $avatarKey;
     }
 
     public function getEmail(): string

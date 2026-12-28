@@ -48,7 +48,7 @@
             {% else %}
                 <ul class="rows">
                     {% for assignment in people %}
-                        <li class="contact-row"><div>
+                        <li class="contact-row">{{ ui.person(assignment.user) }}<div>
                             <span class="row-title">{{ assignment.user.name }}</span>
                             <span class="row-detail">{{ [assignment.task, assignment.user.isMemberOf(show.crew) ? null : 'calendar.has_left'|trans]|filter(v => v)|join(', ') }}</span>
                         </div></li>

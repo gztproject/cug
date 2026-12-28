@@ -20,7 +20,7 @@ const PATIENCE = 4000;
 
 const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const PAGE = new RegExp(`^/(?:|venues|venues/map|shows|contacts|calendar|crews|waiting|(?:venues|shows|performances|patches|seating|contacts|files|crews)/${ID}|patches/${ID}/(?:revisions/\\d+|heads))$`);
-const PICTURE = new RegExp(`^/files/${ID}/\\d+/(?:thumbnail|large)$`);
+const PICTURE = new RegExp(`^/(?:files/${ID}/\\d+/(?:thumbnail|large)|people/${ID}/picture/[0-9a-f]{16})$`);
 const DOCUMENT = new RegExp(`^/files/${ID}/\\d+/view$`);
 
 self.addEventListener('install', (event) => {

@@ -32,6 +32,7 @@ final class PermissionTest extends AppTestCase
         'app_logout' => 'signing out',
         'app_preference' => 'own language and theme',
         'app_account' => 'own password',
+        'app_avatar_remove' => 'only their own picture, see AvatarTest',
         'app_oidc_unlink' => 'own single sign-on link',
         'app_feedback_current' => 'anybody who sees a venue may say that it is still current',
         'app_feedback_changed' => 'anybody who sees a venue may report a change',

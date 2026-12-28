@@ -106,7 +106,7 @@ address { font-style: normal; }
 :is(.site-nav a, .site-account):hover { border-color: var(--line); }
 :is(.site-nav a, .site-account)[aria-current] { border-color: var(--text); font-weight: 650; }
 /* Words are enough where there is room for them. */
-.site-nav .icon, .site-account .icon { display: none; }
+.site-nav .icon { display: none; }
 .icon { flex: none; width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 main { flex: 1; padding-block: 1.5rem 4rem; }
@@ -146,7 +146,7 @@ main.narrow, .fly { max-width: calc(var(--reading) + 2rem); }
     }
     .site-nav a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .125rem; padding: 0 .125rem .125rem; min-height: 3.75rem; border-bottom: 0; border-top: 3px solid transparent; color: var(--quiet); font-size: .75rem; line-height: 1.2; }
     .site-nav a[aria-current] { color: var(--text); }
-    .site-nav .icon, .site-account .icon { display: block; }
+    .site-nav .icon { display: block; }
     /* One line on top: the letters, the search and the account. */
     .site-header { position: relative; flex-wrap: nowrap; gap: .75rem; padding-block: .5rem; }
     /* As wide as the screen, or every other name would break. */
@@ -155,10 +155,18 @@ main.narrow, .fly { max-width: calc(var(--reading) + 2rem); }
     .site-header .brand { margin-top: -.5rem; }
     .site-header .brand .wordmark { height: 3.25rem; }
     .site-account { justify-content: center; min-width: 3rem; padding-inline: 0; margin-right: -.5rem; border: 0; }
-    .site-account .icon { width: 1.75rem; height: 1.75rem; }
-    .site-account > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     body.signed-in { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
+
+/* Somebody's picture, or their initials. */
+.person { flex: none; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--edge); border-radius: 50%; background: var(--raised); color: var(--text); font-size: .875rem; font-weight: 650; line-height: 1; object-fit: cover; }
+.person-large { width: 5rem; height: 5rem; font-size: 1.75rem; }
+.person-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }
+.person-head > div { flex: 1 1 12rem; }
+.person-head .lead { margin-top: .25rem; }
+.site-account { padding-inline: .5rem; }
+.site-header .site-account[aria-current] { border-color: transparent; }
+.site-account[aria-current] .person { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* On every page while an administrator sees more than others do. */
 .admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .375rem max(1rem, calc((100% - var(--frame)) / 2 + 1rem)); background: var(--raised); border-bottom: 3px solid var(--cue); }
@@ -233,7 +241,8 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 /* Long texts in a list: the beginning is enough, the rest is one click away. */
 .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .contact-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; padding-block: .375rem; min-height: 3.5rem; }
-.contact-row > :first-child { flex: 1 1 8rem; }
+.contact-row > :is(:first-child:not(.person), .person + *) { flex: 1 1 8rem; }
+.contact-row > .person { margin-right: .5rem; }
 .contact-row .row-title { margin-right: .5rem; }
 .contact-row a.row-title { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .tag { display: inline-block; padding: .125rem .625rem; border: 1px solid var(--line); border-radius: 4px; font-size: .9375rem; color: var(--quiet); }
@@ -260,8 +269,8 @@ section > h4 + .rows { margin-top: .375rem; }
     .equipment .quantity { grid-row: 1; }
     .equipment .row-link > .row-detail { grid-column: 3; }
     .equipment .row-side { grid-column: 4; }
-    .contact-row > :first-child { flex-basis: 60%; display: grid; grid-template-columns: calc((100cqi - 4rem) * 5 / 13) minmax(0, 1fr); column-gap: 2rem; align-items: center; }
-    .contact-row .row-note { grid-column: 1 / -1; }
+    .contact-row > :is(:first-child:not(.person), .person + *) { flex-basis: 60%; display: grid; grid-template-columns: calc((100cqi - 4rem) * 5 / 13) minmax(0, 1fr); column-gap: 2rem; align-items: center; }
+    .contact-row :is(.row-note, .checksum) { grid-column: 1 / -1; }
 }
 
 /* A range of dates is long. On a phone it goes under the name instead of squeezing it. */

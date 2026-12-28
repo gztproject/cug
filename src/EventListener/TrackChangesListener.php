@@ -32,7 +32,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class TrackChangesListener
 {
     /** Bookkeeping that says nothing about what a person did. */
-    private const UNREMARKABLE_FIELDS = ['createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'lastLoginAt'];
+    private const UNREMARKABLE_FIELDS = ['createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'lastLoginAt', 'avatarKey'];
 
     public function __construct(
         private Security $security,

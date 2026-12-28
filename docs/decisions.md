@@ -88,6 +88,12 @@ A crew can say that a venue is theirs, and a site administrator confirms it. The
 - An open claim changes nothing. Confirming one refuses the others for the same venue.
 - The owner or a site administrator can end it. The crew then still keeps the venue, but others can claim it.
 
+## People and their pictures
+
+- **A badge stands for a person,** with a picture or two initials. In Slovenian *Račun* (Account) reads like an invoice, so the page is called *Moj profil*.
+- **Only a square of 256 pixels is kept,** without the original and its metadata. It is in the database, so it is in the backup and goes when the user is deleted.
+- Everybody who is signed in can open a picture whose address they know, and the address changes with each picture. The activity log doesn't mention pictures.
+
 ## Contacts who are users
 
 A contact can be linked with a user, and a user can have contacts, but neither needs the other: a house technician without an account is still a contact. The form offers only people from one's own crews. An invitation can start at a contact, and links the two when it is accepted. Deleting the contact doesn't touch the user.

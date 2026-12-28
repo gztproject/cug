@@ -22,6 +22,7 @@
             {% for membership in memberships %}
                 {% set contact = contact_of[membership.user.userIdentifier] ?? null %}
                 <li class="contact-row">
+                    {{ ui.person(membership.user) }}
                     <div>
                         <span class="row-title">{{ membership.user.name }}</span>
                         <span class="row-detail">

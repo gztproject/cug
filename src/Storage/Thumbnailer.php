@@ -79,26 +79,64 @@ final readonly class Thumbnailer
         $this->filesystem->remove([$this->path($key), $this->largePath($key), $this->copyPath($key)]);
     }
 
+    /** The middle of a photo as a small WebP. Nothing else of it is kept, and neither is what the camera noted. */
+    public function square(string $source, int $side): ?string
+    {
+        if (is_file($source) && HeifDecoder::reads((string) mime_content_type($source))) {
+            $info = @getimagesize($source);
+            $copy = $this->directory.'/'.bin2hex(random_bytes(8)).'.jpg';
+            try {
+                $isRead = (false === $info || $info[0] * $info[1] <= self::MAX_PIXELS) && $this->heif->toJpeg($source, $copy);
+
+                return $isRead ? $this->square($copy, $side) : null;
+            } finally {
+                $this->filesystem->remove($copy);
+            }
+        }
+        $image = $this->read($source);
+        if (null === $image) {
+            return null;
+        }
+
+        [$width, $height] = [imagesx($image), imagesy($image)];
+        $short = min($width, $height);
+        $square = imagecreatetruecolor(max(1, $side), max(1, $side));
+        imagealphablending($square, false);
+        imagesavealpha($square, true);
+        // In a tall photo of a person the head is above the middle.
+        imagecopyresampled($square, $image, 0, 0, intdiv($width - $short, 2), intdiv($height - $short, 4), $side, $side, $short, $short);
+        ob_start();
+        $isWritten = imagewebp($square, null, 82);
+        $contents = (string) ob_get_clean();
+
+        return $isWritten && '' !== $contents ? $contents : null;
+    }
+
     private function shrink(string $source, string $key): bool
+    {
+        // The thumbnail comes from the larger copy, so the original is decoded and scaled only once.
+        $large = $this->read($source);
+
+        return null !== $large && $this->write($large, $this->largePath($key)) && $this->write(self::scale($large, self::THUMBNAIL_SIDE), $this->path($key));
+    }
+
+    /** Upright, and no larger than fills a screen. Null when it is no image, or a harmful one. */
+    private function read(string $source): ?\GdImage
     {
         $info = @getimagesize($source);
         if (false === $info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > self::MAX_PIXELS || !isset(self::DECODERS[$info[2]])) {
-            return false;
+            return null;
         }
 
         $image = @(self::DECODERS[$info[2]])($source);
         if (!$image instanceof \GdImage) {
-            return false;
+            return null;
         }
 
-        // The thumbnail comes from the larger copy, so the original is decoded and scaled only once.
         $large = self::scale($image, self::LARGE_SIDE);
         unset($image);
-        if (\IMAGETYPE_JPEG === $info[2]) {
-            $large = $this->upright($large, $source);
-        }
 
-        return $this->write($large, $this->largePath($key)) && $this->write(self::scale($large, self::THUMBNAIL_SIDE), $this->path($key));
+        return \IMAGETYPE_JPEG === $info[2] ? $this->upright($large, $source) : $large;
     }
 
     private static function scale(\GdImage $image, int $longestSide): \GdImage
