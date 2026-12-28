@@ -732,6 +732,44 @@ library:
     no_connection: Ni povezave. Knjižnica jo potrebuje, datoteko GDTF pa lahko odpreš tudi brez nje.
 link:
     plural: Dokumenti drugje na spletu
+unbound:
+    what: Kaj je Unbound 512?
+    in_footer: Aplikacija Unbound 512
+    lead: Aplikacija za telefon, s katero krmiliš in preizkušaš luči. DMX pošilja po omrežju v sprejemnike Art-Net ali sACN, zato ne potrebuješ posebnega vmesnika.
+    does_control: Krmiliš posamezne kanale ali cele naprave, z masterjem in blackoutom.
+    does_patch: Patch prizorišča vzameš iz CUG in spremenjenega tam spet objaviš. Shranjeni patch dela tudi brez povezave.
+    does_simulate: Z vgrajenim simulatorjem jo preizkusiš tudi brez luči.
+    beta_title: To je beta
+    beta: Kaj lahko še ne dela, kot bi moralo. Uporabljaj jo za preizkušanje, ne med predstavo.
+    get: Prenos
+    only_android: Za zdaj je samo za Android. Podpora za iPhone prihaja kmalu.
+    download: "Prenesi za Android ({size})"
+    release: "Različica {version}, {date}"
+    none: Datoteke za prenos tu še ni.
+    note: Kaj je novega
+    install: Namestitev
+    install_download: To stran odpri na telefonu in prenesi datoteko.
+    install_allow: Odpri preneseno datoteko. Ko Android vpraša, ali sme brskalnik nameščati aplikacije, dovoli.
+    install_connect: "V aplikaciji odpri Venues in nato CUG, vpiši naslov {address} in se prijavi."
+    install_update: Novo različico namestiš čez staro. Shranjeni patchi ostanejo.
+    check: Preveri datoteko
+    check_help: "SHA-256 prenesene datoteke mora biti:"
+    tell: Sporoči, kaj ne dela ali kaj manjka
+    manage: Aplikacija Unbound 512
+    manage_help: Najnovejšo različico lahko prenesejo vsi prijavljeni. Starejše ostanejo tu, dokler jih ne izbrišeš.
+    to_page: Odpri stran za prenos
+    file: Datoteka APK
+    file_help: "Največ {size} MB."
+    version: Različica
+    version_help: Če pustiš prazno, se vzame iz imena datoteke.
+    note_help: Po želji. Vidijo vsi, ki odprejo stran za prenos.
+    add: Dodaj različico
+    added: Različica je dodana in na voljo za prenos.
+    releases: Dodane različice
+    newest: na strani za prenos
+    not_an_apk: To ni datoteka APK.
+    version_unknown: V imenu datoteke ni različice. Vpiši jo.
+    version_taken: "Različica {version} je že tu. Najprej jo izbriši ali dodaj novejšo."
     add: Dodaj povezavo
     edit: Uredi povezavo
     title: Naslov
@@ -908,6 +946,7 @@ delete:
     about_performance: Izvedba se izbriše z zapiski in datotekami. Predstava in prizorišče ostaneta. Če jo želiš samo skriti, jo raje arhiviraj.
     type_name: "Za potrditev vpiši ime: {name}"
     name_differs: Vpisano ime se ne ujema.
+    about_app_release: Datoteka se izbriše. Če je najnovejša, bo za prenos spet na voljo prejšnja. Nameščene aplikacije ostanejo.
     keep: Obdrži
 login:
     title: Prijava
@@ -1065,6 +1104,7 @@ activity:
         VenueLink: 'Povezava'
         VenueOrigin: 'Vir podatkov'
     created: ustvarjeno
+        AppRelease: 'Različica Unbound 512'
     changed: spremenjeno
     published: objavljeno
     imported: uvoženo

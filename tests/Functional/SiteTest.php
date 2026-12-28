@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\AppRelease\AppReleases;
 use App\Entity\User;
 use App\Entity\VenueImport;
 use App\Entity\VenueLink;
@@ -58,6 +59,7 @@ final class SiteTest extends AppTestCase
             SampleExchange::venue(['name' => '', 'spaces' => [], 'latitude' => 91]),
         ]), new \DateTimeImmutable());
         $this->em()->persist($import);
+        $release = static::getContainer()->get(AppReleases::class)->add('0.1.0-beta.2', SampleFiles::upload('unbound512.apk', SampleFiles::apk()), 'Novo okno.');
         $this->em()->flush();
         $this->connect($user);
         $this->signInToAdminView($this->again($user));
@@ -87,14 +89,14 @@ final class SiteTest extends AppTestCase
                 '/files/'.$rig->getId(), '/files/'.$rig->getId().'/patch',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
                 '/waiting', '/venues/map', '/venues/import', '/venues/import/'.$import->getId(), '/venues/export', '/venues/export?venue='.$venue->getId(), '/venues/'.$venue->getId().'/links/new', '/venue-links/'.$link->getId().'/edit', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
-                '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/admin/mail', '/ideas/new',
+                '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/admin/mail', '/admin/unbound512', '/admin/unbound512/'.$release->getId().'/delete', '/unbound512', '/ideas/new',
                 $consent, $refused,
             ] as $path) {
                 $page = $this->get($path);
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|library|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|rig|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|library|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|rig|role|scope|search|show|space|unbound|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }

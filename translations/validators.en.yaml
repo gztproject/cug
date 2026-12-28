@@ -38,3 +38,4 @@ seating.too_many_seats: "That is more than {{ limit }} seats. Divide them into s
 password.mismatch: The two passwords differ.
 user.email_taken: Another account with a password already uses this address.
 user.last_admin: There has to be at least one active administrator.
+unbound.version_invalid: The version should look like 0.1.0 or 0.1.0-beta.2.

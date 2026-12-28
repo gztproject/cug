@@ -732,6 +732,44 @@ library:
     no_connection: There is no connection. The library needs one, but you can open a GDTF file without it.
 link:
     plural: Documents elsewhere on the web
+unbound:
+    what: What is Unbound 512?
+    in_footer: The Unbound 512 app
+    lead: A phone app to control and test lights. It sends DMX over the network to Art-Net or sACN receivers, so you don't need a special interface.
+    does_control: You control single channels or whole fixtures, with a master and blackout.
+    does_patch: You take a venue's patch from CUG, and publish it there again after changing it. A saved patch also works without a connection.
+    does_simulate: With the built-in simulator you can try it without any lights.
+    beta_title: This is a beta
+    beta: Some things may not work as they should yet. Use it for testing, not during a show.
+    get: Download
+    only_android: It is only for Android for now. iPhone support is coming soon.
+    download: "Download for Android ({size})"
+    release: "Version {version}, {date}"
+    none: There is no file to download here yet.
+    note: What's new
+    install: Installing
+    install_download: Open this page on the phone and download the file.
+    install_allow: Open the downloaded file. When Android asks whether the browser may install apps, allow it.
+    install_connect: "In the app open Venues and then CUG, enter the address {address} and sign in."
+    install_update: Install a new version over the old one. Saved patches stay.
+    check: Check the file
+    check_help: "The SHA-256 of the downloaded file has to be:"
+    tell: Tell us what doesn't work or what is missing
+    manage: The Unbound 512 app
+    manage_help: Everybody who is signed in can download the newest version. Older ones stay here until you delete them.
+    to_page: Open the download page
+    file: APK file
+    file_help: "At most {size} MB."
+    version: Version
+    version_help: If you leave it empty, it is taken from the file name.
+    note_help: Optional. Everybody who opens the download page sees it.
+    add: Add the version
+    added: The version has been added and can be downloaded.
+    releases: Added versions
+    newest: on the download page
+    not_an_apk: This is not an APK file.
+    version_unknown: There is no version in the file name. Enter it.
+    version_taken: "Version {version} is already here. Delete it first, or add a newer one."
     add: Add a link
     edit: Edit link
     title: Title
@@ -908,6 +946,7 @@ delete:
     about_performance: This deletes the performance with its notes and files. The show and the venue stay. To only hide it, archive it instead.
     type_name: "To confirm, type the name: {name}"
     name_differs: The name you typed doesn't match.
+    about_app_release: The file is deleted. If it is the newest, the one before it can be downloaded again. Installed apps stay.
     keep: Keep it
 login:
     title: Sign in
@@ -1065,6 +1104,7 @@ activity:
         VenueLink: 'Link'
         VenueOrigin: 'Source of details'
     created: created
+        AppRelease: 'Unbound 512 version'
     changed: changed
     published: published
     imported: imported

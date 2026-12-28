@@ -55,7 +55,7 @@
                 <div class="head-sources">
                     <label class="button button-secondary">{{ 'patch.editor.from_file'|trans }}<input class="visually-hidden" type="file" data-action="heads#openFile"></label>
                     {% if library_enabled %}<button type="button" class="button button-secondary" data-action="library#open">{{ 'patch.editor.from_library'|trans }}</button>{% endif %}
-                    <p class="help-text">{{ 'patch.editor.file_help'|trans }}</p>
+                    <p class="help-text">{{ 'patch.editor.file_help'|trans }} <a href="{{ path('app_unbound') }}">{{ 'unbound.what'|trans }}</a></p>
                 </div>
                 <div class="field-triple">
                     <p class="field"><label for="new-count">{{ 'patch.editor.how_many'|trans }}</label><input id="new-count" inputmode="numeric" pattern="[1-9][0-9]{0,2}" maxlength="3" value="1" required data-heads-target="newCount" data-action="heads#suggest"></p>

@@ -42,7 +42,7 @@
     <div class="actions">
         <a class="button button-primary" href="{{ path('app_patch_file', {id: patch.id, number: revision.number}) }}" data-turbo="false">{{ 'attachment.download'|trans({size: revision.size|file_size}) }}</a>
     </div>
-    <p class="hint">{{ 'patch.open_in_app'|trans }}</p>
+    <p class="hint">{{ 'patch.open_in_app'|trans }} <a href="{{ path('app_unbound') }}">{{ 'unbound.what'|trans }}</a></p>
 
     <section class="half">
         <div class="title-row">

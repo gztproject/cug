@@ -313,6 +313,12 @@ CUG can be put on the home screen of a phone, from the browser's menu or with th
 - **HTTPS is required** for all of this.
 
 ### Connected apps
+### The Unbound 512 app
+
+The page `/unbound512`, linked at the bottom of every page and beside the patches, says what the app is and offers it for download. It is only for Android so far, and the page says so, and that it is a beta.
+
+CUG comes without the app, so a site administrator adds it: switch on the administrator view, then *Upravljanje* (Administration), *Aplikacija Unbound 512*, and choose the APK. The version is taken from a file name like `unbound512-0.1.0-beta.2.apk`, or typed in. Everybody who is signed in then gets the version that was added last. The page shows the SHA-256 of the file; compare it with the one published with the app. Earlier versions stay until somebody deletes them.
+
 
 An app such as Unbound 512 signs in through the browser, with the same account as on the site. Everybody sees their connected devices on the account page and can disconnect them there. A phone has to sign in again after 90 days, or what you set in `DEVICE_LIFETIME_DAYS`.
 

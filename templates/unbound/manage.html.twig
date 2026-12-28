@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'unbound.manage'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('admin') }}">{{ 'account.administration'|trans }}</a></p>
+    <h1>{{ 'unbound.manage'|trans }}</h1>
+    <p>{{ 'unbound.manage_help'|trans }} <a href="{{ path('app_unbound') }}">{{ 'unbound.to_page'|trans }}</a></p>
+    {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans}}) }}
+        {{ form_widget(form) }}
+        <ul class="upload-list" data-upload-target="list" hidden></ul>
+        <div class="form-actions"><button type="submit" class="button button-primary" data-upload-target="button">{{ 'unbound.add'|trans }}</button></div>
+    {{ form_end(form) }}
+
+    <section>
+        <h2>{{ 'unbound.releases'|trans }}</h2>
+        {% if releases is empty %}
+            <p class="empty">{{ 'unbound.none'|trans }}</p>
+        {% else %}
+            <ul class="rows">
+                {% for release in releases %}
+                    <li class="contact-row">
+                        <div>
+                            <span class="row-title">{{ release.version }}</span>
+                            <span class="row-detail">{{ [loop.first ? 'unbound.newest'|trans : null, release.createdAt|date(date_and_time), release.createdBy ? release.createdBy.name : 'record.somebody'|trans, release.size|file_size]|filter(v => v)|join(', ') }}</span>
+                            <span class="row-detail checksum">SHA-256 {{ release.sha256 }}</span>
+                        </div>
+                        <div class="reach"><a class="danger-link" href="{{ path('app_admin_unbound_delete', {id: release.id}) }}" aria-label="{{ 'delete.title'|trans({name: release.activityLabel}) }}">{{ 'record.delete_permanently'|trans }}</a></div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -34,7 +34,6 @@ use App\Service\RecordPresenter;
 use App\Storage\FileStorage;
 use App\Storage\StoredFileResponse;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -278,32 +277,6 @@ final class AttachmentController extends AppController
 
         // The one it has stays possible, also after it was archived.
         return \in_array($current, $targets, true) ? $targets : [...$targets, $current];
-    }
-
-    /** assets/controllers/upload_controller.js sends files one by one and moves on when all have arrived. */
-    private function uploaded(Request $request, string $message, string $url): Response
-    {
-        if ($request->isXmlHttpRequest()) {
-            return $this->json(['location' => $url], Response::HTTP_CREATED);
-        }
-        $this->addFlash('success', $message);
-
-        return $this->redirect($url, Response::HTTP_SEE_OTHER);
-    }
-
-    /**
-     * @template T
-     *
-     * @param FormInterface<T> $form
-     */
-    private function refused(FormInterface $form): Response
-    {
-        $messages = [];
-        foreach ($form->getErrors(deep: true) as $error) {
-            $messages[] = $error->getMessage();
-        }
-
-        return $this->json(['error' => implode(' ', array_unique($messages))], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     private function title(string $title, UploadedFile $file, int $index, int $count): string

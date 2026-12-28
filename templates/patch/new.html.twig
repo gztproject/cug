@@ -6,7 +6,7 @@
 {% block body %}
     <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'patches'}) }}">{{ venue.name }}</a></p>
     <h1>{{ 'patch.add'|trans }}</h1>
-    <p>{{ 'patch.add_help'|trans }}</p>
+    <p>{{ 'patch.add_help'|trans }} <a href="{{ path('app_unbound') }}">{{ 'unbound.what'|trans }}</a></p>
     {{ form_start(form) }}
         {{ form_widget(form) }}
         <div class="form-actions">

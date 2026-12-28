@@ -58,6 +58,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToUrl('claim.title', 'fa fa-building-circle-check', $this->generateUrl('app_claim_index'));
         yield MenuItem::linkTo(IdeaCrudController::class, 'admin.ideas', 'fa fa-lightbulb');
         yield MenuItem::linkToUrl('mail_check.title', 'fa fa-paper-plane', $this->generateUrl('app_admin_mail'));
+        yield MenuItem::linkToUrl('unbound.manage', 'fa fa-mobile-screen', $this->generateUrl('app_admin_unbound'));
         yield MenuItem::linkTo(ActivityEntryCrudController::class, 'admin.activity', 'fa fa-clock-rotate-left');
     }
 }

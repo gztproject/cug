@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use App\Entity\ActivityEntry;
+use App\Entity\AppRelease;
 use App\Entity\AttachmentRevision;
 use App\Entity\Contract\Archivable;
 use App\Entity\Contract\Attached;
@@ -53,7 +54,7 @@ final readonly class TrackChangesListener
             $entity->stampCreated($now, $actor);
             $this->recompute($entityManager, $entity);
             $action = match (true) {
-                $entity instanceof AttachmentRevision, $entity instanceof PatchRevision => ActivityAction::Published,
+                $entity instanceof AttachmentRevision, $entity instanceof PatchRevision, $entity instanceof AppRelease => ActivityAction::Published,
                 $entity instanceof VenueOrigin => ActivityAction::Imported,
                 default => ActivityAction::Created,
             };

@@ -38,6 +38,7 @@ The owner added these after writing it:
 6. **Seating.** [Seating plans](docs/seating.md) for each space, with export for pretix and as CSV. No ticket sales. Done, waits for review.
 7. **Mobile.** [On a phone's home screen](README.md#phones), nearest venue by location, "Is this still current?" with a pause of 6 months after somebody confirms. Done, waits for review.
    - On the owner's wish since: pages that were opened stay readable without a network, contacts included, new photos wait on the phone, and people can stay signed in for 30 days after their last visit. Done, waits for review.
+   - Later, on the owner's wish: the release script of the app adds each version to CUG by itself. That needs an address for uploading and a key for it, because the API only knows people who sign in.
 8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
    - Many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
    - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.

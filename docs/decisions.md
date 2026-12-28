@@ -183,6 +183,8 @@ Many installations write down the same houses, so venues can go from one to anot
 
 - **Everything that is known about a venue's identity is kept.** `VenueOrigin` holds each source and the venue's id there. A venue that is passed on takes all of them along, the first one first, and is recognised by any of them. So the first origin survives a third installation, and nobody has to know the way it took.
 - **The same record may exist twice here.** An origin is unique within a venue, not in the whole database. Otherwise a refused import would tell somebody that a crew has the venue privately. The search for similar venues also looks only at what the user can see.
+- **The Unbound 512 app is handed out here until it is in a store,** only to people who are signed in. An administrator uploads the APK, because the app has releases of its own. CUG looks at the names inside the file to see that it is an Android app, without unpacking it, and doesn't check the signature: Android refuses an update that is signed differently.
+- The page has no logo of the app, because the terms for using it aren't settled.
 - **Nothing is replaced unless somebody ticks it.** A new venue is added by default, everything else is skipped by default. Within an update, filling a gap is ticked already and replacing isn't.
 - **What changed since the preview is asked again.** The import repeats the whole plan inside its transaction, one import at a time, and compares it with what the preview showed. If anything differs, nothing is saved.
 - **A general phone number and email address are fields of the venue, not a contact.** A contact is a person, with rights of its own and somebody to ask before it is passed on. A box office is public. The form says so, and that these two are exported.

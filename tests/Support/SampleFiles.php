@@ -52,6 +52,12 @@ final class SampleFiles
         return (string) file_get_contents(__DIR__.'/files/'.$name.'.heic');
     }
 
+    /** Only as much of an app as CUG looks at. */
+    public static function apk(string $contents = 'izmišljeno'): string
+    {
+        return SampleRigs::zip(['AndroidManifest.xml' => "\x03\0\x08\0", 'classes.dex' => $contents]);
+    }
+
     public static function upload(string $name, string $contents): UploadedFile
     {
         $path = \dirname(__DIR__, 2).'/var/test-data'.getenv('TEST_TOKEN').'/uploads/'.bin2hex(random_bytes(8));

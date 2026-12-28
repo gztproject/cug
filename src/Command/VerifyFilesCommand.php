@@ -16,6 +16,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand('app:files:verify', 'Checks that every stored file is there and unchanged, and finds files nothing refers to')]
 final readonly class VerifyFilesCommand
 {
+    /** Every table that refers to a stored file. scripts/backup.sh has them too. */
+    private const array TABLES = ['attachment_revision', 'patch_revision', 'app_release'];
+
     public function __construct(
         private Connection $connection,
         private FileStorage $storage,
@@ -26,7 +29,9 @@ final readonly class VerifyFilesCommand
     {
         $known = [];
         $problems = 0;
-        $rows = $this->connection->iterateAssociative('SELECT storage_key, sha256, size FROM attachment_revision UNION ALL SELECT storage_key, sha256, size FROM patch_revision ORDER BY storage_key');
+        // scripts/restore.sh runs this before the tables are updated, so an older backup may not have all of them.
+        $tables = array_filter(self::TABLES, fn (string $table): bool => $this->connection->createSchemaManager()->tableExists($table));
+        $rows = $this->connection->iterateAssociative(implode(' UNION ALL ', array_map(static fn (string $table): string => 'SELECT storage_key, sha256, size FROM '.$table, $tables)).' ORDER BY storage_key');
         /** @var array{storage_key: string, sha256: string, size: int} $row */
         foreach ($rows as $row) {
             $known[$row['storage_key']] = true;

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\AppRelease\AppReleases;
 use App\Entity\Crew;
 use App\Entity\Invitation;
 use App\Entity\ShowContact;
@@ -18,6 +19,7 @@ use App\Entity\VenueImport;
 use App\Entity\VenueLink;
 use App\Enum\CrewRole;
 use App\Tests\Support\SampleExchange;
+use App\Tests\Support\SampleFiles;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -193,7 +195,7 @@ final class PermissionTest extends AppTestCase
             if (!str_starts_with($route->getPath(), '/admin')) {
                 continue;
             }
-            $path = str_replace(['{entityId}', '{name}'], [$user->getId()->toRfc4122(), 'x'], $route->getPath());
+            $path = str_replace(['{entityId}', '{id}', '{name}'], [$user->getId()->toRfc4122(), $user->getId()->toRfc4122(), 'x'], $route->getPath());
             foreach ($route->getMethods() ?: ['GET', 'POST'] as $method) {
                 $this->client->request($method, $path);
                 self::assertResponseStatusCodeSame(403, $method.' '.$name);
@@ -272,6 +274,7 @@ final class PermissionTest extends AppTestCase
         $this->em()->flush();
         \assert(null !== $membership);
 
+        $release = static::getContainer()->get(AppReleases::class)->add('0.1.'.$this->rows('app_release'), SampleFiles::upload('unbound512.apk', SampleFiles::apk()));
         $targets = [
             ['app_admin_view', '/account/administrator-view/on'],
             ['app_crew_edit', '/crews/'.$crew->getId().'/edit'],
@@ -281,6 +284,8 @@ final class PermissionTest extends AppTestCase
             ['app_admin_invite', '/admin/invite'],
             ['app_admin_mail', '/admin/mail'],
             ['app_invitation_renew', '/invitations/'.$invitation->getId().'/renew'],
+            ['app_admin_unbound', '/admin/unbound512'],
+            ['app_admin_unbound_delete', '/admin/unbound512/'.$release->getId().'/delete'],
             ['app_invitation_withdraw', '/invitations/'.$invitation->getId().'/withdraw'],
             ['app_claim_new', '/venues/'.$venue->getId().'/claim'],
             ['app_claim_withdraw', '/venue-claims/'.$claim->getId().'/withdraw'],

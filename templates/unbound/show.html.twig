@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Unbound 512{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>Unbound 512</h1>
+    <p class="lead">{{ 'unbound.lead'|trans }}</p>
+    <ul>
+        <li>{{ 'unbound.does_control'|trans }}</li>
+        <li>{{ 'unbound.does_patch'|trans }}</li>
+        <li>{{ 'unbound.does_simulate'|trans }}</li>
+    </ul>
+
+    <section class="notice notice-stacked">
+        <h2>{{ 'unbound.beta_title'|trans }}</h2>
+        <p>{{ 'unbound.beta'|trans }}</p>
+    </section>
+
+    <section id="android">
+        <h2>{{ 'unbound.get'|trans }}</h2>
+        <p>{{ 'unbound.only_android'|trans }}</p>
+        {% if release %}
+            <div class="actions">
+                <a class="button button-primary" href="{{ path('app_unbound_download') }}" data-turbo="false">{{ 'unbound.download'|trans({size: release.size|file_size}) }}</a>
+            </div>
+            <p class="hint">{{ 'unbound.release'|trans({version: release.version, date: release.createdAt|date}) }}</p>
+            {% if release.note %}
+                <h3>{{ 'unbound.note'|trans }}</h3>
+                <p>{{ release.note|nl2br }}</p>
+            {% endif %}
+        {% else %}
+            <p class="empty">{{ 'unbound.none'|trans }}</p>
+        {% endif %}
+    </section>
+
+    {% if release %}
+        <section id="install">
+            <h2>{{ 'unbound.install'|trans }}</h2>
+            <ol>
+                <li>{{ 'unbound.install_download'|trans }}</li>
+                <li>{{ 'unbound.install_allow'|trans }}</li>
+                <li>{{ 'unbound.install_connect'|trans({address: app.request.schemeAndHttpHost}) }}</li>
+            </ol>
+            <p>{{ 'unbound.install_update'|trans }}</p>
+            <details>
+                <summary>{{ 'unbound.check'|trans }}</summary>
+                <p>{{ 'unbound.check_help'|trans }}</p>
+                <pre class="transcript">{{ release.sha256 }}</pre>
+            </details>
+        </section>
+    {% endif %}
+
+    <p><a href="{{ path('app_idea_new', {page: app.request.pathInfo}) }}">{{ 'unbound.tell'|trans }}</a></p>
+{% endblock %}

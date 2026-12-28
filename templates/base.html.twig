@@ -81,6 +81,7 @@
             </div>
             <p>
                 CUG {{ app_version }}.
+                {% if inside %}<a href="{{ path('app_unbound') }}">{{ 'unbound.in_footer'|trans }}</a>.{% endif %}
                 {% if source_code_url %}
                     <a href="{{ source_code_url }}" rel="noreferrer">{{ 'nav.source_code'|trans }}</a>
                 {% elseif app.user and is_granted('ADMIN_VIEW') %}
