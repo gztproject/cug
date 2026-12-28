@@ -20,6 +20,7 @@ A venue can go from one CUG to another as a file. This page describes that file,
 
 | Field | What it is |
 |---|---|
+| `address`, `postal_code` | Street and number, and the postal code, which readers from before 0.1.0-beta.8 leave out. Older files have it in `address` if at all |
 | `phone`, `email` | The house's general ones, such as the box office. Not those of a person |
 | `links` | Documents that are elsewhere on the web: `title`, `url`, `kind` and `format`. Only the address is kept, nothing is fetched |
 | `provenance` | How the source knows: `confidence` (`high`, `medium`, `low`), `checked_on`, `notes`, and `sources`, the pages it was read from |

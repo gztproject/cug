@@ -93,6 +93,7 @@ final readonly class VenueExporter
             'updated_at' => Presenter::time($venue->getUpdatedAt()),
             'name' => self::clean($venue->getName()),
             'address' => self::clean($venue->getAddress()),
+            'postal_code' => self::clean($venue->getPostalCode()),
             'city' => self::clean($venue->getCity()),
             'country' => $venue->getCountry(),
             'latitude' => $venue->getLatitude(),

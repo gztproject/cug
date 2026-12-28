@@ -70,6 +70,7 @@
         <h2>{{ 'account.devices'|trans }}</h2>
         {% if devices is empty %}
             <p class="empty">{{ 'account.no_device'|trans }}</p>
+            <p><a href="{{ path('app_unbound') }}">{{ 'unbound.what'|trans }}</a></p>
         {% else %}
             <ul class="rows">
                 {% for device in devices %}
@@ -84,7 +85,6 @@
             </ul>
             <p class="hint">{{ 'account.devices_help'|trans }}</p>
         {% endif %}
-            <p><a href="{{ path('app_unbound') }}">{{ 'unbound.what'|trans }}</a></p>
     </section>
 
     <section id="phone" class="half on-the-web" {{ stimulus_controller('install') }}>

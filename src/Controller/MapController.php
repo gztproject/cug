@@ -45,7 +45,7 @@ final class MapController extends AppController
 
         $given = static fn (string $field): string => $request->request->getString($field);
         try {
-            $found = $geocoder->locate($given('name'), $given('address'), $given('city'), $given('country'), $request->getLocale());
+            $found = $geocoder->locate($given('name'), $given('address'), $given('postalCode'), $given('city'), $given('country'), $request->getLocale());
         } catch (GeocoderUnavailable) {
             return $this->json(['found' => null], Response::HTTP_BAD_GATEWAY);
         }

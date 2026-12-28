@@ -24,7 +24,7 @@ final readonly class Search
     public const string VENUES = 'venues';
     public const string SHOWS = 'shows';
     private const MAX_WORDS = 8;
-    private const string VENUE_TEXT = "concat_ws(' ', v.name, v.address, v.city, v.website, v.access, v.remarks, (
+    private const string VENUE_TEXT = "concat_ws(' ', v.name, v.address, v.postal_code, v.city, v.website, v.access, v.remarks, (
                     SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ')
                     FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL))";
     private const string SHOW_TEXT = "concat_ws(' ', sh.title, sh.company, sh.description, sh.remarks)";

@@ -274,8 +274,8 @@ final class PermissionTest extends AppTestCase
         $this->em()->persist($claim);
         $this->em()->flush();
         \assert(null !== $membership);
-
         $release = static::getContainer()->get(AppReleases::class)->add('0.1.'.$this->rows('app_release'), SampleFiles::upload('unbound512.apk', SampleFiles::apk()));
+
         $targets = [
             ['app_admin_view', '/account/administrator-view/on'],
             ['app_crew_edit', '/crews/'.$crew->getId().'/edit'],
@@ -284,9 +284,9 @@ final class PermissionTest extends AppTestCase
             ['app_invitation_new', '/crews/'.$crew->getId().'/invite'],
             ['app_admin_invite', '/admin/invite'],
             ['app_admin_mail', '/admin/mail'],
-            ['app_invitation_renew', '/invitations/'.$invitation->getId().'/renew'],
             ['app_admin_unbound', '/admin/unbound512'],
             ['app_admin_unbound_delete', '/admin/unbound512/'.$release->getId().'/delete'],
+            ['app_invitation_renew', '/invitations/'.$invitation->getId().'/renew'],
             ['app_invitation_withdraw', '/invitations/'.$invitation->getId().'/withdraw'],
             ['app_claim_new', '/venues/'.$venue->getId().'/claim'],
             ['app_claim_withdraw', '/venue-claims/'.$claim->getId().'/withdraw'],

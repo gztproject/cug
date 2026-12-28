@@ -8,7 +8,7 @@ import { createMap, L, pin, whereAmI } from '../map.js';
  * fields hold the result and work without this too.
  */
 export default class extends Controller {
-    static targets = ['tools', 'map', 'status', 'button', 'name', 'address', 'city', 'country', 'latitude', 'longitude'];
+    static targets = ['tools', 'map', 'status', 'button', 'name', 'address', 'postalCode', 'city', 'country', 'latitude', 'longitude'];
     static values = { settings: Object, texts: Object, lookup: String, token: String, start: Array };
 
     connect() {
@@ -32,7 +32,7 @@ export default class extends Controller {
     async find() {
         const fields = new FormData();
         fields.set('_token', this.tokenValue);
-        for (const field of ['name', 'address', 'city', 'country']) {
+        for (const field of ['name', 'address', 'postalCode', 'city', 'country']) {
             fields.set(field, this[`${field}Target`].value);
         }
         await this.busy(async () => {

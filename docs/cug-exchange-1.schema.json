@@ -38,6 +38,7 @@
         "updated_at": { "type": ["string", "null"], "format": "date-time" },
         "name": { "type": "string", "minLength": 1, "maxLength": 160 },
         "address": { "type": ["string", "null"], "maxLength": 255 },
+        "postal_code": { "type": ["string", "null"], "maxLength": 16 },
         "city": { "type": ["string", "null"], "maxLength": 120 },
         "country": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
         "latitude": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },

@@ -35,7 +35,7 @@ final class GeocoderTest extends TestCase
 
     public function testTheAddressComesFirst(): void
     {
-        $found = $this->geocoder->locate('Dom Primer', 'Izmišljena ulica 1', 'Kranj', 'SI', 'sl');
+        $found = $this->geocoder->locate('Dom Primer', 'Izmišljena ulica 1', '', 'Kranj', 'SI', 'sl');
 
         self::assertNotNull($found);
         self::assertSame([46.2391, 14.3556, true], [$found->latitude, $found->longitude, $found->exact]);
@@ -48,19 +48,29 @@ final class GeocoderTest extends TestCase
 
     public function testThenTheNameAndThenTheTown(): void
     {
-        self::assertSame('Dom Primer, Kranj', $this->geocoder->locate('Dom Primer', 'Neznana 5', 'Kranj', 'SI', 'sl')?->label);
-        self::assertSame([false, 'Kranj, Slovenija'], [($town = $this->geocoder->locate('Neznani dom', 'Neznana 5', 'Kranj', '', 'sl'))?->exact, $town?->label]);
-        self::assertNull($this->geocoder->locate('Neznani dom', '', 'Neznani kraj', 'SI', 'sl'));
+        self::assertSame('Dom Primer, Kranj', $this->geocoder->locate('Dom Primer', 'Neznana 5', '', 'Kranj', 'SI', 'sl')?->label);
+        self::assertSame([false, 'Kranj, Slovenija'], [($town = $this->geocoder->locate('Neznani dom', 'Neznana 5', '', 'Kranj', '', 'sl'))?->exact, $town?->label]);
+        self::assertNull($this->geocoder->locate('Neznani dom', '', '', 'Neznani kraj', 'SI', 'sl'));
         $before = \count(FakeGeocoder::$asked);
-        self::assertNull($this->geocoder->locate('', ' ', '', 'SI', 'sl'));
+        self::assertNull($this->geocoder->locate('', ' ', '', '', 'SI', 'sl'));
         self::assertCount($before, FakeGeocoder::$asked, 'Nothing to look for.');
+    }
+
+    public function testAPostalCodeHelpsAndAWrongOneDoesNotHideTheTown(): void
+    {
+        FakeGeocoder::$known['Izmišljena ulica 1, 4000 Kranj'] = FakeGeocoder::$known['Izmišljena ulica 1, Kranj'];
+        self::assertTrue($this->geocoder->locate('', 'Izmišljena ulica 1', ' 4000 ', 'Kranj', 'SI', 'sl')?->exact);
+
+        FakeGeocoder::$asked = [];
+        self::assertSame('Kranj, Slovenija', $this->geocoder->locate('Dom Primer', 'Neznana 5', '9999', 'Kranj', 'SI', 'sl')?->label);
+        self::assertSame(['Neznana 5, 9999 Kranj', 'Dom Primer, 9999 Kranj', '9999 Kranj', 'Kranj'], array_column(FakeGeocoder::$asked, 'q'));
     }
 
     /** The public server blocks sites that ask the same thing again. */
     public function testTheSameQuestionIsAskedOnce(): void
     {
         foreach ([1, 2, 3] as $_) {
-            $this->geocoder->locate('', '', 'Neznani kraj', 'SI', 'sl');
+            $this->geocoder->locate('', '', '', 'Neznani kraj', 'SI', 'sl');
         }
         self::assertCount(1, FakeGeocoder::$asked);
     }
@@ -69,28 +79,28 @@ final class GeocoderTest extends TestCase
     {
         FakeGeocoder::$refusal = 503;
         try {
-            $this->geocoder->locate('', '', 'Kranj', 'SI', 'sl');
+            $this->geocoder->locate('', '', '', 'Kranj', 'SI', 'sl');
             self::fail('Nothing said that the server is down.');
         } catch (GeocoderUnavailable) {
         }
         FakeGeocoder::$refusal = null;
-        self::assertNotNull($this->geocoder->locate('', '', 'Kranj', 'SI', 'sl'));
+        self::assertNotNull($this->geocoder->locate('', '', '', 'Kranj', 'SI', 'sl'));
     }
 
     #[TestWith([403])]
     #[TestWith([429])]
     public function testAServerThatRefusesIsLeftAlone(int $status): void
     {
-        self::assertNotNull($this->geocoder->locate('', '', 'Kranj', 'SI', 'sl'));
+        self::assertNotNull($this->geocoder->locate('', '', '', 'Kranj', 'SI', 'sl'));
         FakeGeocoder::$refusal = $status;
         foreach (['Neznani kraj', 'Drugi kraj'] as $city) {
             try {
-                $this->geocoder->locate('', '', $city, 'SI', 'sl');
+                $this->geocoder->locate('', '', '', $city, 'SI', 'sl');
                 self::fail('Nothing said that the server refuses.');
             } catch (GeocoderUnavailable) {
             }
         }
         self::assertCount(2, FakeGeocoder::$asked, 'Not asked again after the refusal.');
-        self::assertNotNull($this->geocoder->locate('', '', 'Kranj', 'SI', 'sl'), 'What is known stays known.');
+        self::assertNotNull($this->geocoder->locate('', '', '', 'Kranj', 'SI', 'sl'), 'What is known stays known.');
     }
 }

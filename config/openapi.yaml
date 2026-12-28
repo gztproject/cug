@@ -434,7 +434,7 @@ components:
         archived_at: { type: string, format: date-time, nullable: true }
     Venue:
       type: object
-      required: [id, name, city, country, latitude, longitude, visibility, last_checked_at, updated_at, archived_at, address, website, access, remarks, owned_by, last_checked_by, can_publish, spaces, contacts, patches, performances, attachments]
+      required: [id, name, city, country, latitude, longitude, visibility, last_checked_at, updated_at, archived_at, address, postal_code, website, access, remarks, owned_by, last_checked_by, can_publish, spaces, contacts, patches, performances, attachments]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -446,7 +446,8 @@ components:
         last_checked_at: { type: string, format: date-time, nullable: true, description: "When somebody last confirmed on site that the details are right." }
         updated_at: { type: string, format: date-time }
         archived_at: { type: string, format: date-time, nullable: true }
-        address: { type: string, nullable: true }
+        address: { type: string, nullable: true, description: "Street and number." }
+        postal_code: { type: string, nullable: true }
         website: { type: string, nullable: true }
         access: { type: string, nullable: true, description: "Access and load-in. Markdown." }
         remarks: { type: string, nullable: true, description: "Markdown." }

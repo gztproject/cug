@@ -103,6 +103,7 @@ final class ExchangeTest extends AppTestCase
         $record = [
             ...$record,
             'address' => 'Nova 2',
+            'postal_code' => '1234',
             'website' => 'https://example.org/',
             'remarks' => 'Druga',
             'spaces' => [[...$record['spaces'][0], 'capacity' => 150], SampleExchange::space(['name' => 'Mali oder', 'capacity' => 40])],
@@ -115,7 +116,8 @@ final class ExchangeTest extends AppTestCase
         self::assertContains(['Naslov', false], $changes);
         self::assertContains(['Spletna stran', true], $changes);
         self::assertContains(['Nov prostor', true], $changes);
-        self::assertCount(7, $changes);
+        self::assertContains(['Poštna številka', true], $changes);
+        self::assertCount(8, $changes);
         self::assertStringContainsString("Naša\nopomba", $page->filter('.changes')->text(normalizeWhitespace: false));
         self::assertSame('skip', $page->filter('.import-venue input[type="radio"][checked]')->attr('value'));
 
@@ -124,7 +126,7 @@ final class ExchangeTest extends AppTestCase
         self::assertResponseRedirects('/venues/'.$venue->getId());
 
         $venue = $this->only();
-        self::assertSame(['Stara 1', 'https://example.org/', "Naša\r\nopomba"], [$venue->getAddress(), $venue->getWebsite(), $venue->getRemarks()]);
+        self::assertSame(['Stara 1', '1234', 'https://example.org/', "Naša\r\nopomba"], [$venue->getAddress(), $venue->getPostalCode(), $venue->getWebsite(), $venue->getRemarks()]);
         self::assertSame([150, 40], array_map(static fn ($space): ?int => $space->getCapacity(), $venue->getActiveSpaces()));
         self::assertSame(['Source Four 26°:10', 'Fresnel:12'], $this->column("SELECT model || ':' || quantity FROM equipment_item ORDER BY quantity"));
 

@@ -82,6 +82,8 @@ venue:
     part_know: Dobro je vedeti
     name: Ime
     address: Naslov
+    address_help: Ulica in hišna številka.
+    postal_code: Poštna številka
     city: Kraj
     country: Država
     latitude: Zemljepisna širina
@@ -730,8 +732,6 @@ library:
     unreachable: GDTF Share se ne odzove, kot bi se moral. Poskusi pozneje.
     failed: Ni uspelo. Osveži stran in poskusi še enkrat. Spremembe v patchu so shranjene.
     no_connection: Ni povezave. Knjižnica jo potrebuje, datoteko GDTF pa lahko odpreš tudi brez nje.
-link:
-    plural: Dokumenti drugje na spletu
 unbound:
     what: Kaj je Unbound 512?
     in_footer: Aplikacija Unbound 512
@@ -770,6 +770,8 @@ unbound:
     not_an_apk: To ni datoteka APK.
     version_unknown: V imenu datoteke ni različice. Vpiši jo.
     version_taken: "Različica {version} je že tu. Najprej jo izbriši ali dodaj novejšo."
+link:
+    plural: Dokumenti drugje na spletu
     add: Dodaj povezavo
     edit: Uredi povezavo
     title: Naslov
@@ -944,9 +946,9 @@ delete:
     about_seating: Sedežni red se izbriše. Če ga želiš samo skriti, ga raje arhiviraj.
     about_show: "S predstavo se izbrišejo tudi njene izvedbe ({performances}), datoteke ({files}) in povezave s kontakti, tudi tisto, kar so dodale druge ekipe. Če jo želiš samo skriti, jo raje arhiviraj."
     about_performance: Izvedba se izbriše z zapiski in datotekami. Predstava in prizorišče ostaneta. Če jo želiš samo skriti, jo raje arhiviraj.
+    about_app_release: Datoteka se izbriše. Če je najnovejša, bo za prenos spet na voljo prejšnja. Nameščene aplikacije ostanejo.
     type_name: "Za potrditev vpiši ime: {name}"
     name_differs: Vpisano ime se ne ujema.
-    about_app_release: Datoteka se izbriše. Če je najnovejša, bo za prenos spet na voljo prejšnja. Nameščene aplikacije ostanejo.
     keep: Obdrži
 login:
     title: Prijava
@@ -965,8 +967,6 @@ login:
     oidc_no_access: Nobena od tvojih skupin nima dostopa do CUG-a. Obrni se na skrbnika sistema.
     oidc_unreachable: Ponudnik prijave trenutno ni dosegljiv.
 account:
-    administration: Upravljanje
-    sign_out: Odjava
     picture: Tvoja slika
     picture_file: Slika
     picture_help: Vidijo jo vsi, ki vidijo tvoje ime. Obreže se v majhen kvadrat, izvirnik se ne shrani.
@@ -974,6 +974,8 @@ account:
     picture_remove: Odstrani sliko
     picture_removed: Slika je odstranjena.
     picture_unreadable: Te slike ni mogoče prebrati. Izberi JPEG, PNG, WebP ali HEIC.
+    administration: Upravljanje
+    sign_out: Odjava
     sign_out_unsent: "Na tej napravi so nenaložene fotografije ali neobjavljene spremembe patcha. Odjava jih izbriše. Se vseeno želiš odjaviti?"
     crews: Tvoje ekipe
     contacts: Ti kot kontakt
@@ -1102,6 +1104,7 @@ activity:
         AttachmentRevision: 'Različica datoteke'
         Patch: 'Patch'
         PatchRevision: 'Različica patcha'
+        AppRelease: 'Različica Unbound 512'
         VenueFeedback: 'Odgovor na »Ali to še drži?«'
         User: 'Uporabnik'
         Crew: 'Ekipa'
@@ -1111,7 +1114,6 @@ activity:
         VenueLink: 'Povezava'
         VenueOrigin: 'Vir podatkov'
     created: ustvarjeno
-        AppRelease: 'Različica Unbound 512'
     changed: spremenjeno
     published: objavljeno
     imported: uvoženo

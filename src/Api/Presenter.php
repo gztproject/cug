@@ -55,6 +55,7 @@ final readonly class Presenter
         return [
             ...$this->venueInList($venue),
             'address' => $venue->getAddress(),
+            'postal_code' => $venue->getPostalCode(),
             'website' => $venue->getWebsite(),
             'access' => $venue->getAccess(),
             'remarks' => $venue->getRemarks(),

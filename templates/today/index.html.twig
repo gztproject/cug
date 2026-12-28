@@ -36,7 +36,7 @@
             {% if has_people %}<p class="next-people">{{ 'calendar.people'|trans }}: {{ people|who_works }}</p>{% endif %}
             <div class="actions">
                 {% if venue.latitude is not null and venue.longitude is not null %}
-                    <a class="button button-primary" href="https://www.openstreetmap.org/directions?to={{ venue.latitude }}%2C{{ venue.longitude }}" rel="noreferrer">{{ ui.icon('route') }}{{ 'map.directions'|trans }}</a>
+                    {{ ui.directions(venue, venue.name, 'button button-primary') }}
                 {% endif %}
                 {% if reachable %}<a class="button button-secondary" href="tel:{{ reachable.contact.phone|tel }}">{{ ui.icon('call') }}{{ 'today.call'|trans({name: reachable.contact.name}) }}</a>{% endif %}
                 <a class="button button-secondary" href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>

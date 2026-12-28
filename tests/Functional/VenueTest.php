@@ -20,7 +20,7 @@ final class VenueTest extends AppTestCase
 
         $this->get('/venues/new');
         $this->submit('venue', [
-            'name' => 'Gledališče Škofja Loka', 'address' => 'Mestni trg 14', 'city' => 'Škofja Loka', 'country' => 'SI',
+            'name' => 'Gledališče Škofja Loka', 'address' => 'Mestni trg 14', 'postalCode' => '4220', 'city' => 'Škofja Loka', 'country' => 'SI',
             'latitude' => '46.1655', 'longitude' => '14.3064',
             'access' => "Razkladanje z **dvorišča**\n<script>alert(1)</script> [x](javascript:alert(1))",
         ]);
@@ -59,7 +59,7 @@ final class VenueTest extends AppTestCase
 
         $page = $this->get($path);
         self::assertResponseIsSuccessful();
-        foreach (['Mestni trg 14', '14 cugov', '248', 'Marko Izmišljen', 'Hišni tehnik', 'ETC Source Four', 'Lučni načrt', 'IMG_1', 'IMG_2'] as $text) {
+        foreach (['Mestni trg 14, 4220 Škofja Loka, Slovenija', '14 cugov', '248', 'Marko Izmišljen', 'Hišni tehnik', 'ETC Source Four', 'Lučni načrt', 'IMG_1', 'IMG_2'] as $text) {
             self::assertStringContainsString($text, $page->filter('main')->text());
         }
         self::assertCount(2, $page->filter('#photos .photos img'));

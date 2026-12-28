@@ -133,6 +133,7 @@ final readonly class ExchangeReader
             $number,
             $venue->text('name', 'venue.name', 160, needed: true) ?? '',
             $venue->text('address', 'venue.address', 255),
+            $venue->text('postal_code', 'venue.postal_code', 16),
             $venue->text('city', 'venue.city', 120),
             $venue->text('country', 'venue.country', 2),
             null === $latitude ? null : round($latitude, 6),

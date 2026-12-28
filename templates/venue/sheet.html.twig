@@ -27,7 +27,7 @@
     <article class="sheet" data-theme="light">
         <header>
             <h1>{{ venue.name }}</h1>
-            {% if venue.address or venue.city or venue.country %}<address>{{ [venue.address, ui.place(venue.city, venue.country)|trim]|filter(v => v)|join(', ') }}</address>{% endif %}
+            {% if venue.address or venue.postalTown or venue.country %}<address>{{ [venue.address, ui.place(venue.postalTown, venue.country)|trim]|filter(v => v)|join(', ') }}</address>{% endif %}
             {% set general = [venue.phone, venue.email, venue.website]|filter(v => v) %}
             {% if general is not empty %}<p>{{ general|join(', ') }}</p>{% endif %}
             <p class="hint">

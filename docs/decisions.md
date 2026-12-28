@@ -102,6 +102,8 @@ A contact can be linked with a user, and a user can have contacts, but neither n
 
 - **Leaflet with OpenStreetMap's pictures.** Free, without a key, and any other server with the same scheme can take its place. The library is served from here; only the pictures come from outside. Leaflet 2 is still a beta.
 - **The address lookup goes through the server,** so the public server doesn't see who asks, and its rules are kept in one place: one request a second, answers remembered, no suggestions while typing. When it refuses, it is left alone for 12 hours.
+- **The address is four fields:** street and number, postal code, town and country. The town is on its own because lists, search and the comparison of venues use it. Addresses entered before that weren't taken apart, because a guess could damage them.
+- **Directions open the phone's own navigation app.** On Android that is a `geo:` link, which any navigation app can answer. iPhones don't know it, so they get a link that opens Apple Maps. A script changes the link, so without JavaScript it leads to OpenStreetMap, as on a computer.
 - If the address isn't found, the name of the house is tried, then only the town. The page then says that the place is rough.
 - **What is near is worked out in the browser.** The person's location is never sent to CUG.
 - Nothing needs the map. The two number fields work without it, and `MAPS_ENABLED=false` removes it.
@@ -181,6 +183,8 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 - **The database has no usable token,** only their numbers. The tokens themselves are signed or encrypted.
 - **An access token counts only while its device is connected.** Disconnecting, a new password and switching a user off work at once. Every request costs a look into the database for that.
 - **A phone signs in again after 90 days,** because rights from groups are only read then. Shorter is safer, longer is more comfortable; `DEVICE_LIFETIME_DAYS` sets it.
+- **The Unbound 512 app is handed out here until it is in a store,** only to people who are signed in. An administrator uploads the APK, because the app has releases of its own. CUG looks at the names inside the file to see that it is an Android app, without unpacking it, and doesn't check the signature: Android refuses an update that is signed differently.
+- The page has no logo of the app, because the terms for using it aren't settled.
 - The key that signs access tokens is made at the first start and isn't in the backup. After a restore, phones renew their tokens and go on.
 
 ## Exchanging venues
@@ -189,8 +193,6 @@ Many installations write down the same houses, so venues can go from one to anot
 
 - **Everything that is known about a venue's identity is kept.** `VenueOrigin` holds each source and the venue's id there. A venue that is passed on takes all of them along, the first one first, and is recognised by any of them. So the first origin survives a third installation, and nobody has to know the way it took.
 - **The same record may exist twice here.** An origin is unique within a venue, not in the whole database. Otherwise a refused import would tell somebody that a crew has the venue privately. The search for similar venues also looks only at what the user can see.
-- **The Unbound 512 app is handed out here until it is in a store,** only to people who are signed in. An administrator uploads the APK, because the app has releases of its own. CUG looks at the names inside the file to see that it is an Android app, without unpacking it, and doesn't check the signature: Android refuses an update that is signed differently.
-- The page has no logo of the app, because the terms for using it aren't settled.
 - **Nothing is replaced unless somebody ticks it.** A new venue is added by default, everything else is skipped by default. Within an update, filling a gap is ticked already and replacing isn't.
 - **What changed since the preview is asked again.** The import repeats the whole plan inside its transaction, one import at a time, and compares it with what the preview showed. If anything differs, nothing is saved.
 - **A general phone number and email address are fields of the venue, not a contact.** A contact is a person, with rights of its own and somebody to ask before it is passed on. A box office is public. The form says so, and that these two are exported.

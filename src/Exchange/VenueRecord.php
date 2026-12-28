@@ -23,6 +23,7 @@ final readonly class VenueRecord
         public int $number,
         public string $name,
         public ?string $address,
+        public ?string $postalCode,
         public ?string $city,
         public ?string $country,
         public ?float $latitude,

@@ -391,6 +391,7 @@ main > .venue-head + .checked { margin-top: 1rem; }
 .reports article + article { padding-top: 1rem; border-top: 1px solid var(--line); }
 .reports article > * + * { margin-top: .5rem; }
 .report-by { color: var(--quiet); }
+.checksum { display: block; font-size: .875rem; }
 .transcript { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 6px; font-size: .875rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .report-text { max-width: var(--reading); font-size: 1.125rem; }
 
@@ -400,7 +401,6 @@ main > .venue-head + .jump-nav { margin-top: 1rem; }
 .jump-nav a { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 3rem; color: var(--quiet); text-decoration: none; white-space: nowrap; }
 .jump-nav a:hover { color: var(--text); }
 .jump-nav a[aria-current] { color: var(--text); box-shadow: inset 0 -3px var(--text); }
-.checksum { display: block; font-size: .875rem; }
 /* On a phone it runs to both edges, and the last word cut in half says that there is more. */
 @media (max-width: 44rem) { .jump-nav { margin-inline: -1rem; padding-inline: 1rem; } }
 
@@ -544,6 +544,12 @@ section > .more-fields > summary { font-weight: 600; }
 .together { display: inline-block; }
 .field-pair { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
 .field-triple { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.field-town { display: grid; gap: 0 1.25rem; grid-template-columns: 8.5rem minmax(0, 1fr); }
+.field-town > :last-child { grid-column: 1 / -1; }
+@media (width >= 40rem) {
+    .field-town { grid-template-columns: 8.5rem repeat(2, minmax(0, 1fr)); }
+    .field-town > :last-child { grid-column: auto; }
+}
 .person-row { padding-top: .75rem; border-top: 1px solid var(--line); align-items: center; }
 
 /* Many dates at once: a card for each on a phone, and lines of a table where there is room */

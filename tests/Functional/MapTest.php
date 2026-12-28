@@ -42,9 +42,9 @@ final class MapTest extends AppTestCase
 
     public function testAnAddressIsLookedUp(): void
     {
-        FakeGeocoder::$known['Izmišljena ulica 1, Kranj'] = ['lat' => '46.2391', 'lon' => '14.3556', 'place_rank' => 30, 'display_name' => 'Izmišljena ulica 1, Kranj'];
+        FakeGeocoder::$known['Izmišljena ulica 1, 4000 Kranj'] = ['lat' => '46.2391', 'lon' => '14.3556', 'place_rank' => 30, 'display_name' => 'Izmišljena ulica 1, Kranj'];
         $this->signIn($this->user);
-        $this->locate(['address' => 'Izmišljena ulica 1', 'city' => 'Kranj', 'country' => 'SI']);
+        $this->locate(['address' => 'Izmišljena ulica 1', 'postalCode' => '4000', 'city' => 'Kranj', 'country' => 'SI']);
 
         self::assertResponseIsSuccessful();
         self::assertJsonStringEqualsJsonString('{"found": {"latitude": 46.2391, "longitude": 14.3556, "label": "Izmišljena ulica 1, Kranj", "exact": true}}', (string) $this->client->getResponse()->getContent());
@@ -101,5 +101,19 @@ final class MapTest extends AppTestCase
     private function tokenForLookups(): string
     {
         return (string) $this->get('/venues/new')->filter('form[name="venue"]')->attr('data-location-token-value');
+    }
+
+    /** assets/controllers/directions_controller.js turns it into one for the phone's own app. */
+    public function testDirectionsLeadToTheVenueAlsoWithoutJavaScript(): void
+    {
+        $venue = $this->at($this->venue($this->user, 'sever', true, 'Dvorana "Pod (odrom)"'), 46.05, 14.5);
+        $performance = $this->performance($this->show($this->user, 'sever', false), $venue, new \DateTimeImmutable('+3 days')->format('Y-m-d'));
+        $this->signIn($this->user);
+
+        foreach (['/', '/venues/'.$venue->getId(), '/performances/'.$performance->getId()] as $path) {
+            $link = $this->get($path)->filter('a[data-controller="directions"]');
+            self::assertSame('https://www.openstreetmap.org/directions?to=46.05%2C14.5', $link->attr('href'), $path);
+            self::assertSame(['46.05', '14.5', 'Dvorana "Pod (odrom)"'], [$link->attr('data-directions-latitude-value'), $link->attr('data-directions-longitude-value'), $link->attr('data-directions-name-value')]);
+        }
     }
 }

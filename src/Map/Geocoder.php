@@ -44,16 +44,18 @@ final readonly class Geocoder
     }
 
     /**
-     * Tries the address, then the name of the house, then only the town.
+     * Tries the address, then the name of the house, then only the town. A wrong postal code
+     * can hide them all, so the town is looked for without it at the end.
      *
      * @return ?FoundLocation null when nothing is found
      *
      * @throws GeocoderUnavailable
      */
-    public function locate(string $name, string $address, string $city, string $country, string $locale): ?FoundLocation
+    public function locate(string $name, string $address, string $postalCode, string $city, string $country, string $locale): ?FoundLocation
     {
         $queries = [];
-        foreach ([[$address, $city], [$name, $city], [$city]] as $parts) {
+        $town = trim(trim($postalCode).' '.trim($city));
+        foreach ([[$address, $town], [$name, $town], [$town], [$city]] as $parts) {
             $parts = array_values(array_filter(array_map(trim(...), $parts), static fn (string $part): bool => '' !== $part));
             if ([] !== $parts) {
                 $queries[] = implode(', ', $parts);

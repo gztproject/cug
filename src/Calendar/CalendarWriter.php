@@ -116,7 +116,7 @@ final readonly class CalendarWriter
             $venue->getName(),
             $venue->hasSeveralSpaces() ? $performance->getSpace()?->getName() : null,
             $venue->getAddress(),
-            $venue->getCity(),
+            $venue->getPostalTown(),
             null === $venue->getCountry() ? null : \Locale::getDisplayRegion('-'.$venue->getCountry(), $this->translator->getLocale()),
         ], static fn (?string $part): bool => null !== $part && '' !== $part));
     }

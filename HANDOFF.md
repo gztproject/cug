@@ -1,6 +1,6 @@
 # Handoff
 
-State on 28 December 2026: **milestones 1 to 3, 5 to 7 and 10 to 12, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.7`. It has all of this and the first part of the redesign, but not milestones 10 to 12, reading without a connection, staying signed in for 30 days, or suggestions in the search.
+State on 28 December 2026: **milestones 1 to 3, 5 to 7 and 10 to 12, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.7`. It has all of this and the first part of the redesign, but not milestones 10 to 12, reading without a connection, staying signed in for 30 days, suggestions in the search, the page for Unbound 512, pictures of people, postal codes, or directions in the phone's own app.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -24,6 +24,10 @@ The owner added these after writing it:
 - **Equipment is sorted into a [tree](docs/decisions.md#sorting-equipment):** sound, light, video and other, with kinds in each and free text beside them. Which kinds there are is a first proposal.
 - **Releases by tag:** a version tag builds the image and moves release channels.
 - **Dates as 27. 12. 2026 and times as 14:30** everywhere, whatever the language.
+- **The Unbound 512 app can be downloaded here,** with a warning that it is a beta, until it is in a store. [How to add a version](README.md#the-unbound-512-app).
+- **Badges with initials or a picture** stand for people, and *Račun* is now *Moj profil*.
+- **The address of a venue** has a postal code of its own.
+- **Directions** open the phone's own navigation app.
 - **HEIC photos,** as iPhones save them, are shown like any other.
 - **The app updates its database when it starts,** instead of by a separate command, see [how it behaves](docs/decisions.md#releases).
 
@@ -34,11 +38,11 @@ The owner added these after writing it:
 3. **Patches and API.** Patches with versions and a table of heads, sign-in for the app, the [API](docs/api.md) and a sample script. Done, waits for review.
    After it, on the owner's wish: **crews and maps**, as listed above. Done, waits for review. Then **venue import and export**, see [the format](docs/exchange.md). Done, waits for review.
 4. **App integration.** In the Unbound 512 repository, as its own task.
+   - Later, on the owner's wish: the release script of the app adds each version to CUG by itself. That needs an address for uploading and a key for it, because the API only knows people who sign in.
 5. **Comfort.** Photo galleries, a [printable venue sheet](README.md#printing-a-venue), equipment import and export as [CSV](README.md#equipment-in-a-spreadsheet). Done, waits for review. Built before milestone 4, which belongs in the other repository.
 6. **Seating.** [Seating plans](docs/seating.md) for each space, with export for pretix and as CSV. No ticket sales. Done, waits for review.
 7. **Mobile.** [On a phone's home screen](README.md#phones), nearest venue by location, "Is this still current?" with a pause of 6 months after somebody confirms. Done, waits for review.
    - On the owner's wish since: pages that were opened stay readable without a network, contacts included, new photos wait on the phone, and people can stay signed in for 30 days after their last visit. Done, waits for review.
-   - Later, on the owner's wish: the release script of the app adds each version to CUG by itself. That needs an address for uploading and a key for it, because the API only knows people who sign in.
 8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
    - Many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
    - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.
@@ -116,7 +120,9 @@ The owner added these after writing it:
 - Files were exchanged between databases on one machine, not between two installations of different people.
 - **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
-- The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
+- **No phone has opened a navigation app from here.** The links were checked in a desktop browser that said it was an Android phone, an iPhone and an iPad.
+- **The page for Unbound 512 was tried with an invented file of 60 MB,** not with the real app, and nothing was installed on a phone from it.
+- No released version of the Unbound 512 app talks to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. One file that the app itself saved was tried on the owner's machine, with dimmers only: it was read and changed, and everything else in it stayed the same. No real file with moving heads was at hand.
 - **Every image build fetches the JavaScript libraries from jsDelivr.** It refused once, which stopped a release until the run was started again. Keeping `assets/vendor` in the repository would avoid that. Not decided.
 - The publish workflow has run on GitHub for beta tags only. The other channels were only rehearsed with a local registry.

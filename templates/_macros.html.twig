@@ -63,6 +63,11 @@
     {% if contact.email %}<a class="button-quiet" href="mailto:{{ contact.email }}" title="{{ contact.email }}">{{ _self.icon('mail') }}<span class="visually-hidden">{{ 'contact.write'|trans }}: {{ contact.name }}</span></a>{% endif %}
 {% endmacro %}
 
+{# To a place with coordinates. On a phone it opens the navigation app, see assets/controllers/directions_controller.js. #}
+{% macro directions(place, name, class = '') -%}
+    <a{% if class %} class="{{ class }}"{% endif %} href="https://www.openstreetmap.org/directions?to={{ place.latitude }}%2C{{ place.longitude }}" rel="noreferrer" {{ stimulus_controller('directions', {latitude: place.latitude, longitude: place.longitude, name: name}) }}>{{ _self.icon('route') }}{{ 'map.directions'|trans }}</a>
+{%- endmacro %}
+
 {% macro date(value) %}<time datetime="{{ value|date('c') }}">{{ value|date }}</time>{% endmacro %}
 
 {% macro metres(value) %}{{ value|format_number({max_fraction_digit: 2}) }} m{% endmacro %}

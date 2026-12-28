@@ -27,7 +27,8 @@ final class VenueType extends AbstractType
         \assert($venue instanceof Venue);
         $builder
             ->add('name', TextType::class, ['label' => 'venue.name', 'empty_data' => ''])
-            ->add('address', TextType::class, ['label' => 'venue.address', 'required' => false])
+            ->add('address', TextType::class, ['label' => 'venue.address', 'help' => 'venue.address_help', 'required' => false])
+            ->add('postalCode', TextType::class, ['label' => 'venue.postal_code', 'required' => false])
             ->add('city', TextType::class, ['label' => 'venue.city', 'required' => false])
             ->add('country', CountryType::class, ['label' => 'venue.country', 'required' => false, 'placeholder' => 'form.not_set', 'preferred_choices' => ['SI', 'HR', 'AT', 'IT']])
             ->add('latitude', NumberType::class, ['label' => 'venue.latitude', 'required' => false, 'scale' => 6, 'html5' => true, 'attr' => ['step' => 'any']])

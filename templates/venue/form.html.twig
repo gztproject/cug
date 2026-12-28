@@ -21,7 +21,8 @@
         {{ form_row(form.name, {attr: {'data-location-target': 'name'}}) }}
         <h2>{{ 'venue.part_where'|trans }}</h2>
         {{ form_row(form.address, {attr: {'data-location-target': 'address'}}) }}
-        <div class="field-pair">
+        <div class="field-town">
+            {{ form_row(form.postalCode, {attr: {'data-location-target': 'postalCode'}}) }}
             {{ form_row(form.city, {attr: {'data-location-target': 'city'}}) }}
             {{ form_row(form.country, {attr: {'data-location-target': 'country'}}) }}
         </div>

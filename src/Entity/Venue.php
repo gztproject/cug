@@ -43,9 +43,14 @@ class Venue implements Scoped, Tracked, Archivable
     #[Assert\Length(max: 160)]
     private string $name = '';
 
+    /** Street and number. */
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     private ?string $address = null;
+
+    #[ORM\Column(length: 16, nullable: true)]
+    #[Assert\Length(max: 16)]
+    private ?string $postalCode = null;
 
     #[ORM\Column(length: 120, nullable: true)]
     #[Assert\Length(max: 120)]
@@ -154,6 +159,24 @@ class Venue implements Scoped, Tracked, Archivable
         $this->address = $address;
 
         return $this;
+    }
+
+    public function getPostalCode(): ?string
+    {
+        return $this->postalCode;
+    }
+
+    public function setPostalCode(?string $postalCode): static
+    {
+        $this->postalCode = $postalCode;
+
+        return $this;
+    }
+
+    /** The town with its postal code, as in the address on a letter. */
+    public function getPostalTown(): ?string
+    {
+        return trim($this->postalCode.' '.$this->city) ?: null;
     }
 
     public function getCity(): ?string

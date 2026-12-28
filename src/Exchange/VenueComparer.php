@@ -41,6 +41,7 @@ final readonly class VenueComparer
         foreach ([
             self::text('name', 'venue.name', $venue->getName(), $record->name, static fn (string $value) => $venue->setName($value)),
             self::text('address', 'venue.address', $venue->getAddress(), $record->address, static fn (string $value) => $venue->setAddress($value)),
+            self::text('postal_code', 'venue.postal_code', $venue->getPostalCode(), $record->postalCode, static fn (string $value) => $venue->setPostalCode($value)),
             self::text('city', 'venue.city', $venue->getCity(), $record->city, static fn (string $value) => $venue->setCity($value)),
             self::text('country', 'venue.country', $venue->getCountry(), $record->country, static fn (string $value) => $venue->setCountry($value), type: Change::COUNTRY),
             self::text(

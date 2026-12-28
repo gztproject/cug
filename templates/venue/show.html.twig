@@ -18,12 +18,12 @@
             <h1>{{ venue.name }}</h1>
             {% if can_edit %}{{ ui.quiet(path('app_venue_edit', {id: venue.id}), 'record.edit'|trans, 'edit') }}{% endif %}
         </div>
-        {% if venue.address or venue.city or venue.country %}
-            <address>{{ [venue.address, ui.place(venue.city, venue.country)|trim]|filter(v => v)|join(', ') }}</address>
+        {% if venue.address or venue.postalTown or venue.country %}
+            <address>{{ [venue.address, ui.place(venue.postalTown, venue.country)|trim]|filter(v => v)|join(', ') }}</address>
         {% endif %}
         {% if venue.owningCrew %}<p>{{ 'claim.owned_by'|trans({crew: venue.owningCrew.name}) }}</p>{% endif %}
         <p class="reach-row">
-            {% if place %}<a href="https://www.openstreetmap.org/directions?to={{ place.latitude }}%2C{{ place.longitude }}" rel="noreferrer">{{ ui.icon('route') }}{{ 'map.directions'|trans }}</a>{% endif %}
+            {% if place %}{{ ui.directions(place, venue.name) }}{% endif %}
             {% if venue.phone %}<a href="tel:{{ venue.phone|tel }}">{{ ui.icon('call') }}{{ venue.phone }}</a>{% endif %}
             {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ ui.icon('mail') }}{{ venue.email }}</a>{% endif %}
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ ui.icon('web') }}{{ 'venue.website'|trans }}</a>{% endif %}

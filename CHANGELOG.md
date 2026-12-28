@@ -13,7 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Moving heads and other fixtures can be added to a patch from a GDTF file, which stays on the device, or found on GDTF Share with one's own account there. The sign-in can be saved, encrypted, in one's own browser.
 - Shows of Linux Show Player can be read in the browser: every cue with its notes and what it does, what to check before the performance, and what changed between two versions.
 - Rigs from MVR files can be looked at in the browser: from above, from the front, or turned freely, with a table of all fixtures and a comparison with a patch. The files are opened in a locked process, which needs a recent Linux kernel on the server.
-- An API for apps, with sign-in through the browser and a list of connected devices. The Unbound 512 app doesn't use it yet.
+- An API for apps, with sign-in through the browser and a list of connected devices. No released version of the Unbound 512 app uses it yet.
+- A page that says what the Unbound 512 app is, where people download it for Android. An administrator uploads each version.
+- People can add a picture of themselves. Until then a badge shows their initials, also in crews and beside whoever works on a performance.
+- Venues have a postal code. Addresses that already contain one stay as they are.
 - Crews with their own page, where whoever leads one invites people and sets their rights. Everybody is in at least one.
 - Invitations by mail, with a personal note, or as a link to pass on.
 - A test email for site administrators, which says why a mail server refused it and what to check.
@@ -49,6 +52,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- *Pot do tja* (Directions) opens the phone's own navigation app. On a computer it opens OpenStreetMap, as before.
+- The badge with the initials or picture leads to one's own page, which is now called *Moj profil* (My profile) instead of *Račun*.
 - Venue and show pages show only what there is, with links to their parts that stay on top. What is still missing is listed once, at the end. Performances to come are apart from past ones.
 - On a phone, the navigation has signs and the calendar begins with today.
 - The form for a new version of a file or patch is folded away until somebody opens it.

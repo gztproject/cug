@@ -15,7 +15,7 @@
     {% if venue.hasSeveralSpaces %}<p class="lead">{{ performance.space.name }}</p>{% endif %}
     <p class="reach-row">
         <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ ui.icon('venue') }}{{ 'performance.to_venue'|trans }}</a>
-        {% if venue.latitude is not null and venue.longitude is not null %}<a href="https://www.openstreetmap.org/directions?to={{ venue.latitude }}%2C{{ venue.longitude }}" rel="noreferrer">{{ ui.icon('route') }}{{ 'map.directions'|trans }}</a>{% endif %}
+        {% if venue.latitude is not null and venue.longitude is not null %}{{ ui.directions(venue, venue.name) }}{% endif %}
         <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
     </p>
 

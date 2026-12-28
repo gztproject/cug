@@ -82,6 +82,8 @@ venue:
     part_know: Good to know
     name: Name
     address: Address
+    address_help: Street and number.
+    postal_code: Postal code
     city: City
     country: Country
     latitude: Latitude
@@ -730,8 +732,6 @@ library:
     unreachable: GDTF Share doesn't answer as it should. Try again later.
     failed: That didn't work. Reload the page and try again. Your changes to the patch are kept.
     no_connection: There is no connection. The library needs one, but you can open a GDTF file without it.
-link:
-    plural: Documents elsewhere on the web
 unbound:
     what: What is Unbound 512?
     in_footer: The Unbound 512 app
@@ -770,6 +770,8 @@ unbound:
     not_an_apk: This is not an APK file.
     version_unknown: There is no version in the file name. Enter it.
     version_taken: "Version {version} is already here. Delete it first, or add a newer one."
+link:
+    plural: Documents elsewhere on the web
     add: Add a link
     edit: Edit link
     title: Title
@@ -944,9 +946,9 @@ delete:
     about_seating: The seating plan is deleted. If you only want to hide it, archive it instead.
     about_show: "This deletes the show with its performances ({performances}), files ({files}) and links to contacts, including anything other crews added here. To only hide it, archive it instead."
     about_performance: This deletes the performance with its notes and files. The show and the venue stay. To only hide it, archive it instead.
+    about_app_release: The file is deleted. If it is the newest, the one before it can be downloaded again. Installed apps stay.
     type_name: "To confirm, type the name: {name}"
     name_differs: The name you typed doesn't match.
-    about_app_release: The file is deleted. If it is the newest, the one before it can be downloaded again. Installed apps stay.
     keep: Keep it
 login:
     title: Sign in
@@ -965,8 +967,6 @@ login:
     oidc_no_access: None of your groups gives access to CUG. Ask an administrator.
     oidc_unreachable: The sign-in provider can't be reached at the moment.
 account:
-    administration: Administration
-    sign_out: Sign out
     picture: Your picture
     picture_file: Picture
     picture_help: Everybody who sees your name sees it. It is cut to a small square, and the original isn't kept.
@@ -974,6 +974,8 @@ account:
     picture_remove: Remove the picture
     picture_removed: The picture has been removed.
     picture_unreadable: This picture can't be read. Choose a JPEG, PNG, WebP or HEIC.
+    administration: Administration
+    sign_out: Sign out
     sign_out_unsent: "There are photos on this device that aren't uploaded, or patch changes that aren't published. Signing out deletes them. Sign out all the same?"
     crews: Your crews
     contacts: You as a contact
@@ -1102,6 +1104,7 @@ activity:
         AttachmentRevision: 'Revision of a file'
         Patch: 'Patch'
         PatchRevision: 'Version of a patch'
+        AppRelease: 'Unbound 512 version'
         VenueFeedback: 'Answer to "Is this still current?"'
         User: 'User'
         Crew: 'Crew'
@@ -1111,7 +1114,6 @@ activity:
         VenueLink: 'Link'
         VenueOrigin: 'Source of details'
     created: created
-        AppRelease: 'Unbound 512 version'
     changed: changed
     published: published
     imported: imported

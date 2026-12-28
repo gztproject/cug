@@ -308,17 +308,18 @@ CUG can be put on the home screen of a phone, from the browser's menu or with th
 - **Today** says where your crews go next, when, with whom, how to get there and whom to call.
 - **The nearest venue** is on the same page once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
 - **"Ali to še drži?"** (Is this still current?) is asked at a venue until somebody confirms it, and then again after 6 months. This counts for everybody, and a change can be reported at any time.
-- **Without a connection** the pages you have opened stay readable for 30 days, with their photos and plans, and say how old they are. In the installed app this is on from the start; in a browser, turn it on under *Račun*. Contacts are kept too, and signing out deletes everything. The heads of a patch can be changed without a connection and published later; other changes need one.
+- **Without a connection** the pages you have opened stay readable for 30 days, with their photos and plans, and say how old they are. In the installed app this is on from the start; in a browser, turn it on under *Moj profil* (My profile). Contacts are kept too, and signing out deletes everything. The heads of a patch can be changed without a connection and published later; other changes need one.
+- **Directions** open the phone's own navigation app: on Android the one it is set to use, or it asks, and on an iPhone Apple Maps. This needs the venue's place on the map.
 - **Photos** can be taken straight from a venue, a show or a performance. Without a connection they wait on the phone. On Android, CUG is also in the menu for sharing photos from the gallery.
 - **HTTPS is required** for all of this.
 
-### Connected apps
 ### The Unbound 512 app
 
 The page `/unbound512`, linked at the bottom of every page and beside the patches, says what the app is and offers it for download. It is only for Android so far, and the page says so, and that it is a beta.
 
 CUG comes without the app, so a site administrator adds it: switch on the administrator view, then *Upravljanje* (Administration), *Aplikacija Unbound 512*, and choose the APK. The version is taken from a file name like `unbound512-0.1.0-beta.2.apk`, or typed in. Everybody who is signed in then gets the version that was added last. The page shows the SHA-256 of the file; compare it with the one published with the app. Earlier versions stay until somebody deletes them.
 
+### Connected apps
 
 An app such as Unbound 512 signs in through the browser, with the same account as on the site. Everybody sees their connected devices on the account page and can disconnect them there. A phone has to sign in again after 90 days, or what you set in `DEVICE_LIFETIME_DAYS`.
 
