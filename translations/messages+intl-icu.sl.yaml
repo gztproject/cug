@@ -715,6 +715,7 @@ account:
     sign_out: Odjava
     crews: Tvoje ekipe
     contacts: Ti kot kontakt
+    sign_out_unsent: "Na tej napravi so nenaložene fotografije ali neobjavljene spremembe patcha. Odjava jih izbriše. Se vseeno želiš odjaviti?"
     contacts_help: Če se vpišeš med kontakte, te ekipa najde s telefonsko številko vred. Vsaka ekipa ima lahko svoj vnos o tebi.
     contact_add: Vpiši se med kontakte
     password_title: Geslo
@@ -755,6 +756,29 @@ phone:
     failed: Strežnik se ni odzval. Preveri, ali je zadnja sprememba shranjena.
 oauth:
     title: "Naj {app} dostopa do CUG?"
+    kept: "Ni povezave s strežnikom. To je kopija, shranjena {when}."
+    kept_again: Povezava je spet tu. Osveži stran.
+    offline_kept: Na tej napravi lahko bereš
+    keep_title: Branje brez povezave
+    keep: Obdrži strani, ki jih odpreš
+    keep_help: "Strani, fotografije in načrti, ki jih odpreš, ostanejo na tej napravi 30 dni, tudi kontakti. Odjava jih izbriše. Vklopi samo na svoji napravi."
+    keep_count: "Shranjenih strani: {count}"
+    keep_all: Shrani vse na napravo
+    keep_progress: "Shranjujem, {done} od {all}"
+    keep_done: Shranjeno. To prizorišče lahko zdaj bereš tudi brez povezave.
+    keep_failed: Nekaj se ni shranilo. Poskusi znova.
+waiting:
+    title: Čakajo na nalaganje
+    help: "Te fotografije in datoteke so samo na tej napravi. Naloži jih, ko bo povezava."
+    nothing: Nič ne čaka.
+    take: Fotografiraj
+    later: Fotografija čaka na napravi. Naloži jo, ko bo povezava.
+    coming: Naslednje predstave
+    where: Kam spadajo?
+    choose: Izberi
+    send: Nadaljuj na nalaganje
+    remove: Odstrani
+    not_received: "Datotek ni bilo mogoče sprejeti. Odpri CUG in jih deli še enkrat."
     signed_in_as: "Tvoj račun: {name}, {email}"
     may: "Aplikacija bo lahko:"
     scope:

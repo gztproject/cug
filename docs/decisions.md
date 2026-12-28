@@ -217,9 +217,15 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 
 - **The site itself is the app.** It is one interface to maintain, and there is no app store in between. Unbound 512 is another matter: it needs patches without a network and uses the [API](api.md).
 - It opens with the page for today: where the crew goes next, and right after that what is near. The nearest venue is worked out in the browser, as on the map.
+- Whoever writes a venue down has confirmed it, so it isn't asked about for the next six months. An imported one is: nobody here has seen it.
 - The question isn't asked on that first page, only announced there: to answer it, one has to see the details.
 - "You seem to be here" allows for 300 metres and for what the phone says about its own error, up to 700 metres more. Coordinates are often those of a street or a town.
-- **Nothing private is kept on the phone.** The service worker holds the page for "no connection", its two stylesheets and the logo. Keeping venues for reading without a network would mean contacts on a lost phone; the owner has yet to decide.
+- **Pages that somebody opens stay on the phone for 30 days, contacts included.** The owner wanted that: a stage often has no signal. It is on from the start in the installed app and off in a browser, which may be somebody else's. The next show and its venue are kept without being opened, and a venue has a button that keeps everything about it.
+- The network always comes first. A kept page counts only when the server doesn't answer within four seconds, and says how old it is. A phone on a lighting network has Wi-Fi and no internet, and would otherwise wait for minutes.
+- **What is kept goes when somebody signs out, or when somebody else signs in.** Before that it asks if photos are waiting. A page that is deleted, or that they may no longer see, goes the next time it is asked for. A lost phone can't be emptied from afar: a new password signs it out, but what it has kept stays for up to 30 days, behind the phone's own lock.
+- Audio and show files are never kept by themselves; plans and other files that the browser can show are, up to 25 MB each.
+- **A photo taken in CUG waits on the phone until it has arrived.** The phone's camera hands it over without putting it in the gallery, so a lost connection would lose it. The button opens the phone's own camera, which needs no permission from the site.
+- What another app shares goes to a list on the phone, where somebody says which venue or show it belongs to. The server sees nothing before that.
 - The page for "no connection" is the same for everybody. A new version, language or theme fetches it again.
 - Signing in lasts as long as anywhere else, see [Signing in](#signing-in).
 

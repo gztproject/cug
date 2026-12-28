@@ -76,7 +76,7 @@
     {{ include('_files.html.twig', {type: 'performance', place: performance}) }}
     {% set missing = [
         attachments|filter(a => not a.photo) is not empty ? null : {title: 'attachment.show_files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_performance_attachment_new', {id: performance.id}) : null},
-        attachments|filter(a => a.photo) is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, url: can_add ? path('app_performance_attachment_new', {id: performance.id, kind: 'photo'}) : null},
+        attachments|filter(a => a.photo) is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, camera: can_add, url: can_add ? path('app_performance_attachment_new', {id: performance.id, kind: 'photo'}) : null},
     ]|filter(one => one) %}
     {{ include('_missing.html.twig') }}
 

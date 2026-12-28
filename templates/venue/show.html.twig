@@ -29,6 +29,18 @@
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ ui.icon('web') }}{{ 'venue.website'|trans }}</a>{% endif %}
             <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
         </p>
+        {# Everything about this venue that can be read without a connection, for the way there. #}
+        {% set also = patches|map(p => path('app_patch_show', {id: p.id}))|merge(seating|map(s => path('app_seating_show', {id: s.id})))|merge(contacts|map(link => path('app_contact_show', {id: link.contact.id}))) %}
+        {% for file in attachments %}
+            {% set revision = file.latestRevision %}
+            {% set also = also|merge([path('app_attachment_show', {id: file.id})]) %}
+            {% if revision.image %}{% set also = also|merge([path('app_attachment_file', {id: file.id, number: revision.number, mode: 'thumbnail'}), path('app_attachment_file', {id: file.id, number: revision.number, mode: 'large'})]) %}
+            {% elseif revision.canBeShownInline %}{% set also = also|merge([path('app_attachment_file', {id: file.id, number: revision.number, mode: 'view'})]) %}{% endif %}
+        {% endfor %}
+        <p {{ stimulus_controller('keep', {also: also|merge([]), progress: 'phone.keep_progress'|trans({done: '#done', all: '#all'}), done: 'phone.keep_done'|trans, failed: 'phone.keep_failed'|trans}) }} hidden>
+            <button type="button" class="button-quiet" data-keep-target="button" data-action="keep#all">{{ ui.icon('keep') }}{{ 'phone.keep_all'|trans }}</button>
+            <span data-keep-target="status" role="status"></span>
+        </p>
         {% if not venue.archived and not due_for_check %}
             <p class="checked">{{ 'venue.last_checked'|trans({date: venue.lastCheckedAt|date, name: venue.lastCheckedBy ? venue.lastCheckedBy.name : 'record.somebody'|trans}) }} <a href="{{ path('app_feedback_changed', {id: venue.id}) }}">{{ 'feedback.no'|trans }}</a></p>
         {% endif %}
@@ -212,7 +224,7 @@
             not equipment.empty or not can_edit ? null : {title: 'equipment.title'|trans, add: 'equipment.table_import'|trans, url: path('app_equipment_import', {id: venue.id})},
             performed ? null : {title: 'nav.shows'|trans, add: 'performance.add_show_here'|trans, url: can_add ? path('app_performance_pick', {id: venue.id}) : null},
             files is not empty ? null : {title: 'attachment.files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_venue_attachment_new', {id: venue.id}) : null},
-            photos is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, url: can_add ? path('app_venue_attachment_new', {id: venue.id, kind: 'photo'}) : null},
+            photos is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, camera: can_add, url: can_add ? path('app_venue_attachment_new', {id: venue.id, kind: 'photo'}) : null},
             venue.links is not empty or not can_edit ? null : {title: 'link.plural'|trans, add: 'link.add'|trans, url: path('app_venue_link_new', {id: venue.id})},
             seating is not empty or not can_edit ? null : {title: 'seating.plural'|trans, add: 'seating.add'|trans, url: path('app_seating_new', {id: spaces[0].id})},
         ]|filter(one => one) %}

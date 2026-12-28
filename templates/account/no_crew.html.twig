@@ -10,6 +10,6 @@
     {% if app.user.admin %}<p>{{ 'crew.none_help_admin'|trans }}</p>{% endif %}
     <div class="actions">
         {% if app.user.admin %}{{ ui.action(path('app_admin_view', {state: 'on'}), 'admin_view.on'|trans, 'button-primary') }}{% endif %}
-        <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
+        {{ ui.sign_out() }}
     </div>
 {% endblock %}

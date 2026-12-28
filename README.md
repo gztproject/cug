@@ -295,7 +295,8 @@ CUG can be put on the home screen of a phone, from the browser's menu or with th
 - **Today** says where your crews go next, when, with whom, how to get there and whom to call.
 - **The nearest venue** is on the same page once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
 - **"Ali to še drži?"** (Is this still current?) is asked at a venue until somebody confirms it, and then again after 6 months. This counts for everybody, and a change can be reported at any time.
-- **Without a connection** there is a page that says so. Nothing else is kept on the phone, so venues and contacts need a network.
+- **Without a connection** the pages you have opened stay readable for 30 days, with their photos and plans, and say how old they are. In the installed app this is on from the start; in a browser, turn it on under *Račun*. Contacts are kept too, and signing out deletes everything. Changes need a connection.
+- **Photos** can be taken straight from a venue, a show or a performance. Without a connection they wait on the phone. On Android, CUG is also in the menu for sharing photos from the gallery.
 - **HTTPS is required** for all of this.
 
 ### Connected apps

@@ -48,6 +48,13 @@ final class PhoneController extends AbstractController
                 $icon('icon-maskable-192.png', '192x192', 'image/png', 'maskable'),
                 $icon('icon-maskable-512.png', '512x512', 'image/png', 'maskable'),
             ],
+            // In the menu for sharing on Android. The service worker takes the files in.
+            'share_target' => [
+                'action' => $this->generateUrl('app_share'),
+                'method' => 'POST',
+                'enctype' => 'multipart/form-data',
+                'params' => ['files' => [['name' => 'files', 'accept' => ['image/*', 'application/pdf']]]],
+            ],
             'shortcuts' => [
                 $shortcut('nav.venues', 'app_venue_index'),
                 $shortcut('map.link', 'app_venue_map'),
@@ -65,6 +72,7 @@ final class PhoneController extends AbstractController
             $this->assets->getUrl('styles/app.css'),
             $this->assets->getUrl('vendor/@fontsource-variable/inter/index.css'),
             $this->assets->getUrl('images/icon.svg'),
+            $this->assets->getUrl('offline.js'),
         ];
         $theme = 'light' === $request->cookies->get('theme') ? 'light' : 'dark';
 

@@ -1,10 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*
- * Says that there is no connection, instead of the browser's own error page. That page and what it
- * looks like are all it keeps: no venue, contact or show stays on a phone that gets lost.
+ * Two things. For everybody: a page that says there is no connection, instead of the browser's own.
+ * For whoever keeps pages on this device (assets/kept.js): the pages they opened, to read without one.
+ * The network always comes first. A kept page counts only when it doesn't answer, and says how old it is.
  */
-const CACHE = {{ ('cug-' ~ key)|json_encode|raw }};
+const CACHE = {{ ('cug-site-' ~ key)|json_encode|raw }};
 const FILES = {{ files|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+
+// Keeping is on as long as there is a store of pages. Each has a limit, and what was opened longest ago goes first.
+const PAGES = { name: 'cug-pages', limit: 150 };
+const ASSETS = { name: 'cug-assets', limit: 400 };
+const PICTURES = { name: 'cug-pictures', limit: 400 };
+const DOCUMENTS = { name: 'cug-documents', limit: 30 };
+const WAITING = 'cug-waiting';
+const LARGEST = 25 * 1024 * 1024;
+const OLDEST = 30 * 24 * 60 * 60 * 1000;
+// A phone on a lighting network has Wi-Fi and no internet. It would wait for minutes.
+const PATIENCE = 4000;
+
+const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+const PAGE = new RegExp(`^/(?:|venues|venues/map|shows|contacts|calendar|crews|waiting|(?:venues|shows|performances|patches|seating|contacts|files|crews)/${ID}|patches/${ID}/(?:revisions/\\d+|heads))$`);
+const PICTURE = new RegExp(`^/files/${ID}/\\d+/(?:thumbnail|large)$`);
+const DOCUMENT = new RegExp(`^/files/${ID}/\\d+/view$`);
 
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
@@ -16,7 +33,8 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
-        const old = (await caches.keys()).filter((name) => name.startsWith('cug-') && name !== CACHE);
+        const lasting = [CACHE, PAGES.name, ASSETS.name, PICTURES.name, DOCUMENTS.name, WAITING];
+        const old = (await caches.keys()).filter((name) => name.startsWith('cug-') && !lasting.includes(name));
         await Promise.all(old.map((name) => caches.delete(name)));
         await self.clients.claim();
     })());
@@ -24,10 +42,155 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     const { request } = event;
-    const kept = request.mode === 'navigate' ? FILES[0] : new URL(request.url).pathname;
-    if (request.method !== 'GET' || !FILES.includes(kept)) {
+    const url = new URL(request.url);
+    if (url.origin !== location.origin) {
         return;
     }
-    // Always the network first. Only without one does the kept copy count.
-    event.respondWith(fetch(request).catch(async () => (await caches.match(kept, { cacheName: CACHE })) ?? Response.error()));
+    if (request.method === 'POST' && url.pathname === '/share') {
+        event.respondWith(receive(request));
+        return;
+    }
+    if (request.method !== 'GET') {
+        return;
+    }
+    const isPage = request.mode === 'navigate' || (request.headers.get('Accept') ?? '').startsWith('text/html');
+    if (isPage && PAGE.test(url.pathname) && url.search === '') {
+        event.respondWith(answer(event, PAGES, url.pathname));
+    } else if (url.pathname.startsWith('/assets/')) {
+        event.respondWith(asset(event, url.pathname));
+    } else if (PICTURE.test(url.pathname)) {
+        event.respondWith(answer(event, PICTURES, url.pathname));
+    } else if (DOCUMENT.test(url.pathname)) {
+        event.respondWith(answer(event, DOCUMENTS, url.pathname));
+    } else if (request.mode === 'navigate') {
+        event.respondWith(fetch(request).catch(noConnection));
+    }
 });
+
+/** From the network, or what was kept if that doesn't answer. */
+async function answer(event, store, key) {
+    const { request } = event;
+    const kept = await find(store, key);
+    const asked = fetch(request);
+    // Copied before anybody reads it, and only what is worth keeping.
+    const copy = asked.then((response) => (isWorthKeeping(store, response) ? response.clone() : response.status));
+    event.waitUntil(copy.then((response) => remember(store, key, response)).catch(() => {}));
+    try {
+        const response = await (kept ? Promise.race([asked, late()]) : asked);
+
+        return kept && [502, 503, 504].includes(response.status) ? dated(kept) : response;
+    } catch {
+        if (kept) {
+            return dated(kept);
+        }
+
+        return request.mode === 'navigate' ? noConnection() : Response.error();
+    }
+}
+
+/** These never change: a new version has a new name. */
+async function asset(event, key) {
+    const found = await caches.match(key, { ignoreVary: true });
+    if (found) {
+        return found;
+    }
+    const response = await fetch(event.request);
+    if (response.ok) {
+        event.waitUntil(remember(ASSETS, key, response.clone()).catch(() => {}));
+    }
+
+    return response;
+}
+
+function late() {
+    return new Promise((resolve, reject) => { setTimeout(reject, PATIENCE); });
+}
+
+async function noConnection() {
+    return (await caches.match(FILES[0], { cacheName: CACHE, ignoreVary: true })) ?? Response.error();
+}
+
+async function find(store, key) {
+    if (!(await caches.has(PAGES.name))) {
+        return null;
+    }
+    const kept = await caches.match(key, { cacheName: store.name, ignoreVary: true });
+
+    return kept && Date.now() - Date.parse(kept.headers.get('X-Kept')) < OLDEST ? kept : null;
+}
+
+function isWorthKeeping(store, response) {
+    return response.status === 200
+        && !response.redirected
+        && (store !== PAGES || (response.headers.get('Content-Type') ?? '').startsWith('text/html'))
+        && Number(response.headers.get('Content-Length') ?? 0) <= LARGEST;
+}
+
+/** @param response a copy, or only the status of what isn't worth keeping */
+async function remember(store, key, response) {
+    if (!(await caches.has(PAGES.name))) {
+        return;
+    }
+    if (typeof response === 'number') {
+        // Deleted, or no longer theirs to see.
+        if ([403, 404, 410].includes(response)) {
+            await (await caches.open(store.name)).delete(key);
+        }
+        return;
+    }
+    const headers = new Headers(response.headers);
+    headers.delete('Content-Encoding');
+    headers.delete('Content-Length');
+    headers.set('X-Kept', new Date().toISOString());
+    let body;
+    if (store === PAGES) {
+        body = await response.text();
+        headers.set('X-Title', encodeURIComponent(body.match(/<title>([^<]*)<\/title>/)?.[1] ?? key));
+        await Promise.all([...new Set(body.match(/\/assets\/[\w@./-]+/g) ?? [])].map(fetchAsset));
+    } else {
+        body = await response.blob();
+    }
+    // Signed out in the meantime.
+    if (!(await caches.has(PAGES.name))) {
+        return;
+    }
+    const cache = await caches.open(store.name);
+    // Put at the end again, so that the first ones are those opened longest ago.
+    await cache.delete(key);
+    await cache.put(key, new Response(body, { headers }));
+    const all = await cache.keys();
+    await Promise.all(all.slice(0, Math.max(0, all.length - store.limit)).map((request) => cache.delete(request)));
+}
+
+/** What a page needs to look and work the same, also the parts it hasn't loaded yet. */
+async function fetchAsset(path) {
+    if (await caches.match(path, { ignoreVary: true })) {
+        return;
+    }
+    const response = await fetch(path).catch(() => null);
+    if (response?.ok) {
+        await (await caches.open(ASSETS.name)).put(path, response);
+    }
+}
+
+/** Tells the page how old it is, see assets/controllers/connection_controller.js. */
+async function dated(kept) {
+    if (!(kept.headers.get('Content-Type') ?? '').startsWith('text/html')) {
+        return kept;
+    }
+    const page = await kept.text();
+
+    return new Response(page.replace('<body', `<body data-kept="${kept.headers.get('X-Kept')}"`), { headers: kept.headers });
+}
+
+/** Files that another app shares. They wait on the phone until somebody says where they belong, see assets/waiting.js. */
+async function receive(request) {
+    const files = (await request.formData()).getAll('files').filter((file) => file instanceof File && file.size > 0);
+    const cache = await caches.open(WAITING);
+    const now = Date.now();
+    await Promise.all(files.map((file, index) => cache.put(`/waiting/${now}-${index}`, new Response(file, {
+        headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Name': encodeURIComponent(file.name) },
+    }))));
+
+    return Response.redirect('/waiting', 303);
+}

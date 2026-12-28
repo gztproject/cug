@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Enum\CrewRole;
+use App\Tests\Support\SampleFiles;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\DomCrawler\Crawler;
 
 /** The site as an app on a phone. */
 final class PhoneTest extends AppTestCase
@@ -42,7 +44,8 @@ final class PhoneTest extends AppTestCase
         self::assertNotSame($manifest['theme_color'], $light['theme_color']);
     }
 
-    public function testNothingPrivateStaysOnThePhone(): void
+    /** Only whoever turns it on keeps pages, see assets/kept.js. */
+    public function testWhatEveryPhoneKeepsIsTheSameForEverybody(): void
     {
         $user = $this->user('nina', ['sever' => CrewRole::Editor]);
         $this->signIn($user);
@@ -53,7 +56,7 @@ final class PhoneTest extends AppTestCase
         /** @var list<string> $files */
         $files = json_decode($found[1] ?? '', flags: \JSON_THROW_ON_ERROR);
         self::assertSame('/offline', array_shift($files));
-        self::assertCount(3, $files);
+        self::assertCount(4, $files);
         array_map(self::assertResourceExists(...), $files);
 
         $signedIn = $this->content('/offline');
@@ -73,6 +76,51 @@ final class PhoneTest extends AppTestCase
         self::assertNotSame($before, $this->content('/service-worker.js'));
         $this->get('/offline');
         self::assertSelectorTextSame('h1', 'No connection');
+    }
+
+    public function testSigningOutClearsWhatThePhoneKeeps(): void
+    {
+        $user = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $this->signIn($user);
+        $page = $this->get('/account');
+        self::assertSame($user->getId()->toRfc4122(), $page->filter('body')->attr('data-user'), 'So that somebody else on the same phone never sees it.');
+        $this->client->submit($page->filter('form[action="/logout"][data-controller="signout"]')->form());
+        self::assertSame('"storage"', $this->client->getResponse()->headers->get('Clear-Site-Data'));
+    }
+
+    /** Photos wait on the phone. The server only offers the places that somebody can see. */
+    public function testWaitingFilesCanOnlyGoWhereTheirOwnerMayPutThem(): void
+    {
+        $north = $this->user('sever', ['sever' => CrewRole::Editor]);
+        $south = $this->user('jug', ['jug' => CrewRole::Editor]);
+        $shared = $this->venue($north, 'sever', true, 'Skupna dvorana');
+        $secret = $this->venue($north, 'sever', false, 'Dvorana ekipe');
+        $show = $this->show($north, 'sever', false, 'Skrivna predstava');
+        $performance = $this->performance($show, $shared, new \DateTimeImmutable('+3 days')->format('Y-m-d'));
+
+        $this->signIn($north);
+        $places = $this->get('/waiting')->filter('template option')->each(static fn (Crawler $option): string => (string) $option->attr('value'));
+        self::assertSame(['', '/performances/'.$performance->getId().'/files/new', '/venues/'.$secret->getId().'/files/new', '/venues/'.$shared->getId().'/files/new', '/shows/'.$show->getId().'/files/new'], $places);
+        foreach (\array_slice($places, 1) as $place) {
+            $this->get($place.'?kind=photo');
+            self::assertResponseIsSuccessful($place);
+        }
+
+        $this->signIn($south);
+        self::assertSame(['', '/venues/'.$shared->getId().'/files/new'], $this->get('/waiting')->filter('template option')->each(static fn (Crawler $option): string => (string) $option->attr('value')));
+    }
+
+    /** The service worker takes shared files. If it isn't there, they aren't stored without anybody saying where. */
+    public function testSharingWithoutTheServiceWorkerStoresNothing(): void
+    {
+        self::assertSame('/share', ((array) $this->manifest()['share_target'])['action']);
+        $this->signIn($this->user('nina', ['sever' => CrewRole::Editor]));
+        $before = $this->fingerprint();
+        $this->client->request('POST', '/share', files: ['files' => [SampleFiles::upload('oder.jpg', SampleFiles::photo())]]);
+        self::assertResponseRedirects('/waiting', 303);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash', 'ni bilo mogoče sprejeti');
+        self::assertSame($before, $this->fingerprint());
     }
 
     public function testSomebodyWithoutACrewGetsItToo(): void

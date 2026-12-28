@@ -1,17 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Controller } from '@hotwired/stimulus';
 import * as Turbo from '@hotwired/turbo';
+import { all, remove } from '../waiting.js';
 
 /*
  * Sends files one at a time and shows how far each has got. A dropped connection then
  * costs one file, not all of them. Without JavaScript the form still works as it is.
+ *
+ * Photos that wait on this device for this form are in it from the start, and leave the device
+ * once they have arrived.
  */
 export default class extends Controller {
     static targets = ['list', 'button'];
     static values = { failed: String, waiting: String };
 
+    connect() {
+        this.waitingFiles = new Map();
+        this.collect = this.collect.bind(this);
+        window.addEventListener('cug:waiting', this.collect);
+        this.collect();
+    }
+
+    disconnect() {
+        window.removeEventListener('cug:waiting', this.collect);
+    }
+
+    /** Adds what waits to what was chosen by hand. */
+    async collect() {
+        const input = this.element.querySelector('input[type=file][name]');
+        const waiting = (await all()).filter((one) => one.target === location.pathname + location.search);
+        const fresh = waiting.filter((one) => !this.waitingFiles.has(sameAs(one.file)));
+        if (!input?.multiple || fresh.length === 0) {
+            return;
+        }
+        const files = new DataTransfer();
+        [...input.files, ...fresh.map((one) => one.file)].forEach((file) => files.items.add(file));
+        fresh.forEach((one) => this.waitingFiles.set(sameAs(one.file), one.key));
+        input.files = files.files;
+        this.listTarget.hidden = false;
+        this.listTarget.replaceChildren(...[...input.files].map((file) => {
+            const row = document.createElement('li');
+            row.textContent = file.name;
+
+            return row;
+        }));
+    }
+
     async start(event) {
-        const input = this.element.querySelector('input[type=file]');
+        const input = this.element.querySelector('input[type=file][name]');
         if (!input?.files.length) {
             return;
         }
@@ -35,6 +71,7 @@ export default class extends Controller {
             try {
                 location = await this.send(data, row);
                 row.dataset.state = 'done';
+                await remove([this.waitingFiles.get(sameAs(file))].filter(Boolean)).catch(() => {});
             } catch (error) {
                 row.dataset.state = 'failed';
                 row.querySelector('output').textContent = error.message || this.failedValue;
@@ -100,4 +137,9 @@ export default class extends Controller {
 
         return row;
     }
+}
+
+/** A form hands out new objects for the files put into it. */
+function sameAs(file) {
+    return `${file.name}|${file.size}`;
 }

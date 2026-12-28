@@ -11,6 +11,7 @@
         <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
         <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <script type="module" src="{{ asset('offline.js') }}"></script>
     </head>
     <body>
         <header class="site-header fly">{{ include('_wordmark.html.twig') }}</header>
@@ -19,6 +20,11 @@
             <p>{{ 'phone.offline_text'|trans }}</p>
             {# An empty address is the page that couldn't be opened. #}
             <p><a class="button button-primary" href="">{{ 'phone.offline_retry'|trans }}</a></p>
+            {# Filled in on the phone, see assets/offline.js. #}
+            <section hidden>
+                <h2>{{ 'phone.offline_kept'|trans }}</h2>
+                <ul class="rows" data-kept-list></ul>
+            </section>
         </main>
     </body>
 </html>

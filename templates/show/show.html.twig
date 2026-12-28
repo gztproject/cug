@@ -79,7 +79,7 @@
         performed or not (can_edit and can_add) ? null : {title: 'performance.plural'|trans, add: 'performance.add_many'|trans, url: path('app_performance_bulk', {id: show.id})},
         contacts is not empty ? null : {title: 'nav.contacts'|trans, add: 'contact.add'|trans, url: can_add ? path('app_show_contact_new', {id: show.id}) : null},
         files is not empty ? null : {title: 'attachment.show_files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_show_attachment_new', {id: show.id}) : null},
-        photos is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, url: can_add ? path('app_show_attachment_new', {id: show.id, kind: 'photo'}) : null},
+        photos is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, camera: can_add, url: can_add ? path('app_show_attachment_new', {id: show.id, kind: 'photo'}) : null},
     ]|filter(one => one) %}
     {{ include('_missing.html.twig') }}
     </div>

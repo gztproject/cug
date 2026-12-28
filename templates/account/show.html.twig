@@ -7,7 +7,7 @@
     <h1>{{ app.user.name }}</h1>
     <p class="lead">{{ app.user.email }}</p>
     <div class="actions">
-        <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
+        {{ ui.sign_out() }}
     </div>
 
     <section class="half">
@@ -80,6 +80,14 @@
             <li>{{ 'phone.android'|trans }}</li>
             <li>{{ 'phone.iphone'|trans }}</li>
         </ul>
+    </section>
+
+    {# Without HTTPS there is nothing to turn on. #}
+    <section id="offline" class="half" {{ stimulus_controller('keep', {count: 'phone.keep_count'|trans({count: '#count'})}) }} hidden>
+        <h2>{{ 'phone.keep_title'|trans }}</h2>
+        <label class="choice"><input type="checkbox" data-keep-target="switch" data-action="keep#toggle" aria-describedby="keep-help"> {{ 'phone.keep'|trans }}</label>
+        <p id="keep-help" class="hint">{{ 'phone.keep_help'|trans }}</p>
+        <p data-keep-target="count" role="status" hidden></p>
     </section>
 
     {% if oidc.enabled %}

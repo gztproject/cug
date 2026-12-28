@@ -1,0 +1,7 @@
+{# Opens the phone's camera. Needs: target, the address of the upload form. Only shown where there is one to hold in the hand. #}
+{% import '_macros.html.twig' as ui %}
+<span class="camera" {{ stimulus_controller('camera', {target: target, later: 'waiting.later'|trans}) }} hidden>
+    <button type="button" class="button-quiet" data-action="camera#open">{{ ui.icon('camera') }}{{ 'waiting.take'|trans }}</button>
+    <input type="file" accept="image/*" capture="environment" data-camera-target="input" data-action="camera#taken" aria-label="{{ 'waiting.take'|trans }}" hidden>
+    <a href="{{ path('app_waiting') }}" data-camera-target="status" role="status" hidden></a>
+</span>

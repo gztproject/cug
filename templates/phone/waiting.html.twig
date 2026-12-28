@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'waiting.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <h1>{{ 'waiting.title'|trans }}</h1>
+    <p>{{ 'waiting.help'|trans }}</p>
+
+    {# The files are on this device only, so the page is filled in there. #}
+    <div {{ stimulus_controller('waiting') }}>
+        <p class="empty" data-waiting-target="nothing">{{ 'waiting.nothing'|trans }}</p>
+        <div data-waiting-target="groups"></div>
+
+        <template data-waiting-target="group">
+            <section>
+                <h2 data-place></h2>
+                <ul class="waiting-files"></ul>
+                <div class="field" data-choose hidden>
+                    <label>{{ 'waiting.where'|trans }}
+                        <select data-action="waiting#aim">
+                            <option value="">{{ 'waiting.choose'|trans }}</option>
+                            {% for title, choices in places %}
+                                <optgroup label="{{ title|trans }}">
+                                    {% for url, name in choices %}<option value="{{ url }}">{{ name }}</option>{% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+                <div class="actions" data-send hidden>
+                    <a class="button button-primary">{{ 'waiting.send'|trans }}</a>
+                </div>
+            </section>
+        </template>
+        <template data-waiting-target="file">
+            <li>
+                <canvas width="96" height="96" hidden></canvas>
+                <span class="row-title"></span>
+                <button type="button" class="button-plain" data-action="waiting#remove">{{ 'waiting.remove'|trans }}</button>
+            </li>
+        </template>
+    </div>
+{% endblock %}

@@ -77,7 +77,7 @@ final class SiteTest extends AppTestCase
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
-                '/venues/map', '/venues/import', '/venues/import/'.$import->getId(), '/venues/export', '/venues/export?venue='.$venue->getId(), '/venues/'.$venue->getId().'/links/new', '/venue-links/'.$link->getId().'/edit', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
+                '/waiting', '/venues/map', '/venues/import', '/venues/import/'.$import->getId(), '/venues/export', '/venues/export?venue='.$venue->getId(), '/venues/'.$venue->getId().'/links/new', '/venue-links/'.$link->getId().'/edit', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
                 '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/admin/mail', '/ideas/new',
                 $consent, $refused,
             ] as $path) {

@@ -37,6 +37,15 @@ class ShowRepository extends ServiceEntityRepository
         return $shows;
     }
 
+    /** @return list<Show> by title */
+    public function findAllVisibleTo(User $user): array
+    {
+        /** @var list<Show> $shows */
+        $shows = $this->visibleTo($user, false)->getQuery()->getResult();
+
+        return $shows;
+    }
+
     /** @return list<Show> those that the user may put on the calendar of a crew */
     public function findForCalendar(User $user): array
     {

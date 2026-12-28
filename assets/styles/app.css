@@ -37,6 +37,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Whatever a part of the page is, hidden means hidden. */
+[hidden] { display: none !important; }
 
 html { color-scheme: dark; scroll-padding-top: 1rem; }
 html:has(.jump-nav) { scroll-padding-top: 4.5rem; }
@@ -72,6 +74,7 @@ address { font-style: normal; }
 .connection { position: sticky; top: 0; z-index: 6; padding: .75rem max(1rem, env(safe-area-inset-left)); background: var(--text); color: var(--ground); font-weight: 650; text-align: center; }
 /* Installed already. */
 @media (display-mode: standalone) { .on-the-web { display: none; } }
+.connection a { color: inherit; }
 
 /* Frame */
 
@@ -202,6 +205,11 @@ section > :is(h2, p) + .rows { margin-top: .75rem; }
 
 /* Lists */
 
+button.button-quiet { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+button.button-quiet:disabled { color: var(--quiet); cursor: default; }
+/* A computer has no camera to point at a stage. */
+.camera { display: none; }
+@media (pointer: coarse) { .camera:not([hidden]) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; } }
 .rows { container-type: inline-size; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .rows > li { border-bottom: 1px solid var(--line); }
 .row-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; min-height: 3.5rem; padding-block: .625rem; color: inherit; text-decoration: none; }
@@ -395,7 +403,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 
 .map { position: relative; z-index: 0; height: 18rem; border-radius: 8px; background: var(--raised); font: inherit; }
 .map-large { height: min(60vh, 32rem); }
-.map[hidden] { display: none; }
 [data-theme='dark'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
 /* The shape is inside, because Leaflet places the pin itself with a transform. */
 .map-pin::before { content: ''; position: absolute; inset: 0; box-sizing: border-box; border: 3px solid var(--on-lamp); border-radius: 50% 50% 50% 0; rotate: -45deg; background: #5aa9e6; box-shadow: 0 0 0 1.5px #fff; }
@@ -408,7 +415,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 .map .leaflet-control-attribution { padding: .125rem .5rem; background: var(--ground); color: var(--quiet); font-size: .8125rem; }
 .map .leaflet-control-attribution a { color: var(--cue); }
 .nearest { display: grid; gap: .25rem; padding: 1rem 1.125rem; border-radius: 8px; background: var(--raised); color: var(--text); text-decoration: none; }
-.nearest[hidden] { display: none; }
 .nearest > strong { font-size: 1.375rem; line-height: 1.25; text-decoration: underline; text-underline-offset: .2em; }
 .nearest > span { color: var(--quiet); }
 .nearby > * + * { margin-top: 1.25rem; }
@@ -438,7 +444,6 @@ input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), select, te
 .site-search input:not([type=checkbox]) { margin-top: 0; }
 .day { display: block; position: relative; }
 .day-button { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; background: none; color: var(--quiet); cursor: pointer; }
-.day-button[hidden] { display: none; }
 .day-button:hover { color: var(--text); }
 .day-button path { fill: none; stroke: currentColor; stroke-width: 1.75; }
 /* The browser opens its calendar at this field, so it has a place although nobody sees it. */
@@ -448,7 +453,6 @@ input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), select, te
 .typeahead-list { position: absolute; z-index: 4; inset: calc(100% + .25rem) 0 auto; min-width: min(18rem, 80vw); max-height: 19rem; overflow-y: auto; margin: 0; padding: .25rem; list-style: none; border: 1px solid var(--edge); border-radius: 6px; background: var(--raised); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); }
 .typeahead-list, .typeahead-list li { scroll-margin-bottom: 1rem; }
 @media (max-width: 44rem) { .typeahead-list, .typeahead-list li { scroll-margin-bottom: 5rem; } }
-.typeahead-list[hidden] { display: none; }
 .typeahead-list li { padding: .5rem .625rem; border-radius: 4px; line-height: 1.35; }
 .typeahead-list [role=option] { cursor: pointer; }
 .typeahead-list [role=option]:hover { background: var(--ground); }
@@ -487,7 +491,6 @@ section > .more-fields > summary { font-weight: 600; }
 section.usual > :is(p, form) { max-width: none; }
 .dates > section { margin-top: 1.75rem; }
 .date-remove { position: absolute; top: 2.75rem; right: 0; display: grid; place-items: center; width: 2.75rem; height: 3rem; padding: 0; border: 0; background: none; color: var(--quiet); cursor: pointer; }
-.date-remove[hidden] { display: none; }
 .date-remove:hover { color: var(--text); }
 .date-remove path { fill: none; stroke: currentColor; stroke-width: 1.75; }
 .field > .label { font-weight: 650; }
@@ -539,7 +542,6 @@ section.usual > :is(p, form) { max-width: none; }
 .calendar-entry > a.calendar-people > [data-names] { color: var(--cue); text-decoration: underline; text-underline-offset: .2em; }
 .calendar ~ .hint { margin-top: 1.25rem; }
 .crew-menu { position: absolute; z-index: 6; width: min(20rem, calc(100vw - 2rem)); padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); }
-.crew-menu[hidden] { display: none; }
 .crew-menu-title { font-weight: 650; }
 .crew-menu ul { list-style: none; margin: .375rem 0; padding: 0; max-height: min(20rem, 50vh); overflow-y: auto; }
 .crew-menu small { color: var(--quiet); font-size: .9375rem; }
@@ -605,6 +607,12 @@ h2 + .changes { margin-top: .75rem; }
 .seating-plan { display: block; max-width: 100%; height: auto; }
 .seating-plan text { text-anchor: middle; font-family: var(--font); font-variant-numeric: tabular-nums; }
 .seating-stage { fill: var(--raised); stroke: var(--cue); stroke-width: 2; }
+.waiting-files { list-style: none; margin: 0; padding: 0; }
+.waiting-files li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; min-height: 3.5rem; }
+.waiting-files canvas { width: 3rem; height: 3rem; border-radius: 4px; }
+.waiting-files .row-title { grid-column: 2; overflow-wrap: anywhere; }
+.waiting-files button { grid-column: 3; }
+
 .seating-name { fill: var(--text); font-size: 15px; font-weight: 650; }
 .seating-row { fill: var(--quiet); font-size: 11px; }
 .seat rect { fill: var(--raised); stroke: var(--edge); }

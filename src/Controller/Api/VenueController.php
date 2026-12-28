@@ -17,6 +17,7 @@ use App\Repository\PerformanceRepository;
 use App\Search\Search;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,6 +38,7 @@ final class VenueController extends ApiController
         private readonly PatchRepository $patches,
         private readonly PerformanceRepository $performances,
         private readonly AttachmentRepository $attachments,
+        private readonly ClockInterface $clock,
     ) {
         parent::__construct($entityManager, $presenter, $search);
     }
@@ -59,6 +61,7 @@ final class VenueController extends ApiController
                 ->setCity(trim($fields->getString('city')) ?: null)
                 ->setCountry(strtoupper(trim($fields->getString('country'))) ?: null);
             $venue->getActiveSpaces()[0]->setName($translator->trans('space.default_name'));
+            $venue->markChecked($this->clock->now(), $user);
             $this->refuseUnlessValid($validator->validate($venue));
             $this->entityManager->persist($venue);
             $this->entityManager->flush();

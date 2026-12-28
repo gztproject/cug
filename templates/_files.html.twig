@@ -28,7 +28,10 @@
 <section id="photos" class="half">
     <div class="title-row">
         <h2>{{ 'attachment.photos_title'|trans }}</h2>
-        {% if can_add %}{{ ui.quiet(path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'}), 'attachment.add_photos'|trans) }}{% endif %}
+        {% if can_add %}
+            {{ include('_camera.html.twig', {target: path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'})}) }}
+            {{ ui.quiet(path('app_' ~ type ~ '_attachment_new', {id: place.id, kind: 'photo'}), 'attachment.add_photos'|trans) }}
+        {% endif %}
     </div>
         <div data-controller="gallery" data-gallery-position-value="{{ 'attachment.photo_position'|trans({number: '#number', count: '#count'}) }}" data-action="turbo:before-cache@document->gallery#close">
             <ul class="photos">

@@ -10,6 +10,9 @@
         <p class="lead">{{ today|format_date(pattern: 'EEEE, d. M. y', timezone: 'UTC') }}</p>
     </header>
 
+    {# About this device, so the server doesn't know. #}
+    <p class="flash" {{ stimulus_controller('waiting-note') }} hidden><a href="{{ path('app_waiting') }}">{{ 'waiting.title'|trans }}</a>: <span data-waiting-note-target="count"></span></p>
+
     <div class="half">
     {% if next %}
         {% set venue = next.venue %}
@@ -22,8 +25,8 @@
                 <strong>{{ 'today.in_days'|trans({days: days}) }}</strong>
                 {{ next.run ? next|dates : next.startsOn|format_date(pattern: 'EEEE, d. M.', timezone: 'UTC') }}
             </p>
-            <h2 id="next-title"><a href="{{ path('app_performance_show', {id: next.id}) }}">{{ show.title }}</a></h2>
-            <p class="next-where"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a>{% if venue|town_beside %}, {{ venue.city }}{% endif %}{% if venue.hasSeveralSpaces %}, {{ next.space.name }}{% endif %}</p>
+            <h2 id="next-title"><a href="{{ path('app_performance_show', {id: next.id}) }}" data-keep>{{ show.title }}</a></h2>
+            <p class="next-where"><a href="{{ path('app_venue_show', {id: venue.id}) }}" data-keep>{{ venue.name }}</a>{% if venue|town_beside %}, {{ venue.city }}{% endif %}{% if venue.hasSeveralSpaces %}, {{ next.space.name }}{% endif %}</p>
             {% if times is not empty %}
                 <dl class="next-times">
                     {% for what, time in times %}<div><dt>{{ ('performance.' ~ what)|trans }}</dt><dd>{{ time|date('H:i', 'UTC') }}</dd></div>{% endfor %}

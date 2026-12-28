@@ -715,6 +715,7 @@ account:
     sign_out: Sign out
     crews: Your crews
     contacts: You as a contact
+    sign_out_unsent: "There are photos on this device that aren't uploaded, or patch changes that aren't published. Signing out deletes them. Sign out all the same?"
     contacts_help: Add yourself to the contacts and your crew can find you, phone number included. Each crew may have its own entry for you.
     contact_add: Add yourself as a contact
     password_title: Password
@@ -755,6 +756,29 @@ phone:
     failed: The server didn't answer. Check whether your last change was saved.
 oauth:
     title: "Let {app} use CUG?"
+    kept: "The server can't be reached. This is a copy, kept {when}."
+    kept_again: The connection is back. Refresh the page.
+    offline_kept: You can read these on this device
+    keep_title: Reading without a connection
+    keep: Keep the pages I open
+    keep_help: "Pages, photos and plans that you open stay on this device for 30 days, contacts included. Signing out deletes them. Only turn this on on a device of your own."
+    keep_count: "Pages kept: {count}"
+    keep_all: Keep everything on this device
+    keep_progress: "Keeping {done} of {all}"
+    keep_done: Done. You can now read this venue without a connection too.
+    keep_failed: Some of it wasn't kept. Try again.
+waiting:
+    title: Waiting to be uploaded
+    help: "These photos and files are only on this device. Upload them once there is a connection."
+    nothing: Nothing is waiting.
+    take: Take a photo
+    later: The photo is waiting on this device. Upload it once there is a connection.
+    coming: Next performances
+    where: Where do they belong?
+    choose: Choose
+    send: Continue to upload
+    remove: Remove
+    not_received: "The files couldn't be received. Open CUG and share them again."
     signed_in_as: "Your account: {name}, {email}"
     may: "The app will be able to:"
     scope:

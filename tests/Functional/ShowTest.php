@@ -243,14 +243,14 @@ final class ShowTest extends AppTestCase
         self::assertCount(0, $page->filter('#performances, #contacts, #files, #photos, .jump-nav'));
         self::assertSame(
             ['/performances/new', '/performances/bulk', '/contacts/new', '/files/new', '/files/new?kind=photo'],
-            $page->filter('.missing a')->each(static fn ($link): string => substr((string) $link->attr('href'), \strlen('/shows/'.$show->getId()))),
+            $page->filter('.missing a:not([hidden])')->each(static fn ($link): string => substr((string) $link->attr('href'), \strlen('/shows/'.$show->getId()))),
         );
 
         $this->client->getCookieJar()->clear();
         $this->signIn($this->user('gal'));
         $missing = $this->get('/shows/'.$show->getId())->filter('.missing');
         self::assertSame('Izvedbe', $missing->filter('.empty')->text());
-        self::assertCount(3, $missing->filter('a'), 'Contacts, files and photos of their own.');
+        self::assertCount(3, $missing->filter('a:not([hidden])'), 'Contacts, files and photos of their own.');
     }
 
     public function testAnArchivedPerformanceIsOutOfTheWay(): void

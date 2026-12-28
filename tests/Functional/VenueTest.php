@@ -30,6 +30,7 @@ final class VenueTest extends AppTestCase
         self::assertSame('sever', $venue->getCrew()?->getSlug());
         self::assertTrue($venue->isVisibleToEveryone());
         self::assertCount(1, $venue->getSpaces(), 'A venue starts with one space.');
+        self::assertNotNull($venue->getLastCheckedAt(), 'Whoever writes it down has just confirmed it.');
         $path = '/venues/'.$venue->getId();
 
         $this->get('/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit');

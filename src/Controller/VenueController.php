@@ -58,12 +58,14 @@ final class VenueController extends AppController
     }
 
     #[Route('/venues/new', name: 'app_venue_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, TranslatorInterface $translator): Response
+    public function new(Request $request, TranslatorInterface $translator, ClockInterface $clock): Response
     {
         $venue = new Venue($this->currentUser(), $this->defaultScope(everyone: true));
         $venue->getActiveSpaces()[0]->setName($translator->trans('space.default_name'));
         $form = $this->createForm(VenueType::class, $venue)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
+            // Whoever has just written it down needn't be asked whether it is still so.
+            $venue->markChecked($clock->now(), $this->currentUser());
             $this->entityManager->persist($venue);
             $this->entityManager->flush();
             $this->addFlash('success', 'venue.created');
