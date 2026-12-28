@@ -699,6 +699,8 @@ login:
     email: E-pošta
     password: Geslo
     submit: Prijava
+    remember: Zapomni si me na tej napravi
+    remember_help: "Prijava velja še 30 dni po zadnjem obisku. Izberi to samo na svoji napravi."
     with_provider: "Prijava: {provider}"
     with_password: Ali z geslom
     single_sign_on: enotna prijava

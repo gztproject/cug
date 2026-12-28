@@ -699,6 +699,8 @@ login:
     email: Email
     password: Password
     submit: Sign in
+    remember: Remember me on this device
+    remember_help: "You stay signed in for 30 days after your last visit. Only choose this on a device of your own."
     with_provider: "Sign in with {provider}"
     with_password: Or with a password
     single_sign_on: single sign-on

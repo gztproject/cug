@@ -237,6 +237,8 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - Rights from groups are set at every sign-in. A crew membership that an administrator gave by hand stays, unless the groups name the same crew.
 - `OIDC_ROLE_MAP` names crews, because a right belongs to a crew. `admin` alone means the whole site, `admin@crew` leads one crew. The brief's three groups fit one crew; more crews need more groups.
 - Sessions end 12 hours after sign-in (`SESSION_LIFETIME`), also while in use. This limits how long somebody keeps a right after leaving a group. A new password ends that user's other sessions.
+- **Whoever ticks "Remember me on this device" stays signed in for 30 days after their last visit.** It is meant for the installed app, where the tick is there from the start. The cookie is signed with the password's hash, so a new password signs out every phone, also a lost one, and nothing has to be stored for it. A session still ends after 12 hours, but the next one begins by itself and keeps what was being typed. The administrators' view ends with the session as before.
+- **Accounts linked to the identity provider aren't remembered,** because their rights come from groups that are only read at sign-in. Their provider usually still knows them, so signing in again is one tap.
 - The way in when the provider is down is a one-time link from the console, not a permanent emergency account.
 
 ## Files

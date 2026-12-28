@@ -44,6 +44,12 @@ security:
                 lifetime: 600
                 max_uses: 1
                 default_target_path: app_home
+            # For whoever ticks it, 30 days from the last visit. A new password makes every such cookie worthless,
+            # and so does linking the account to the identity provider, whose groups are read at sign-in only.
+            remember_me:
+                name: cug_remember
+                lifetime: 2592000
+                signature_properties: ['passwordHash', 'linkedToOidc']
             custom_authenticators:
                 - App\Security\Oidc\OidcAuthenticator
             logout:

@@ -8,7 +8,9 @@ namespace App\Tests\Functional;
 
 use App\Enum\CrewRole;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 
 final class LoginTest extends AppTestCase
 {
@@ -148,6 +150,117 @@ final class LoginTest extends AppTestCase
         sleep(2);
         $this->get('/');
         self::assertResponseRedirects('/login');
+    }
+
+    public function testWhoeverAsksForItStaysSignedInForThirtyDays(): void
+    {
+        $this->user('nina');
+        $this->signInRemembered();
+        $first = $this->rememberCookie();
+        self::assertEqualsWithDelta(time() + 30 * 86400, (int) $first->getExpiresTime(), 60);
+        self::assertTrue($first->isHttpOnly());
+        self::assertSame('lax', $first->getSameSite());
+
+        sleep(1);
+        $this->client->getCookieJar()->expire('MOCKSESSID');
+        $this->get('/account');
+        self::assertResponseIsSuccessful('The browser was closed in between.');
+        self::assertGreaterThan((int) $first->getExpiresTime(), (int) $this->rememberCookie()->getExpiresTime(), 'Every visit starts the 30 days again.');
+
+        $this->client->submit($this->client->getCrawler()->filter('form[action="/logout"]')->form());
+        self::assertNull($this->client->getCookieJar()->get('cug_remember'));
+        $this->get('/');
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
+    public function testNobodyIsRememberedUnasked(): void
+    {
+        $this->user('nina');
+        $page = $this->get('/login');
+        self::assertNull($page->filter('input[name="_remember_me"]')->attr('checked'));
+        $this->signInWith('nina@example.org', self::PASSWORD);
+        self::assertNull($this->client->getCookieJar()->get('cug_remember'));
+    }
+
+    /** The session is new after SESSION_LIFETIME, but nobody notices, not even while they save a form. */
+    public function testALongVisitGoesOnForWhoeverIsRemembered(): void
+    {
+        $this->restartWith(['SESSION_LIFETIME' => '1']);
+        $this->user('nina', ['sever' => CrewRole::Editor], admin: true);
+        $this->signInRemembered();
+        $this->get('/account');
+        $this->client->submit($this->client->getCrawler()->filter('#admin-view form')->form());
+        $this->get('/contacts/new');
+        sleep(2);
+        $this->submit('contact', ['name' => 'Izmišljena Oseba']);
+        self::assertResponseStatusCodeSame(303);
+        self::assertSame(1, $this->rows('contact'));
+        $this->get('/admin');
+        self::assertResponseStatusCodeSame(403, 'The administrators\' view ends all the same.');
+    }
+
+    public function testANewPasswordOrADisabledAccountEndsIt(): void
+    {
+        $user = $this->user('nina');
+        $this->signInRemembered();
+        $phone = $this->rememberCookie();
+
+        $this->get('/account');
+        $this->submit('change_password', ['current' => self::PASSWORD, 'new' => ['first' => 'precej boljše geslo 73', 'second' => 'precej boljše geslo 73']]);
+        $here = $this->rememberCookie();
+        self::assertNotSame($phone->getValue(), $here->getValue());
+
+        $this->comeBackWith($phone);
+        self::assertResponseRedirects('http://localhost/login', message: 'The lost phone is out.');
+        $this->comeBackWith($here);
+        self::assertResponseIsSuccessful('The one where the password was changed goes on.');
+
+        $this->again($user)->setActive(false);
+        $this->em()->flush();
+        $this->comeBackWith($here);
+        self::assertResponseRedirects('http://localhost/login');
+    }
+
+    /** What they may do comes from groups that are read at sign-in only. */
+    public function testAccountsOfTheIdentityProviderAreNotRemembered(): void
+    {
+        $user = $this->user('nina');
+        $this->signInRemembered();
+        $before = $this->rememberCookie();
+
+        $this->again($user)->linkOidc('https://id.example.org', 'nina-1');
+        $this->em()->flush();
+        $this->comeBackWith($before);
+        self::assertResponseRedirects('http://localhost/login', message: 'Linked since then.');
+
+        $this->client->getCookieJar()->clear();
+        $this->signInRemembered();
+        self::assertNull($this->client->getCookieJar()->get('cug_remember'));
+        $this->get('/account');
+        self::assertResponseIsSuccessful();
+    }
+
+    private function signInRemembered(): void
+    {
+        $page = $this->get('/login');
+        $form = $page->filter('form input[name="_password"]')->ancestors()->filter('form')->form(['_username' => 'nina@example.org', '_password' => self::PASSWORD]);
+        $box = $form['_remember_me'];
+        self::assertInstanceOf(ChoiceFormField::class, $box);
+        $box->tick();
+        $this->client->submit($form);
+        self::assertResponseRedirects();
+    }
+
+    private function rememberCookie(): Cookie
+    {
+        return $this->client->getCookieJar()->get('cug_remember') ?? self::fail('There is no such cookie.');
+    }
+
+    private function comeBackWith(Cookie $cookie): void
+    {
+        $this->client->getCookieJar()->clear();
+        $this->client->getCookieJar()->set($cookie);
+        $this->get('/account');
     }
 
     private function signInWith(string $address, string $password): void

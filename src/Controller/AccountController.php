@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
 
 final class AccountController extends AppController
 {
@@ -34,8 +35,9 @@ final class AccountController extends AppController
                 $user->setPasswordHash($hasher->hashPassword($user, $password));
                 $entityManager->flush();
                 $devices->disconnectAll($user);
-                // Other sessions end as well, because the password they were opened with is gone. This one goes on.
-                $security->login($user, 'form_login');
+                // Other sessions end as well, because the password they were opened with is gone. This one goes on,
+                // and stays signed in for 30 days if it did before.
+                $security->login($user, 'form_login', badges: $request->cookies->has('cug_remember') ? [new RememberMeBadge()->enable()] : []);
                 $this->addFlash('success', 'account.password_changed');
 
                 return $this->redirectToRoute('app_account', status: Response::HTTP_SEE_OTHER);
