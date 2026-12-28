@@ -35,6 +35,9 @@ final class VisibilityTest extends AppTestCase
             [$this->south, ['Skupna dvorana']],
         ] as [$user, $expected]) {
             $this->signIn($user);
+            $suggested = $this->get('/search/suggestions?q=dvorana')->filter('[role=group] a > span:first-child')->each(static fn ($node): string => $node->text());
+            sort($suggested);
+            self::assertSame($expected, $suggested);
             foreach (['/venues', '/search?q=dvorana'] as $path) {
                 $page = $this->get($path);
                 self::assertResponseIsSuccessful();
@@ -89,6 +92,7 @@ final class VisibilityTest extends AppTestCase
         }
         self::assertStringNotContainsString('Kontakt Ekipe', $this->get('/contacts')->text());
         self::assertStringNotContainsString('Kontakt Ekipe', $this->get('/search?q=kontakt')->filter('main')->text());
+        self::assertStringNotContainsString('Kontakt Ekipe', $this->get('/search/suggestions?q=kontakt')->text());
 
         $this->signIn($this->north);
         self::assertStringNotContainsString('Načrt Juga', $this->get('/venues/'.$venue->getId())->filter('main')->text());

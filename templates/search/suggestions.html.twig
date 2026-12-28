@@ -1,0 +1,21 @@
+{# Only the list, which goes under the search field. The arrows go through it, so Tab doesn't stop at every one. #}
+{% set groups = [
+    ['nav.venues', results.venues|map(one => {url: path('app_venue_show', {id: one.id}), title: one.name, detail: one.city})],
+    ['nav.shows', results.shows|map(one => {url: path('app_show_show', {id: one.id}), title: one.title, detail: one.company})],
+    ['nav.contacts', results.contacts|map(one => {url: path('app_contact_show', {id: one.id}), title: one.name, detail: one.organisation})],
+    ['equipment.title', results.equipment|map(one => {url: path('app_venue_show', {id: one.venue_id, _fragment: 'equipment'}), title: one.name ?: (one.kind ? ('equipment.kind_' ~ one.kind)|trans : one.category), detail: one.venue_name})],
+    ['patch.plural', results.patches|map(one => {url: path('app_patch_show', {id: one.id}), title: one.name, detail: one.venue_name})],
+] %}
+{% for title, found in groups|filter(group => group[1] is not empty)|reduce((all, group) => all|merge({(group[0]): group[1]}), {}) %}
+    <div role="group" aria-labelledby="suggestions-{{ loop.index }}">
+        <p id="suggestions-{{ loop.index }}">{{ title|trans }}</p>
+        {% for one in found %}
+            <a role="option" aria-selected="false" tabindex="-1" id="suggestion-{{ loop.parent.loop.index }}-{{ loop.index }}" href="{{ one.url }}"><span>{{ one.title }}</span>{% if one.detail %} <span class="suggestion-detail">{{ one.detail }}</span>{% endif %}</a>
+        {% endfor %}
+    </div>
+{% endfor %}
+{% if results.count == 0 %}
+    <p class="suggestion-nothing">{{ 'search.nothing'|trans }}</p>
+{% else %}
+    <a role="option" aria-selected="false" tabindex="-1" id="suggestion-all" class="suggestion-all" href="{{ path('app_search', {q: query}) }}">{{ 'search.all'|trans({query: query}) }}</a>
+{% endif %}

@@ -22,7 +22,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Maps: pick a venue's place by hand, by address or from the phone, see all venues on a map, and what is near.
 - Export and import of venues as a file, to share them between installations. A preview shows what is new, what differs and what may already be here, and nothing is replaced unless it is chosen. `app:venues:import` does the same from the console.
 - Venues have a general phone number and email address, links to documents elsewhere on the web, and where imported data comes from.
-- CUG can be put on a phone's home screen. It says so when there is no connection.
+- CUG can be put on a phone's home screen. Pages that were opened stay readable without a connection.
+- Photos can be taken straight from a venue or show, and shared from the phone's gallery. They wait on the phone if there is no connection.
+- The search field suggests venues, shows, contacts, equipment and patches while one is typing.
+- Whoever ticks it stays signed in for 30 days after their last visit.
 - A first page for today: where your crews go next, when and with whom, the way there, whom to call, what is near and which reported changes wait for you. The list of venues has moved to `/venues`.
 - The list of shows says when and where each one plays next.
 - "Is this still current?" isn't asked for 6 months after somebody has confirmed a venue.

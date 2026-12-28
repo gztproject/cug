@@ -18,6 +18,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class Search
 {
     public const LIMIT = 50;
+    /** Of each kind, while somebody is still typing. */
+    public const int SUGGESTIONS = 4;
     /** What page() can list. */
     public const string VENUES = 'venues';
     public const string SHOWS = 'shows';
@@ -34,7 +36,13 @@ final readonly class Search
     ) {
     }
 
-    public function find(string $query, User $user): SearchResults
+    /** The best few of each kind: those whose name begins with what was typed, then those that have it in the name. */
+    public function suggest(string $query, User $user): SearchResults
+    {
+        return $this->find($query, $user, self::SUGGESTIONS);
+    }
+
+    public function find(string $query, User $user, int $limit = self::LIMIT): SearchResults
     {
         $words = self::words($query);
         if ([] === $words) {
@@ -47,14 +55,14 @@ final readonly class Search
                 'venue v',
                 'v.archived_at IS NULL',
                 self::VENUE_TEXT,
-                'v.name', ['v'], $words, $user,
+                'v.name', 'v.name', ['v'], $words, $user, $limit,
             ),
             $this->select(
                 'c.id, c.name, c.organisation, c.phone',
                 'contact c',
                 'TRUE',
                 "concat_ws(' ', c.name, c.organisation, c.phone, replace(c.phone, ' ', ''), c.email, c.remarks)",
-                'c.name', ['c'], $words, $user,
+                'c.name', 'c.name', ['c'], $words, $user, $limit,
             ),
             // An archived show is over, not gone, and an old one is what people look for.
             $this->select(
@@ -62,21 +70,21 @@ final readonly class Search
                 'show sh',
                 'TRUE',
                 self::SHOW_TEXT,
-                'sh.title', ['sh'], $words, $user,
+                'sh.title', 'sh.title', ['sh'], $words, $user, $limit,
             ),
             $this->select(
                 "e.id, e.quantity, e.kind, e.category, concat_ws(' ', e.manufacturer, e.model) AS name, v.id AS venue_id, v.name AS venue_name",
                 'equipment_item e JOIN venue v ON v.id = e.venue_id',
                 'e.archived_at IS NULL AND v.archived_at IS NULL',
                 \sprintf("concat_ws(' ', %s, e.category, e.manufacturer, e.model, e.location, e.remarks)", $this->kindName()),
-                'v.name, e.kind, e.category, e.model', ['v'], $words, $user,
+                "concat_ws(' ', e.manufacturer, e.model)", 'v.name, e.kind, e.category, e.model', ['v'], $words, $user, $limit,
             ),
             $this->select(
                 'p.id, p.name, v.name AS venue_name',
                 'patch p JOIN space s ON s.id = p.space_id JOIN venue v ON v.id = s.venue_id',
                 'p.archived_at IS NULL AND v.archived_at IS NULL',
                 "concat_ws(' ', p.name, v.name)",
-                'p.name, v.name', ['v', 'p'], $words, $user,
+                'p.name', 'p.name, v.name', ['v', 'p'], $words, $user, $limit,
             ),
         );
     }
@@ -155,12 +163,13 @@ final readonly class Search
     }
 
     /**
+     * @param string                 $name   what a suggestion should begin with
      * @param non-empty-list<string> $scoped the aliases of all records that the user has to see
      * @param list<string>           $words
      *
      * @return list<array<string, mixed>>
      */
-    private function select(string $columns, string $from, string $where, string $text, string $order, array $scoped, array $words, User $user): array
+    private function select(string $columns, string $from, string $where, string $text, string $name, string $order, array $scoped, array $words, User $user, int $limit): array
     {
         $conditions = [$where];
         $parameters = [];
@@ -168,9 +177,13 @@ final readonly class Search
             [$conditions[], $parameters] = $this->policy->toSql($alias, $user);
         }
         [$matches, $values] = self::matches($text, $words);
+        if (self::LIMIT !== $limit) {
+            $order = \sprintf('unaccent(lower(%1$s)) LIKE unaccent(lower(:start)) DESC, unaccent(lower(%1$s)) LIKE unaccent(lower(:word0)) DESC, %2$s', $name, $order);
+            $values['start'] = substr($values['word0'], 1);
+        }
 
         return $this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s LIMIT %d', $columns, $from, implode(' AND ', [...$conditions, ...$matches]), $order, self::LIMIT),
+            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s LIMIT %d', $columns, $from, implode(' AND ', [...$conditions, ...$matches]), $order, $limit),
             [...$parameters, ...$values],
             ['scope_crews' => ArrayParameterType::STRING],
         );

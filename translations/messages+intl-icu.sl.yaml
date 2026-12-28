@@ -73,6 +73,8 @@ search:
     title: "Iskanje: {query}"
     nothing: Ni zadetkov. Najti je treba vse besede, zato poskusi z manj besedami ali s krajšimi.
     more: "Prikazanih je samo prvih {limit} zadetkov vsake vrste. Dodaj besedo, da iskanje zožiš."
+    suggestions: Predlogi
+    all: "Vsi zadetki za »{query}«"
 venue:
     part_where: Kje je
     coordinates: Koordinate
@@ -713,9 +715,9 @@ login:
 account:
     administration: Upravljanje
     sign_out: Odjava
+    sign_out_unsent: "Na tej napravi so nenaložene fotografije ali neobjavljene spremembe patcha. Odjava jih izbriše. Se vseeno želiš odjaviti?"
     crews: Tvoje ekipe
     contacts: Ti kot kontakt
-    sign_out_unsent: "Na tej napravi so nenaložene fotografije ali neobjavljene spremembe patcha. Odjava jih izbriše. Se vseeno želiš odjaviti?"
     contacts_help: Če se vpišeš med kontakte, te ekipa najde s telefonsko številko vred. Vsaka ekipa ima lahko svoj vnos o tebi.
     contact_add: Vpiši se med kontakte
     password_title: Geslo
@@ -754,8 +756,6 @@ phone:
     offline_retry: Poskusi znova
     lost: Ni povezave. Sprememb zdaj ni mogoče shraniti.
     failed: Strežnik se ni odzval. Preveri, ali je zadnja sprememba shranjena.
-oauth:
-    title: "Naj {app} dostopa do CUG?"
     kept: "Ni povezave s strežnikom. To je kopija, shranjena {when}."
     kept_again: Povezava je spet tu. Osveži stran.
     offline_kept: Na tej napravi lahko bereš
@@ -779,6 +779,8 @@ waiting:
     send: Nadaljuj na nalaganje
     remove: Odstrani
     not_received: "Datotek ni bilo mogoče sprejeti. Odpri CUG in jih deli še enkrat."
+oauth:
+    title: "Naj {app} dostopa do CUG?"
     signed_in_as: "Tvoj račun: {name}, {email}"
     may: "Aplikacija bo lahko:"
     scope:

@@ -73,6 +73,8 @@ search:
     title: "Search: {query}"
     nothing: Nothing found. Every word has to appear, so try fewer or shorter ones.
     more: "Only the first {limit} of each are shown. Add a word to narrow it down."
+    suggestions: Suggestions
+    all: "All results for “{query}”"
 venue:
     part_where: Where it is
     coordinates: Coordinates
@@ -713,9 +715,9 @@ login:
 account:
     administration: Administration
     sign_out: Sign out
+    sign_out_unsent: "There are photos on this device that aren't uploaded, or patch changes that aren't published. Signing out deletes them. Sign out all the same?"
     crews: Your crews
     contacts: You as a contact
-    sign_out_unsent: "There are photos on this device that aren't uploaded, or patch changes that aren't published. Signing out deletes them. Sign out all the same?"
     contacts_help: Add yourself to the contacts and your crew can find you, phone number included. Each crew may have its own entry for you.
     contact_add: Add yourself as a contact
     password_title: Password
@@ -754,8 +756,6 @@ phone:
     offline_retry: Try again
     lost: No connection. Changes can't be saved now.
     failed: The server didn't answer. Check whether your last change was saved.
-oauth:
-    title: "Let {app} use CUG?"
     kept: "The server can't be reached. This is a copy, kept {when}."
     kept_again: The connection is back. Refresh the page.
     offline_kept: You can read these on this device
@@ -779,6 +779,8 @@ waiting:
     send: Continue to upload
     remove: Remove
     not_received: "The files couldn't be received. Open CUG and share them again."
+oauth:
+    title: "Let {app} use CUG?"
     signed_in_as: "Your account: {name}, {email}"
     may: "The app will be able to:"
     scope:

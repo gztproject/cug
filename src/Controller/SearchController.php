@@ -13,15 +13,33 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class SearchController extends AppController
 {
-    #[Route('/search', name: 'app_search', methods: ['GET'])]
-    public function __invoke(Request $request, Search $search): Response
+    public function __construct(private readonly Search $search)
     {
-        $query = mb_substr(trim($request->query->getString('q')), 0, 200);
+    }
+
+    #[Route('/search', name: 'app_search', methods: ['GET'])]
+    public function index(Request $request): Response
+    {
+        $query = $this->query($request);
 
         return $this->render('search/index.html.twig', [
             'query' => $query,
-            'results' => $search->find($query, $this->currentUser()),
+            'results' => $this->search->find($query, $this->currentUser()),
             'limit' => Search::LIMIT,
         ]);
+    }
+
+    /** What opens under the search field while somebody types, see assets/controllers/search_controller.js. */
+    #[Route('/search/suggestions', name: 'app_search_suggestions', methods: ['GET'])]
+    public function suggestions(Request $request): Response
+    {
+        $query = $this->query($request);
+
+        return $this->render('search/suggestions.html.twig', ['query' => $query, 'results' => $this->search->suggest($query, $this->currentUser())]);
+    }
+
+    private function query(Request $request): string
+    {
+        return mb_substr(trim($request->query->getString('q')), 0, 200);
     }
 }
