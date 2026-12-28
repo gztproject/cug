@@ -111,7 +111,7 @@ The owner added these after writing it:
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
 - The publish workflow has run on GitHub for beta tags only. The other channels were only rehearsed with a local registry.
-- The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye.
+- The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye. The owner has settled two: a DMX universe is *univerza*, and moving heads stay *moving-head*.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
 - Only nginx was tested in front of the app. The Caddy and Traefik notes come from their documentation and general knowledge.

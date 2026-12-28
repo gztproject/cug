@@ -39,7 +39,7 @@ final class PatchTest extends AppTestCase
         $page = $this->client->followRedirect();
 
         self::assertSelectorTextSame('h1', 'Hišni rig');
-        self::assertSelectorTextContains('.lead', '4 naprave, univerzuma 1, 2');
+        self::assertSelectorTextContains('.lead', '4 naprave, univerzi 1, 2');
         self::assertSelectorTextContains('main', 'Po zimski prenovi');
         self::assertSelectorTextContains('.as-typed', 'Stikalo za zavese je levo.');
         $rows = $page->filter('.heads tbody tr')->each(static fn ($row): string => (string) preg_replace('/\s+/', ' ', trim($row->text())));

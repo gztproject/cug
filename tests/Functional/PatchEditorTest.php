@@ -105,7 +105,7 @@ final class PatchEditorTest extends AppTestCase
     public function testWhatCannotBeIsExplainedAndNothingIsKept(): void
     {
         $files = iterator_count(static::getContainer()->get(FileStorage::class)->keys());
-        self::assertSame(['message' => 'Izmislek: zadnji kanal bi bil 519, univerzum pa jih ima 512.'], $this->publish(['added' => [['type' => 1, 'name' => 'Izmislek', 'universe' => 1, 'address' => 504]]]));
+        self::assertSame(['message' => 'Izmislek: zadnji kanal bi bil 519, univerza pa jih ima 512.'], $this->publish(['added' => [['type' => 1, 'name' => 'Izmislek', 'universe' => 1, 'address' => 504]]]));
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => 'Nič ni spremenjeno.'], $this->publish([]));
         self::assertResponseStatusCodeSame(422);

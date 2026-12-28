@@ -136,7 +136,7 @@ space:
     power: Elektrika
     power_help: Priključki, jakost toka, kje je razdelilna omara.
     dmx_points: Priključki DMX
-    dmx_points_help: Kje so in kateremu univerzumu ali liniji pripadajo.
+    dmx_points_help: Kje so in kateri univerzi ali liniji pripadajo.
     rigging: Obešanje
     rigging_help: Cugi in cevi, višine, nosilnost, način premikanja.
     remarks: Opombe
@@ -386,7 +386,7 @@ equipment:
     unsorted: Še nerazvrščeno
     unsorted_help: Odpri vnos in mu izberi kategorijo.
     category: Vrsta
-    category_help: S svojimi besedami, na primer profilni reflektorji, gibljive glave ali brezžični ročni mikrofoni.
+    category_help: S svojimi besedami, na primer profilni reflektorji, moving-head ali brezžični ročni mikrofoni.
     quantity: Količina
     manufacturer: Proizvajalec
     model: Model
@@ -490,7 +490,7 @@ patch:
     publish: Objavi
     published: Patch je objavljen.
     heads: "{count, plural, one {# naprava} two {# napravi} few {# naprave} other {# naprav}}"
-    universes: "{count, plural, one {univerzum {list}} two {univerzuma {list}} other {univerzumi {list}}}"
+    universes: "{count, plural, one {univerza {list}} two {univerzi {list}} other {univerze {list}}}"
     revision_by: "Različica {number}, {date}, {name}"
     older: "To je različica {number}. Najnovejša je {newest}."
     to_newest: Na najnovejšo
@@ -530,10 +530,10 @@ patch:
         add: Dodaj naprave
         add_button: Dodaj na seznam
         type: Vrsta
-        type_help: Premične glave in druge posebne naprave lahko dodaš, če je njihova vrsta že v tem patchu. Novo vrsto dodaj v aplikaciji Unbound 512.
+        type_help: Moving-head in druge posebne naprave lahko dodaš, če je njihova vrsta že v tem patchu. Novo vrsto dodaj v aplikaciji Unbound 512.
         how_many: Koliko
         number_label: Številka
-        universe_label: Univerzum
+        universe_label: Univerza
         remove: Odstrani napravo
         undo: Razveljavi
         before: Prej
@@ -552,11 +552,11 @@ patch:
         name_missing: Vpiši ime.
         name: "Ime naprave manjka ali je daljše od {limit} znakov."
         number: "Številka je od 0 do {limit}, lahko pa je tudi ni."
-        universe: "Univerzum je od 1 do {limit}."
+        universe: "Univerza je od 1 do {limit}."
         address: "Naslov je od 1 do {limit}."
-        end: "Zadnji kanal bi bil {last}, univerzum pa jih ima {limit}."
-        too_far: "{name}: zadnji kanal bi bil {last}, univerzum pa jih ima {limit}."
-        no_room: "Za toliko naprav ni prostora: zadnji kanal bi bil {last}, univerzum pa jih ima {limit}."
+        end: "Zadnji kanal bi bil {last}, univerza pa jih ima {limit}."
+        too_far: "{name}: zadnji kanal bi bil {last}, univerza pa jih ima {limit}."
+        no_room: "Za toliko naprav ni prostora: zadnji kanal bi bil {last}, univerza pa jih ima {limit}."
         nothing: Nič ni spremenjeno.
         unreadable: Sprememb ni bilo mogoče prebrati. Osveži stran in poskusi še enkrat.
         no_connection: Ni povezave. Spremembe so shranjene v tej napravi. Objavi jih, ko bo povezava spet na voljo.
