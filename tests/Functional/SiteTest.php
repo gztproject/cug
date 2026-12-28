@@ -14,6 +14,7 @@ use App\Enum\CrewRole;
 use App\Service\AttachmentManager;
 use App\Tests\Support\SampleExchange;
 use App\Tests\Support\SampleFiles;
+use App\Tests\Support\SampleRigs;
 use App\Tests\Support\SampleShows;
 use Doctrine\DBAL\Exception\DriverException;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -39,6 +40,7 @@ final class SiteTest extends AppTestCase
         $this->equipment($venue, 'Stara luč')->setKind(null);
         $file = $this->attachment($venue, $user, 'sever', false);
         $show = $this->show($user, 'sever', false);
+        $rig = $this->attachment($show, $user, 'sever', true, 'Rig', SampleFiles::upload('hala.mvr', SampleRigs::hall()));
         $cues = $this->attachment($show, $user, 'sever', true, 'Zvok', SampleFiles::upload('zvok.lsp', SampleShows::theatre()));
         static::getContainer()->get(AttachmentManager::class)->addRevision($cues, SampleFiles::upload('zvok.lsp', SampleShows::show(['id' => 'grom', 'name' => 'Grom daleč'])));
         $performance = $this->performance($show, $venue, problems: 'Dimer 4 je izpadel.');
@@ -82,6 +84,7 @@ final class SiteTest extends AppTestCase
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',
                 '/files/'.$cues->getId(), '/files/'.$cues->getId().'/changes',
+                '/files/'.$rig->getId(), '/files/'.$rig->getId().'/patch',
                 '/records/venue/'.$venue->getId().'/delete', '/records/contact/'.$contact->getId().'/delete', '/records/file/'.$file->getId().'/delete',
                 '/waiting', '/venues/map', '/venues/import', '/venues/import/'.$import->getId(), '/venues/export', '/venues/export?venue='.$venue->getId(), '/venues/'.$venue->getId().'/links/new', '/venue-links/'.$link->getId().'/edit', '/crews', '/crews/'.$crew->getId(), '/crews/'.$crew->getId().'/edit', '/crews/'.$crew->getId().'/invite', '/memberships/'.$member->getId().'/edit',
                 '/venues/'.$venue->getId().'/claim', '/admin/venue-claims', '/admin/invite', '/admin/mail', '/ideas/new',
@@ -91,7 +94,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|rig|role|scope|search|show|space|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }

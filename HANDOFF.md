@@ -45,9 +45,7 @@ The owner added these after writing it:
     - Next, once the owner has looked at it: small changes to name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version. The patch editor shows how.
     - **Recordings, proposed and not decided:** upload them next to the show, only if somebody wants to. CUG matches them by path and name, says which are missing, and each can be listened to. Only the crew sees them, because of music rights and size, and phones don't keep them unless somebody asks for it. The folder can be downloaded as one ZIP, ready to open.
     - Not planned: playing a show, adding audio cues, routing, effects.
-11. **3D rigs from MVR files,** after Linux Show Player. The owner wants to see a rig on the page, and later make small adjustments. The scope and the order are a proposal that they haven't gone through in detail.
-    - First a table of fixtures and flat views from the top and the front, which have to be enough on a phone, and a comparison with the venue's patch: heads that are missing, addresses that differ.
-    - Then a 3D view: turn, zoom, layers, and a fixture's details when it is picked.
+11. **3D rigs from MVR files.** Views from above and from the front, a view to turn, the table of fixtures and the comparison with a patch are done and wait for review. [Why it is this way](docs/decisions.md#rigs).
     - Later small changes: number, name, address, position, hanging position, and a copy of a fixture that is already in the file. Only those values change, everything else stays, and the result is a new version.
     - Not planned: full CAD, realistic beams. WYSIWYG and CAD files stay downloads unless they are exported as MVR.
     - An idea, not decided: a simple stage drawn from the venue's dimensions, with its bars. CUG has no positions of bars yet.
@@ -89,11 +87,9 @@ The owner added these after writing it:
 
 **3D rigs:**
 
-- **This needs an exception to the brief, and the owner agreed to one,** on the condition that it is properly sandboxed, see [the decision](docs/decisions.md#files). It covers MVR files only. The GDTF files inside one are zips too, and the owner wasn't asked about those; simple shapes don't need them opened.
-- The format is MVR 1.6, DIN SPEC 15801, with a [public specification](https://github.com/mvrdevelopment/spec). The zip has `GeneralSceneDescription.xml`, models (glTF, or the older 3DS) and GDTF files. Only parts of the specification were read. Which programs write it well was not checked.
-- three.js is a candidate for the 3D view. Check its licence and version then.
-- GDTF files may come with rights of their own: begin with simple shapes, don't fetch any, and don't offer the models in a file for download on their own.
-- The owner has no MVR files at the moment, so the tests begin with invented ones. The specification has a folder with examples; look at its licence before using any. Until there are real files, opening a changed one in another program stays unchecked. Real files stay out of this public repository.
+- The format is MVR 1.6, DIN SPEC 15801, with a [public specification](https://github.com/mvrdevelopment/spec) that states no licence. Only parts of it were read. `src/Rig/Sealed` runs inside the lock and must not use Composer or the framework; `src/Rig` is the rest.
+- Four examples that the owner named were tried on this machine, [MVR-Stash](https://github.com/JMLutra/MVR-Stash). They state no licence either, so none of them is in this repository, and the tests use invented rigs.
+- A new class inside the lock has to be named in `bin/read-mvr.php`. A change in what it prints needs a new `RigReader::VERSION`, otherwise the kept result of the old one is used.
 
 ## Not verified
 
@@ -102,6 +98,7 @@ The owner added these after writing it:
 - **No HEIC photo from a real iPhone was at hand.** The ones in the tests were made with libheif: turned, tiled as phones do it, 48 megapixels, and several in one file.
 - **No table from Excel or Google Sheets was at hand.** LibreOffice opened a downloaded table and saved it in two ways, and both came back unchanged. The rest was made after what those programs are known to write.
 - The sheet was printed to PDF with Chromium only, not with Safari or Firefox, and not on paper.
+- **Which Linux kernels are recent enough for rigs** was not tried. It works on 7.0. The log message says 6.2, after what is known about Landlock; an older one may do.
 - **No seating plan was imported into a real pretix.** The export is compared with pretix's schema and with the two rules that its import adds. Which versions of pretix show plans in their shop wasn't checked either.
 - Swiping through photos was tried with made-up touches in a desktop browser, not on a phone.
 - Files were exchanged between databases on one machine, not between two installations of different people.
@@ -121,4 +118,4 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: whether recordings should be stored too, and which small changes are worth making in the browser.
-5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.
+5. For 3D rigs: whether a file from their own program shows the audience on the right side, and which small changes would be worth making.

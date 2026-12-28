@@ -73,6 +73,7 @@
     {% if latest.image %}</div>{% endif %}
 
     {% if show or show_refused %}{{ include('attachment/_cues.html.twig') }}{% endif %}
+    {% if rig or rig_refused %}{{ include('attachment/_rig.html.twig') }}{% endif %}
 
     <footer class="record-foot">
         <p>{{ ui.scope(attachment) }}</p>

@@ -25,6 +25,9 @@ use App\Form\AttachmentType;
 use App\Form\RevisionType;
 use App\Repository\AttachmentRepository;
 use App\Repository\PerformanceRepository;
+use App\Rig\Rig;
+use App\Rig\RigFiles;
+use App\Rig\RigView;
 use App\Security\Permission;
 use App\Service\AttachmentManager;
 use App\Service\RecordPresenter;
@@ -53,6 +56,7 @@ final class AttachmentController extends AppController
         private readonly ShowFileReader $shows,
         private readonly CuePresenter $cues,
         private readonly ShowComparer $comparer,
+        private readonly RigFiles $rigs,
     ) {
     }
 
@@ -103,6 +107,7 @@ final class AttachmentController extends AppController
         }
 
         $show = $this->showIn($attachment->getLatestRevision());
+        $rig = $this->rigs->open($attachment->getLatestRevision());
 
         return $this->render('attachment/show.html.twig', [
             'attachment' => $attachment,
@@ -112,6 +117,9 @@ final class AttachmentController extends AppController
             'show_refused' => \is_string($show) ? $show : null,
             'cues' => $show instanceof ShowFile ? array_map(fn (Cue $cue): array => ['cue' => $cue, 'type' => $this->cues->type($cue), 'facts' => $this->cues->facts($cue, $show)], $show->cues) : [],
             'warnings' => $show instanceof ShowFile ? CueChecks::of($show) : [],
+            'rig' => $rig instanceof Rig ? $rig : null,
+            'rig_refused' => \is_string($rig) ? $rig : null,
+            'views' => $rig instanceof Rig ? array_filter(['above' => RigView::fromAbove($rig), 'front' => RigView::fromTheFront($rig)]) : [],
         ]);
     }
 

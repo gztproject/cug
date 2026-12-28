@@ -388,6 +388,45 @@ cue:
     was_gone: removed
     was_moved: moved
     was_changed: changed
+rig:
+    title: Rig
+    no_fixtures: There are no fixtures in this file
+    fixtures: Fixtures
+    compare: Compare with a patch
+    view_above: From above
+    view_front: From the front
+    view_side: From the side
+    view_space: In space
+    view_label: "{view}: {count, plural, one {# fixture} other {# fixtures}}"
+    audience: Audience
+    in_space: Turn the rig in space
+    space_label: The rig in space. Arrow keys turn it, plus and minus zoom.
+    space_help: Drag to turn. Zoom with the wheel or with two fingers. Touch a fixture to see which one it is.
+    layer: Layer
+    all_layers: All layers
+    no_layer: No name
+    height: "{metres, number} m high"
+    address: "universe {universe}, address {address}"
+    simplified: Stages, trusses and other things are drawn as boxes. This is an overview, not for measuring.
+    without_box: "{count, plural, one {# thing isn't drawn, because its model can't be read.} other {# things aren't drawn, because their models can't be read.}}"
+    compare_title: Rig and patch
+    patch: Patch
+    no_patches: There is no patch here yet to compare the rig with. Add one on the venue's page.
+    patch_unreadable: This patch has a newer format, which CUG can't read yet.
+    same: "{count, plural, =0 {No fixture matches.} one {# fixture matches.} other {# fixtures match.}}"
+    no_differences: There are no differences.
+    differs_address: Another address
+    differs_not_in_patch: Only in the rig
+    differs_not_in_rig: Only in the patch
+    differs_number: Another number
+    in_rig: In the rig
+    in_patch: In the patch
+    no_address: none
+    compare_help: Addresses are written as universe.address. Fixtures match when they have the same address in the rig and in the patch. The rest are found by number.
+    refused:
+        not_a_rig: This isn't a valid MVR file, so it can't be shown. You can download it.
+        too_large: This rig is too large to be shown here. You can download the file.
+        failed: The server couldn't open this file safely, so it isn't shown. You can download it.
 seating:
     title: Seating plan
     plural: Seating plans

@@ -1,0 +1,68 @@
+{# A rig from an MVR file, to look at. The file itself is a download as always. #}
+<section>
+    <h2 id="rig">{{ 'rig.title'|trans }}</h2>
+    {% if rig_refused %}
+        <p class="empty">{{ rig_refused|trans }}</p>
+    {% else %}
+        {% set universes = rig.universes %}
+        <p>{{ [rig.fixtures|length ? 'patch.heads'|trans({count: rig.fixtures|length}) : 'rig.no_fixtures'|trans, universes ? 'patch.universes'|trans({count: universes|length, list: universes|ranges}) : null]|filter(v => v)|join(', ') }}</p>
+        {% if rig.fixtures is not empty %}<p><a class="button-plain" href="{{ path('app_rig_patch', {id: attachment.id}) }}">{{ 'rig.compare'|trans }}</a></p>{% endif %}
+        {% if views is not empty %}
+            <div class="rig-views">
+                {% for name, view in views %}
+                    <figure>
+                        <figcaption>{{ ('rig.view_' ~ name)|trans }}</figcaption>
+                        <svg class="rig-view" viewBox="{{ view.left }} {{ view.top }} {{ view.width }} {{ view.height }}" role="img" aria-label="{{ 'rig.view_label'|trans({view: ('rig.view_' ~ name)|trans, count: rig.fixtures|length}) }}">
+                            {% for shape in view.shapes %}<polygon class="rig-{{ shape.kind }}" points="{{ shape.points }}"/>{% endfor %}
+                            {% if name == 'front' %}<line class="rig-floor" x1="{{ view.left }}" y1="0" x2="{{ view.left + view.width }}" y2="0"/>{% endif %}
+                            {% for light in view.fixtures %}<g><title>{{ [light.fixture.id, light.fixture.name]|filter(v => v)|join(' ') }}</title><line class="rig-beam" x1="{{ light.x }}" y1="{{ light.y }}" x2="{{ light.toX }}" y2="{{ light.toY }}"/><circle class="rig-light" cx="{{ light.x }}" cy="{{ light.y }}" r="{{ view.radius }}"/>{% if light.label %}<text x="{{ (light.x + 1.5 * view.radius)|round(1) }}" y="{{ (light.y + 0.7 * view.radius)|round(1) }}" font-size="{{ (2.1 * view.radius)|round(1) }}">{{ light.label }}</text>{% endif %}</g>{% endfor %}
+                        </svg>
+                        {% if name == 'above' %}<p class="rig-audience">{{ 'rig.audience'|trans }}</p>{% endif %}
+                    </figure>
+                {% endfor %}
+            </div>
+            {% set viewer = rig.forViewer %}
+            <details class="more-fields rig-space">
+                <summary>{{ 'rig.in_space'|trans }}</summary>
+                <div data-controller="rig" data-rig-rig-value="{{ viewer|json_encode }}">
+                    <div class="actions">
+                        {% for look in ['space', 'above', 'front', 'side'] %}<button type="button" class="button button-secondary" data-rig-target="look" data-action="rig#look" data-rig-look-param="{{ look }}">{{ ('rig.view_' ~ look)|trans }}</button>{% endfor %}
+                        {% if viewer.layers|length > 1 %}
+                            <select aria-label="{{ 'rig.layer'|trans }}" data-rig-target="layer" data-action="rig#fit">
+                                <option value="">{{ 'rig.all_layers'|trans }}</option>
+                                {% for layer in viewer.layers %}<option value="{{ loop.index0 }}">{{ layer ?: 'rig.no_layer'|trans }}</option>{% endfor %}
+                            </select>
+                        {% endif %}
+                    </div>
+                    <canvas tabindex="0" role="img" aria-label="{{ 'rig.space_label'|trans }}" data-rig-target="canvas" data-action="pointerdown->rig#down pointermove->rig#move pointerup->rig#up pointercancel->rig#up keydown->rig#key"></canvas>
+                    <p class="rig-picked" data-rig-target="details" aria-live="polite"></p>
+                    <p class="hint">{{ 'rig.space_help'|trans }}</p>
+                </div>
+            </details>
+            <p class="hint">{{ 'rig.simplified'|trans }}{% if rig.withoutBox %} {{ 'rig.without_box'|trans({count: rig.withoutBox}) }}{% endif %}</p>
+        {% endif %}
+        {% if rig.fixtures is not empty %}
+            <h3>{{ 'rig.fixtures'|trans }}</h3>
+            <table class="heads rig-fixtures">
+                <thead>
+                    <tr>
+                        <th scope="col" class="figure">{{ 'patch.head_number'|trans }}</th>
+                        <th scope="col">{{ 'patch.head_name'|trans }}</th>
+                        <th scope="col" class="figure">{{ 'patch.head_universe'|trans }}</th>
+                        <th scope="col" class="figure">{{ 'patch.head_address'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fixture in rig.inOrder %}
+                        <tr id="fixture-{{ fixture.position }}">
+                            <td class="figure fixture-number">{{ fixture.id }}</td>
+                            <th scope="row"><span class="row-title">{{ fixture.name ?: fixture.typeName }}</span> <span class="row-detail">{{ [fixture.name and fixture.typeName not in fixture.name ? fixture.typeName : null, fixture.mode, fixture.hangsOn ?: fixture.layer, 'rig.height'|trans({metres: (fixture.at[2] / 1000)|round(1)})]|filter(v => v)|join(', ') }}</span></th>
+                            <td class="figure">{% for address in fixture.addresses %}{{ address[0] }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+                            <td class="figure address">{% for address in fixture.addresses %}{{ address[1] }}{% if not loop.last %}<br>{% endif %}{% endfor %}<span class="fixture-address" hidden>{% for address in fixture.addresses %}{{ 'rig.address'|trans({universe: address[0], address: address[1]}) }} {% endfor %}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+</section>

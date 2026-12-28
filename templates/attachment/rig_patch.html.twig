@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'rig.compare_title'|trans }}, {{ attachment.title }}{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_attachment_show', {id: attachment.id}) }}">{{ attachment.title }}</a></p>
+    <h1>{{ 'rig.compare_title'|trans }}</h1>
+    {% if refused %}
+        <p class="empty">{{ refused|trans }}</p>
+    {% elseif patches is empty %}
+        <p class="empty">{{ 'rig.no_patches'|trans }}</p>
+    {% else %}
+        <form class="compare-form" method="get" action="{{ path('app_rig_patch', {id: attachment.id}) }}">
+            <span><label for="compare-patch">{{ 'rig.patch'|trans }}</label>
+            <select id="compare-patch" name="patch">
+                {% for patch in patches %}<option value="{{ patch.id }}"{% if patch is same as chosen %} selected{% endif %}>{{ patch.name }}, {{ patch.venue.name }}</option>{% endfor %}
+            </select></span>
+            <button type="submit" class="button button-secondary">{{ 'cue.compare_show'|trans }}</button>
+        </form>
+        {% if unreadable %}
+            <p class="empty">{{ 'rig.patch_unreadable'|trans }}</p>
+        {% else %}
+            <p class="lead">{{ 'rig.same'|trans({count: comparison.same}) }}{% if comparison.differences is empty %} {{ 'rig.no_differences'|trans }}{% endif %}</p>
+            {% for what in ['address', 'not_in_patch', 'not_in_rig', 'number'] %}
+                {% set some = comparison.differences|filter(d => d.what == what) %}
+                {% if some is not empty %}
+                    <section>
+                        <h2>{{ ('rig.differs_' ~ what)|trans }} <span class="count">{{ some|length }}</span></h2>
+                        <table class="heads">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ 'patch.head_name'|trans }}</th>
+                                    {% if what != 'not_in_rig' %}<th scope="col" class="figure">{{ 'rig.in_rig'|trans }}</th>{% endif %}
+                                    {% if what != 'not_in_patch' %}<th scope="col" class="figure">{{ 'rig.in_patch'|trans }}</th>{% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for difference in some %}
+                                    {% set fixture = difference.fixture %}
+                                    {% set head = difference.head %}
+                                    <tr>
+                                        <th scope="row"><span class="row-title">{{ fixture ? [fixture.id, fixture.name]|filter(v => v)|join(' ') : [head.number, head.name]|filter(v => v is not null and v != '')|join(' ') }}</span> <span class="row-detail">{{ fixture ? fixture.typeName : head.type }}</span></th>
+                                        {% if fixture %}<td class="figure">{% if what == 'number' %}{{ fixture.id }}{% else %}{% for address in fixture.addresses %}{{ address[0] }}.{{ address[1] }}{% if not loop.last %}<br>{% endif %}{% else %}{{ 'rig.no_address'|trans }}{% endfor %}{% endif %}</td>{% endif %}
+                                        {% if head %}<td class="figure">{% if what == 'number' %}{{ head.number }}{% else %}{{ head.universe }}.{{ head.address }}{% endif %}</td>{% endif %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </section>
+                {% endif %}
+            {% endfor %}
+            <p class="hint">{{ 'rig.compare_help'|trans }}</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

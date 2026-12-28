@@ -3,3 +3,11 @@
 // "data:" in the content security policy for scripts.
 import './stimulus_bootstrap.js';
 import './phone.js';
+
+// A link to a place on the same page only scrolls there. Turbo would fetch the whole page again.
+document.addEventListener('turbo:click', (event) => {
+    const url = new URL(event.detail.url);
+    if (url.hash && url.href.split('#')[0] === location.href.split('#')[0]) {
+        event.preventDefault();
+    }
+});

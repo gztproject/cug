@@ -388,6 +388,45 @@ cue:
     was_gone: odstranjen
     was_moved: prestavljen
     was_changed: spremenjen
+rig:
+    title: Rig
+    no_fixtures: V datoteki ni naprav
+    fixtures: Naprave
+    compare: Primerjaj s patchem
+    view_above: Od zgoraj
+    view_front: Od spredaj
+    view_side: S strani
+    view_space: V prostoru
+    view_label: "{view}: {count, plural, one {# naprava} two {# napravi} few {# naprave} other {# naprav}}"
+    audience: Občinstvo
+    in_space: Zavrti rig v prostoru
+    space_label: Rig v prostoru. S puščicami ga zavrtiš, s plusom in minusom približaš in oddaljiš.
+    space_help: Povleci, da zavrtiš. Približaš s kolescem ali z dvema prstoma. Dotakni se naprave, da vidiš, katera je.
+    layer: Plast
+    all_layers: Vse plasti
+    no_layer: Brez imena
+    height: "višina {metres, number} m"
+    address: "univerza {universe}, naslov {address}"
+    simplified: Odri, konstrukcije in druge stvari so narisani kot škatle. Slika je za pregled, ne za merjenje.
+    without_box: "{count, plural, one {# stvar ni narisana, ker njenega modela ni mogoče prebrati.} two {# stvari nista narisani, ker njunih modelov ni mogoče prebrati.} few {# stvari niso narisane, ker njihovih modelov ni mogoče prebrati.} other {# stvari ni narisanih, ker njihovih modelov ni mogoče prebrati.}}"
+    compare_title: Rig in patch
+    patch: Patch
+    no_patches: Tu še ni patcha, s katerim bi rig primerjal. Dodaš ga na strani prizorišča.
+    patch_unreadable: Ta patch je v novejši obliki, ki je CUG še ne zna prebrati.
+    same: "{count, plural, =0 {Nobena naprava se ne ujema.} one {# naprava se ujema.} two {# napravi se ujemata.} few {# naprave se ujemajo.} other {# naprav se ujema.}}"
+    no_differences: Razlik ni.
+    differs_address: Drug naslov
+    differs_not_in_patch: Samo v rigu
+    differs_not_in_rig: Samo v patchu
+    differs_number: Druga številka
+    in_rig: V rigu
+    in_patch: V patchu
+    no_address: brez
+    compare_help: Naslov je zapisan kot univerza.naslov. Naprave se ujemajo, kadar imajo v rigu in v patchu isti naslov. Kar ostane, se išče po številki.
+    refused:
+        not_a_rig: To ni veljavna datoteka MVR, zato je ni mogoče pokazati. Lahko jo preneseš.
+        too_large: Ta rig je prevelik, da bi ga CUG pokazal. Datoteko lahko preneseš.
+        failed: Strežnik te datoteke ni mogel varno odpreti, zato je ne pokaže. Lahko jo preneseš.
 seating:
     title: Sedežni red
     plural: Sedežni redi

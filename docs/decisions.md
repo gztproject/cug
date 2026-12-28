@@ -260,6 +260,18 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **Accounts linked to the identity provider aren't remembered,** because their rights come from groups that are only read at sign-in. Their provider usually still knows them, so signing in again is one tap.
 - The way in when the provider is down is a one-time link from the console, not a permanent emergency account.
 
+## Rigs
+
+- **MVR files are shown on the page of the file:** flat views from above and from the front, a view to turn, a table of the fixtures, and a comparison with a patch. An MVR is a ZIP with XML and models from anyone, so the owner agreed to this exception from "never unpack" only if it is properly sandboxed.
+- **A process of its own opens the archive, and the kernel locks it in.** `bin/read-mvr.php` runs with Landlock, so it can read its own program, PHP and this one file and write nothing; with a system call filter that refuses every socket; without the site's environment variables; and with limits on time and memory. A test runs other code in the same lock and checks that it reaches nothing. `setpriv` from util-linux does it, so there is no new package.
+- **It fails closed.** Landlock needs a recent Linux kernel on the server. Without it, a rig isn't shown, the file stays a download and a warning is logged. Opening the archive without the lock is not an option to switch on.
+- Inside the lock nothing is written, not even under another name: entries are unpacked into memory, up to a limit that doesn't trust the size the archive claims. Names in it are only compared, never used as paths. A document type in the XML is refused, so there are no entities.
+- **What comes out is only numbers and short texts,** which are checked again and kept for 30 days under the file's hash.
+- **Models are drawn as boxes.** That needs only the outer dimensions, which glTF files state and the older 3DS files give through their corners. It shows where the stage, the trusses and the drapes are, it stays fast on a phone, and it needs no 3D library. Models may also have rights of their own; nothing of them is passed on.
+- **GDTF files inside an MVR stay closed.** The name of the type and its mode are in the scene already.
+- **The audience is on the negative side of the depth.** The specification doesn't say, but the examples that were tried agree.
+- **A rig and a patch are compared by address first,** because that is where a light answers. What is left is found by its number, and then its address differs. The patches offered are those of the venue, or of all venues where the show plays, and only what the user may see.
+
 ## Files
 
 - Stored files are never changed or overwritten; a new upload is a new version. Two people uploading at once get two versions.
@@ -269,7 +281,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **HEIC photos open as a JPEG copy.** iPhones save photos as HEIC, and most browsers can't show that. The download is the unchanged original. The copy lies beside the thumbnail, is not in the backup and is made again when it is missing. Like the original, it keeps what the camera noted, including the place.
 - **`heif-dec` of libheif reads them, from the Debian package `libheif-examples`** (the program MIT, the libraries LGPL). PHP's gd can't. It runs as a process of its own, without the site's environment variables and with limits on time and memory, because such decoders have had security holes. Security fixes come with a new image. HEVC, the compression inside, is covered by patents in some countries. That is no matter of the licence, but whoever offers CUG commercially should know it.
 - An empty file is refused, because it is nearly always a failed export.
-- **Uploads are never unpacked, with one exception to come.** The brief's rule stays. For the planned view of 3D rigs, the owner agreed that MVR files may be opened, if that is properly sandboxed. Proposed for that: a process of its own without network access, limits on time, memory, the number of entries and the unpacked size, no path from the archive used on disk, XML without external entities, and nothing from the file ever run. Nothing of this is built yet.
+- **Uploads are never unpacked, with one exception:** MVR files, see [Rigs](#rigs).
 
 ## Database
 

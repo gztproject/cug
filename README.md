@@ -59,6 +59,8 @@ You need Docker with the Compose plugin.
 
 The site now answers on `http://127.0.0.1:8080`. All other settings are explained in [.env.example](.env.example); after changing one, run `docker compose up --detach`.
 
+To show 3D rigs from MVR files, the server needs a recent Linux kernel with Landlock. `cat /sys/kernel/security/lsm` has to name `landlock`. Without it everything else works, and the files are downloads only.
+
 Two volumes hold everything: `database` and `files`. The app runs as an ordinary user without any privileges.
 
 ## Behind your HTTPS proxy

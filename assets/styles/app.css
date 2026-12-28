@@ -708,6 +708,31 @@ h2 + .changes { margin-top: .75rem; }
     .cue-body:has(> .cue-text + .cue-facts) > h3 { grid-column: 1 / -1; }
 }
 
+/* A rig from an MVR file: two flat views, and one to turn */
+.rig-views { display: grid; gap: 1.5rem 2.5rem; margin-top: 1.25rem; }
+.rig-views figure { margin: 0; min-width: 0; }
+.rig-views figcaption { color: var(--quiet); }
+.rig-view { display: block; width: 100%; max-height: 34rem; margin-top: .5rem; background: var(--field); border-radius: 6px; }
+.rig-view :is(polygon, line, circle) { vector-effect: non-scaling-stroke; }
+.rig-view polygon { fill: var(--line); fill-opacity: .25; stroke: var(--edge); stroke-opacity: .6; }
+.rig-view :is(.rig-truss, .rig-support) { stroke: var(--rope); stroke-opacity: 1; }
+.rig-floor { stroke: var(--edge); }
+.rig-beam { stroke: var(--lamp-line); }
+.rig-light { fill: var(--lamp-line); stroke: var(--field); }
+.rig-view text { fill: var(--text); }
+.rig-audience { margin: .25rem 0 0; text-align: center; color: var(--quiet); font-size: .9375rem; }
+.rig-space canvas { display: block; width: 100%; height: min(70vh, 40rem, 110vw); margin-top: 1rem; background: var(--field); border-radius: 6px; touch-action: none; cursor: grab; }
+.rig-space canvas:active { cursor: grabbing; }
+.rig-space .actions { align-items: center; gap: .5rem; }
+.rig-space select { width: auto; max-width: 100%; margin: 0; }
+.rig-space [aria-pressed="true"] { border-color: var(--cue); color: var(--cue); }
+.rig-picked { min-height: 1.5rem; }
+.rig-fixtures tr { scroll-margin-top: 5rem; }
+.rig-fixtures .is-picked { background: var(--raised); }
+.count { margin-left: .375rem; color: var(--quiet); font-weight: 400; }
+@media (max-width: 47.99rem) { .rig-view text { display: none; } }
+@media (min-width: 64rem) { .rig-views { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+
 .seating-table { width: 100%; border-collapse: collapse; }
 .seating-table :is(th, td) { overflow-wrap: normal; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
 .seating-table .figure { text-align: right; font-variant-numeric: tabular-nums; }
