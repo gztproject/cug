@@ -1,6 +1,6 @@
 # Handoff
 
-State on 28 December 2026: **milestones 1 to 3 and 5 to 7, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.6`, with all of this except milestones 6 and 7.
+State on 28 December 2026: **milestones 1 to 3, 5 to 7 and 10 to 12, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.7`. It has all of this and the first part of the redesign, but not milestones 10 to 12, reading without a connection, staying signed in for 30 days, or suggestions in the search.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -8,6 +8,7 @@ The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decis
 
 The owner added these after writing it:
 
+- **Fixture types from GDTF files and GDTF Share.** The brief said not to fetch GDTF data on the server. Now it fetches the list of fixtures, but [no files](docs/decisions.md#patches).
 - **The name is CUG,** with its own logo, colours and typeface. [Decisions](docs/decisions.md#name-and-look) has the addresses and groups that change with it.
 - **Crews.** People belong to one or more crews. A crew keeps its shows to itself unless it shares them; venues are usually shared.
 - **Three scopes** for venues and shows: everyone signed in, a crew, only me. This replaces "only private for now". Nothing is public.
@@ -36,7 +37,7 @@ The owner added these after writing it:
 5. **Comfort.** Photo galleries, a [printable venue sheet](README.md#printing-a-venue), equipment import and export as [CSV](README.md#equipment-in-a-spreadsheet). Done, waits for review. Built before milestone 4, which belongs in the other repository.
 6. **Seating.** [Seating plans](docs/seating.md) for each space, with export for pretix and as CSV. No ticket sales. Done, waits for review.
 7. **Mobile.** [On a phone's home screen](README.md#phones), nearest venue by location, "Is this still current?" with a pause of 6 months after somebody confirms. Done, waits for review.
-   - To decide: whether venues can be read without a network, and whether a phone may stay signed in for longer than 12 hours.
+   - On the owner's wish since: pages that were opened stay readable without a network, contacts included, new photos wait on the phone, and people can stay signed in for 30 days after their last visit. Done, waits for review.
 8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
    - Many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
    - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.
@@ -115,7 +116,8 @@ The owner added these after writing it:
 - **No real Nextcloud or Google Calendar has read a calendar link.** The file was checked against the standard by the library that Nextcloud uses, and read from a running site without signing in.
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - The Unbound 512 app doesn't talk to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
-- The venue files in the tests are invented after the app's source. No file that the app itself saved was at hand.
+- The venue files in the tests are invented after the app's source. One file that the app itself saved was tried on the owner's machine, with dimmers only: it was read and changed, and everything else in it stayed the same. No real file with moving heads was at hand.
+- **Every image build fetches the JavaScript libraries from jsDelivr.** It refused once, which stopped a release until the run was started again. Keeping `assets/vendor` in the repository would avoid that. Not decided.
 - The publish workflow has run on GitHub for beta tags only. The other channels were only rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye. The owner has settled two: a DMX universe is *univerza*, and moving heads stay *moving-head*.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
