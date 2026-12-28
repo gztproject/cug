@@ -520,6 +520,53 @@ patch:
         notes_too_long: "Opombe v datoteki so predolge. Največ je {limit} znakov."
         different_patch: "V datoteki je drug patch ({name}). Objavi ga kot novega."
     edit_title: Uredi podatke
+    editor:
+        title: Uredi naprave
+        link: Uredi
+        help: Spremembe se sproti shranijo v tej napravi, tudi brez povezave. Drugi jih vidijo, ko jih objaviš.
+        needs_javascript: Za urejanje je potreben JavaScript. Brez njega lahko objaviš novo datoteko iz aplikacije.
+        unpublished: "Neobjavljene spremembe v tej napravi:"
+        filter: Poišči napravo
+        add: Dodaj naprave
+        add_button: Dodaj na seznam
+        type: Vrsta
+        type_help: Premične glave in druge posebne naprave lahko dodaš, če je njihova vrsta že v tem patchu. Novo vrsto dodaj v aplikaciji Unbound 512.
+        how_many: Koliko
+        number_label: Številka
+        universe_label: Univerzum
+        remove: Odstrani napravo
+        undo: Razveljavi
+        before: Prej
+        removed: Odstranjeno
+        added: Novo
+        was: "prej {value}"
+        no_number: brez
+        same: "Na istih kanalih: {name}."
+        changes: Spremembe
+        kept: Shranjeno v tej napravi.
+        review: Preglej in objavi
+        review_title: Kaj bo drugače
+        back: Nazaj na urejanje
+        discard: Zavrzi spremembe
+        discard_sure: Zavržem vse neobjavljene spremembe tega patcha?
+        name_missing: Vpiši ime.
+        name: "Ime naprave manjka ali je daljše od {limit} znakov."
+        number: "Številka je od 0 do {limit}, lahko pa je tudi ni."
+        universe: "Univerzum je od 1 do {limit}."
+        address: "Naslov je od 1 do {limit}."
+        end: "Zadnji kanal bi bil {last}, univerzum pa jih ima {limit}."
+        too_far: "{name}: zadnji kanal bi bil {last}, univerzum pa jih ima {limit}."
+        no_room: "Za toliko naprav ni prostora: zadnji kanal bi bil {last}, univerzum pa jih ima {limit}."
+        nothing: Nič ni spremenjeno.
+        unreadable: Sprememb ni bilo mogoče prebrati. Osveži stran in poskusi še enkrat.
+        no_connection: Ni povezave. Spremembe so shranjene v tej napravi. Objavi jih, ko bo povezava spet na voljo.
+        failed: Ni uspelo. Spremembe so še vedno shranjene v tej napravi, zato lahko poskusiš še enkrat.
+        signed_out: Prijava je potekla. Spremembe so shranjene v tej napravi. Prijavi se in jih potem objavi.
+        full: V tej napravi ni prostora, zato spremembe niso shranjene. Ne zapri strani, dokler jih ne objaviš.
+        newer: "Medtem je bila objavljena različica {number}. Tvoje spremembe so narejene iz starejše, zato jih ni mogoče objaviti za njo. Še vedno so tu."
+        outdated: "Medtem je bila objavljena različica {number} ({name}). Tvoje spremembe so narejene iz starejše, zato jih ni mogoče objaviti za njo. Še vedno so tu."
+        see_newest: Poglej najnovejšo
+        separate: Shrani moje kot ločen patch
 link:
     plural: Dokumenti drugje na spletu
     add: Dodaj povezavo

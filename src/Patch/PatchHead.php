@@ -19,6 +19,10 @@ final readonly class PatchHead
         public int $universe,
         public int $address,
         public int $channels,
+        /** Where it is in the file, counted from 0. */
+        public int $position = 0,
+        /** Which of the file's types it has. */
+        public int $typeIndex = 0,
     ) {
     }
 }

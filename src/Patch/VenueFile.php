@@ -17,6 +17,8 @@ final readonly class VenueFile
         public ?string $notes = null,
         /** @var ?list<PatchHead> by universe and address; null when the version is newer than this server knows */
         public ?array $heads = null,
+        /** @var list<?HeadType> in the order of the file; null for one that can't be read, which no head has */
+        public array $types = [],
     ) {
     }
 

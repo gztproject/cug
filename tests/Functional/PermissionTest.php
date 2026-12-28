@@ -78,7 +78,7 @@ final class PermissionTest extends AppTestCase
         $tried = [];
         foreach ($targets as [$route, $path]) {
             $tried[$route] = true;
-            $this->client->request('POST', $path, ['_token' => $token, 'confirm' => 'Gledališče Primer']);
+            $this->client->request('POST', $path, ['_token' => $token, 'confirm' => 'Gledališče Primer'], server: ['HTTP_X_TOKEN' => $token]);
             $status = $this->client->getResponse()->getStatusCode();
             if (null === $user) {
                 self::assertSame(302, $status, $path);
@@ -315,6 +315,7 @@ final class PermissionTest extends AppTestCase
             ['app_attachment_edit', '/files/'.$file->getId().'/edit'],
             ['app_patch_show', '/patches/'.$patch->getId()],
             ['app_patch_edit', '/patches/'.$patch->getId().'/edit'],
+            ['app_patch_heads_publish', '/patches/'.$patch->getId().'/heads'],
             ['app_feedback_resolve', '/feedback/'.$feedback->getId().'/accept'],
             ['app_feedback_resolve', '/feedback/'.$feedback->getId().'/dismiss'],
         ];

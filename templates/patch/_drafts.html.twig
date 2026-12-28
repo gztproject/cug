@@ -1,0 +1,5 @@
+{# Changes to patches that are only on this device, so the server doesn't know. With "only", those of one patch. #}
+<div class="flash" {{ stimulus_controller('drafts', {only: only|default('')}) }} hidden>
+    <p>{{ 'patch.editor.unpublished'|trans }}</p>
+    <ul class="rows" data-drafts-target="list"></ul>
+</div>

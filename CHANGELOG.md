@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Venues with spaces, contacts, equipment and files; every upload of a file keeps the earlier versions.
 - Shows with their contacts and files, and performances that link them to venues. A show lists where it played, a venue lists what played there.
 - Lighting patches: venue files of Unbound 512 with all their versions, a table of heads, and a note on each performance of which one was used.
+- The heads of a patch can be changed in the browser, also without a connection: names, numbers, universes and addresses, new dimmers and simple LED fixtures, and more of whatever the patch already has. Everything is reviewed before it is published as a new version.
 - An API for apps, with sign-in through the browser and a list of connected devices. The Unbound 512 app doesn't use it yet.
 - Crews with their own page, where whoever leads one invites people and sets their rights. Everybody is in at least one.
 - Invitations by mail, with a personal note, or as a link to pass on.

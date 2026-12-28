@@ -141,10 +141,14 @@ A performance is one show in one space, on a day or a run of days. It is the lin
 
 A patch belongs to a space, and is a venue file of Unbound 512 with all its versions.
 
-- **The file is never changed.** The server reads it to check it and to show the heads, and gives back the same bytes, unknown fields included. A file of a newer format is stored, and the page says that it can't show it.
+- **A stored file is never changed.** The server reads it to check it and to show the heads, and gives back the same bytes, unknown fields included. A file of a newer format is stored, and the page says that it can't show it.
 - **A new patch starts with the crew,** also when it comes from the app. It can be shared like everything else.
 - **A new version has to be made from the newest one.** If somebody was faster, nothing is stored, on the site as in the app. Nothing is merged.
 - **A file with another `id` is refused as a new version,** because it is nearly always the wrong file. It can become a patch of its own.
+- **Heads can be edited on the site, and the result is a new version.** Any head can get another name, number, universe and address, because none of these depend on what kind it is. What a type's channels do can't be edited: that comes from fixture files, which aren't here and often may not be passed on. So a new head is one of the app's eight simple types, or of a type that the patch already has. A new kind of moving light comes in through the app.
+- **The browser sends only what was changed,** and the server puts that into the original file. Everything else stays, also fields it doesn't know. A head that is removed leaves its groups and pan/tilt marks, as in the app.
+- **Changes wait on the device until somebody publishes them.** They are kept as they are typed, together with the heads they were made from, so a closed page or a missing connection loses nothing. Nothing is ever published by itself. If somebody was faster, the changes can become a patch of their own, with a new `id`, or be thrown away.
+- Heads on the same channels are mentioned before publishing and not refused, because dimmers often share an address on purpose. Channels past 512 are refused for heads that were moved or added.
 - Heads with a type that has only a channel count are fine. The app leaves the channels out on purpose when they may not be passed on, and the server doesn't look for them.
 
 ## The app and the API

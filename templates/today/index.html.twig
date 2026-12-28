@@ -12,6 +12,7 @@
 
     {# About this device, so the server doesn't know. #}
     <p class="flash" {{ stimulus_controller('waiting-note') }} hidden><a href="{{ path('app_waiting') }}">{{ 'waiting.title'|trans }}</a>: <span data-waiting-note-target="count"></span></p>
+    {{ include('patch/_drafts.html.twig') }}
 
     <div class="half">
     {% if next %}

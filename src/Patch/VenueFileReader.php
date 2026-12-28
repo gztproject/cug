@@ -22,8 +22,8 @@ final class VenueFileReader
 
     private const FORMAT = 'unbound512-venue';
     private const VERSION = 1;
-    private const MAX_UNIVERSE = 63999;
-    private const SLOTS = 512;
+    public const MAX_UNIVERSE = 63999;
+    public const SLOTS = 512;
     /** Far above any real patch. Millions of tiny lists would fit in 8 MiB, but not in memory once read. */
     private const MAX_NESTED = 500_000;
 
@@ -58,7 +58,7 @@ final class VenueFileReader
         if (null === $id || !\is_string($name) || !\is_string($notes) || !$patch instanceof \stdClass) {
             throw new InvalidVenueFile('patch.refused.not_a_venue_file');
         }
-        $name = $this->oneLine($name);
+        $name = self::oneLine($name);
         if (mb_strlen($name) > self::MAX_NAME) {
             throw new InvalidVenueFile('patch.refused.name_too_long', ['limit' => self::MAX_NAME]);
         }
@@ -66,10 +66,10 @@ final class VenueFileReader
             throw new InvalidVenueFile('patch.refused.notes_too_long', ['limit' => self::MAX_NOTES]);
         }
 
-        return new VenueFile($version, $id, '' === $name ? null : $name, '' === trim($notes) ? null : trim($notes), $this->heads($patch));
+        return new VenueFile($version, $id, '' === $name ? null : $name, '' === trim($notes) ? null : trim($notes), ...$this->heads($patch));
     }
 
-    /** @return list<PatchHead> */
+    /** @return array{heads: list<PatchHead>, types: list<?HeadType>} */
     private function heads(\stdClass $patch): array
     {
         $items = $patch->heads ?? null;
@@ -84,20 +84,20 @@ final class VenueFileReader
         $heads = [];
         foreach (array_values($items) as $index => $item) {
             // Not left out: somebody at the venue would miss it.
-            $heads[] = $this->head($item, $types) ?? throw new InvalidVenueFile('patch.refused.damaged_head', ['position' => $index + 1]);
+            $heads[] = $this->head($item, $index, $types) ?? throw new InvalidVenueFile('patch.refused.damaged_head', ['position' => $index + 1]);
         }
         usort($heads, static fn (PatchHead $a, PatchHead $b): int => [$a->universe, $a->address, $a->number] <=> [$b->universe, $b->address, $b->number]);
 
-        return $heads;
+        return ['heads' => $heads, 'types' => $types];
     }
 
-    /** @param list<?array{name: string, mode: ?string, channels: int}> $types */
-    private function head(mixed $item, array $types): ?PatchHead
+    /** @param list<?HeadType> $types */
+    private function head(mixed $item, int $position, array $types): ?PatchHead
     {
         if (!$item instanceof \stdClass) {
             return null;
         }
-        $index = $item->type ?? null;
+        $index = $item->type ?? -1;
         $type = \is_int($index) ? $types[$index] ?? null : null;
         $name = $item->name ?? null;
         $address = $item->address ?? null;
@@ -108,11 +108,10 @@ final class VenueFileReader
             return null;
         }
 
-        return new PatchHead(\is_int($number) ? $number : null, mb_substr($this->oneLine($name), 0, 80), $type['name'], $type['mode'], $universe, $address, $type['channels']);
+        return new PatchHead(\is_int($number) ? $number : null, mb_substr(self::oneLine($name), 0, 80), $type->name, $type->mode, $universe, $address, $type->channels, $position, $index);
     }
 
-    /** @return ?array{name: string, mode: ?string, channels: int} */
-    private function type(mixed $type): ?array
+    private function type(mixed $type): ?HeadType
     {
         if (!$type instanceof \stdClass || !\is_string($type->name ?? null)) {
             return null;
@@ -131,14 +130,14 @@ final class VenueFileReader
             return null;
         }
         $library = $type->lib ?? null;
-        $mode = $library instanceof \stdClass && \is_string($library->mode ?? null) ? mb_substr($this->oneLine($library->mode), 0, 80) : '';
-        $name = mb_substr($this->oneLine($type->name), 0, 120);
+        $mode = $library instanceof \stdClass && \is_string($library->mode ?? null) ? mb_substr(self::oneLine($library->mode), 0, 80) : '';
+        $name = mb_substr(self::oneLine($type->name), 0, 120);
 
-        return ['name' => $name, 'mode' => '' === $mode || str_contains($name, $mode) ? null : $mode, 'channels' => $count];
+        return new HeadType($name, '' === $mode || str_contains($name, $mode) ? null : $mode, $count);
     }
 
     /** As the app cleans names, and without anything else that can't be shown. */
-    private function oneLine(string $text): string
+    public static function oneLine(string $text): string
     {
         return trim((string) preg_replace('/[\p{Cc}\x{2028}\x{2029}]+/u', ' ', $text));
     }

@@ -10,7 +10,7 @@ A *cug* is what Slovenian stage crews call a fly bar.
 
 Everybody has to sign in; nothing is public. Each venue, show, patch, contact and file is visible to everyone who is signed in, to one crew, or only to the person who made it.
 
-Patches are the venue files of Unbound 512, an app for lighting over DMX. You can upload and download them on the site. The app will be able to do that by itself, through the [API](docs/api.md); its side isn't written yet, see [HANDOFF.md](HANDOFF.md).
+Patches are the venue files of Unbound 512, an app for lighting over DMX. You can upload and download them on the site, and change their heads there. The app will be able to do that by itself, through the [API](docs/api.md); its side isn't written yet, see [HANDOFF.md](HANDOFF.md).
 
 - [Install](#install)
 - [Behind your HTTPS proxy](#behind-your-https-proxy)
@@ -295,7 +295,7 @@ CUG can be put on the home screen of a phone, from the browser's menu or with th
 - **Today** says where your crews go next, when, with whom, how to get there and whom to call.
 - **The nearest venue** is on the same page once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
 - **"Ali to še drži?"** (Is this still current?) is asked at a venue until somebody confirms it, and then again after 6 months. This counts for everybody, and a change can be reported at any time.
-- **Without a connection** the pages you have opened stay readable for 30 days, with their photos and plans, and say how old they are. In the installed app this is on from the start; in a browser, turn it on under *Račun*. Contacts are kept too, and signing out deletes everything. Changes need a connection.
+- **Without a connection** the pages you have opened stay readable for 30 days, with their photos and plans, and say how old they are. In the installed app this is on from the start; in a browser, turn it on under *Račun*. Contacts are kept too, and signing out deletes everything. The heads of a patch can be changed without a connection and published later; other changes need one.
 - **Photos** can be taken straight from a venue, a show or a performance. Without a connection they wait on the phone. On Android, CUG is also in the menu for sharing photos from the gallery.
 - **HTTPS is required** for all of this.
 

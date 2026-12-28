@@ -24,10 +24,10 @@ final class VenueFileReaderTest extends TestCase
         self::assertSame('Hišni rig', $file->name);
         self::assertSame([1, 2], $file->universes());
         self::assertEquals([
-            new PatchHead(7, 'Par 1', 'RGBW', null, 1, 1, 4),
-            new PatchHead(null, 'Par 2', 'RGBW', null, 1, 5, 4),
-            new PatchHead(11, 'Spot <b>1</b>', 'Izmislek Spot 300', 'Razširjeni', 1, 33, 16),
-            new PatchHead(21, 'Žarek levo', 'Izmislek Žarek', 'Mode 1', 2, 101, 24),
+            new PatchHead(7, 'Par 1', 'RGBW', null, 1, 1, 4, 2, 0),
+            new PatchHead(null, 'Par 2', 'RGBW', null, 1, 5, 4, 1, 0),
+            new PatchHead(11, 'Spot <b>1</b>', 'Izmislek Spot 300', 'Razširjeni', 1, 33, 16, 3, 1),
+            new PatchHead(21, 'Žarek levo', 'Izmislek Žarek', 'Mode 1', 2, 101, 24, 0, 2),
         ], $file->heads);
     }
 

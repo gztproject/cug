@@ -72,7 +72,7 @@ final class SiteTest extends AppTestCase
                 ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),
                 '/calendar', '/calendar?mine=1', '/calendar/new', '/calendar/links', '/shows/new?calendar=1',
                 '/seating/'.$seating->getId(), '/seating/'.$seating->getId().'/edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/new', '/records/seating/'.$seating->getId().'/delete',
-                '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/records/patch/'.$patch->getId().'/delete',
+                '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/patches/'.$patch->getId().'/heads', '/records/patch/'.$patch->getId().'/delete',
                 '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
                 '/contacts/'.$contact->getId(), '/contacts/'.$contact->getId().'/edit', '/equipment/'.$item->getId().'/edit',
                 '/files/'.$file->getId(), '/files/'.$file->getId().'/edit',

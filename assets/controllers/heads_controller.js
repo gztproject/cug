@@ -1,0 +1,409 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { Controller } from '@hotwired/stimulus';
+import * as Turbo from '@hotwired/turbo';
+import * as drafts from '../drafts.js';
+import { isReachable } from '../waiting.js';
+
+/* stimulusFetch: 'lazy' */
+/*
+ * Changes the heads of a patch, also without a connection. Every change is kept on this device at
+ * once, together with the heads it was made from, so it doesn't matter what the page shows the next
+ * time. Publishing is always done by hand. The server puts the changes into the original file, so
+ * only what was changed is sent.
+ *
+ * A row is {at, type, name, universe, address, number, was, gone}. "at" is its place in the file and
+ * "was" what is there; a new row has neither. "type" is an index in the file or the name of a simple type.
+ */
+const FIELDS = ['number', 'name', 'universe', 'address'];
+const LIMITS = { number: 999999, universe: 63999, address: 512 };
+const SLOTS = 512;
+const MANY = 12;
+
+export default class extends Controller {
+    static targets = ['conflict', 'conflictText', 'adding', 'newType', 'newCount', 'newUniverse', 'newAddress', 'newProblem', 'filterField', 'filter', 'rows', 'row', 'bar', 'count', 'review', 'list', 'note', 'problem', 'publish'];
+    static values = { patch: String, title: String, base: Number, token: String, heads: Array, types: Object, simple: Object, texts: Object };
+
+    connect() {
+        // Turbo may show a page again that it kept with the rows in it.
+        this.rowsTarget.replaceChildren();
+        this.types = new Map([...Object.entries(this.typesValue).map(([key, type]) => [Number(key), type]), ...Object.entries(this.simpleValue)]);
+        this.draft = drafts.read(this.patchValue);
+        this.base = this.draft?.base ?? this.baseValue;
+        // The rows of a draft may be of an older revision, and so are its types.
+        Object.entries(this.draft?.types ?? {}).forEach(([key, type]) => this.types.set(Number(key), type));
+        this.heads = this.draft?.heads ?? this.headsValue.map((head) => ({ ...head, was: Object.fromEntries(FIELDS.map((field) => [field, head[field]])) }));
+        this.noteTarget.value = this.draft?.note ?? '';
+        this.rowOf = new Map();
+        this.rowsTarget.append(...this.heads.map((head) => this.build(head)));
+        this.filterFieldTarget.hidden = this.heads.length <= MANY;
+        this.fillTypes();
+        this.suggest();
+        this.check();
+        this.element.hidden = false;
+        if (this.draft && this.base < this.baseValue) {
+            this.showConflict(this.text('newer', { number: this.baseValue }));
+            // Our own, if only the answer got lost the last time.
+            if (this.draft.key && isReachable()) {
+                this.send(this.draft.separate ?? false).then(({ location }) => location && this.leave(location)).catch(() => {});
+            }
+        }
+    }
+
+    disconnect() {
+        clearTimeout(this.waiting);
+        this.element.hidden = true;
+    }
+
+    // Rows
+
+    build(head) {
+        const row = this.rowTarget.content.cloneNode(true).firstElementChild;
+        for (const field of FIELDS) {
+            row.querySelector(`[data-field=${field}]`).value = head[field] ?? '';
+        }
+        row.querySelector('.head-type').textContent = this.types.get(head.type)?.label ?? '';
+        this.rowOf.set(row, head);
+        this.draw(row, head);
+
+        return row;
+    }
+
+    typed(event) {
+        const row = event.target.closest('.head-row');
+        const head = this.rowOf.get(row);
+        const field = event.target.dataset.field;
+        const value = event.target.value.trim();
+        head[field] = field === 'name' ? value : value === '' ? null : /^\d+$/.test(value) ? Number(value) : value;
+        this.draw(row, head);
+        clearTimeout(this.waiting);
+        this.waiting = setTimeout(() => this.settled(), 250);
+    }
+
+    /** What was typed is complete, so it is worth keeping and comparing. */
+    settled() {
+        clearTimeout(this.waiting);
+        this.check();
+        this.keep();
+    }
+
+    remove(event) {
+        const row = event.target.closest('.head-row');
+        const head = this.rowOf.get(row);
+        if (head.was) {
+            head.gone = true;
+            this.draw(row, head);
+            row.querySelector('.head-note button').focus();
+        } else {
+            const next = row.nextElementSibling ?? row.previousElementSibling;
+            this.heads.splice(this.heads.indexOf(head), 1);
+            this.rowOf.delete(row);
+            row.remove();
+            next?.querySelector('.head-remove').focus();
+        }
+        this.settled();
+    }
+
+    undo(event) {
+        const row = event.target.closest('.head-row');
+        const head = this.rowOf.get(row);
+        Object.assign(head, head.was, { gone: undefined });
+        for (const field of FIELDS) {
+            row.querySelector(`[data-field=${field}]`).value = head[field] ?? '';
+        }
+        this.draw(row, head);
+        row.querySelector('[data-field=name]').focus();
+        this.settled();
+    }
+
+    draw(row, head) {
+        const isChanged = this.changes(head).length > 0;
+        const note = row.querySelector('.head-note');
+        row.classList.toggle('is-changed', isChanged || !head.was);
+        row.classList.toggle('is-gone', Boolean(head.gone));
+        row.querySelectorAll('input').forEach((input) => { input.disabled = Boolean(head.gone); });
+        row.querySelector('.head-remove').hidden = Boolean(head.gone);
+        note.hidden = !head.gone && !isChanged;
+        note.querySelector('span').textContent = head.gone ? this.text('removed') : isChanged ? `${this.text('before')}: ${this.before(head)}.` : '';
+        this.explain(row, head);
+    }
+
+    /** The first thing that is wrong with it, and the field. */
+    fault(head) {
+        if (head.gone) {
+            return null;
+        }
+        if (!head.name) {
+            return ['name', this.text('bad_name')];
+        }
+        for (const field of ['number', 'universe', 'address']) {
+            const value = head[field];
+            const least = field === 'number' ? 0 : 1;
+            if (!(field === 'number' && value === null) && !(Number.isInteger(value) && value >= least && value <= LIMITS[field])) {
+                return [field, this.text(`bad_${field}`, { limit: LIMITS[field] })];
+            }
+        }
+        // One that ran too far before is left alone, as long as nobody moves it.
+        const last = this.last(head);
+
+        return last > SLOTS && head.address !== head.was?.address ? ['address', this.text('bad_end', { last, limit: SLOTS })] : null;
+    }
+
+    explain(row, head) {
+        const fault = this.fault(head);
+        const problem = row.querySelector('.head-problem');
+        problem.hidden = !fault;
+        problem.textContent = fault?.[1] ?? '';
+        row.classList.toggle('has-fault', Boolean(fault));
+        for (const field of FIELDS) {
+            const input = row.querySelector(`[data-field=${field}]`);
+            input.toggleAttribute('aria-invalid', fault?.[0] === field);
+        }
+    }
+
+    last(head) {
+        return head.address + (this.types.get(head.type)?.channels ?? 1) - 1;
+    }
+
+    /** The fields that aren't as in the file. */
+    changes(head) {
+        return head.was ? FIELDS.filter((field) => head[field] !== head.was[field]) : [];
+    }
+
+    before(head) {
+        return this.changes(head).map((field) => `${this.text(field).toLocaleLowerCase()} ${head.was[field] ?? this.text('none')}`).join(', ');
+    }
+
+    /** Counts the changes, and shows whether anything can be published. */
+    check() {
+        const changed = this.heads.filter((head) => head.gone || !head.was || this.changes(head).length > 0);
+        this.barTarget.hidden = changed.length === 0;
+        this.countTarget.textContent = changed.length;
+
+        return changed;
+    }
+
+    narrow() {
+        const words = this.filterTarget.value.trim().toLocaleLowerCase();
+        for (const [row, head] of this.rowOf) {
+            const text = `${head.number ?? ''} ${head.name} ${this.types.get(head.type)?.label ?? ''} ${head.universe}/${head.address}`.toLocaleLowerCase();
+            row.hidden = words !== '' && !text.includes(words);
+        }
+    }
+
+    // New heads
+
+    fillTypes() {
+        const option = ([key, type]) => new Option(type.channels > 1 ? `${type.label} (${type.channels})` : type.label, key);
+        const inFile = [...this.types].filter(([key]) => typeof key === 'number').filter(([, type], index, all) => all.findIndex(([, other]) => other.label === type.label && other.channels === type.channels) === index);
+        // A simple one that is in the file already is offered once.
+        const simple = [...this.types].filter(([key, type]) => typeof key === 'string' && !inFile.some(([, other]) => other.label === type.label && other.channels === type.channels));
+        this.newTypeTarget.replaceChildren(...[...inFile, ...simple].map(option));
+    }
+
+    newType() {
+        const key = this.newTypeTarget.value;
+
+        return /^\d+$/.test(key) ? Number(key) : key;
+    }
+
+    /** The first address with enough room behind the last head. */
+    suggest() {
+        const universe = Number(this.newUniverseTarget.value);
+        const channels = (this.types.get(this.newType())?.channels ?? 1) * (Number(this.newCountTarget.value) || 1);
+        const next = 1 + Math.max(0, ...this.heads.filter((head) => !head.gone && head.universe === universe && Number.isInteger(head.address)).map((head) => this.last(head)));
+        this.newAddressTarget.value = next + channels - 1 <= SLOTS ? next : '';
+    }
+
+    add() {
+        const type = this.newType();
+        const { label, channels } = this.types.get(type);
+        const count = Number(this.newCountTarget.value);
+        const universe = Number(this.newUniverseTarget.value);
+        const address = Number(this.newAddressTarget.value);
+        const last = address + count * channels - 1;
+        this.newProblemTarget.hidden = last <= SLOTS && universe <= LIMITS.universe;
+        if (!this.newProblemTarget.hidden) {
+            this.newProblemTarget.textContent = universe > LIMITS.universe ? this.text('bad_universe', { limit: LIMITS.universe }) : this.text('no_room', { last, limit: SLOTS });
+            return;
+        }
+        const start = 1 + this.heads.filter((head) => head.type === type || this.types.get(head.type)?.label === label).length;
+        const name = [...label.split(',')[0]].slice(0, 70).join('');
+        const rows = Array.from({ length: count }, (_, index) => {
+            const head = { type, name: `${name} ${start + index}`, universe, address: address + index * channels, number: null };
+            this.heads.push(head);
+
+            return this.build(head);
+        });
+        this.rowsTarget.append(...rows);
+        this.filterTarget.value = '';
+        this.narrow();
+        this.filterFieldTarget.hidden = this.heads.length <= MANY;
+        this.settled();
+        this.suggest();
+        const input = rows[0].querySelector('[data-field=name]');
+        input.focus();
+        input.select();
+    }
+
+    // Draft and publishing
+
+    keep() {
+        if (this.check().length === 0) {
+            drafts.remove(this.patchValue);
+            this.draft = null;
+            return;
+        }
+        const types = Object.fromEntries([...this.types].filter(([key]) => typeof key === 'number'));
+        this.draft = { title: this.titleValue, base: this.base, types, heads: this.heads, note: this.noteTarget.value.trim() };
+        if (!drafts.write(this.patchValue, this.draft)) {
+            this.barTarget.querySelector('.publish-kept').textContent = this.text('full');
+        }
+    }
+
+    review() {
+        this.settled();
+        const wrong = [...this.rowOf].find(([, head]) => this.fault(head));
+        if (wrong) {
+            this.filterTarget.value = '';
+            this.narrow();
+            wrong[0].querySelector(`[data-field=${this.fault(wrong[1])[0]}]`).focus();
+            return;
+        }
+        this.listTarget.replaceChildren(...this.check().map((head) => this.line(head)));
+        this.sayWhetherReachable();
+        this.reviewTarget.showModal();
+    }
+
+    line(head) {
+        const line = document.createElement('li');
+        const name = document.createElement('strong');
+        const what = document.createElement('span');
+        name.textContent = head.gone ? head.was.name : head.name;
+        what.textContent = head.gone ? this.text('removed') : head.was
+            ? this.changes(head).map((field) => `${this.text(field)}: ${head[field] ?? this.text('none')} (${this.text('was', { value: head.was[field] ?? this.text('none') })})`).join(', ')
+            : `${this.text('added')}: ${this.types.get(head.type).label}, ${this.text('universe').toLocaleLowerCase()} ${head.universe}, ${this.text('address').toLocaleLowerCase()} ${head.address}`;
+        line.append(name, what);
+        const others = head.gone ? [] : this.sharing(head);
+        if (others.length > 0) {
+            const hint = document.createElement('span');
+            hint.className = 'hint';
+            hint.textContent = this.text('same', { name: others.slice(0, 5).map((other) => other.name).join(', ') });
+            line.append(hint);
+        }
+
+        return line;
+    }
+
+    /** Often on purpose, so it is only said. */
+    sharing(head) {
+        return this.heads.filter((other) => other !== head && !other.gone && other.universe === head.universe && other.address <= this.last(head) && this.last(other) >= head.address);
+    }
+
+    sayWhetherReachable() {
+        this.problemTarget.hidden = isReachable();
+        this.problemTarget.textContent = isReachable() ? '' : this.text('no_connection');
+    }
+
+    close() {
+        this.reviewTarget.close();
+    }
+
+    publish() {
+        return this.deliver(false);
+    }
+
+    separate() {
+        return this.deliver(true);
+    }
+
+    async deliver(separate) {
+        this.publishTarget.disabled = true;
+        this.settled();
+        try {
+            const answer = await this.send(separate);
+            if (answer.location) {
+                this.leave(answer.location);
+                return;
+            }
+            if (answer.newest) {
+                this.close();
+                this.showConflict(answer.message);
+                return;
+            }
+            this.showProblem(answer.message ?? this.text('failed'));
+        } catch {
+            this.showProblem(this.text(isReachable() ? 'failed' : 'no_connection'));
+        } finally {
+            this.publishTarget.disabled = false;
+        }
+    }
+
+    showProblem(message) {
+        // From the notice about a newer revision the review may be closed.
+        const place = this.reviewTarget.open ? this.problemTarget : this.conflictTextTarget;
+        place.textContent = message;
+        place.hidden = false;
+    }
+
+    /** @returns {Promise<{location?: string, newest?: number, message?: string}>} */
+    async send(separate) {
+        // The same key for the same changes, in case the answer gets lost and they are sent again.
+        if (!this.draft.key || (this.draft.separate ?? false) !== separate) {
+            this.draft.key = [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+            this.draft.separate = separate;
+            drafts.write(this.patchValue, this.draft);
+        }
+        const body = new URLSearchParams({ base: this.base, changes: JSON.stringify(this.collect()), note: this.draft.note });
+        if (separate) {
+            body.set('separate', '1');
+        }
+        const ask = (token) => fetch(`/patches/${this.patchValue}/heads`, { method: 'POST', body, headers: { Accept: 'application/json', 'X-Token': token, 'Idempotency-Key': this.draft.key } });
+        let response = await ask(this.tokenValue);
+        if (response.redirected || [401, 403].includes(response.status)) {
+            // The page is older than the session, or was kept on the device. A new one brings a new token.
+            const page = await fetch(`/patches/${this.patchValue}/heads?fresh=1`, { headers: { Accept: 'text/html' } });
+            const token = page.ok && !page.redirected ? new DOMParser().parseFromString(await page.text(), 'text/html').querySelector('[data-heads-token-value]')?.dataset.headsTokenValue : null;
+            if (!token) {
+                return { message: this.text(page.redirected ? 'signed_out' : 'failed') };
+            }
+            this.tokenValue = token;
+            response = await ask(token);
+        }
+
+        return (response.headers.get('Content-Type') ?? '').startsWith('application/json') ? response.json() : {};
+    }
+
+    collect() {
+        const pick = (head, fields) => Object.fromEntries(fields.map((field) => [field, head[field]]));
+
+        return {
+            changed: Object.fromEntries(this.heads.filter((head) => !head.gone && this.changes(head).length > 0).map((head) => [head.at, pick(head, this.changes(head))])),
+            removed: this.heads.filter((head) => head.gone).map((head) => head.at),
+            added: this.heads.filter((head) => !head.was).map((head) => pick(head, ['type', ...FIELDS])),
+        };
+    }
+
+    leave(location) {
+        drafts.remove(this.patchValue);
+        this.draft = null;
+        // The page as it was before mustn't come back out of Turbo's memory.
+        Turbo.cache.clear();
+        Turbo.visit(location, { action: 'replace' });
+    }
+
+    discard() {
+        if (confirm(this.text('discard'))) {
+            this.leave(`/patches/${this.patchValue}`);
+        }
+    }
+
+    showConflict(message) {
+        this.conflictTextTarget.textContent = message;
+        this.conflictTarget.hidden = false;
+        this.conflictTarget.scrollIntoView({ block: 'center' });
+    }
+
+    text(key, values = {}) {
+        return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`#${name}`, value), this.textsValue[key]);
+    }
+}

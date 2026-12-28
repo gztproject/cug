@@ -520,6 +520,53 @@ patch:
         notes_too_long: "The notes in the file are too long. At most {limit} characters are allowed."
         different_patch: "The file holds a different patch ({name}). Publish it as a new one."
     edit_title: Edit details
+    editor:
+        title: Edit fixtures
+        link: Edit
+        help: Changes are kept on this device as you go, also without a connection. Others see them once you publish.
+        needs_javascript: Editing needs JavaScript. Without it you can publish a new file from the app.
+        unpublished: "Unpublished changes on this device:"
+        filter: Find a fixture
+        add: Add fixtures
+        add_button: Add to the list
+        type: Type
+        type_help: You can add moving heads and other special fixtures if their type is already in this patch. Add a new type in the Unbound 512 app.
+        how_many: How many
+        number_label: Number
+        universe_label: Universe
+        remove: Remove fixture
+        undo: Undo
+        before: Before
+        removed: Removed
+        added: New
+        was: "was {value}"
+        no_number: none
+        same: "On the same channels: {name}."
+        changes: Changes
+        kept: Kept on this device.
+        review: Review and publish
+        review_title: What will be different
+        back: Back to editing
+        discard: Discard changes
+        discard_sure: Discard all unpublished changes to this patch?
+        name_missing: Enter a name.
+        name: "The name of a fixture is missing or longer than {limit} characters."
+        number: "A number is from 0 to {limit}, or left out."
+        universe: "A universe is from 1 to {limit}."
+        address: "An address is from 1 to {limit}."
+        end: "The last channel would be {last}, and a universe has {limit}."
+        too_far: "{name}: the last channel would be {last}, and a universe has {limit}."
+        no_room: "There is no room for that many: the last channel would be {last}, and a universe has {limit}."
+        nothing: Nothing was changed.
+        unreadable: The changes couldn't be read. Reload the page and try again.
+        no_connection: There is no connection. The changes are kept on this device. Publish them when you are connected again.
+        failed: That didn't work. The changes are still kept on this device, so you can try again.
+        signed_out: You have been signed out. The changes are kept on this device. Sign in and publish them then.
+        full: There is no room on this device, so the changes aren't kept. Don't close the page before you publish them.
+        newer: "Revision {number} was published meanwhile. Your changes were made from an older one, so they can't follow it. They are still here."
+        outdated: "Revision {number} was published meanwhile ({name}). Your changes were made from an older one, so they can't follow it. They are still here."
+        see_newest: Look at the newest
+        separate: Save mine as a separate patch
 link:
     plural: Documents elsewhere on the web
     add: Add a link

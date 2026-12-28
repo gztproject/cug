@@ -51,10 +51,8 @@ The owner added these after writing it:
     - Later small changes: number, name, address, position, hanging position, and a copy of a fixture that is already in the file. Only those values change, everything else stays, and the result is a new version.
     - Not planned: full CAD, realistic beams. WYSIWYG and CAD files stay downloads unless they are exported as MVR.
     - An idea, not decided: a simple stage drawn from the venue's dimensions, with its bars. CUG has no positions of bars yet.
-12. **Patch editor.** On the owner's wish, "at some point": change a patch for Unbound 512 on the web and save the result as a new revision. The older revisions stay as they are. The scope is a proposal that they haven't gone through in detail.
-    - First the heads: number, name, address and universe, adding, copying and removing them, with a warning for addresses that overlap. Then groups.
-    - Only what was changed may differ in the file. Everything else stays, unknown fields too, and the result has to pass `VenueFileReader`.
-    - A type with `count` has no channel data on purpose. The editor says so and leaves it alone.
+12. **Patch editor.** Heads of a patch can be changed on the web, also without a connection, and published as a new revision. Done, waits for review. [What can be changed, and why not more](docs/decisions.md#patches).
+    - Left out until somebody misses it: moving several heads by the same amount, sorting, and new types from fixture files.
 13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, the venue form, and the pages of a file, patch, seating plan and crew. Not touched yet: administration, sign-in, and the other forms. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
 
 ## Notes for the next steps
@@ -124,5 +122,4 @@ The owner added these after writing it:
 2. The largest file to expect. Until then: 500 MB.
 3. The mail server and domain for invitations, and the address for ideas. Until then nothing is mailed; both work without.
 4. For Linux Show Player: two or three real `.lsp` files without the audio, handed over privately, and the version they were made with.
-5. For the patch editor: which changes are needed on the web rather than on the phone, whether heads get new types there and from where, and a few real `.u512venue` files, handed over privately.
-6. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.
+5. For 3D rigs, once there are any: one or two real `.mvr` files, handed over privately, and the programs they come from.

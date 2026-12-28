@@ -6,14 +6,20 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Api\IdempotencyKeys;
+use App\Api\Problem;
 use App\Entity\Patch;
 use App\Entity\PatchRevision;
 use App\Entity\Venue;
 use App\Form\PatchRevisionType;
 use App\Form\PatchType;
+use App\Patch\HeadChanges;
+use App\Patch\HeadType;
 use App\Patch\InvalidVenueFile;
 use App\Patch\OutdatedRevision;
+use App\Patch\PatchHead;
 use App\Patch\PatchManager;
+use App\Patch\SimpleHead;
 use App\Patch\VenueFileReader;
 use App\Repository\PerformanceRepository;
 use App\Security\Permission;
@@ -23,11 +29,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Lighting patches: venue files of the Unbound 512 app, with their heads as a table. */
@@ -135,6 +144,71 @@ final class PatchController extends AppController
         }
 
         return $this->render('patch/edit.html.twig', ['form' => $form, 'patch' => $patch]);
+    }
+
+    /** The heads to change in the browser, see assets/controllers/heads_controller.js. */
+    #[Route('/patches/{id:patch}/heads', name: 'app_patch_heads', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'patch', statusCode: 404)]
+    #[IsGranted(Permission::EDIT, subject: 'patch')]
+    public function heads(Patch $patch): Response
+    {
+        $revision = $patch->getLatestRevision();
+        $content = $this->manager->read($revision);
+        if (null === $content->heads || $patch->isArchived()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('patch/heads.html.twig', [
+            'patch' => $patch,
+            'revision' => $revision,
+            'heads' => array_map(static fn (PatchHead $head): array => [
+                'at' => $head->position, 'type' => $head->typeIndex, 'name' => $head->name, 'universe' => $head->universe, 'address' => $head->address, 'number' => $head->number,
+            ], $content->heads),
+            // Of the file by their index, and then the simple ones by their name. An object, because Stimulus takes no list for it.
+            'types' => (object) array_filter(array_map(static fn (?HeadType $type): ?array => null === $type ? null : ['label' => $type->label(), 'channels' => $type->channels], $content->types)),
+            'simple' => array_combine(array_column(SimpleHead::cases(), 'value'), array_map(static fn (SimpleHead $type): array => ['label' => $type->label(), 'channels' => \count($type->roles())], SimpleHead::cases())),
+        ]);
+    }
+
+    /**
+     * Publishes what was changed there, and says where it is. The browser sends the token as a
+     * header, so that a request it repeats after a lost answer is the same one.
+     */
+    #[Route('/patches/{id:patch}/heads', name: 'app_patch_heads_publish', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[IsGranted(Permission::VIEW, subject: 'patch', statusCode: 404)]
+    #[IsGranted(Permission::EDIT, subject: 'patch')]
+    #[IsCsrfTokenValid(self::ACTION_TOKEN, tokenKey: 'X-Token', tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function publishHeads(Request $request, Patch $patch, IdempotencyKeys $keys): JsonResponse
+    {
+        if ($patch->isArchived()) {
+            throw $this->createAccessDeniedException();
+        }
+        $note = mb_substr(trim($request->request->getString('note')), 0, 2000);
+        $separate = null;
+        if ($request->request->getBoolean('separate')) {
+            $this->denyAccessUnlessGranted(Permission::CONTRIBUTE, $patch->getVenue());
+            $separate = new Patch($patch->getSpace(), $this->currentUser(), $this->defaultScope(everyone: false));
+            $separate->setName(mb_substr($patch->getName(), 0, 60).' ('.mb_substr($this->currentUser()->getName(), 0, 50).')');
+        }
+        try {
+            $base = $this->find($patch, $request->request->getInt('base'));
+            $changes = HeadChanges::fromJson($request->request->getString('changes'));
+            [$id, $new] = $keys->once($request, $this->currentUser(), fn (): Uuid => $this->manager->edit($base, $changes, '' === $note ? null : $note, $separate)->getPatch()->getId());
+        } catch (InvalidVenueFile $problem) {
+            return $this->json(['message' => $this->translator->trans($problem->reason, $problem->parameters)], Response::HTTP_UNPROCESSABLE_ENTITY);
+        } catch (Problem $problem) {
+            return $this->json(['message' => $this->translator->trans($problem->detail, $problem->parameters)], $problem->getStatusCode());
+        } catch (OutdatedRevision $outdated) {
+            return $this->json(['newest' => $outdated->newest->getNumber(), 'message' => $this->translator->trans('patch.editor.outdated', [
+                'number' => $outdated->newest->getNumber(),
+                'name' => $outdated->newest->getCreatedBy()?->getName() ?? $this->translator->trans('record.somebody'),
+            ])], Response::HTTP_CONFLICT);
+        }
+        if ($new) {
+            $this->addFlash('success', null === $separate ? 'patch.revision_published' : 'patch.published');
+        }
+
+        return $this->json(['location' => $this->generateUrl('app_patch_show', ['id' => $id])], $new ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
     /** @param ?FormInterface<*> $form */

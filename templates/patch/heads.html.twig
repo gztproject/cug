@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% set venue = patch.venue %}
+{% set texts = {
+    before: 'patch.editor.before', removed: 'patch.editor.removed', added: 'patch.editor.added',
+    name: 'patch.name', number: 'patch.editor.number_label', universe: 'patch.editor.universe_label', address: 'patch.head_address',
+    was: 'patch.editor.was', same: 'patch.editor.same', none: 'patch.editor.no_number',
+    bad_name: 'patch.editor.name_missing', bad_number: 'patch.editor.number', bad_universe: 'patch.editor.universe', bad_address: 'patch.editor.address', bad_end: 'patch.editor.end',
+    no_connection: 'patch.editor.no_connection', failed: 'patch.editor.failed', signed_out: 'patch.editor.signed_out', newer: 'patch.editor.newer', full: 'patch.editor.full',
+    discard: 'patch.editor.discard_sure', no_room: 'patch.editor.no_room',
+} %}
+{% block title %}{{ 'patch.editor.title'|trans }}, {{ patch.name }}{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_patch_show', {id: patch.id}) }}">{{ patch.name }}</a></p>
+    <h1>{{ 'patch.editor.title'|trans }}</h1>
+    <p class="lead">{{ venue.name }}, {{ 'attachment.revision_n'|trans({number: revision.number}) }}</p>
+    <noscript><p class="notice">{{ 'patch.editor.needs_javascript'|trans }}</p></noscript>
+
+    <div {{ stimulus_controller('heads', {
+        patch: patch.id,
+        title: patch.name ~ ', ' ~ venue.name,
+        base: revision.number,
+        token: csrf_token('action'),
+        heads: heads,
+        types: types,
+        simple: simple,
+        texts: texts|map(text => text|trans({number: '#number', name: '#name', limit: '#limit', last: '#last', value: '#value'})),
+    }) }} hidden>
+        <div class="notice notice-stacked" data-heads-target="conflict" hidden>
+            <p data-heads-target="conflictText"></p>
+            <div class="actions">
+                <a class="button button-secondary" href="{{ path('app_patch_show', {id: patch.id}) }}" target="_blank">{{ 'patch.editor.see_newest'|trans }}</a>
+                <button type="button" class="button button-secondary" data-action="heads#separate">{{ 'patch.editor.separate'|trans }}</button>
+                <button type="button" class="button-plain" data-action="heads#discard">{{ 'patch.editor.discard'|trans }}</button>
+            </div>
+        </div>
+
+        <p class="hint">{{ 'patch.editor.help'|trans }}</p>
+
+        <details class="more-fields" data-heads-target="adding">
+            <summary>{{ 'patch.editor.add'|trans }}</summary>
+            <form class="head-new" data-action="heads#add:prevent">
+                <p class="field">
+                    <label for="new-type">{{ 'patch.editor.type'|trans }}</label>
+                    <select id="new-type" data-heads-target="newType" data-action="heads#suggest"></select>
+                    <span class="help-text">{{ 'patch.editor.type_help'|trans }}</span>
+                </p>
+                <div class="field-triple">
+                    <p class="field"><label for="new-count">{{ 'patch.editor.how_many'|trans }}</label><input id="new-count" inputmode="numeric" pattern="[1-9][0-9]{0,2}" maxlength="3" value="1" required data-heads-target="newCount" data-action="heads#suggest"></p>
+                    <p class="field"><label for="new-universe">{{ 'patch.editor.universe_label'|trans }}</label><input id="new-universe" inputmode="numeric" pattern="[1-9][0-9]{0,4}" maxlength="5" value="1" required data-heads-target="newUniverse" data-action="heads#suggest"></p>
+                    <p class="field"><label for="new-address">{{ 'patch.head_address'|trans }}</label><input id="new-address" inputmode="numeric" pattern="[1-9][0-9]{0,2}" maxlength="3" required data-heads-target="newAddress"></p>
+                </div>
+                <p class="form-error" role="alert" data-heads-target="newProblem" hidden></p>
+                <button type="submit" class="button button-secondary">{{ 'patch.editor.add_button'|trans }}</button>
+            </form>
+        </details>
+
+        <p class="field head-filter" data-heads-target="filterField" hidden>
+            <label for="head-filter">{{ 'patch.editor.filter'|trans }}</label>
+            <input id="head-filter" type="search" autocomplete="off" data-heads-target="filter" data-action="input->heads#narrow">
+        </p>
+
+        <div class="head-columns" aria-hidden="true">
+            <span>{{ 'patch.head_number'|trans }}</span><span>{{ 'patch.head_name'|trans }}</span><span>{{ 'patch.head_universe'|trans }}</span><span>{{ 'patch.head_address'|trans }}</span>
+        </div>
+        <ul class="head-rows" data-heads-target="rows" data-action="input->heads#typed change->heads#settled"></ul>
+        <template data-heads-target="row">
+            <li class="head-row">
+                <input class="head-number" inputmode="numeric" maxlength="6" autocomplete="off" data-field="number" aria-label="{{ 'patch.editor.number_label'|trans }}">
+                <input class="head-name" maxlength="80" autocomplete="off" enterkeyhint="done" data-field="name" aria-label="{{ 'patch.head_name'|trans }}">
+                <span class="head-type"></span>
+                <label class="head-universe"><span aria-hidden="true">{{ 'patch.head_universe'|trans }}</span><input inputmode="numeric" maxlength="5" autocomplete="off" data-field="universe" aria-label="{{ 'patch.editor.universe_label'|trans }}"></label>
+                <label class="head-address"><span aria-hidden="true">{{ 'patch.head_address'|trans }}</span><input inputmode="numeric" maxlength="3" autocomplete="off" data-field="address" aria-label="{{ 'patch.head_address'|trans }}"></label>
+                <button type="button" class="head-remove" data-action="heads#remove"><span class="visually-hidden">{{ 'patch.editor.remove'|trans }}</span>{{ ui.icon('remove') }}</button>
+                <p class="head-note" hidden><span></span> <button type="button" class="button-plain" data-action="heads#undo">{{ 'patch.editor.undo'|trans }}</button></p>
+                <p class="head-problem form-error" hidden></p>
+            </li>
+        </template>
+
+        <div class="publish-bar" data-heads-target="bar" hidden>
+            <p role="status">{{ 'patch.editor.changes'|trans }}: <strong data-heads-target="count"></strong> <span class="publish-kept">{{ 'patch.editor.kept'|trans }}</span></p>
+            <button type="button" class="button button-primary" data-action="heads#review">{{ 'patch.editor.review'|trans }}</button>
+        </div>
+
+        <dialog class="review" aria-labelledby="review-title" data-heads-target="review">
+            <h2 id="review-title">{{ 'patch.editor.review_title'|trans }}</h2>
+            <ul class="review-list" data-heads-target="list"></ul>
+            <p class="field">
+                <label for="review-note">{{ 'attachment.note'|trans }}</label>
+                <input id="review-note" maxlength="2000" autocomplete="off" data-heads-target="note" data-action="input->heads#settled">
+                <span class="help-text">{{ 'patch.note_help'|trans }}</span>
+            </p>
+            <p class="form-error" role="alert" data-heads-target="problem" hidden></p>
+            <div class="form-actions">
+                <button type="button" class="button button-primary" data-heads-target="publish" data-action="heads#publish">{{ 'patch.publish'|trans }}</button>
+                <button type="button" class="button-plain" data-action="heads#close">{{ 'patch.editor.back'|trans }}</button>
+                <button type="button" class="button-plain" data-action="heads#discard">{{ 'patch.editor.discard'|trans }}</button>
+            </div>
+        </dialog>
+    </div>
+{% endblock %}

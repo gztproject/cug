@@ -30,7 +30,7 @@
             <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
         </p>
         {# Everything about this venue that can be read without a connection, for the way there. #}
-        {% set also = patches|map(p => path('app_patch_show', {id: p.id}))|merge(seating|map(s => path('app_seating_show', {id: s.id})))|merge(contacts|map(link => path('app_contact_show', {id: link.contact.id}))) %}
+        {% set also = patches|map(p => path('app_patch_show', {id: p.id}))|merge(patches|filter(p => p.latestRevision.headCount is not null and is_granted('EDIT', p))|map(p => path('app_patch_heads', {id: p.id})))|merge(seating|map(s => path('app_seating_show', {id: s.id})))|merge(contacts|map(link => path('app_contact_show', {id: link.contact.id}))) %}
         {% for file in attachments %}
             {% set revision = file.latestRevision %}
             {% set also = also|merge([path('app_attachment_show', {id: file.id})]) %}

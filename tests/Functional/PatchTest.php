@@ -76,7 +76,7 @@ final class PatchTest extends AppTestCase
 
         self::assertSelectorTextContains('.lead', '0 naprav');
         self::assertSelectorTextContains('main', 'V tem patchu ni naprav.');
-        self::assertSelectorTextContains('.rows', 'Vse sneto');
+        self::assertSelectorTextContains('ol.rows', 'Vse sneto');
         $this->get('/patches/'.$patch->getId().'/revisions/1');
         self::assertSelectorTextContains('.notice', 'To je različica 1. Najnovejša je 2.');
         self::assertSelectorTextContains('.heads', 'Par 1');

@@ -34,6 +34,7 @@
         </div>
     {% endif %}
 
+    {% if can_edit and is_newest %}{{ include('patch/_drafts.html.twig', {only: patch.id}) }}{% endif %}
     <p>
         {{- 'patch.revision_by'|trans({number: revision.number, date: revision.createdAt|date(date_and_time), name: revision.createdBy ? revision.createdBy.name : 'record.somebody'|trans}) -}}
         {% if revision.note %}<br>{{ revision.note }}{% endif %}
@@ -44,7 +45,10 @@
     <p class="hint">{{ 'patch.open_in_app'|trans }}</p>
 
     <section class="half">
-        <h2>{{ 'patch.heads_title'|trans }}</h2>
+        <div class="title-row">
+            <h2>{{ 'patch.heads_title'|trans }}</h2>
+            {% if can_edit and is_newest and content.heads is not null and not patch.archived %}{{ ui.quiet(path('app_patch_heads', {id: patch.id}), 'patch.editor.link'|trans, 'edit') }}{% endif %}
+        </div>
         {% if content.heads is null %}
             <p class="empty">{{ 'patch.no_preview'|trans({version: content.version}) }}</p>
         {% elseif content.heads is empty %}

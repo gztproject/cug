@@ -12,6 +12,7 @@ use App\Storage\FileStorage;
 use App\Storage\StoredFile;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\File\File;
 
 /** Publishes venue files: the only way a patch gets a revision, from the site and from the app. */
@@ -21,6 +22,8 @@ final readonly class PatchManager
         private EntityManagerInterface $entityManager,
         private FileStorage $storage,
         private VenueFileReader $reader,
+        private VenueFileEditor $editor,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -39,6 +42,36 @@ final readonly class PatchManager
     public function read(PatchRevision $revision): VenueFile
     {
         return $this->reader->read((string) file_get_contents($this->storage->path($revision->getStorageKey())));
+    }
+
+    /**
+     * Publishes what somebody changed on the site, as a new revision or as a patch of its own.
+     *
+     * @param PatchRevision $base     what they changed
+     * @param ?Patch        $separate a new one, not saved yet
+     *
+     * @throws InvalidVenueFile
+     * @throws OutdatedRevision
+     */
+    public function edit(PatchRevision $base, HeadChanges $changes, ?string $note = null, ?Patch $separate = null): PatchRevision
+    {
+        if ($changes->isEmpty()) {
+            throw new InvalidVenueFile('patch.editor.nothing');
+        }
+        $bytes = $this->editor->edit((string) file_get_contents($this->storage->path($base->getStorageKey())), $changes, $this->clock->now(), $separate?->getName());
+        $path = (string) tempnam(sys_get_temp_dir(), 'patch');
+        try {
+            file_put_contents($path, $bytes);
+            $file = new File($path);
+
+            return null === $separate
+                ? $this->publish($base->getPatch(), $file, $this->reader->read($bytes), $base->getNumber(), $note)
+                : $this->create($separate, $file, $this->reader->read($bytes), $note);
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
     }
 
     public function create(Patch $patch, File $file, VenueFile $content, ?string $note = null): PatchRevision
