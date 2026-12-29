@@ -15,7 +15,22 @@
         {{ ui.sign_out() }}
     </div>
 
-    <section class="half">
+    {% set provider = oidc.label ?: 'login.single_sign_on'|trans %}
+    {# Some of them only show on a device that can use them. The links follow, see sections_controller.js. #}
+    {{ include('_section_nav.html.twig', {sections: [
+        ['crews', 'account.crews', true],
+        ['picture', 'account.picture', true],
+        ['admin-view', 'admin_view.title', app.user.admin],
+        ['my-contacts', 'account.contacts', app.user.hasCrew],
+        ['devices', 'account.devices', true],
+        ['phone', 'phone.title', true],
+        ['notifications', 'push.title', true],
+        ['offline', 'phone.keep_title', true],
+        ['single-sign-on', 'account.oidc_title', oidc.enabled, {provider: provider}],
+        ['password', 'account.password_title', form is not null],
+    ]}) }}
+
+    <section id="crews" class="half">
         <h2>{{ 'account.crews'|trans }}</h2>
         {% if app.user.memberships is empty %}
             <p class="empty">{{ 'crew.none_help'|trans }}</p>
@@ -115,8 +130,7 @@
     </section>
 
     {% if oidc.enabled %}
-        {% set provider = oidc.label ?: 'login.single_sign_on'|trans %}
-        <section class="half">
+        <section id="single-sign-on" class="half">
             <h2>{{ 'account.oidc_title'|trans({provider: provider}) }}</h2>
             {% if app.user.linkedToOidc %}
                 <p>{{ 'account.oidc_is_linked'|trans({provider: provider}) }}</p>
@@ -129,7 +143,7 @@
     {% endif %}
 
     {% if form %}
-        <section class="half">
+        <section id="password" class="half">
             <h2>{{ 'account.password_title'|trans }}</h2>
             {% if not local_login %}<p>{{ 'account.password_unused'|trans }}</p>{% endif %}
             {{ form_start(form) }}

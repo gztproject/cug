@@ -7,10 +7,10 @@
     <p class="crumb"><a href="{{ path('admin') }}">{{ 'account.administration'|trans }}</a></p>
     <h1>{{ 'unbound.manage'|trans }}</h1>
     <p>{{ 'unbound.manage_help'|trans }} <a href="{{ path('app_unbound') }}">{{ 'unbound.to_page'|trans }}</a></p>
-    {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans}}) }}
+    {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans, 'data-upload-stalled-value': 'attachment.upload_stalled'|trans, 'data-upload-stopped-value': 'attachment.upload_stopped'|trans}}) }}
         {{ form_widget(form) }}
         <ul class="upload-list" data-upload-target="list" hidden></ul>
-        <div class="form-actions"><button type="submit" class="button button-primary" data-upload-target="button">{{ 'unbound.add'|trans }}</button></div>
+        <div class="form-actions"><button type="submit" class="button button-primary" data-upload-target="button">{{ 'unbound.add'|trans }}</button><button type="button" class="button button-secondary" data-upload-target="stop" data-action="upload#stop" hidden>{{ 'attachment.upload_stop'|trans }}</button></div>
     {{ form_end(form) }}
 
     <section>

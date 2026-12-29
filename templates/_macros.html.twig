@@ -83,5 +83,5 @@
 
 {# Takes along what is kept on this device, see assets/controllers/signout_controller.js. #}
 {% macro sign_out() %}
-    <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false" data-controller="signout" data-action="signout#leave" data-signout-unsent-value="{{ 'account.sign_out_unsent'|trans }}"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
+    <form method="post" action="{{ path('app_logout') }}" class="inline-form" data-turbo="false" data-controller="signout" data-action="signout#leave" data-signout-unsent-value="{{ 'account.sign_out_unsent'|trans }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button type="submit" class="button button-secondary">{{ 'account.sign_out'|trans }}</button></form>
 {% endmacro %}

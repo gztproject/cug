@@ -7,12 +7,16 @@ import { Controller } from '@hotwired/stimulus';
  * to the page that does the same.
  */
 export default class extends Controller {
-    static targets = ['entry', 'menu', 'title', 'people', 'person', 'error', 'page', 'tasks'];
-    static values = { crews: Object, token: String };
+    static targets = ['entry', 'menu', 'title', 'people', 'person', 'status', 'error', 'page', 'tasks'];
+    static values = { crews: Object, token: String, saving: String, saved: String, notSaved: String };
+
+    /** A network that answers nothing must not keep the ticks after it waiting for ever. */
+    static patience = 20000;
 
     connect() {
         this.close();
         this.saving = Promise.resolve();
+        this.waiting = 0;
     }
 
     open(event) {
@@ -30,6 +34,9 @@ export default class extends Controller {
         this.pageTarget.href = page;
         this.tasksTarget.href = `${page}/people`;
         this.errorTarget.hidden = true;
+        this.statusTarget.textContent = '';
+        // Whoever opens it again has seen that something wasn't saved, and sees here what is.
+        this.like(this.entry).forEach((one) => one.querySelector('.calendar-unsaved')?.remove());
         // Somebody who has left the crew since can still be taken off.
         const people = { ...Object.fromEntries(Object.entries(at).map(([id, { name }]) => [id, name])), ...this.crewsValue[crew] };
         this.peopleTarget.replaceChildren(...Object.entries(people).sort(([, a], [, b]) => a.localeCompare(b, document.documentElement.lang)).map(([id, name]) => {
@@ -79,6 +86,9 @@ export default class extends Controller {
     toggle({ target: box }) {
         const { entry } = this;
         const wanted = box.checked;
+        this.waiting += 1;
+        this.errorTarget.hidden = true;
+        this.statusTarget.textContent = this.savingValue;
         // One after the other, so that the names that come back last are the right ones.
         this.saving = this.saving.then(() => this.save(entry, box, wanted));
     }
@@ -88,8 +98,9 @@ export default class extends Controller {
         fields.set('_token', this.tokenValue);
         fields.set('works', wanted ? '1' : '0');
         fields.set('task', box.dataset.task);
+        let isSaved = true;
         try {
-            const response = await fetch(`${entry.dataset.page}/people/${box.value}`, { method: 'POST', body: fields, headers: { Accept: 'application/json' } });
+            const response = await fetch(`${entry.dataset.page}/people/${box.value}`, { method: 'POST', body: fields, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(this.constructor.patience) });
             if (!response.ok) {
                 throw new Error(String(response.status));
             }
@@ -100,20 +111,37 @@ export default class extends Controller {
             } else {
                 delete at[box.value];
             }
-            // One that lasts several days is there several times.
-            this.entryTargets.filter((one) => one.dataset.page === entry.dataset.page).forEach((one) => {
+            this.like(entry).forEach((one) => {
                 one.dataset.working = JSON.stringify(at);
                 one.classList.toggle('is-mine', mine);
                 one.querySelector('[data-names]').textContent = people;
+                one.querySelector('.calendar-unsaved')?.remove();
             });
-            if (this.entry === entry) {
-                this.errorTarget.hidden = true;
-            }
         } catch {
+            isSaved = false;
             box.checked = !wanted;
-            if (this.entry === entry) {
-                this.errorTarget.hidden = false;
-            }
         }
+        this.waiting -= 1;
+        // The menu may be closed by now, or open at another performance. Then the performance itself has to say it.
+        const isOpenHere = !this.menuTarget.hidden && this.entry === entry;
+        if (!isSaved && !isOpenHere) {
+            this.like(entry).filter((one) => !one.querySelector('.calendar-unsaved')).forEach((one) => {
+                const note = document.createElement('p');
+                note.className = 'calendar-unsaved';
+                note.setAttribute('role', 'alert');
+                note.textContent = this.notSavedValue;
+                one.append(note);
+            });
+        } else if (!isSaved) {
+            this.statusTarget.textContent = '';
+            this.errorTarget.hidden = false;
+        } else if (isOpenHere && this.waiting === 0 && this.errorTarget.hidden) {
+            this.statusTarget.textContent = this.savedValue;
+        }
+    }
+
+    /** One that lasts several days is there several times. */
+    like(entry) {
+        return this.entryTargets.filter((one) => one.dataset.page === entry.dataset.page);
     }
 }

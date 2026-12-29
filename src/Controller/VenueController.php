@@ -108,7 +108,7 @@ final class VenueController extends AppController
             'open_claims' => $claims->findOpenOf($venue, $this->currentUser()),
             'can_claim' => $this->isGranted(Permission::CLAIM, $venue) && [] !== $claims->findCrewsToClaimFor($venue, $this->currentUser()),
             'place' => $place,
-            'nearby' => $place?->nearest($venues->findPlaces($this->currentUser(), $now), within: 60, limit: 5) ?? [],
+            'nearby' => $place?->nearest($venues->findPlacesAround($place, 60, $this->currentUser()), within: 60, limit: 5) ?? [],
         ]);
     }
 

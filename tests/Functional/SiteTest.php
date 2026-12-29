@@ -161,6 +161,14 @@ final class SiteTest extends AppTestCase
         self::assertSame("ok\n", $this->client->getResponse()->getContent());
     }
 
+    /** Asked by whatever watches the site from outside, so without signing in. What it says when they stop is in TaskWatchTest. */
+    public function testHealthOfTheRegularTasks(): void
+    {
+        $this->get('/healthz/tasks');
+        self::assertResponseIsSuccessful();
+        self::assertSame("ok\n", $this->client->getResponse()->getContent());
+    }
+
     /** The rules hold even for something that writes past the entities. */
     #[TestWith(["UPDATE venue SET visibility = 'crew', crew_id = NULL"])]
     #[TestWith(["UPDATE venue SET visibility = 'owner'"])]

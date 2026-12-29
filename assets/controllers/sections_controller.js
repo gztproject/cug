@@ -10,20 +10,28 @@ export default class extends Controller {
         this.parts = this.linkTargets.map((link) => ({ link, part: document.getElementById(link.hash.slice(1)) })).filter(({ part }) => part);
         this.update = () => { this.frame ??= requestAnimationFrame(() => { this.frame = null; this.mark(); }); };
         addEventListener('scroll', this.update, { passive: true });
+        // A part may stay hidden until another script finds that this device can use it.
+        this.shown = new MutationObserver(this.update);
+        this.parts.forEach(({ part }) => this.shown.observe(part, { attributes: true, attributeFilter: ['hidden'] }));
         this.mark();
     }
 
     disconnect() {
         removeEventListener('scroll', this.update);
+        this.shown.disconnect();
         cancelAnimationFrame(this.frame);
     }
 
     mark() {
+        // No link to a part that isn't there to be seen.
+        const parts = this.parts.filter(({ link, part }) => !(link.hidden = part.offsetParent === null));
         // Whatever begins above this line is being read. At the very end it is the last one.
         const line = this.element.getBoundingClientRect().bottom + innerHeight / 5;
         const isAtEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-        const passed = this.parts.filter(({ part }) => part.getBoundingClientRect().top <= line);
-        const current = isAtEnd && scrollY > 0 ? this.parts.at(-1) : passed.at(-1);
+        // The lowest of them. Of two that stand side by side it is the first, which is the one that is read first.
+        const tops = new Map(parts.map((one) => [one, one.part.getBoundingClientRect().top]));
+        const passed = parts.filter((one) => tops.get(one) <= line).reduce((lowest, one) => (lowest && tops.get(lowest) >= tops.get(one) ? lowest : one), undefined);
+        const current = isAtEnd && scrollY > 0 ? parts.at(-1) : passed;
         if (current === this.current) {
             return;
         }

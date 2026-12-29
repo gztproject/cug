@@ -12,6 +12,8 @@ twig:
         max_upload_mb: '%env(int:MAX_UPLOAD_MB)%'
         maps: '@App\Map\MapSettings'
         test_site: '@App\Service\TestSite'
+        mail: '@App\Service\MailSender'
+        tasks: '@App\Service\TaskWatch'
 
 when@dev: &strict
     twig:

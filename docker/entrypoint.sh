@@ -27,8 +27,11 @@ if [ "${1:-}" = frankenphp ] && [ -f vendor/autoload.php ]; then
     php bin/console app:database:update || true
     # Notifications and shared calendars, every minute for as long as the site runs. In development they
     # wait until somebody runs the command, so that nobody gets a notification from a half-finished change.
+    # One that hangs, on a calendar that never finishes answering, is stopped, or none would come after it.
+    # App\Service\TaskWatch tells when they have stopped all the same.
     if [ "${APP_ENV:-}" = prod ]; then
-        while sleep 60; do php bin/console app:tasks || true; done &
+        export TASKS_LOOP=true
+        while :; do timeout --kill-after=30 600 php bin/console app:tasks || true; sleep 60; done &
     fi
 fi
 

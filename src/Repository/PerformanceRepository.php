@@ -16,6 +16,7 @@ use App\Entity\User;
 use App\Entity\Venue;
 use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -35,10 +36,7 @@ class PerformanceRepository extends ServiceEntityRepository
             ->andWhere('p.archivedAt IS NULL')
             ->setParameter('venue', $venue);
 
-        /** @var list<Performance> $performances */
-        $performances = $this->policy->restrict($query, 'sh', $user)->getQuery()->getResult();
-
-        return $performances;
+        return $this->list($this->policy->restrict($query, 'sh', $user));
     }
 
     /** @return list<Performance> newest first, at the venues that the user can see */
@@ -51,10 +49,7 @@ class PerformanceRepository extends ServiceEntityRepository
             $query->andWhere($archived ? 'p.archivedAt IS NOT NULL' : 'p.archivedAt IS NULL');
         }
 
-        /** @var list<Performance> $performances */
-        $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
-
-        return $performances;
+        return $this->list($this->policy->restrict($query, 'v', $user));
     }
 
     /** @return list<Performance> newest first, those that used any revision of this patch, of the shows that the user can see */
@@ -65,23 +60,16 @@ class PerformanceRepository extends ServiceEntityRepository
             ->where('pr.patch = :patch')
             ->andWhere('p.archivedAt IS NULL')
             ->setParameter('patch', $patch);
-        /** @var list<Performance> $performances */
-        $performances = $this->policy->restrict($query, 'sh', $user)->getQuery()->getResult();
 
-        return $performances;
+        return $this->list($this->policy->restrict($query, 'sh', $user));
     }
 
     /** @return list<Performance> every one, whoever keeps the show */
     public function findAllAt(Venue|Space $place): array
     {
-        /** @var list<Performance> $performances */
-        $performances = $this->withShowAndVenue()
+        return $this->list($this->withShowAndVenue()
             ->where($place instanceof Venue ? 'v = :place' : 's = :place')
-            ->setParameter('place', $place)
-            ->getQuery()
-            ->getResult();
-
-        return $performances;
+            ->setParameter('place', $place));
     }
 
     /**
@@ -115,10 +103,7 @@ class PerformanceRepository extends ServiceEntityRepository
                 ->setParameter('user', $user->getId()->toRfc4122());
         }
 
-        /** @var list<Performance> $performances */
-        $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
-
-        return $performances;
+        return $this->list($this->policy->restrict($query, 'v', $user));
     }
 
     /**
@@ -142,10 +127,7 @@ class PerformanceRepository extends ServiceEntityRepository
             ->setParameter('today', $today, 'date_immutable')
             ->setMaxResults($limit);
 
-        /** @var list<Performance> $performances */
-        $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
-
-        return $performances;
+        return $this->list($this->policy->restrict($query, 'v', $user));
     }
 
     /**
@@ -165,8 +147,7 @@ class PerformanceRepository extends ServiceEntityRepository
             ->addOrderBy('p.id', 'DESC')
             ->setParameter('shows', array_map(static fn (Show $show): string => $show->getId()->toRfc4122(), $shows))
             ->setParameter('today', $today, 'date_immutable');
-        /** @var list<Performance> $performances */
-        $performances = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+        $performances = $this->list($this->policy->restrict($query, 'v', $user));
 
         $next = [];
         foreach ($performances as $performance) {
@@ -179,15 +160,24 @@ class PerformanceRepository extends ServiceEntityRepository
     /** @return list<Performance> of the shows that this crew keeps, from this day on */
     public function findOfCrewFrom(Crew $crew, \DateTimeImmutable $from): array
     {
-        /** @var list<Performance> $performances */
-        $performances = $this->withShowAndVenue()
+        return $this->list($this->withShowAndVenue()
             ->where('sh.crew = :crew')
             ->andWhere('p.archivedAt IS NULL')
             ->andWhere('p.startsOn >= :from')
             ->setParameter('crew', $crew)
-            ->setParameter('from', $from, 'date_immutable')
-            ->getQuery()
-            ->getResult();
+            ->setParameter('from', $from, 'date_immutable'));
+    }
+
+    /**
+     * A list names the space wherever a venue has several. So the spaces of all the venues in it are read at once,
+     * and not venue by venue when the page gets to them.
+     *
+     * @return list<Performance>
+     */
+    private function list(QueryBuilder $query): array
+    {
+        /** @var list<Performance> $performances */
+        $performances = $query->getQuery()->setFetchMode(Venue::class, 'spaces', ClassMetadata::FETCH_EAGER)->getResult();
 
         return $performances;
     }

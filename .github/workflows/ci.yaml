@@ -7,6 +7,10 @@ on:
     branches: [main]
   # Publish runs the same checks before it builds an image.
   workflow_call:
+  # And once a week when nothing changes: two of the checks ask whether a library in use has a known weakness, and a
+  # quiet month would otherwise hide a new one. GitHub stops this by itself after 60 days without a commit, and says so.
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
   contents: read

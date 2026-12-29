@@ -22,6 +22,9 @@ What a page is for comes first on it, and everything else is quieter:
 - Beside a heading there is a quiet link with a sign. A framed button is for what somebody came to do, and amber only for one thing on a page.
 - A form for something rare, such as a new version of a file, is folded away. It opens by itself when it has a message to show.
 - A sign always stands beside a word, or has a name that a screen reader says.
+- **A form that comes back with a mistake opens at the first one,** with the cursor in that field. Otherwise the page stands at its top and looks as if nothing were wrong.
+- While a form is on its way its button turns a small ring, and after 15 seconds without an answer the page says that it is still waiting. Nothing is given up by itself: the server may have the form already, and sending it again could save it twice. Only uploads are stopped, after 30 seconds in which nothing moved, because they can be sent again without harm.
+- On a phone, the buttons under a venue's name keep to one line and move sideways, as the links to the parts of a page do. Three lines of them pushed everything else off the first screen.
 - On a phone the calendar begins with today, and a tick brings back the days before.
 - The country is written in the list of venues only if there is more than one, and a town isn't repeated after a name that contains it.
 
@@ -168,6 +171,7 @@ Crews get their dates in calendars that others keep, one for each show or one fo
 - **Each device is asked for separately,** in the installed app once and otherwise only on the account page. Browsers block sites that ask too often.
 - A device that the push service no longer knows is forgotten, and signing out removes it, because the next person at that device shouldn't read about somebody else's work.
 - A loop in the container runs `app:tasks` every minute. Cron or a message queue would be one more thing to set up, for something that may be a minute late.
+- **Tasks that have stopped don't make the container unhealthy.** A proxy would then stop sending people to pages that work, because of notifications that don't. Site administrators read it on every page instead, and `/healthz/tasks` is there for a monitor. The time of the last run is a file beside the stored files, so one container can run them for all.
 
 ## Shows and performances
 
@@ -301,6 +305,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **Symfony 7.4 LTS, not 8.** Bug fixes until November 2028 and security fixes until November 2029, while 8.2 ends in July 2027. A small self-hosted app shouldn't need a new major version twice a year.
 - **`drenso/symfony-oidc-bundle` for OpenID Connect.** Symfony 7.4 can check tokens but doesn't have the sign-in itself; 8.2 does, which is worth a look at the next LTS. Two checks were added in front of the bundle's own: the ID token must have an expiry and a subject and be meant for this client (`CompleteIdToken`), and the discovery document must belong to the configured issuer (`DiscoveryGuard`).
 - **FrankenPHP, in its ordinary one-request-at-a-time mode.** One container with the web server and PHP together, so there is no second service and no shared volume for assets, and an upload goes straight to PHP. Worker mode would be faster, but then state can leak from one request to the next.
+- The image reads the framework's classes once when it starts (`opcache.preload`) and doesn't look whether files have changed. Measured on the sign-in page of one machine: 6.2 ms instead of 7.2. That is what can be had without worker mode.
 - **PostgreSQL 18** with its own `unaccent`, so a search for "skofja" finds "Škofja". No separate search service.
 - **The JavaScript libraries are in the repository,** unlike those of PHP. They used to come from jsDelivr with every image and every run of the checks, and it twice refused and held up a release. They are 700 KB, and a new version shows up as an ordinary change. The files are the ones that jsDelivr bundles, because the framework's own commands fetch them from there.
 - `scripts/check-licences.php` stops the checks when a dependency has a licence that isn't on its list.
@@ -314,6 +319,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **Whoever ticks "Remember me on this device" stays signed in for 30 days after their last visit.** It is meant for the installed app, where the tick is there from the start. The cookie is signed with the password's hash, so a new password signs out every phone, also a lost one, and nothing has to be stored for it. A session still ends after 12 hours, but the next one begins by itself and keeps what was being typed. The administrators' view ends with the session as before.
 - **Accounts linked to the identity provider aren't remembered,** because their rights come from groups that are only read at sign-in. Their provider usually still knows them, so signing in again is one tap.
 - The way in when the provider is down is a one-time link from the console, not a permanent emergency account.
+- **Signing out takes a token,** although the cookies already keep other sites from doing it: a page on a neighbouring address under the same domain could, and signing out also empties what the phone keeps. A button with an old token leads back to the profile and not to an error, so nobody walks away thinking they are out.
 
 ## Rigs
 

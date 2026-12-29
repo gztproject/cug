@@ -26,6 +26,8 @@ parameters:
     env(GEOCODER_URL): ''
     env(GDTF_SHARE_ENABLED): 'true'
     env(CALENDARS_ON_LOCAL_NETWORK): 'false'
+    # Not a setting: docker/entrypoint.sh sets it where it starts the regular tasks, see App\Service\TaskWatch.
+    env(TASKS_LOOP): 'false'
     env(GDTF_SHARE_URL): 'https://gdtf-share.com/apis/public/'
     env(LOCAL_LOGIN_ENABLED): 'true'
     env(OIDC_ENABLED): 'false'

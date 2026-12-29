@@ -40,7 +40,20 @@ class IncomingEventRepository extends ServiceEntityRepository
     /** @param list<Crew> $crews */
     public function countWaiting(array $crews, \DateTimeImmutable $today): int
     {
-        return [] === $crews ? 0 : \count($this->findWaiting($crews, $today));
+        if ([] === $crews) {
+            return 0;
+        }
+
+        // Asked on the first page and in the calendar, which only want the number.
+        return (int) $this->of($crews)
+            ->select('COUNT(e.id)')
+            ->resetDQLPart('orderBy')
+            ->andWhere('e.state IN (:states)')
+            ->andWhere('e.startsOn >= :today OR e.endsOn >= :today')
+            ->setParameter('states', EventState::WAITING)
+            ->setParameter('today', $today, 'date_immutable')
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

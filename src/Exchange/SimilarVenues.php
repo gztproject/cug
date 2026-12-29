@@ -64,9 +64,12 @@ final class SimilarVenues
     /** In small letters and without accents, punctuation or double spaces. */
     public static function plain(string $text): string
     {
-        $plain = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text);
+        // Making one takes far longer than using it, and an import compares thousands of names.
+        /** @var ?\Transliterator $latin */
+        static $latin = \Transliterator::create('Any-Latin; Latin-ASCII; Lower()');
+        $plain = $latin?->transliterate($text);
 
-        return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', false === $plain ? mb_strtolower($text) : $plain));
+        return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', \is_string($plain) ? $plain : mb_strtolower($text)));
     }
 
     /** @return list<string> */

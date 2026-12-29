@@ -13,6 +13,8 @@ use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueFeedback;
 use App\Enum\CrewRole;
+use App\Repository\PerformanceRepository;
+use Doctrine\ORM\PersistentCollection;
 
 final class TodayTest extends AppTestCase
 {
@@ -111,6 +113,22 @@ final class TodayTest extends AppTestCase
         $this->client->getCookieJar()->clear();
         $this->signIn($this->again($this->member));
         self::assertStringNotContainsString('Rampa je zaprta.', $this->get('/')->filter('main')->text());
+    }
+
+    /** A list names the space where a venue has several, so it asks every venue for its spaces. One question has to answer for all of them. */
+    public function testTheSpacesOfEveryVenueComeWithTheList(): void
+    {
+        $this->performance($this->show, $this->venue, $this->day(1));
+        $this->performance($this->show, $this->venue($this->leader, 'sever', true, 'Dom Primer'), $this->day(2));
+        $member = $this->again($this->member);
+
+        $coming = self::getContainer()->get(PerformanceRepository::class)->findComing($member, self::getContainer()->get(SiteTime::class)->today(), 6);
+        self::assertCount(2, $coming);
+        foreach ($coming as $performance) {
+            $spaces = $performance->getVenue()->getSpaces();
+            self::assertInstanceOf(PersistentCollection::class, $spaces);
+            self::assertTrue($spaces->isInitialized(), $performance->getVenue()->getName());
+        }
     }
 
     private function day(int $fromToday): string

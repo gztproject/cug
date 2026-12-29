@@ -82,6 +82,7 @@ The owner added these after writing it:
 **Shared calendars and notifications:**
 
 - `app:tasks` does the work, every minute in production. In development nothing runs it: `docker compose -f compose.dev.yaml exec app php bin/console app:tasks`.
+- `TaskWatch` tells administrators and `/healthz/tasks` when they have stopped. A task that fails every time counts as stopped, so a new task should catch what may go wrong with one calendar or one device.
 - `src/Incoming` reads and recognises, `src/Push` sends. The tests use `FakeCalendars` and `FakePushService` instead of real servers.
 - A new column in a table that `OutdatedDatabaseTest` takes away has to be put back there too: add its migration to `STEPS`.
 
@@ -141,6 +142,9 @@ The owner added these after writing it:
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye. The owner has settled two: a DMX universe is *univerza*, and moving heads stay *moving-head*.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
+- **The notice about stopped tasks was tried in a built image before its last change.** Then the site knew from `APP_ENV` that the container runs them; now `docker/entrypoint.sh` says so with `TASKS_LOOP`. Since then only the tests have tried it, and a look that such a variable reaches PHP in development. To try: start the image, run `touch -d '20 minutes ago' /var/lib/cug/tasks-ran` in the container and ask `/healthz/tasks` within a minute.
+- **Dependabot's settings can't be tried before they are on GitHub.** Whether it also finds `compose.dev.yaml` will show with its first pull request for PostgreSQL: both compose files have to name the same version.
+- The stop and the 30 seconds of an upload, the ring on buttons and the notice after 15 seconds were tried in Chromium on a computer, with made-up delays, not on a phone or a real lighting network.
 - Only nginx was tested in front of the app. The Caddy and Traefik notes come from their documentation and general knowledge.
 
 ## Open questions for the owner

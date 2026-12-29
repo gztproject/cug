@@ -8,12 +8,13 @@
     <p class="crumb"><a href="{{ record_url(place) }}">{{ record_name(place) }}</a></p>
     <h1>{{ heading }}</h1>
     {% if kind.value == 'photo' %}<p>{{ 'attachment.location_warning'|trans }}</p>{% endif %}
-    {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans}}) }}
+    {{ form_start(form, {attr: {'data-controller': 'upload', 'data-action': 'submit->upload#start', 'data-upload-failed-value': 'attachment.upload_failed'|trans, 'data-upload-waiting-value': 'attachment.upload_storing'|trans, 'data-upload-stalled-value': 'attachment.upload_stalled'|trans, 'data-upload-stopped-value': 'attachment.upload_stopped'|trans}}) }}
         {{ form_widget(form) }}
         {% if kind.value == 'photo' %}{{ include('_camera.html.twig', {target: app.request.requestUri}) }}{% endif %}
         <ul class="upload-list" data-upload-target="list" hidden></ul>
         <div class="form-actions">
             <button type="submit" class="button button-primary" data-upload-target="button">{{ 'attachment.upload'|trans }}</button>
+            <button type="button" class="button button-secondary" data-upload-target="stop" data-action="upload#stop" hidden>{{ 'attachment.upload_stop'|trans }}</button>
             <a class="button-plain" href="{{ record_url(place) }}">{{ 'form.cancel'|trans }}</a>
         </div>
     {{ form_end(form) }}

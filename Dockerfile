@@ -41,6 +41,7 @@ USER app
 
 FROM base AS prod
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php-prod.ini "$PHP_INI_DIR/conf.d/zzz-cug-prod.ini"
 ENV APP_ENV=prod APP_DEBUG=0
 USER app
 COPY --chown=app:app composer.json composer.lock symfony.lock ./

@@ -14,10 +14,12 @@ use App\Entity\Venue;
 use App\Enum\CrewRole;
 use App\Push\SiteKey;
 use App\Service\DatabaseUpdate;
+use App\Service\TaskWatch;
 use App\Tests\Support\FakeCalendars;
 use App\Tests\Support\FakePushService;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -282,6 +284,34 @@ final class NotificationTest extends AppTestCase
         self::assertInstanceOf(DatabaseUpdate::class, static::getContainer()->get(DatabaseUpdate::class));
     }
 
+    /** Nothing else on the site tells that notifications and shared calendars have stopped coming. */
+    public function testAdministratorsReadThatTheTasksHaveStopped(): void
+    {
+        // As docker/entrypoint.sh says it where it starts them.
+        $this->restartWith(['TASKS_LOOP' => 'true']);
+        $this->tasks();
+        $this->get('/healthz/tasks');
+        self::assertResponseIsSuccessful();
+
+        self::mockTime('+16 minutes');
+        $this->get('/healthz/tasks');
+        self::assertResponseStatusCodeSame(503);
+        self::assertSame("tasks last ran at 2031-03-01T12:00:00+00:00\n", $this->client->getResponse()->getContent());
+        $this->get('/healthz');
+        self::assertResponseIsSuccessful('The pages themselves work, and the container is judged by those.');
+
+        $this->signIn($this->user('skrbnik', ['sever' => CrewRole::Viewer], admin: true));
+        $this->get('/venues');
+        self::assertSelectorTextContains('main > .flash-error', 'Redna opravila stojijo: nazadnje so tekla 1. 3. 2031, 13:00.', 'In the time of the site, as everything a person reads.');
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->again($this->lead));
+        self::assertCount(0, $this->get('/venues')->filter('main > .flash-error'), 'Whoever leads a crew can do nothing about the server.');
+
+        $this->tasks();
+        $this->get('/healthz/tasks');
+        self::assertResponseIsSuccessful();
+    }
+
     /** What docker/entrypoint.sh does every minute. */
     private function tasks(string $later = '+0 minutes'): void
     {
@@ -290,6 +320,7 @@ final class NotificationTest extends AppTestCase
         \assert(null !== static::$kernel);
         $command = new CommandTester(new Application(static::$kernel)->find('app:tasks'));
         self::assertSame(0, $command->execute([]), $command->getDisplay());
+        self::assertSame(Clock::get()->now()->getTimestamp(), static::getContainer()->get(TaskWatch::class)->lastRan()?->getTimestamp(), 'Every run that worked leaves its time.');
         $this->em()->clear();
     }
 

@@ -245,6 +245,7 @@ calendar:
     tasks: Naloge
     close: Zapri
     not_saved: Ni shranjeno. Poskusi še enkrat.
+    saving: Shranjujem …
     task: Naloga
     nobody_yet: Nihče še ni razporejen
     has_left: ni več v ekipi
@@ -694,6 +695,9 @@ attachment:
     uploaded: Naloženo.
     upload_failed: Ni poslano. Preveri povezavo in poskusi znova.
     upload_storing: Shranjevanje
+    upload_stalled: Povezava je zastala. Poskusi znova.
+    upload_stop: Ustavi
+    upload_stopped: Ustavljeno, ni poslano.
     open: Odpri
     download: "Prenesi ({size})"
     download_short: Prenesi
@@ -1123,6 +1127,7 @@ phone:
     offline_retry: Poskusi znova
     lost: Ni povezave. Sprememb zdaj ni mogoče shraniti.
     failed: Strežnik se ni odzval. Preveri, ali je zadnja sprememba shranjena.
+    slow: Strežnik še ni odgovoril. Povezava je počasna ali pa je ni.
     kept: "Ni povezave s strežnikom. To je kopija, shranjena {when}."
     kept_again: Povezava je spet tu. Osveži stran.
     offline_kept: Na tej napravi lahko bereš
@@ -1303,6 +1308,8 @@ admin:
     type: Vrsta
     record: Vnos
     fields: Polja
+    tasks_late: "Redna opravila stojijo: nazadnje so tekla {when}. Obvestila se ne pošiljajo in deljeni koledarji se ne berejo. Poglej v dnevnik strežnika ali ga zaženi znova."
+    tasks_never: "Redna opravila še niso tekla. Obvestila se ne pošiljajo in deljeni koledarji se ne berejo. Poglej v dnevnik strežnika ali ga zaženi znova."
 crew:
     plural: Ekipe
     all: Vse ekipe

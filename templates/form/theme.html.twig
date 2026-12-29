@@ -5,15 +5,17 @@
     <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
         {{- form_label(form) -}}
         {{- form_help(form) -}}
-        {%- set help_attr = help is empty ? {} : {attr: {'aria-describedby': id ~ '_help'}} -%}
-        {{- form_widget(form, help_attr) -}}
+        {#- What a screen reader says with the field: the hint, and what is wrong with it. -#}
+        {%- set said = (help is empty ? [] : [id ~ '_help'])|merge(errors|map((error, index) => id ~ '_error' ~ (index + 1))) -%}
+        {{- form_widget(form, {attr: (said is empty ? {} : {'aria-describedby': said|join(' ')})|merge(errors|length and not compound ? {'aria-invalid': 'true'} : {})}) -}}
         {{- form_errors(form) -}}
     </div>
 {% endblock %}
 
 {% block checkbox_row %}
     <div class="field field-checkbox{{ errors|length ? ' field-invalid' }}">
-        {{- form_widget(form, help is empty ? {} : {attr: {'aria-describedby': id ~ '_help'}}) -}}
+        {%- set said = (help is empty ? [] : [id ~ '_help'])|merge(errors|map((error, index) => id ~ '_error' ~ (index + 1))) -%}
+        {{- form_widget(form, {attr: (said is empty ? {} : {'aria-describedby': said|join(' ')})|merge(errors|length ? {'aria-invalid': 'true'} : {})}) -}}
         <div>
             {{- form_label(form) -}}
             {{- form_help(form) -}}
@@ -60,7 +62,7 @@
 
 {% block form_errors %}
     {%- for error in errors -%}
-        <p class="form-error" role="alert">{{ error.message }}</p>
+        <p id="{{ id }}_error{{ loop.index }}" class="form-error" role="alert">{{ error.message }}</p>
     {%- endfor -%}
 {% endblock %}
 

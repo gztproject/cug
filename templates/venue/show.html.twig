@@ -28,7 +28,8 @@
             {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ ui.icon('mail') }}{{ venue.email }}</a>{% endif %}
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ ui.icon('web') }}{{ 'venue.website'|trans }}</a>{% endif %}
             <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
-            <a href="{{ path('app_venue_letter', {id: venue.id}) }}">{{ ui.icon('send') }}{{ 'letter.link'|trans }}</a>
+            {# Without a mail server only whoever can set one up finds out what is missing. #}
+            {% if mail.configured or app.user.admin %}<a href="{{ path('app_venue_letter', {id: venue.id}) }}">{{ ui.icon('send') }}{{ 'letter.link'|trans }}</a>{% endif %}
         </p>
         {# Everything about this venue that can be read without a connection, for the way there. #}
         {% set also = patches|map(p => path('app_patch_show', {id: p.id}))|merge(patches|filter(p => p.latestRevision.headCount is not null and is_granted('EDIT', p))|map(p => path('app_patch_heads', {id: p.id})))|merge(seating|map(s => path('app_seating_show', {id: s.id})))|merge(contacts|map(link => path('app_contact_show', {id: link.contact.id}))) %}

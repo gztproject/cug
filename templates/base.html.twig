@@ -25,7 +25,7 @@
     <body{% if app.user %} class="signed-in" data-user="{{ app.user.id }}"{% endif %}>
         <a class="skip-link" href="#content">{{ 'nav.skip'|trans }}</a>
         {{ include('_test_site.html.twig') }}
-        <p {{ stimulus_controller('connection', {lost: 'phone.lost'|trans, failed: 'phone.failed'|trans, kept: 'phone.kept'|trans({when: '#when'}), again: 'phone.kept_again'|trans}) }} data-action="offline@window->connection#lost online@window->connection#back turbo:fetch-request-error@document->connection#failed" class="connection" hidden></p>
+        <p {{ stimulus_controller('connection', {lost: 'phone.lost'|trans, failed: 'phone.failed'|trans, slow: 'phone.slow'|trans, kept: 'phone.kept'|trans({when: '#when'}), again: 'phone.kept_again'|trans}) }} data-action="offline@window->connection#lost online@window->connection#back turbo:fetch-request-error@document->connection#failed turbo:submit-start@document->connection#sending turbo:submit-end@document->connection#sent" class="connection" hidden></p>
         {% set inside = app.user and (app.user.hasCrew or is_granted('ADMIN_VIEW')) %}
         {% if app.user and is_granted('ADMIN_VIEW') %}
             <div class="admin-bar" role="region" aria-label="{{ 'admin_view.title'|trans }}">
@@ -64,9 +64,14 @@
         {% endblock %}
 
         <main id="content" class="{% block main_class %}{% endblock %}">
+            {# Nothing else tells that notifications and shared calendars have stopped. For whoever can do something about it. #}
+            {% if app.user and app.user.admin and tasks.late %}
+                <p class="flash flash-error">{{ tasks.lastRan ? 'admin.tasks_late'|trans({when: tasks.lastRan|date(date_and_time)}) : 'admin.tasks_never'|trans }}</p>
+            {% endif %}
             {% for type, messages in app.user ? app.flashes : [] %}
                 {% for message in messages %}
-                    <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</p>
+                    {# Said once. Turbo leaves it out of the copy of the page that Back shows. #}
+                    <p class="flash flash-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}" data-turbo-temporary>{{ message|trans }}</p>
                 {% endfor %}
             {% endfor %}
             {% block body %}{% endblock %}

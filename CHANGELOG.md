@@ -54,6 +54,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - A show or venue can be sent by email to somebody without an account, with chosen parts, files and contacts. Contacts are left out unless they are ticked, photos lose the place where they were taken, and the sender confirms that they may share it.
 - Phones and tablets are asked once whether to install CUG, with a button or with the steps for that phone.
 - A testing version says so in a banner on every page, with a link to the real one: `TEST_SITE`, `TEST_SITE_TEXT` and `REAL_SITE_URL`.
+- Site administrators are told on every page when the regular tasks have stopped, which send notifications and read shared calendars. `/healthz/tasks` says the same to a monitor.
+- An upload can be stopped, and one that stalls says so instead of waiting for ever.
+- *Moj profil* (My profile) has links to its parts, as venue pages do.
 
 ### Changed
 
@@ -69,11 +72,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - The database is updated when the app starts, completely or not at all. The separate command is no longer needed. If the update fails, the pages and the log say what to do.
 - Adding a user in Administration sends an invitation. Administrators no longer choose a password for somebody new.
 - Site administrators see the site like anybody else until they switch on the administrator view on their account page.
+- A form that comes back with a mistake opens at the first one, and a screen reader says the mistake with its field.
+- A button shows that its form is on its way, and the page says so when the server hasn't answered after 15 seconds.
+- In the calendar, the menu of people says when a tick is saved. One that wasn't saved is marked on the performance, also after the menu is closed.
+- *Pošlji po e-pošti* (Send by email) is only offered where the server can send mail. Site administrators still see it, and are told what is missing.
+- On a phone, the buttons under the name of a venue or performance keep to one line and move sideways.
+- The red of mistakes is lighter on the dark theme, so that it can be read on panels too. Options in lists, folded parts and choices are easier to hit with a thumb.
+- Leaving the page stops an upload that is still on its way.
+- Signing out takes the token of the page it comes from, so no other page can do it for somebody.
+- The regular tasks run as soon as the container starts, and one that hangs is stopped after ten minutes.
+- The image reads the framework once when it starts and no longer looks whether its files have changed. The first page, the calendar and its links for other calendars ask the database less often, and a venue's page reads only the venues around it.
 - **For existing installations:** somebody who is in no crew can't use the site any more. Put them in one in Administration. Site administrators who were editors in a crew now lead it.
 
 ### Fixed
 
 - Links to a place on the same page fetched the whole page again.
+- *Shranjeno* (Saved) and other messages showed again after going back to a page.
+- Without a connection, the notice about it covered the links to the parts of a page.
+- In the form of a performance, the three times didn't stand on one line.
 - Printing a page with the dark theme made the margins black.
 - Administration showed times in UTC instead of the site's time zone.
 - A mistake in `MAILER_DSN`, such as an unescaped `#` or `/` in the password, broke the invitation page.

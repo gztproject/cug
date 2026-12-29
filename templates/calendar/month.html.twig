@@ -33,7 +33,7 @@
         </nav>
     </div>
 
-    <div{% if assignable %} data-controller="crew-menu" data-crew-menu-token-value="{{ csrf_token('action') }}" data-crew-menu-crews-value="{{ assignable|json_encode }}" data-action="pointerdown@window->crew-menu#closeOutside keydown.esc@window->crew-menu#dismiss"{% endif %}>
+    <div{% if assignable %} data-controller="crew-menu" data-crew-menu-token-value="{{ csrf_token('action') }}" data-crew-menu-crews-value="{{ assignable|json_encode }}" data-crew-menu-saving-value="{{ 'calendar.saving'|trans }}" data-crew-menu-saved-value="{{ 'flash.saved'|trans }}" data-crew-menu-not-saved-value="{{ 'calendar.not_saved'|trans }}" data-action="pointerdown@window->crew-menu#closeOutside keydown.esc@window->crew-menu#dismiss"{% endif %}>
     {# On a phone the days are a list, and it should begin with today. Doesn't need JavaScript. #}
     {% if days|filter(day => day.isToday) is not empty and days|filter(day => day.isPast and day.performances is not empty) is not empty %}
         <label class="calendar-past choice"><input type="checkbox"> <span>{{ 'calendar.show_past'|trans }}</span></label>
@@ -71,6 +71,7 @@
         <div class="crew-menu" role="dialog" aria-labelledby="crew-menu-title" data-crew-menu-target="menu" hidden>
             <p class="crew-menu-title" id="crew-menu-title" data-crew-menu-target="title"></p>
             <ul data-crew-menu-target="people" data-action="change->crew-menu#toggle"></ul>
+            <p class="crew-menu-status" role="status" data-crew-menu-target="status"></p>
             <p class="form-error" role="alert" data-crew-menu-target="error" hidden>{{ 'calendar.not_saved'|trans }}</p>
             <p class="actions">
                 <a data-crew-menu-target="page">{{ 'calendar.open'|trans }}</a>

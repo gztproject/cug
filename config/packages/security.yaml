@@ -55,6 +55,8 @@ security:
             logout:
                 path: app_logout
                 target: app_login
+                # Or a page on a neighbouring address could sign somebody out, and with that empty what their phone keeps.
+                enable_csrf: true
                 # What the installed app keeps for reading without a connection. The page's own script does it too.
                 clear_site_data: ['storage']
                 # The account at GDTF Share, see App\GdtfShare\SavedAccount.
@@ -68,7 +70,7 @@ security:
         - { path: ^/api/, methods: [GET, HEAD], roles: ROLE_OAUTH2_LIBRARY.READ }
         - { path: ^/api/, roles: ROLE_OAUTH2_LIBRARY.PUBLISH }
         - { path: ^/login, roles: PUBLIC_ACCESS }
-        - { path: ^/healthz$, roles: PUBLIC_ACCESS }
+        - { path: ^/healthz(/tasks)?$, roles: PUBLIC_ACCESS }
         # Phones ask for these on their own. They say nothing about whoever is signed in.
         - { path: ^/(manifest\.webmanifest|service-worker\.js|offline)$, roles: PUBLIC_ACCESS }
         - { path: ^/preferences/, roles: PUBLIC_ACCESS }

@@ -17,7 +17,7 @@
         <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ ui.icon('venue') }}{{ 'performance.to_venue'|trans }}</a>
         {% if venue.latitude is not null and venue.longitude is not null %}{{ ui.directions(venue, venue.name) }}{% endif %}
         <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
-        <a href="{{ path('app_show_letter', {id: show.id, venue: venue.id}) }}">{{ ui.icon('send') }}{{ 'letter.to_venue'|trans }}</a>
+        {% if mail.configured or app.user.admin %}<a href="{{ path('app_show_letter', {id: show.id, venue: venue.id}) }}">{{ ui.icon('send') }}{{ 'letter.to_venue'|trans }}</a>{% endif %}
     </p>
 
     {% if show.crew and show.crew.calendarEnabled and performance|times %}<p class="lead">{{ performance|times|capitalize }}</p>{% endif %}

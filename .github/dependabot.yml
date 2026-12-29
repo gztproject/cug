@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Once a month, one pull request for each kind of thing that has something newer. Known weaknesses don't wait for
+# that: the weekly run of the checks (workflows/ci.yaml) fails on one.
+#
+# The JavaScript libraries are kept in the repository (assets/vendor) and have no entry here. They are updated by
+# hand, with "importmap:update".
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: monthly
+    # Only what composer.json already allows, so Symfony stays on its long-term version until somebody decides otherwise.
+    versioning-strategy: lockfile-only
+    groups:
+      php:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # FrankenPHP, in the Dockerfile.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+
+  # PostgreSQL, in the compose files.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # A new major version can't read the old data directory. That takes a backup and a restore, see the README.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

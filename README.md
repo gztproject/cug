@@ -375,7 +375,7 @@ Each person turns them on for each device, on the account page or when the insta
 
 There is nothing to set up. CUG makes a key for this the first time and keeps it in the `files` volume. It isn't in the backup: after a restore CUG makes a new one, and each device registers again when somebody opens the site on it. The server has to reach the internet: a notification goes through the push service of the browser's maker, such as Google, Apple or Mozilla, which can't read what is in it.
 
-The container checks for work every minute by itself; you don't need cron.
+The container checks for work every minute by itself; you don't need cron. If that stops, site administrators see it on every page. To watch it from outside, let your monitor ask `/healthz/tasks`: it answers `ok`, or with status 503 and the time of the last run once that is more than 15 minutes ago. `/healthz`, which Docker judges the container by, only says whether the pages work.
 
 ### The Unbound 512 app
 
@@ -512,6 +512,8 @@ docker compose -f compose.dev.yaml exec app php bin/console importmap:update
 ```
 
 Commit `importmap.php` together with `assets/vendor`; a test compares the two. A new library needs its licence in `LICENSES` and in that test.
+
+**Dependencies.** The checks also run every Monday, because two of them ask whether a library in use has a known weakness. Dependabot opens pull requests once a month for PHP libraries, GitHub Actions, FrankenPHP and PostgreSQL, see [.github/dependabot.yml](.github/dependabot.yml). It leaves the JavaScript libraries above and new major versions of PostgreSQL to you.
 
 **Another language.** Copy the two `.sl.yaml` files in `translations/` to the new language code, translate them, and add the code to `enabled_locales` in `config/packages/framework.yaml`. The tests then check that no text is missing. Country names and dates come from the system; administration has its own translations in EasyAdmin.
 

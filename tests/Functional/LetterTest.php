@@ -282,11 +282,27 @@ final class LetterTest extends AppTestCase
 
     public function testWithoutMailThePageSaysSo(): void
     {
+        $performance = $this->performance($this->show, $this->venue, new \DateTimeImmutable('+20 days')->format('Y-m-d'));
+        $pages = ['/venues/'.$this->venue->getId(), '/shows/'.$this->show->getId(), '/performances/'.$performance->getId()];
+        foreach ($pages as $path) {
+            self::assertCount(1, $this->get($path)->filter('.reach-row a[href*="/send"]'), $path);
+        }
+
         $this->restartWith(['MAILER_DSN' => 'null://null', 'MAIL_FROM' => '']);
         $this->signIn($this->again($this->vid));
+        foreach ($pages as $path) {
+            self::assertCount(0, $this->get($path)->filter('a[href*="/send"]'), 'A button that only leads to "not yet": '.$path);
+        }
         $page = $this->get('/venues/'.$this->venue->getId().'/send');
         self::assertCount(0, $page->filter('form[name="letter"]'));
         self::assertSelectorTextContains('.notice', 'še ne more pošiljati pošte');
+
+        // Whoever can set the mail up still finds the way to what is missing.
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->user('skrbnik', ['sever' => CrewRole::Viewer], admin: true));
+        foreach ($pages as $path) {
+            self::assertCount(1, $this->get($path)->filter('.reach-row a[href*="/send"]'), $path);
+        }
     }
 
     /**

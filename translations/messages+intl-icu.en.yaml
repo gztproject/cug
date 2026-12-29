@@ -245,6 +245,7 @@ calendar:
     tasks: Tasks
     close: Close
     not_saved: Not saved. Try again.
+    saving: Saving …
     task: Task
     nobody_yet: Nobody assigned yet
     has_left: no longer in the crew
@@ -694,6 +695,9 @@ attachment:
     uploaded: Uploaded.
     upload_failed: Not sent. Check the connection and try again.
     upload_storing: Storing
+    upload_stalled: The connection stalled. Try again.
+    upload_stop: Stop
+    upload_stopped: Stopped, not sent.
     open: Open
     download: "Download ({size})"
     download_short: Download
@@ -1123,6 +1127,7 @@ phone:
     offline_retry: Try again
     lost: No connection. Changes can't be saved now.
     failed: The server didn't answer. Check whether your last change was saved.
+    slow: The server hasn't answered yet. The connection is slow, or gone.
     kept: "The server can't be reached. This is a copy, kept {when}."
     kept_again: The connection is back. Refresh the page.
     offline_kept: You can read these on this device
@@ -1303,6 +1308,8 @@ admin:
     type: Kind
     record: Record
     fields: Fields
+    tasks_late: "The regular tasks have stopped: they last ran {when}. No notifications are sent and no shared calendars are read. Look at the server's log, or restart it."
+    tasks_never: "The regular tasks have never run. No notifications are sent and no shared calendars are read. Look at the server's log, or restart it."
 crew:
     plural: Crews
     all: All crews

@@ -40,7 +40,7 @@ final readonly class UserLocaleListener
 
     public function __invoke(RequestEvent|ExceptionEvent $event): void
     {
-        if (!$event->isMainRequest() || '/healthz' === $event->getRequest()->getPathInfo()) {
+        if (!$event->isMainRequest() || str_starts_with($event->getRequest()->getPathInfo(), '/healthz')) {
             return;
         }
 

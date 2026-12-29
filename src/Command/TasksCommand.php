@@ -10,6 +10,7 @@ use App\Incoming\CalendarSync;
 use App\Push\IncomingNews;
 use App\Push\WorkNews;
 use App\Service\DatabaseUpdate;
+use App\Service\TaskWatch;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -28,6 +29,7 @@ final readonly class TasksCommand
         private WorkNews $workNews,
         private CalendarSync $calendars,
         private IncomingNews $incomingNews,
+        private TaskWatch $watch,
         private LoggerInterface $logger,
     ) {
     }
@@ -36,6 +38,8 @@ final readonly class TasksCommand
     {
         // The site says so already, and it is put right by hand.
         if ($this->update->isPending()) {
+            $this->watch->ran();
+
             return Command::SUCCESS;
         }
         // The one before may take longer than a minute, and there may be two containers.
@@ -52,6 +56,10 @@ final readonly class TasksCommand
                     $this->logger->error('A regular task failed: {message}', ['message' => $error->getMessage(), 'exception' => $error]);
                     $worked = false;
                 }
+            }
+            // Not after a failure: one that comes back every minute is as good as tasks that don't run.
+            if ($worked) {
+                $this->watch->ran();
             }
 
             return $worked ? Command::SUCCESS : Command::FAILURE;

@@ -1,7 +1,7 @@
-{# Stays on top while the page moves under it. Needs: sections, a list of [id, title, shown]. #}
+{# Stays on top while the page moves under it. Needs: sections, a list of [id, title, shown], and after those what the title has to be told. #}
 {% set shown = sections|filter(section => section[2]) %}
 {% if shown|length > 2 %}
     <nav class="jump-nav" aria-label="{{ 'nav.on_this_page'|trans }}" {{ stimulus_controller('sections') }}>
-        {% for section in shown %}<a href="#{{ section[0] }}" data-sections-target="link">{{ section[1]|trans }}</a>{% endfor %}
+        {% for section in shown %}<a href="#{{ section[0] }}" data-sections-target="link">{{ section[1]|trans(section[3]|default({})) }}</a>{% endfor %}
     </nav>
 {% endif %}

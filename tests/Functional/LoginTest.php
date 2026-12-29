@@ -29,6 +29,19 @@ final class LoginTest extends AppTestCase
         self::assertResponseRedirects('http://localhost/login');
     }
 
+    /** As a page on a neighbouring address would try it, which the browser lets send the cookie along. */
+    public function testNobodyIsSignedOutWithoutTheirToken(): void
+    {
+        $this->signIn($this->user('nina', ['sever' => CrewRole::Editor]));
+        foreach ([[], ['_csrf_token' => 'guessed']] as $fields) {
+            $this->client->request('POST', '/logout', $fields);
+            self::assertResponseRedirects('/account', 303, 'Back to the button that has a token.');
+            self::assertFalse($this->client->getResponse()->headers->has('Clear-Site-Data'), 'Or the phone would forget what it keeps.');
+        }
+        $this->get('/account');
+        self::assertResponseIsSuccessful('Still signed in.');
+    }
+
     public function testAWrongPasswordAndAnUnknownAddressLookTheSame(): void
     {
         $this->user('nina');

@@ -89,6 +89,32 @@ class VenueRepository extends ServiceEntityRepository
         return array_map(static fn (Venue $venue): Place => Place::of($venue, $now), $venues);
     }
 
+    /**
+     * For what is near one venue. Only the square around it is read, and of each venue only what a point on the map
+     * needs: Place::nearest() leaves out the corners.
+     *
+     * @return list<Place> those that the user can see, in no order
+     */
+    public function findPlacesAround(Place $centre, float $kilometres, User $user): array
+    {
+        // A degree of latitude is about 111 km everywhere. One of longitude gets shorter towards the poles.
+        $north = $kilometres / 111.0;
+        $east = $kilometres / (111.0 * max(0.01, cos(deg2rad($centre->latitude))));
+        $query = $this->createQueryBuilder('v')
+            ->select('v.id', 'v.name', 'v.city', 'v.latitude', 'v.longitude')
+            ->where('v.archivedAt IS NULL')
+            ->andWhere('v.latitude BETWEEN :south AND :north')
+            ->andWhere('v.longitude BETWEEN :west AND :east')
+            ->setParameter('south', $centre->latitude - $north)
+            ->setParameter('north', $centre->latitude + $north)
+            ->setParameter('west', $centre->longitude - $east)
+            ->setParameter('east', $centre->longitude + $east);
+        /** @var list<array{id: Uuid, name: string, city: ?string, latitude: float, longitude: float}> $rows */
+        $rows = $this->policy->restrict($query, 'v', $user)->getQuery()->getArrayResult();
+
+        return array_map(static fn (array $row): Place => new Place($row['id']->toRfc4122(), $row['name'], $row['city'], $row['latitude'], $row['longitude']), $rows);
+    }
+
     public function countWithoutLocation(User $user): int
     {
         $query = $this->createQueryBuilder('v')->select('COUNT(v.id)')->where('v.archivedAt IS NULL')->andWhere('v.latitude IS NULL');
