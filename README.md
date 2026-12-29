@@ -78,6 +78,8 @@ REAL_SITE_URL=https://cug.example.org
 
 Every page, also the one for signing in, then begins with a big banner: this is a testing version, everything in it may be deleted. `REAL_SITE_URL` adds a link to the real one. `TEST_SITE_TEXT` replaces the explanation with your own words, the same in both languages. On a phone's home screen the app is called *CUG test*, so that nobody mixes the two up.
 
+To give it the content of the real one, see [A second installation with the same content](#a-second-installation-with-the-same-content).
+
 ## Behind your HTTPS proxy
 
 CUG doesn't do HTTPS itself. The proxy has to pass on the address and the protocol, or links and cookies come out wrong. It also needs a body limit at least 16 MB above `MAX_UPLOAD_MB`, because the form around the file takes some room.
@@ -427,13 +429,65 @@ scripts/backup.sh
 
 This saves the database and the files together in `backups/`, checks that every file is there, and leaves the site running. Pass another folder to save it elsewhere. The backup contains contact details, so keep it as safe as the site itself, and copy it to another machine. `.env` is not in it; keep that separately. If you restore with the same `APP_SECRET`, phones stay signed in.
 
-To restore, set up a new installation up to step 1, build or pull the image, and run:
+To restore, do steps 1 and 2 of [Install](#install), build or pull the image, and run:
 
 ```bash
 scripts/restore.sh backups/cug-20260101-030000
 ```
 
 It checks the backup, refuses to write into an installation that has anything in it, and at the end compares every file with the database. To compare them at any other time, run `docker compose exec app php bin/console app:files:verify`.
+
+### A second installation with the same content
+
+For example a [testing version](#a-testing-version) beside the real one. Users with their passwords, crews, records and files all come along.
+
+1. Do steps 1 and 2 of [Install](#install) in a new folder. A copy of the first folder works too, but change its `.env` before you run anything there. These have to be different from the first installation:
+
+   ```ini
+   COMPOSE_PROJECT_NAME=cug-test
+   HTTP_BIND=127.0.0.1:8081
+   DEFAULT_URI=https://cug-test.example.org
+   APP_SECRET=...
+   POSTGRES_PASSWORD=...
+   ```
+
+   - **`COMPOSE_PROJECT_NAME`** says which containers and volumes belong to this folder. Without it every folder is `cug`: on the same machine, starting the second one would replace the first one's containers and use its database. Don't change it later. Under a new name an installation starts empty, and its content stays under the old one.
+   - **`APP_SECRET`** has to be a new one. With the same one, a link for signing in to one installation also opens the other.
+   - **`POSTGRES_PASSWORD`** counts only when the database is made, so set it before the first start.
+
+   The version in `CUG_IMAGE` has to be the same as in the first installation, or newer.
+
+2. Check the name. This has to print `name: cug-test`:
+
+   ```bash
+   docker compose config | grep '^name:'
+   ```
+
+3. With single sign-on, add the new address to the redirect URIs of the provider that you already have, and keep `OIDC_ISSUER` as it is. People are recognised by it: with a second application in Authentik, everybody would get a new, empty account.
+
+4. Run `scripts/backup.sh` in the first folder. Then, in the new one, build or pull the image, restore, and start:
+
+   ```bash
+   scripts/restore.sh /path/to/first/backups/cug-20260101-030000
+   ```
+
+   ```bash
+   docker compose up --detach --wait --force-recreate app
+   ```
+
+5. Let your proxy send the new address to the new port.
+
+In the new installation, people sign in again, connect their phones, turn on notifications and subscribe to their calendar links anew. The addresses of shared calendars have to be entered again. Invitations that are still open lead to the first installation. From then on the two know nothing of each other. The copy has the same contact details in it, so keep it as safe as the first.
+
+**If the log says `password authentication failed for user "cug"`,** the database was made with another password than the one in `.env`. First check the name as in step 2, because this also happens when the folder uses the other installation's database. If the name is right, this gives the database the password from `.env`:
+
+```bash
+docker compose exec db sh -c 'echo "ALTER USER cug PASSWORD '\''$POSTGRES_PASSWORD'\''" | psql -U cug -d cug'
+```
+
+```bash
+docker compose up --detach --wait --force-recreate app
+```
 
 ## Development
 
