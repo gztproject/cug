@@ -14,8 +14,15 @@
         {% endif %}
     </div>
 
+    {% if not archived and (venues is not empty or part) %}
+        <nav class="list-filter" aria-label="{{ 'venue.filter'|trans }}">
+            <a href="{{ path('app_venue_index') }}"{% if not part %} aria-current="true"{% endif %}>{{ 'venue.filter_all'|trans }}</a>
+            {% for one in parts %}<a href="{{ path('app_venue_index', {only: one}) }}"{% if part == one %} aria-current="true"{% endif %}>{{ ('venue.filter_' ~ one)|trans }}</a>{% endfor %}
+        </nav>
+    {% endif %}
+
     {% if venues is empty %}
-        <p class="empty">{{ (archived ? 'venue.archived_empty' : 'venue.empty')|trans }}</p>
+        <p class="empty">{{ (archived ? 'venue.archived_empty' : (part ? 'venue.filter_empty' : 'venue.empty'))|trans }}</p>
     {% else %}
         {% set countries = venues|reduce((all, venue) => venue.country ? all|merge({(venue.country): 1}) : all, {}) %}
         <ul class="rows">
@@ -25,6 +32,7 @@
                         <span class="row-title">{{ venue.name }}</span>
                         <span class="row-detail">{{ countries|length > 1 ? ui.place(venue.city, venue.country) : venue.city }}</span>
                         <span class="row-side">
+                            {% if part == 'due' %}<span class="row-checked">{{ venue.lastCheckedAt ? 'venue.filter_checked'|trans({date: venue.lastCheckedAt|date}) : 'venue.filter_never'|trans }}</span>{% endif %}
                             {% if uncertain[venue.id.toRfc4122] is defined %}<span class="tag tag-uncertain">{{ 'origin.uncertain'|trans }}</span>{% endif %}
                             {%- if venue.owningCrew %}<span class="tag">{{ venue.owningCrew.name }}</span>{% elseif not venue.visibleToEveryone %}<span class="tag">{{ venue.crew ? venue.crew.name : 'scope.only_me'|trans }}</span>{% endif -%}
                         </span>
@@ -36,8 +44,8 @@
 
     {% if page > 1 or has_next %}
         <nav class="pager" aria-label="{{ 'nav.pages'|trans }}">
-            {% if page > 1 %}<a class="button button-secondary" rel="prev" href="{{ path('app_venue_index', {page: page - 1, archived: archived ? 1 : null}) }}">{{ 'nav.previous'|trans }}</a>{% endif %}
-            {% if has_next %}<a class="button button-secondary" rel="next" href="{{ path('app_venue_index', {page: page + 1, archived: archived ? 1 : null}) }}">{{ 'nav.next'|trans }}</a>{% endif %}
+            {% if page > 1 %}<a class="button button-secondary" rel="prev" href="{{ path('app_venue_index', {page: page - 1, archived: archived ? 1 : null, only: part}) }}">{{ 'nav.previous'|trans }}</a>{% endif %}
+            {% if has_next %}<a class="button button-secondary" rel="next" href="{{ path('app_venue_index', {page: page + 1, archived: archived ? 1 : null, only: part}) }}">{{ 'nav.next'|trans }}</a>{% endif %}
         </nav>
     {% endif %}
 

@@ -7,8 +7,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Crew;
+use App\Entity\Patch;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Entity\VenueOrigin;
+use App\Enum\Confidence;
 use App\Enum\Visibility;
 use App\Map\Place;
 use App\Security\ScopePolicy;
@@ -25,9 +28,19 @@ class VenueRepository extends ServiceEntityRepository
     }
 
     public const PAGE_SIZE = 50;
+    /** Parts of the list that somebody may want alone. */
+    public const string OURS = 'ours';
+    public const string DUE = 'due';
+    public const string WITH_PATCH = 'patch';
+    public const array PARTS = [self::OURS, self::DUE, self::WITH_PATCH];
 
-    /** @return list<Venue> one more than a page when there are more */
-    public function findPage(User $user, bool $archived, int $page): array
+    /**
+     * @param ?string            $part  one of PARTS, or everything
+     * @param \DateTimeImmutable $stale whatever was last confirmed before this is due for a look
+     *
+     * @return list<Venue> one more than a page when there are more
+     */
+    public function findPage(User $user, bool $archived, int $page, ?string $part = null, ?\DateTimeImmutable $stale = null): array
     {
         $query = $this->createQueryBuilder('v')
             ->addSelect('crew', 's')
@@ -37,6 +50,19 @@ class VenueRepository extends ServiceEntityRepository
             ->orderBy('v.name', 'ASC')
             ->addOrderBy('v.id', 'ASC');
         $this->policy->restrict($query, 'v', $user);
+        match ($part) {
+            // What one's crews keep, which includes what they own, and what is one's own alone.
+            self::OURS => $query->andWhere('v.crew IN (:scope_crews) OR (v.crew IS NULL AND v.owner = :scope_user)'),
+            // As Venue::isDueForCheck() says it.
+            self::DUE => $query
+                ->andWhere('v.lastCheckedAt IS NULL OR v.lastCheckedAt <= :stale OR EXISTS (SELECT 1 FROM '.VenueOrigin::class.' o WHERE o.venue = v AND o.confidence = :low AND (v.lastCheckedAt IS NULL OR v.lastCheckedAt < o.importedAt))')
+                ->setParameter('stale', $stale ?? new \DateTimeImmutable('-'.Venue::CHECK_AGAIN_AFTER))
+                ->setParameter('low', Confidence::Low->value),
+            // Only patches that this person sees: that there is one is already something about a crew.
+            self::WITH_PATCH => $query->andWhere('EXISTS (SELECT 1 FROM '.Patch::class.' p JOIN p.space ps WHERE ps.venue = v AND p.archivedAt IS NULL
+                AND (p.visibility = :scope_everyone OR p.crew IN (:scope_crews) OR (p.crew IS NULL AND p.owner = :scope_user)))'),
+            default => null,
+        };
 
         $ids = (clone $query)
             ->resetDQLPart('join')

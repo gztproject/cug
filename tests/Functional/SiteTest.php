@@ -81,7 +81,7 @@ final class SiteTest extends AppTestCase
             // Choosing a language sets both. Pages that don't exist only know the cookie.
             $this->client->getCookieJar()->set(new Cookie('language', $locale));
             foreach ([
-                '/', '/venues', '/venues?archived=1', '/venues/new', '/account', '/contacts', '/contacts/new', '/search?q=a', '/search', '/no-such-page',
+                '/', '/venues', '/venues?archived=1', '/venues?only=due', '/venues?only=patch', '/venues/new', '/account', '/contacts', '/contacts/new', '/search?q=a', '/search', '/no-such-page',
                 ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/send', '/sheet', '/equipment/import', '/sheet?chosen=1&parts[]=patches&parts[]=photos', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/send', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x', '/performances/bulk']),

@@ -76,7 +76,7 @@ role:
     editor: lahko bere in spreminja
     admin: vodi ekipo
 search:
-    label: Išči prizorišča, predstave, kontakte, opremo in patche
+    label: Išči prizorišča, predstave, kontakte, opremo, patche in datoteke
     placeholder: Kaj iščeš?
     button: Išči
     title: "Iskanje: {query}"
@@ -90,6 +90,14 @@ venue:
     part_reach: Telefon, e-pošta, splet
     part_know: Dobro je vedeti
     name: Ime
+    filter: Izbor prizorišč
+    filter_all: Vsa
+    filter_ours: Naša
+    filter_due: Dolgo nepreverjena
+    filter_patch: S patchem
+    filter_empty: V tem izboru ni nobenega prizorišča.
+    filter_checked: "preverjeno {date}"
+    filter_never: še nikoli preverjeno
     address: Naslov
     address_help: Ulica in hišna številka.
     postal_code: Poštna številka
@@ -425,6 +433,7 @@ source:
 contact:
     name: Ime
     organisation: Organizacija
+    found_role: Vloga
     account: Uporabnik CUG-a
     account_help: Če ima ta oseba račun, jo tu poveži z njim. Na voljo so ljudje iz tvojih ekip.
     account_none: Ni povezano
@@ -747,6 +756,7 @@ attachment:
     title_help: Če pustiš prazno, se uporabi ime datoteke.
     target: Spada k
     note: Opomba
+    file_name: Ime datoteke
     note_help: Kaj je tokrat drugače?
     everyone_help: Sicer lahko datoteko vidi in prenese samo skrbnik.
     add: Dodaj datoteke

@@ -5,6 +5,7 @@
     ['nav.contacts', results.contacts|map(one => {url: path('app_contact_show', {id: one.id}), title: one.name, detail: one.organisation})],
     ['equipment.title', results.equipment|map(one => {url: path('app_venue_show', {id: one.venue_id, _fragment: 'equipment'}), title: one.name ?: (one.kind ? ('equipment.kind_' ~ one.kind)|trans : one.category), detail: one.venue_name})],
     ['patch.plural', results.patches|map(one => {url: path('app_patch_show', {id: one.id}), title: one.name, detail: one.venue_name})],
+    ['attachment.files', results.files|map(one => {url: path('app_attachment_show', {id: one.id}), title: one.title, detail: one.venue_name ?: one.show_title})],
 ] %}
 {% for title, found in groups|filter(group => group[1] is not empty)|reduce((all, group) => all|merge({(group[0]): group[1]}), {}) %}
     <div role="group" aria-labelledby="suggestions-{{ loop.index }}">

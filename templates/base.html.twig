@@ -42,7 +42,8 @@
             {% if inside %}
                 <form class="site-search" action="{{ path('app_search') }}" role="search" {{ stimulus_controller('search', {url: path('app_search_suggestions')}) }} data-action="focusout->search#leave">
                     <label class="visually-hidden" for="site-search">{{ 'search.label'|trans }}</label>
-                    <input type="search" id="site-search" name="q" value="{% block search_value %}{% endblock %}" placeholder="{{ 'search.placeholder'|trans }}" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-suggestions" data-search-target="input" data-action="input->search#type keydown->search#key">
+                    <input type="search" id="site-search" name="q" value="{% block search_value %}{% endblock %}" placeholder="{{ 'search.placeholder'|trans }}" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-suggestions" aria-keyshortcuts="/" data-search-target="input" data-action="input->search#type keydown->search#key">
+                    <kbd class="search-key" aria-hidden="true">/</kbd>
                     <button type="submit">{{ ui.icon('search') }}<span class="visually-hidden">{{ 'search.button'|trans }}</span></button>
                     <div id="site-suggestions" class="suggestions" role="listbox" aria-label="{{ 'search.suggestions'|trans }}" data-search-target="list" data-action="pointerdown->search#hold" hidden></div>
                 </form>

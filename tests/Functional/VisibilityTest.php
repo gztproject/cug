@@ -142,7 +142,8 @@ final class VisibilityTest extends AppTestCase
         $this->signIn($this->north);
 
         foreach ([
-            'siska' => 1, 'ŠIŠKA' => 1, 'loka kino' => 1, 'kino maribor' => 0,
+            // The venue, and who is there: its name also finds its contacts.
+            'siska' => 2, 'ŠIŠKA' => 2, 'loka kino' => 1, 'kino maribor' => 0,
             'etc spiider' => 1, 'ziga cuk' => 1, '040000' => 0, '+38640000111' => 1,
             // Not wildcards.
             '100%' => 1, '%' => 1, '_' => 0, '' => 0, '   ' => 0,

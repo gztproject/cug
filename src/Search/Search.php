@@ -8,6 +8,7 @@ namespace App\Search;
 
 use App\Api\Cursor;
 use App\Entity\User;
+use App\Enum\AttachmentKind;
 use App\Enum\EquipmentKind;
 use App\Security\ScopePolicy;
 use Doctrine\DBAL\ArrayParameterType;
@@ -48,44 +49,85 @@ final readonly class Search
         if ([] === $words) {
             return new SearchResults();
         }
+        // The same for every alias, and select() adds what it stands for.
+        $sees = fn (string $alias): string => $this->policy->toSql($alias, $user)[0];
+        // What somebody is at a venue or a show says more about them than their name: "hišnik" is whom people look for.
+        $roles = \sprintf(
+            "concat_ws('; ', (SELECT string_agg(concat_ws(', ', vc.role, v2.name), '; ' ORDER BY v2.name) FROM venue_contact vc JOIN venue v2 ON v2.id = vc.venue_id WHERE vc.contact_id = c.id AND v2.archived_at IS NULL AND %s),
+                (SELECT string_agg(concat_ws(', ', sc.role, sh2.title), '; ' ORDER BY sh2.title) FROM show_contact sc JOIN show sh2 ON sh2.id = sc.show_id WHERE sc.contact_id = c.id AND %s))",
+            $sees('v2'),
+            $sees('sh2'),
+        );
+        $spaces = "(SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ') FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL)";
+        $latest = static fn (string $column): string => \sprintf('(SELECT r.%s FROM attachment_revision r WHERE r.attachment_id = a.id ORDER BY r.number DESC LIMIT 1)', $column);
 
         return new SearchResults(
-            $this->select(
+            $this->select(new Source(
                 'v.id, v.name, v.city, v.country',
                 'venue v',
                 'v.archived_at IS NULL',
                 self::VENUE_TEXT,
-                'v.name', 'v.name', ['v'], $words, $user, $limit,
-            ),
-            $this->select(
+                'v.name', 'v.name', ['v'],
+                ['venue.address' => "concat_ws(' ', v.address, v.postal_code)", 'venue.access' => 'v.access', 'venue.remarks' => 'v.remarks', 'space.plural' => $spaces, 'venue.website' => 'v.website'],
+                ['name', 'city'],
+            ), $words, $user, $limit),
+            $this->select(new Source(
                 'c.id, c.name, c.organisation, c.phone',
                 'contact c',
                 'TRUE',
-                "concat_ws(' ', c.name, c.organisation, c.phone, replace(c.phone, ' ', ''), c.email, c.remarks)",
-                'c.name', 'c.name', ['c'], $words, $user, $limit,
-            ),
+                "concat_ws(' ', c.name, c.organisation, c.phone, replace(c.phone, ' ', ''), c.email, c.remarks, ".$roles.')',
+                'c.name', 'c.name', ['c'],
+                ['contact.found_role' => $roles, 'contact.email' => 'c.email', 'contact.remarks' => 'c.remarks'],
+                ['name', 'organisation', 'phone'],
+            ), $words, $user, $limit),
             // An archived show is over, not gone, and an old one is what people look for.
-            $this->select(
+            $this->select(new Source(
                 'sh.id, sh.title, sh.company, sh.archived_at',
                 'show sh',
                 'TRUE',
                 self::SHOW_TEXT,
-                'sh.title', 'sh.title', ['sh'], $words, $user, $limit,
-            ),
-            $this->select(
+                'sh.title', 'sh.title', ['sh'],
+                ['show.description' => 'sh.description', 'show.remarks' => 'sh.remarks'],
+                ['title', 'company'],
+            ), $words, $user, $limit),
+            $this->select(new Source(
                 "e.id, e.quantity, e.kind, e.category, concat_ws(' ', e.manufacturer, e.model) AS name, v.id AS venue_id, v.name AS venue_name",
                 'equipment_item e JOIN venue v ON v.id = e.venue_id',
                 'e.archived_at IS NULL AND v.archived_at IS NULL',
-                \sprintf("concat_ws(' ', %s, e.category, e.manufacturer, e.model, e.location, e.remarks)", $this->kindName()),
-                "concat_ws(' ', e.manufacturer, e.model)", 'v.name, e.kind, e.category, e.model', ['v'], $words, $user, $limit,
-            ),
-            $this->select(
+                \sprintf("concat_ws(' ', %s, e.category, e.manufacturer, e.model, e.location, e.remarks)", $this->kindName('e.kind', EquipmentKind::cases())),
+                "concat_ws(' ', e.manufacturer, e.model)", 'v.name, e.kind, e.category, e.model', ['v'],
+                ['equipment.location' => 'e.location', 'equipment.remarks' => 'e.remarks'],
+                ['name', 'venue_name', 'category'],
+            ), $words, $user, $limit),
+            $this->select(new Source(
                 'p.id, p.name, v.name AS venue_name',
                 'patch p JOIN space s ON s.id = p.space_id JOIN venue v ON v.id = s.venue_id',
                 'p.archived_at IS NULL AND v.archived_at IS NULL',
                 "concat_ws(' ', p.name, v.name)",
-                'p.name', 'p.name, v.name', ['v', 'p'], $words, $user, $limit,
-            ),
+                'p.name', 'p.name, v.name', ['v', 'p'],
+            ), $words, $user, $limit),
+            // A file hangs on a venue, a space, a show or a performance, and is only seen where that is.
+            $this->select(new Source(
+                'a.id, a.title, a.kind, v.name AS venue_name, sh.title AS show_title',
+                'attachment a LEFT JOIN space s ON s.id = a.space_id LEFT JOIN performance p ON p.id = a.performance_id LEFT JOIN space ps ON ps.id = p.space_id
+                    LEFT JOIN venue v ON v.id = COALESCE(a.venue_id, s.venue_id, ps.venue_id) LEFT JOIN show sh ON sh.id = COALESCE(a.show_id, p.show_id)',
+                \sprintf('a.archived_at IS NULL AND (p.id IS NULL OR p.archived_at IS NULL) AND (v.id IS NULL OR (v.archived_at IS NULL AND %s)) AND (sh.id IS NULL OR %s)', $sees('v'), $sees('sh')),
+                \sprintf("concat_ws(' ', a.title, %s, v.name, sh.title, %s, %s)", $this->kindName('a.kind', AttachmentKind::cases(), 'attachment.kind_'), $latest('original_filename'), $latest('note')),
+                'a.title', 'a.title, a.id', ['a'],
+                ['attachment.file_name' => $latest('original_filename'), 'attachment.note' => $latest('note')],
+                ['title', 'venue_name', 'show_title'],
+            ), $words, $user, $limit),
+            // What was written down about a date. The show and the venue only narrow it: they have results of their own.
+            self::LIMIT !== $limit ? [] : $this->select(new Source(
+                'p.id, p.starts_on, p.ends_on, sh.title, v.name AS venue_name, v.city',
+                'performance p JOIN show sh ON sh.id = p.show_id JOIN space s ON s.id = p.space_id JOIN venue v ON v.id = s.venue_id',
+                'p.archived_at IS NULL AND v.archived_at IS NULL',
+                "concat_ws(' ', p.problems, p.notes, sh.title, v.name, v.city)",
+                'sh.title', 'p.starts_on DESC, p.id', ['sh', 'v'],
+                ['performance.problems' => 'p.problems', 'performance.notes' => 'p.notes'],
+                [],
+                "concat_ws(' ', p.problems, p.notes)",
+            ), $words, $user, $limit),
         );
     }
 
@@ -128,15 +170,20 @@ final readonly class Search
         return array_map(static fn (array $row): Cursor => new Cursor($row['name'], $row['id']), $rows);
     }
 
-    /** The kind as the user reads it, so that "mikrofoni" also finds one that nobody described any further. */
-    private function kindName(): string
+    /**
+     * The kind as the user reads it, so that "mikrofoni" also finds one that nobody described any further.
+     *
+     * @param list<\BackedEnum> $kinds
+     */
+    private function kindName(string $column, array $kinds, ?string $prefix = null): string
     {
         $names = '';
-        foreach (EquipmentKind::cases() as $kind) {
-            $names .= \sprintf(' WHEN %s THEN %s', $this->connection->quote($kind->value), $this->connection->quote($this->translator->trans($kind->label())));
+        foreach ($kinds as $kind) {
+            $label = null === $prefix && $kind instanceof EquipmentKind ? $kind->label() : $prefix.$kind->value;
+            $names .= \sprintf(' WHEN %s THEN %s', $this->connection->quote((string) $kind->value), $this->connection->quote($this->translator->trans($label)));
         }
 
-        return 'CASE e.kind'.$names.' END';
+        return 'CASE '.$column.$names.' END';
     }
 
     /** @return list<string> */
@@ -163,29 +210,51 @@ final readonly class Search
     }
 
     /**
-     * @param string                 $name   what a suggestion should begin with
-     * @param non-empty-list<string> $scoped the aliases of all records that the user has to see
-     * @param list<string>           $words
+     * @param list<string> $words
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> on the whole page each with "why": the words around what was found, if the row doesn't show them
      */
-    private function select(string $columns, string $from, string $where, string $text, string $name, string $order, array $scoped, array $words, User $user, int $limit): array
+    private function select(Source $source, array $words, User $user, int $limit): array
     {
-        $conditions = [$where];
+        $conditions = [$source->where];
         $parameters = [];
-        foreach ($scoped as $alias) {
+        foreach ($source->scoped as $alias) {
             [$conditions[], $parameters] = $this->policy->toSql($alias, $user);
         }
-        [$matches, $values] = self::matches($text, $words);
-        if (self::LIMIT !== $limit) {
-            $order = \sprintf('unaccent(lower(%1$s)) LIKE unaccent(lower(:start)) DESC, unaccent(lower(%1$s)) LIKE unaccent(lower(:word0)) DESC, %2$s', $name, $order);
+        [$matches, $values] = self::matches($source->text, $words);
+        if (null !== $source->needs) {
+            $matches[] = '('.implode(' OR ', self::matches($source->needs, $words)[0]).')';
+        }
+        $columns = $source->columns;
+        $order = $source->order;
+        $whole = self::LIMIT === $limit;
+        if ($whole) {
+            foreach (array_values($source->why) as $index => $field) {
+                $columns .= \sprintf(', %s AS why_%d', $field, $index);
+            }
+        } else {
+            $order = \sprintf('unaccent(lower(%1$s)) LIKE unaccent(lower(:start)) DESC, unaccent(lower(%1$s)) LIKE unaccent(lower(:word0)) DESC, %2$s', $source->name, $order);
             $values['start'] = substr($values['word0'], 1);
         }
 
-        return $this->connection->fetchAllAssociative(
-            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s LIMIT %d', $columns, $from, implode(' AND ', [...$conditions, ...$matches]), $order, $limit),
+        $rows = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT %s FROM %s WHERE %s ORDER BY %s LIMIT %d', $columns, $source->from, implode(' AND ', [...$conditions, ...$matches]), $order, $limit),
             [...$parameters, ...$values],
             ['scope_crews' => ArrayParameterType::STRING],
         );
+        if (!$whole) {
+            return $rows;
+        }
+
+        return array_map(static function (array $row) use ($source, $words): array {
+            $fields = [];
+            foreach (array_keys($source->why) as $index => $label) {
+                $fields[$label] = \is_string($row['why_'.$index]) ? $row['why_'.$index] : null;
+                unset($row['why_'.$index]);
+            }
+            $shown = implode(' ', array_map(static fn (string $column): string => \is_string($row[$column] ?? null) ? $row[$column] : '', $source->shown));
+
+            return [...$row, 'why' => Excerpt::of($fields, $words, $shown)];
+        }, $rows);
     }
 }

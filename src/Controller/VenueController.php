@@ -43,10 +43,12 @@ final class VenueController extends AppController
     }
 
     #[Route('/venues', name: 'app_venue_index', methods: ['GET'])]
-    public function index(VenueRepository $venues, VenueOriginRepository $origins, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false): Response
+    public function index(VenueRepository $venues, VenueOriginRepository $origins, ClockInterface $clock, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false, #[MapQueryParameter] string $only = ''): Response
     {
         $page = max(1, min($page, 10000));
-        $found = $venues->findPage($this->currentUser(), $archived, $page);
+        // The archive is short, and has no parts.
+        $part = !$archived && \in_array($only, VenueRepository::PARTS, true) ? $only : null;
+        $found = $venues->findPage($this->currentUser(), $archived, $page, $part, $clock->now()->modify('-'.Venue::CHECK_AGAIN_AFTER));
 
         return $this->render('venue/index.html.twig', [
             'venues' => $shown = \array_slice($found, 0, VenueRepository::PAGE_SIZE),
@@ -54,6 +56,8 @@ final class VenueController extends AppController
             'page' => $page,
             'has_next' => \count($found) > VenueRepository::PAGE_SIZE,
             'archived' => $archived,
+            'part' => $part,
+            'parts' => VenueRepository::PARTS,
         ]);
     }
 

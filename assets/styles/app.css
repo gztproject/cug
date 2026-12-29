@@ -94,6 +94,9 @@ address { font-style: normal; }
 .tagline { margin-top: 1rem; color: var(--quiet); font-size: 1.1875rem; }
 .site-search { position: relative; display: flex; flex: 1 1 14rem; max-width: 30rem; }
 .site-search input { border-radius: 6px 0 0 6px; border-right: 0; }
+/* The key that leads here, for whoever has a keyboard, until they begin to type. */
+.search-key { display: none; position: absolute; top: 50%; right: 3.625rem; translate: 0 -50%; min-width: 1.5rem; padding: .0625rem .375rem; border: 1px solid var(--edge); border-radius: 4px; color: var(--quiet); font: inherit; font-size: .8125rem; text-align: center; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 48rem) { .site-search input:placeholder-shown:not(:focus) ~ .search-key { display: block; } }
 .site-search button { flex: none; display: grid; place-items: center; min-width: 3rem; min-height: 3rem; border: 1px solid var(--edge); border-radius: 0 6px 6px 0; background: var(--raised); color: var(--text); font: inherit; cursor: pointer; }
 .suggestions { position: absolute; z-index: 6; inset: calc(100% + .25rem) 0 auto; max-height: min(28rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: .25rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--raised); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); }
 .suggestions p { margin: 0; padding: .5rem .625rem .125rem; color: var(--quiet); font-size: .875rem; }
@@ -249,6 +252,10 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .row-detail, .row-note { color: var(--quiet); }
 .row-link > .row-title, .row-link > .row-detail { grid-column: 1; }
 .row-link > .row-note { grid-column: 1 / -1; }
+/* Why a result is there, when its name doesn't say. */
+.row-why { margin-top: .125rem; font-size: .9375rem; overflow-wrap: anywhere; }
+.row-why-label { color: var(--text); }
+.row-why mark { padding: 0 .125rem; border-radius: 2px; background: var(--raised); color: var(--text); font-weight: 650; }
 .row-side { grid-column: 2; grid-row: 1 / span 2; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .row-note { font-size: .9375rem; display: block; }
 /* Long texts in a list: the beginning is enough, the rest is one click away. */
@@ -657,7 +664,11 @@ section.usual > :is(p, form) { max-width: none; }
 
 /* Calendar: a list of days with something on them, and a month of squares where there is room */
 
-.calendar-bar, .calendar-filter, .calendar-filter-crews { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+.calendar-bar, .calendar-filter, .calendar-filter-crews, .list-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+.list-filter { margin-block: .75rem .25rem; }
+.row-checked { margin-right: .5rem; font-size: .9375rem; }
+.list-filter a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.list-filter a[aria-current] { color: var(--text); font-weight: 650; text-decoration: none; }
 .calendar-bar { justify-content: space-between; gap: .75rem 1.5rem; }
 .calendar-filter a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .calendar-filter a[aria-current] { color: var(--text); font-weight: 650; text-decoration: none; }

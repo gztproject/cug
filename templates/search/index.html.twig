@@ -3,7 +3,13 @@
 {% block title %}{{ 'search.title'|trans({query: query}) }}{% endblock %}
 {% block search_value %}{{ query }}{% endblock %}
 
+{# The words around what was found, when the row itself doesn't say why it is there. #}
+{% macro why(row) %}
+    {%- if row.why %}<span class="row-note row-why"><span class="row-why-label">{{ row.why.label|trans }}:</span> {{ row.why.before }}<mark>{{ row.why.match }}</mark>{{ row.why.after }}</span>{% endif -%}
+{% endmacro %}
+
 {% block body %}
+    {% import _self as found %}
     <h1>{{ 'search.title'|trans({query: query}) }}</h1>
     {% if results.count == 0 %}<p class="empty">{{ 'search.nothing'|trans }}</p>{% endif %}
 
@@ -12,7 +18,7 @@
             <h2>{{ 'nav.venues'|trans }}</h2>
             <ul class="rows">
                 {% for venue in results.venues %}
-                    <li><a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}"><span class="row-title">{{ venue.name }}</span><span class="row-detail">{{ venue.city }}</span><span class="row-side"></span></a></li>
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: venue.id}) }}"><span class="row-title">{{ venue.name }}</span><span class="row-detail">{{ venue.city }}</span><span class="row-side"></span>{{ found.why(venue) }}</a></li>
                 {% endfor %}
             </ul>
         </section>
@@ -22,7 +28,7 @@
             <h2>{{ 'nav.shows'|trans }}</h2>
             <ul class="rows">
                 {% for show in results.shows %}
-                    <li><a class="row-link" href="{{ path('app_show_show', {id: show.id}) }}"><span class="row-title">{{ show.title }}</span><span class="row-detail">{{ show.company }}</span><span class="row-side">{% if show.archived_at %}<span class="tag">{{ 'show.archived_tag'|trans }}</span>{% endif %}</span></a></li>
+                    <li><a class="row-link" href="{{ path('app_show_show', {id: show.id}) }}"><span class="row-title">{{ show.title }}</span><span class="row-detail">{{ show.company }}</span><span class="row-side">{% if show.archived_at %}<span class="tag">{{ 'show.archived_tag'|trans }}</span>{% endif %}</span>{{ found.why(show) }}</a></li>
                 {% endfor %}
             </ul>
         </section>
@@ -32,7 +38,7 @@
             <h2>{{ 'nav.contacts'|trans }}</h2>
             <ul class="rows">
                 {% for contact in results.contacts %}
-                    <li><a class="row-link" href="{{ path('app_contact_show', {id: contact.id}) }}"><span class="row-title">{{ contact.name }}</span><span class="row-detail">{{ contact.organisation }}</span><span class="row-side">{{ contact.phone }}</span></a></li>
+                    <li><a class="row-link" href="{{ path('app_contact_show', {id: contact.id}) }}"><span class="row-title">{{ contact.name }}</span><span class="row-detail">{{ contact.organisation }}</span><span class="row-side">{{ contact.phone }}</span>{{ found.why(contact) }}</a></li>
                 {% endfor %}
             </ul>
         </section>
@@ -42,7 +48,7 @@
             <h2>{{ 'equipment.title'|trans }}</h2>
             <ul class="rows equipment">
                 {% for item in results.equipment %}
-                    <li><a class="row-link" href="{{ path('app_venue_show', {id: item.venue_id, _fragment: 'equipment'}) }}"><span class="quantity">{{ item.quantity }}</span><span class="row-title">{{ item.name }}</span><span class="row-detail">{{ item.venue_name }}</span><span class="row-side">{{ item.kind ? ('equipment.kind_' ~ item.kind)|trans : item.category }}</span></a></li>
+                    <li><a class="row-link" href="{{ path('app_venue_show', {id: item.venue_id, _fragment: 'equipment'}) }}"><span class="quantity">{{ item.quantity }}</span><span class="row-title">{{ item.name }}</span><span class="row-detail">{{ item.venue_name }}</span><span class="row-side">{{ item.kind ? ('equipment.kind_' ~ item.kind)|trans : item.category }}</span>{{ found.why(item) }}</a></li>
                 {% endfor %}
             </ul>
         </section>
@@ -57,5 +63,25 @@
             </ul>
         </section>
     {% endif %}
-    {% if max(results.venues|length, results.shows|length, results.contacts|length, results.equipment|length, results.patches|length) >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
+    {% if results.files is not empty %}
+        <section>
+            <h2>{{ 'attachment.files'|trans }}</h2>
+            <ul class="rows">
+                {% for file in results.files %}
+                    <li><a class="row-link" href="{{ path('app_attachment_show', {id: file.id}) }}"><span class="row-title">{{ file.title }}</span><span class="row-detail">{{ [file.venue_name, file.show_title]|filter(v => v)|join(', ') }}</span><span class="row-side">{{ ('attachment.kind_' ~ file.kind)|trans }}</span>{{ found.why(file) }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if results.performances is not empty %}
+        <section>
+            <h2>{{ 'performance.plural'|trans }}</h2>
+            <ul class="rows">
+                {% for performance in results.performances %}
+                    <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}"><span class="row-title">{{ performance.title }}</span><span class="row-detail">{{ [performance.venue_name, performance.city]|filter(v => v)|join(', ') }}</span><span class="row-side">{{ performance.starts_on|date('j. n. Y', false) }}</span>{{ found.why(performance) }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    {% if results.most >= limit %}<p class="hint">{{ 'search.more'|trans({limit: limit}) }}</p>{% endif %}
 {% endblock %}

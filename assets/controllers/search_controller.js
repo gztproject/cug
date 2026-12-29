@@ -11,9 +11,20 @@ export default class extends Controller {
 
     connect() {
         this.close();
+        // "/" goes to the search from anywhere on the page, as it does on many sites.
+        this.shortcut = (event) => {
+            const typing = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]');
+            if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                event.preventDefault();
+                this.inputTarget.focus();
+                this.inputTarget.select();
+            }
+        };
+        document.addEventListener('keydown', this.shortcut);
     }
 
     disconnect() {
+        document.removeEventListener('keydown', this.shortcut);
         this.stop();
         this.close();
     }

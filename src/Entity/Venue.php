@@ -32,7 +32,7 @@ class Venue implements Scoped, Tracked, Archivable
     public const DEFAULT_SPACE_NAME = 'Velika dvorana';
 
     /** How long a confirmation counts. */
-    private const string CHECK_AGAIN_AFTER = '6 months';
+    public const string CHECK_AGAIN_AFTER = '6 months';
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]

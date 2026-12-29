@@ -69,6 +69,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Whoever leads a crew can enter an answer for anybody, for example after a phone call, or ask again. The first page lists who hasn't answered and who can't come.
 - More is told about one's work: that a performance is cancelled, confirmed, somewhere else or at another time, that it moved to another day, that one was taken off it, a reminder the evening before, and once more after two days if an answer is still missing. Whoever leads a crew hears a week before a performance who hasn't answered.
 - *Kaj ti sporočimo* (What you are told) on *Moj profil*: everybody chooses for each kind of news whether it comes as a notification, by email, both or not at all. Mail is on to begin with only for being put on a performance, for changes to it, and for somebody who can't come.
+- The search also finds people by what they are at a venue or a show, such as *hišni tehnik*, files by their title, kind and file name, and performances by their notes and by what went wrong. A venue's name finds its contacts as well.
+- A result whose name doesn't say why it was found shows the words around what was found, and which field they are from.
+- The `/` key goes to the search field from anywhere on a page.
+- The list of venues can be narrowed to *Naša* (Ours), *Dolgo nepreverjena* (Not checked lately) and *S patchem* (With a patch).
 - *List za izvedbo* (Sheet for the day) on a performance: the show, the day and the times in large type, who works with their tasks, the notes, what went wrong there the last time, and then the venue with its contacts and stage, on A4. Who works is on it only for the crew itself.
 - On a phone the calendar lists the next dates after the month it shows, so that it doesn't end with the last day that has something.
 - People who work with a crew without an account: a contact of the crew is marked as such, and can then be put on performances like a member. Whoever leads the crew enters their answer. Once they have an account, by invitation from that contact or by saying *To sem jaz* (That's me) on the first page, what was entered for them is theirs.

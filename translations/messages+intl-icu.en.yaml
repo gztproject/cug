@@ -76,7 +76,7 @@ role:
     editor: can read and change
     admin: leads the crew
 search:
-    label: Search venues, shows, contacts, equipment and patches
+    label: Search venues, shows, contacts, equipment, patches and files
     placeholder: Find anything
     button: Search
     title: "Search: {query}"
@@ -90,6 +90,14 @@ venue:
     part_reach: Phone, email, web
     part_know: Good to know
     name: Name
+    filter: Which venues
+    filter_all: All
+    filter_ours: Ours
+    filter_due: Not checked lately
+    filter_patch: With a patch
+    filter_empty: No venue fits this.
+    filter_checked: "checked {date}"
+    filter_never: never checked
     address: Address
     address_help: Street and number.
     postal_code: Postal code
@@ -425,6 +433,7 @@ source:
 contact:
     name: Name
     organisation: Organisation
+    found_role: Role
     account: CUG user
     account_help: If this person has an account, link it here. You can choose people from your crews.
     account_none: Not linked
@@ -747,6 +756,7 @@ attachment:
     title_help: Left empty, the file name is used.
     target: Belongs to
     note: Note
+    file_name: File name
     note_help: What is different this time?
     everyone_help: Otherwise only whoever keeps it can see and download it.
     add: Add files

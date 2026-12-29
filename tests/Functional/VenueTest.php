@@ -73,6 +73,46 @@ final class VenueTest extends AppTestCase
         }
     }
 
+    /** The list as a whole is long, and what somebody is after is often one part of it. */
+    public function testPartsOfTheList(): void
+    {
+        $nina = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $tine = $this->user('tine', ['jug' => CrewRole::Editor]);
+        $ours = $this->venue($nina, 'sever', true, 'Naša dvorana');
+        $ours->markChecked(new \DateTimeImmutable('-1 month'), $nina);
+        $theirs = $this->venue($tine, 'jug', true, 'Tuja dvorana');
+        $theirs->markChecked($long = new \DateTimeImmutable('-7 months'), $tine);
+        $this->venue($nina, null, false, 'Moja klet');
+        $this->venue($nina, 'sever', true, 'Stara dvorana')->archive(new \DateTimeImmutable());
+        // That another crew has a patch somewhere is its own business.
+        $this->patch($ours, $tine, 'jug', false);
+        $this->patch($theirs, $tine, 'jug', true);
+        $this->em()->flush();
+        $names = fn (string $query): array => $this->get('/venues'.$query)->filter('.rows .row-title')->each(static fn (Crawler $one): string => $one->text());
+
+        $this->signIn($nina);
+        self::assertSame(['Moja klet', 'Naša dvorana', 'Tuja dvorana'], $names(''));
+        self::assertSame(['Vsa', 'Naša', 'Dolgo nepreverjena', 'S patchem'], $this->client->getCrawler()->filter('.list-filter a')->each(static fn (Crawler $one): string => $one->text()));
+        self::assertSame('Vsa', $this->client->getCrawler()->filter('.list-filter [aria-current]')->text());
+        self::assertSame(['Moja klet', 'Naša dvorana'], $names('?only=ours'));
+        self::assertSame('Naša', $this->client->getCrawler()->filter('.list-filter [aria-current]')->text());
+        self::assertSame(['Moja klet', 'Tuja dvorana'], $names('?only=due'));
+        self::assertSame(['še nikoli preverjeno', 'preverjeno '.$long->format('j. n. Y')], $this->client->getCrawler()->filter('.row-checked')->each(static fn (Crawler $one): string => $one->text()));
+        self::assertSame(['Tuja dvorana'], $names('?only=patch'));
+        self::assertSame(['Moja klet', 'Naša dvorana', 'Tuja dvorana'], $names('?only=everything'), 'Anything else is the whole list.');
+        self::assertSame(['Stara dvorana'], $names('?archived=1&only=patch'));
+        self::assertCount(0, $this->client->getCrawler()->filter('.list-filter'), 'The archive has no parts.');
+
+        $this->signIn($tine);
+        self::assertSame(['Tuja dvorana'], $names('?only=ours'));
+        self::assertSame(['Naša dvorana', 'Tuja dvorana'], $names('?only=patch'));
+        $this->again($theirs)->archive(new \DateTimeImmutable());
+        $this->em()->flush();
+        self::assertSame([], $names('?only=ours'));
+        self::assertSame('V tem izboru ni nobenega prizorišča.', $this->client->getCrawler()->filter('main .empty')->text());
+        self::assertCount(4, $this->client->getCrawler()->filter('.list-filter a'), 'And the way back to the others stays.');
+    }
+
     public function testEquipmentStandsInATree(): void
     {
         $editor = $this->user('nina', ['sever' => CrewRole::Editor]);
