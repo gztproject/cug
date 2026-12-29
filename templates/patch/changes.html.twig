@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'patch.changes_title'|trans }}, {{ patch.name }}{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_patch_show', {id: patch.id}) }}">{{ patch.name }}</a></p>
+    <h1>{{ 'patch.changes_title'|trans }}</h1>
+    <form class="compare-form" method="get" action="{{ path('app_patch_changes', {id: patch.id}) }}">
+        {% for name, chosen in {from: older.number, to: newer.number} %}
+            <span><label for="compare-{{ name }}">{{ ('cue.compare_' ~ name)|trans }}</label>
+            <select id="compare-{{ name }}" name="{{ name }}">
+                {% for number, revision in revisions %}<option value="{{ number }}"{% if number == chosen %} selected{% endif %}>{{ 'attachment.revision_n'|trans({number: number}) }}, {{ revision.createdAt|date(date_and_time) }}</option>{% endfor %}
+            </select></span>
+        {% endfor %}
+        <button type="submit" class="button button-secondary">{{ 'cue.compare_show'|trans }}</button>
+    </form>
+    <section>
+        {% if differences is null %}
+            <p class="empty">{{ 'patch.changes_unreadable'|trans }}</p>
+        {% elseif differences is empty %}
+            <p class="empty">{{ (older.number == newer.number ? 'patch.changes_same' : 'patch.no_changes')|trans }}</p>
+        {% else %}
+            <h2>{{ 'patch.changes_count'|trans({count: differences|length}) }}</h2>
+            <p class="hint">{{ 'patch.changes_help'|trans }}</p>
+            <ol class="cues">
+                {% for difference in differences %}
+                    <li>
+                        <span class="cue-number">{{ difference.head.number }}</span>
+                        <div class="cue-body">
+                            <h3>{{ difference.head.name }} <span class="cue-type">{{ ('patch.was_' ~ difference.what)|trans }}</span></h3>
+                            {% if difference.facts is not empty %}
+                                <dl class="cue-facts cue-changes">
+                                    {% for label, fact in difference.facts %}
+                                        <div><dt>{{ label|trans }}</dt><dd>{% if fact.before != '' %}<del>{{ fact.before }}</del>{% endif %}{% if fact.after != '' %}<ins>{{ fact.after }}</ins>{% endif %}</dd></div>
+                                    {% endfor %}
+                                </dl>
+                            {% else %}
+                                <p class="row-detail">{{ [[difference.head.type, difference.head.mode]|filter(v => v)|join(', '), 'patch.head_at'|trans({place: difference.head.universe ~ '.' ~ difference.head.address, channels: difference.head.channels})]|filter(v => v)|join(' · ') }}</p>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    </section>
+{% endblock %}

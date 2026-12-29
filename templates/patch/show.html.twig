@@ -29,7 +29,7 @@
     {% endif %}
     {% if not is_newest %}
         <div class="notice">
-            <p>{{ 'patch.older'|trans({number: revision.number, newest: newest.number}) }}</p>
+            <p>{{ 'patch.older'|trans({number: revision.number, newest: newest.number}) }} <a href="{{ path('app_patch_changes', {id: patch.id, from: revision.number, to: newest.number}) }}">{{ 'patch.changes_since'|trans }}</a></p>
             <a class="button button-secondary" href="{{ path('app_patch_show', {id: patch.id}) }}">{{ 'patch.to_newest'|trans }}</a>
         </div>
     {% endif %}
@@ -92,6 +92,7 @@
                     </li>
                 {% endfor %}
             </ol>
+            {% if patch.revisions|length > 1 %}<p><a class="button-plain" href="{{ path('app_patch_changes', {id: patch.id}) }}">{{ 'cue.compare'|trans }}</a></p>{% endif %}
         </section>
 
         {% if form %}

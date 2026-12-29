@@ -35,6 +35,10 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 
 # Development and CI: the source is bind-mounted over /app.
 FROM base AS dev
+# Node only checks the JavaScript, see tests/js/check.mjs. Nothing in the site needs it, so the image that runs has none.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 ENV APP_ENV=dev APP_DEBUG=1
 USER app

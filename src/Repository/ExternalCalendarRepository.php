@@ -42,6 +42,22 @@ class ExternalCalendarRepository extends ServiceEntityRepository
         return $calendars;
     }
 
+    /**
+     * Those that couldn't be read the last time, of every crew. For whoever looks after the site.
+     *
+     * @return list<ExternalCalendar>
+     */
+    public function findFailing(): array
+    {
+        /** @var list<ExternalCalendar> $calendars */
+        $calendars = $this->createQueryBuilder('c')->addSelect('crew')->join('c.crew', 'crew')
+            ->where('c.problem IS NOT NULL')
+            ->orderBy('crew.name')->addOrderBy('c.name')
+            ->getQuery()->getResult();
+
+        return $calendars;
+    }
+
     /** @return list<ExternalCalendar> those that it is time to read again, longest waiting first */
     public function findDue(\DateTimeImmutable $now, int $limit): array
     {

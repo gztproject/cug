@@ -122,6 +122,8 @@ In other proxies, look for a limit on how long a whole request may take. An uplo
 
 **Upload size.** `MAX_UPLOAD_MB` sets the limit for the app and PHP together. Uploads have no time limit in the app; making a page has 60 seconds.
 
+**Many people at once.** Every upload and download keeps one PHP thread busy for as long as it takes. The server starts two threads for each processor, and more while requests wait, as far as the memory allows. On a server with little memory, `PHP_MAX_THREADS` in `.env` sets how many there may be at most, and `PHP_THREADS` how many there are from the start.
+
 **Logs.** CUG doesn't log addresses, but proxies usually do. Two kinds hold a secret: `/invitation/…` and `/calendar/feed/…`. Whoever reads the proxy's log could use them, so keep it as private as the site, or leave these two out.
 
 **HSTS.** Set `Strict-Transport-Security` in the proxy if you want it.
@@ -457,6 +459,14 @@ scripts/backup.sh
 
 This saves the database and the files together in `backups/`, checks that every file is there, and leaves the site running. Pass another folder to save it elsewhere. The backup contains contact details, so keep it as safe as the site itself, and copy it to another machine. `.env` is not in it; keep that separately. If you restore with the same `APP_SECRET`, phones stay signed in.
 
+Every backup is a whole copy, and none is removed unless you say how many to keep. For one every night, with the newest 14 kept, put this in the crontab of the user who runs the site:
+
+```
+30 3 * * * cd /srv/cug && scripts/backup.sh --keep 14 /srv/backups/cug
+```
+
+Older ones are removed only after the new one is finished and checked, and only folders that this script made. *Administration, Stanje* (Status) says when the last backup was made.
+
 To restore, do steps 1 and 2 of [Install](#install), build or pull the image, and run:
 
 ```bash
@@ -464,6 +474,8 @@ scripts/restore.sh backups/cug-20260101-030000
 ```
 
 It checks the backup, refuses to write into an installation that has anything in it, and at the end compares every file with the database. To compare them at any other time, run `docker compose exec app php bin/console app:files:verify`.
+
+`scripts/check-backup.sh` tries all of it without touching your site: it starts a second, empty installation with its own containers, volumes and port, puts a venue with a file in it, backs it up, throws it away, restores it and compares. It takes about two minutes and needs Python 3. The checks on GitHub run it for every change.
 
 ### A second installation with the same content
 
@@ -540,6 +552,8 @@ docker compose -f compose.dev.yaml exec app php bin/console importmap:update
 ```
 
 Commit `importmap.php` together with `assets/vendor`; a test compares the two. A new library needs its licence in `LICENSES` and in that test.
+
+**Our own JavaScript** has one check, `tests/js/check.mjs`: every script is read as a browser would read it, and `assets/gdtf.js` is tested on invented fixture files. It runs with the Node of the development image; the site itself needs none.
 
 **Dependencies.** The checks also run every Monday, because two of them ask whether a library in use has a known weakness. Dependabot opens pull requests once a month for PHP libraries, GitHub Actions, FrankenPHP and PostgreSQL, see [.github/dependabot.yml](.github/dependabot.yml). It leaves the JavaScript libraries above and new major versions of PostgreSQL to you.
 

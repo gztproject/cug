@@ -220,6 +220,7 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 - **A new patch starts with the crew,** also when it comes from the app. It can be shared like everything else.
 - **A new version has to be made from the newest one.** If somebody was faster, nothing is stored, on the site as in the app. Nothing is merged.
 - **A file with another `id` is refused as a new version,** because it is nearly always the wrong file. It can become a patch of its own.
+- **Two versions are compared by their heads,** which are what a patch is for. The file has no lasting name for a head, so the same one is looked for by its number on the console, then by its name, then by where it is addressed, and each time only what is there once on both sides counts. Groups, notes and what a type's channels do aren't compared.
 - **Heads can be edited on the site, and the result is a new version.** Any head can get another name, number, universe and address, because none of these depend on what kind it is. What a type's channels do can't be edited: that comes from fixture files, which aren't here and often may not be passed on. So a new head is one of the app's eight simple types, of a type that the patch already has, or of one named in a GDTF file.
 - **The browser sends only what was changed,** and the server puts that into the original file. Everything else stays, also fields it doesn't know. A head that is removed leaves its groups and pan/tilt marks, as in the app.
 - **Changes wait on the device until somebody publishes them.** They are kept as they are typed, together with the heads they were made from, so a closed page or a missing connection loses nothing. Nothing is ever published by itself. If somebody was faster, the changes can become a patch of their own, with a new `id`, or be thrown away.
@@ -331,6 +332,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **Symfony 7.4 LTS, not 8.** Bug fixes until November 2028 and security fixes until November 2029, while 8.2 ends in July 2027. A small self-hosted app shouldn't need a new major version twice a year.
 - **`drenso/symfony-oidc-bundle` for OpenID Connect.** Symfony 7.4 can check tokens but doesn't have the sign-in itself; 8.2 does, which is worth a look at the next LTS. Two checks were added in front of the bundle's own: the ID token must have an expiry and a subject and be meant for this client (`CompleteIdToken`), and the discovery document must belong to the configured issuer (`DiscoveryGuard`).
 - **FrankenPHP, in its ordinary one-request-at-a-time mode.** One container with the web server and PHP together, so there is no second service and no shared volume for assets, and an upload goes straight to PHP. Worker mode would be faster, but then state can leak from one request to the next.
+- **More PHP threads are started while requests wait** (`max_threads auto`), because an upload or download keeps one for as long as it takes. Measured with two threads and four slow uploads: a page didn't answer in 12 seconds. With threads allowed to grow and six slow uploads it took 0.05 to 0.2 seconds. The limit follows from the memory and `memory_limit`, which is high for the sake of large photos, so a small server can set a number.
 - The image reads the framework's classes once when it starts (`opcache.preload`) and doesn't look whether files have changed. Measured on the sign-in page of one machine: 6.2 ms instead of 7.2. That is what can be had without worker mode.
 - **PostgreSQL 18** with its own `unaccent`, so a search for "skofja" finds "Škofja". No separate search service.
 - **The search looks for every word anywhere in a record,** as a part of a word and without an index. That reads every row, which is nothing for some hundreds of venues. An index for it (`pg_trgm`) or whole-word search with stemming would be the next step, and Slovenian has no stemmer in PostgreSQL.
@@ -340,6 +342,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - **Sorting the list of venues by distance stays on the map,** which already does it in the browser. A list that the server sorts would need the person's location there, and it is deliberately never sent.
 - **The JavaScript libraries are in the repository,** unlike those of PHP. They used to come from jsDelivr with every image and every run of the checks, and it twice refused and held up a release. They are 700 KB, and a new version shows up as an ordinary change. The files are the ones that jsDelivr bundles, because the framework's own commands fetch them from there.
 - `scripts/check-licences.php` stops the checks when a dependency has a licence that isn't on its list.
+- **The JavaScript has a check and still no build.** Node is in the development image only, and reads each script as a module, which finds a slip before a phone does. `assets/gdtf.js` is tested, because a wrong count of channels puts every head after it on a wrong address. It reads XML with the browser's parser; the tests give it a small one of their own, so they cover the counting and not how a browser reads a damaged file. What the controllers do on a page isn't tested.
 
 ## Signing in
 
@@ -390,6 +393,10 @@ Deleting a venue for good takes its performances and their files with it, also t
 
 Venues, spaces, equipment, shows, performances and files are archived. Users are switched off and crews stay. The last space of a venue can't be removed.
 
+## Status
+
+*Administration, Stanje* shows what whoever looks after the server would otherwise learn only when something is missing: the regular tasks, the last backup, room on the disk, shared calendars that fail, mail and sign-in. It reads everything when it is opened and stores nothing. Red is for what is wrong now: tasks that stopped, a backup older than eight days, a disk without room for two of the largest files. No backup at all is said without red, because the site only knows of those that `scripts/backup.sh` made. Calendars are named with their crew, which a site administrator may see anyway, and never with their address.
+
 ## Logs and activity
 
 The app logs warnings and errors only, and there is no access log, because addresses contain search terms and those can be names. The activity log has who, when, what kind of record and which fields, but never the values. It names a record only if everyone can see it, and never names a contact or somebody who was invited.
@@ -397,6 +404,11 @@ The app logs warnings and errors only, and there is no access log, because addre
 ## Backup
 
 The database is saved first and the files second. Files never change, so one that arrives in between is only extra. One that is deleted in between is noticed and the backup fails.
+
+- **Nothing is removed unless somebody asks,** with `--keep`. Then only finished backups with the script's own names go, and only after the new one is checked.
+- **Every backup is a whole copy.** Files never change once stored, so a tool that keeps each only once (restic, Borg) on the folder of backups saves the room. The script stays something that can be read in a minute.
+- **`scripts/check-backup.sh` restores a backup for real,** in an installation of its own that reads no `.env`. It uses the site through its pages to put a file in, so that it also notices when a page stops working. It doesn't cover a new table with stored files: `backup.sh` names those tables, and so must whoever adds one.
+- **The site knows when the last backup was made** from a file that the script touches, as with the regular tasks. It can't see the folder of backups, and shouldn't.
 
 ## Releases
 

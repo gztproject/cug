@@ -80,7 +80,9 @@ The owner added these after writing it:
 
 - `PermissionTest` fails for every new address that changes something until it is covered there, and `SiteTest` has the list of pages.
 - A migration that has been in a tagged version is never changed, and each has to work inside a transaction: servers run them by themselves when they start.
-- A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
+- A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`. The status page counts stored files from the same three tables.
+- After a change to `backup.sh`, `restore.sh`, the version of PostgreSQL or where files are stored, run `scripts/check-backup.sh`. It leaves the image `cug:backup-check` behind and nothing else.
+- `scripts/check.sh` needs Node in the development image since the check of the JavaScript was added: `docker compose -f compose.dev.yaml up --build --detach --wait`. A new template value in the service worker is fine; anything else of Twig in it, and `tests/js/check.mjs` has to learn to fill it in.
 
 **Shared calendars and notifications:**
 
@@ -167,6 +169,10 @@ The owner added these after writing it:
 - **The notice about stopped tasks was tried in a built image before its last change.** Then the site knew from `APP_ENV` that the container runs them; now `docker/entrypoint.sh` says so with `TASKS_LOOP`. Since then only the tests have tried it, and a look that such a variable reaches PHP in development. To try: start the image, run `touch -d '20 minutes ago' /var/lib/cug/tasks-ran` in the container and ask `/healthz/tasks` within a minute.
 - **Dependabot's settings can't be tried before they are on GitHub.** Whether it also finds `compose.dev.yaml` will show with its first pull request for PostgreSQL: both compose files have to name the same version.
 - The stop and the 30 seconds of an upload, the ring on buttons and the notice after 15 seconds were tried in Chromium on a computer, with made-up delays, not on a phone or a real lighting network.
+- **More PHP threads under load were measured in the development container,** with a second server beside the usual one, two threads and slow uploads from the same machine. The production image started and answered with the new settings; nobody loaded it.
+- **The status page was seen with the development data:** no backup, tasks that don't run there, no failing calendar. Its warnings were seen in the tests only.
+- **Comparing patch versions was tried with invented files and one patch of the development data,** not with a real rig that somebody repatched.
+- **The backup check ran on this machine, not yet on GitHub.**
 - Only nginx was tested in front of the app. The Caddy and Traefik notes come from their documentation and general knowledge.
 
 ## Open questions for the owner

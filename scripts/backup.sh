@@ -3,7 +3,10 @@
 #
 # Backs up the database and the uploaded files together, while the site stays up.
 #
-#   scripts/backup.sh [folder]     makes <folder>/cug-<date>-<time>, default folder: backups
+#   scripts/backup.sh [--keep N] [folder]     makes <folder>/cug-<date>-<time>, default folder: backups
+#
+# With --keep, the newest N backups in that folder stay and older ones are removed, once the new one is
+# finished and checked. Without it nothing is ever removed.
 #
 # The database goes first. Stored files never change, so a file that arrives later is
 # only extra. A file that is deleted in between would be missing, so that is checked.
@@ -11,6 +14,17 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
+
+keep=
+asked=
+case "${1:-}" in
+    --keep) asked=1; keep="${2:-}"; shift; [ $# -eq 0 ] || shift ;;
+    --keep=*) asked=1; keep="${1#--keep=}"; shift ;;
+esac
+if { [ -n "$asked" ] && ! [[ "$keep" =~ ^[1-9][0-9]*$ ]]; } || [[ "${1:-}" == -* ]] || [ $# -gt 1 ]; then
+    echo "Usage: scripts/backup.sh [--keep N] [folder], with N at least 1" >&2
+    exit 2
+fi
 
 target="${1:-backups}/cug-$(date +%Y%m%d-%H%M%S)"
 partial="$target.partial"
@@ -60,5 +74,17 @@ rm "$partial/expected" "$partial/present"
 
 mv "$partial" "$target"
 trap - EXIT
+# So that Administration can say when the last one was made. Nothing else reads it.
+docker compose exec -T app touch /var/lib/cug/backup-made || true
+
+if [ -n "$keep" ]; then
+    # Only folders with the name that this script gives, and finished ones: a list of checksums is the last thing made.
+    find "$(dirname "$target")" -mindepth 1 -maxdepth 1 -type d -name 'cug-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]' | sort | head -n "-$keep" \
+        | while IFS= read -r old; do
+            [ -f "$old/SHA256SUMS" ] || continue
+            rm -rf -- "$old"
+            echo "Removed the older backup $old"
+        done
+fi
 echo "Done: $target ($files files, $(du -sh --apparent-size "$target" | cut -f1))"
 echo "It contains contact details. Keep it as safe as the site itself."

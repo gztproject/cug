@@ -814,6 +814,19 @@ patch:
     head_universe: Univ.
     head_address: Naslov
     head_channels: Kanali
+    head_type: Tip
+    head_place: Univerza.naslov
+    head_at: "na {place}, {channels, plural, one {# kanal} two {# kanala} few {# kanali} other {# kanalov}}"
+    changes_title: Kaj se je spremenilo
+    changes_count: "{count, plural, one {# sprememba} two {# spremembi} few {# spremembe} other {# sprememb}}"
+    changes_help: Ista naprava je tista z isto številko, sicer z istim imenom, sicer na istem naslovu.
+    no_changes: Med tema različicama se naprave ne razlikujejo.
+    changes_same: To je ena in ista različica. Izberi dve.
+    changes_unreadable: Ena od teh različic je iz novejše aplikacije, zato njenih naprav tu ni mogoče prebrati.
+    changes_since: Kaj se je spremenilo od takrat?
+    was_new: nova
+    was_gone: odstranjena
+    was_changed: spremenjena
     no_heads: V tem patchu ni naprav.
     no_preview: "Datoteka je iz novejše aplikacije (oblika {version}), zato je tu ni mogoče pokazati. Prenos deluje kot običajno."
     notes: Opombe iz aplikacije
@@ -1431,6 +1444,38 @@ admin:
     fields: Polja
     tasks_late: "Redna opravila stojijo: nazadnje so tekla {when}. Obvestila se ne pošiljajo in deljeni koledarji se ne berejo. Poglej v dnevnik strežnika ali ga zaženi znova."
     tasks_never: "Redna opravila še niso tekla. Obvestila se ne pošiljajo in deljeni koledarji se ne berejo. Poglej v dnevnik strežnika ali ga zaženi znova."
+    status_title: Stanje
+    status_tasks: Redna opravila
+    status_tasks_ran: "Nazadnje so tekla {when}."
+    status_tasks_help: Vsako minuto pošljejo obvestila in preberejo deljene koledarje.
+    status_tasks_off: "Tu ne tečejo sama, ker to ni strežnik za pravo rabo. Enkrat jih požene ukaz app:tasks."
+    status_backup: Varnostna kopija
+    status_backup_made: "Zadnja je bila narejena {when}."
+    status_backup_old: "Od zadnje varnostne kopije je minilo več kot {days, plural, one {# dan} two {# dneva} few {# dni} other {# dni}}."
+    status_backup_never: "S scripts/backup.sh tu še ni bila narejena nobena. Če kopije delaš drugače, se to tu ne vidi."
+    status_room: Prostor
+    status_tight: Na disku zmanjkuje prostora za datoteke.
+    status_free: Prosto na disku
+    status_free_of: "{free} od {total}"
+    status_files: Shranjene datoteke
+    status_files_count: "{count, plural, one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, {size}"
+    status_database: Podatkovna baza
+    status_calendars: Deljeni koledarji
+    status_calendars_fine: Noben nima težav.
+    status_calendar_of: "{name}, ekipa {crew}"
+    status_calendar_last: "Nazadnje prebran {when}."
+    status_calendar_never: Še nikoli prebran.
+    status_settings: Pošta in prijava
+    status_mail: Pošta
+    status_set: Nastavljena
+    status_not_set: Ni nastavljena
+    status_password: Prijava z geslom
+    status_sso: Enotna prijava
+    status_on: Vklopljena
+    status_off: Izklopljena
+    status_stays: Ljudje lahko ostanejo prijavljeni.
+    status_stays_not: Ljudje se prijavijo znova po vsaki seji.
+    status_versions: Različice
 crew:
     plural: Ekipe
     all: Vse ekipe

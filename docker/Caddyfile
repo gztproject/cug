@@ -2,7 +2,14 @@
 {
 	admin off
 	auto_https off
-	frankenphp
+	frankenphp {
+		# Each upload and download keeps a thread for as long as it takes, and with the usual two for each
+		# processor a few slow ones on a small server left no thread for anybody's pages. So more are started
+		# while requests wait, up to what the memory allows, and stopped again when they have nothing to do.
+		# 0 threads means that usual number.
+		num_threads {$PHP_THREADS:0}
+		max_threads {$PHP_MAX_THREADS:auto}
+	}
 	# No access log: search terms in addresses can contain contact names.
 }
 

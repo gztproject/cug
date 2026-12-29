@@ -75,6 +75,7 @@ check schema app php bin/console doctrine:schema:validate
 check style app vendor/bin/php-cs-fixer fix --dry-run --diff
 check phpstan app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 check tests-unit app env TEST_TOKEN=unit vendor/bin/phpunit --testsuite unit --do-not-record-test-run-history
+check javascript app node --experimental-vm-modules --no-warnings tests/js/check.mjs
 for ((part = 0; part < parts; part++)); do
     check "tests-functional-$part" functional "$part"
 done

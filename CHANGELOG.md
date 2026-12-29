@@ -35,6 +35,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Whoever ticks it stays signed in for 30 days after their last visit. With `offline_access` in `OIDC_SCOPES` that also holds for accounts of the identity provider, which is then asked about them every time a session ends.
 - *Pozabljeno geslo?* (Forgotten your password?) on the sign-in page, where mail is set up: a link by mail that signs in once, after which a new password is chosen without the old one.
 - When the email address of an account changes, the old address is told.
+- *Primerjaj različici* (Compare versions) on a patch: which fixtures are new, gone, moved, renamed or of another type between any two of its versions.
+- *Administration, Stanje* (Status): when the regular tasks last ran, when the last backup was made, how much room is left, which shared calendars can't be read, and how mail and sign-in are set.
+- `scripts/backup.sh --keep N` keeps the newest backups and removes older ones. `scripts/check-backup.sh` tries a backup and a restore in an installation of its own.
 - A first page for today: where your crews go next, when and with whom, the way there, whom to call, what is near and which reported changes wait for you. The list of venues has moved to `/venues`.
 - The list of shows says when and where each one plays next.
 - "Is this still current?" isn't asked for 6 months after somebody has confirmed a venue.
@@ -108,6 +111,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Signing out takes the token of the page it comes from, so no other page can do it for somebody.
 - The regular tasks run as soon as the container starts, and one that hangs is stopped after ten minutes.
 - The image reads the framework once when it starts and no longer looks whether its files have changed. The first page, the calendar and its links for other calendars ask the database less often, and a venue's page reads only the venues around it.
+- The server starts more PHP threads while requests wait, so a few slow uploads no longer hold up everybody else's pages. `PHP_THREADS` and `PHP_MAX_THREADS` set other limits.
+- The checks read every script of the site and test how the channels of a fixture file are counted. The development image has Node for that, so build it again.
 - **For existing installations:** somebody who is in no crew can't use the site any more. Put them in one in Administration. Site administrators who were editors in a crew now lead it.
 
 ### Fixed

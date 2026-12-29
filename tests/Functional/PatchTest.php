@@ -87,6 +87,59 @@ final class PatchTest extends AppTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testWhatChangedBetweenTwoVersions(): void
+    {
+        $patch = $this->patch($this->venue, $this->editor, 'sever', true);
+        $hidden = $this->patch($this->venue, $this->editor, 'sever', false, 'Skriti');
+        $outside = $this->user('zunaj', ['jug' => CrewRole::Editor]);
+        $this->get('/patches/'.$patch->getId());
+        self::assertSelectorNotExists('a[href$="/changes"]', 'Nothing to compare with one version.');
+        $this->get('/patches/'.$patch->getId().'/changes');
+        self::assertSelectorTextContains('main .empty', 'To je ena in ista različica.');
+
+        // The second: one head moved and renamed, one gone, one new. The third: the same again.
+        $heads = [
+            ['id' => 1, 'name' => 'Žarek desno', 'address' => 201, 'universe' => 2, 'number' => 21, 'type' => 2],
+            ['id' => 3, 'name' => 'Par 1', 'address' => 1, 'universe' => 1, 'number' => 7, 'type' => 0],
+            ['id' => 4, 'name' => 'Spot <b>1</b>', 'address' => 33, 'universe' => 1, 'number' => 11, 'type' => 1],
+            ['id' => 5, 'name' => 'Par 3', 'address' => 9, 'universe' => 1, 'number' => 9, 'type' => 0],
+        ];
+        foreach ([$heads, [...$heads, ['id' => 6, 'name' => 'Par 4', 'address' => 13, 'universe' => 1, 'type' => 0]]] as $version) {
+            $this->get('/patches/'.$patch->getId());
+            $this->submit('patch_revision', [], ['file' => SampleVenueFile::upload(SampleVenueFile::json(patch: ['heads' => $version]))]);
+            self::assertResponseStatusCodeSame(303);
+        }
+
+        $page = $this->get('/patches/'.$patch->getId());
+        $page = $this->client->click($page->filter('a[href$="/changes"]')->link());
+        self::assertSame('Kaj se je spremenilo', $page->filter('h1')->text());
+        self::assertSame(['2', '3'], $page->filter('select option[selected]')->each(static fn ($option): string => (string) $option->attr('value')), 'The newest and the one before it.');
+        self::assertSame('1 sprememba', $page->filter('main h2')->text());
+        self::assertSame('Par 4 nova', $page->filter('.cues li h3')->text());
+        self::assertStringContainsString('na 1.13, 4 kanali', $page->filter('.cues li')->text());
+
+        $page = $this->get('/patches/'.$patch->getId().'/revisions/1');
+        $page = $this->client->click($page->filter('.notice a[href*="/changes"]')->link());
+        self::assertSame(['1', '3'], $page->filter('select option[selected]')->each(static fn ($option): string => (string) $option->attr('value')));
+        self::assertSame('4 spremembe', $page->filter('main h2')->text());
+        $changes = $page->filter('.cues li')->each(static fn ($item): string => $item->filter('h3')->text());
+        self::assertSame(['Par 3 nova', 'Par 4 nova', 'Žarek desno spremenjena', 'Par 2 odstranjena'], $changes, 'As the table of the newer version has them, and then what is gone.');
+        $moved = $page->filter('.cues li')->eq(2);
+        self::assertSame('21', $moved->filter('.cue-number')->text());
+        self::assertSame(['Žarek levo', 'Žarek desno', '2.101', '2.201'], $moved->filter('del, ins')->each(static fn ($part): string => $part->text()));
+        self::assertStringNotContainsString('<b>', $page->filter('main')->text(), 'The spot lost only what this site does not show.');
+
+        $this->get('/patches/'.$patch->getId().'/changes?from=3&to=3');
+        self::assertSelectorTextContains('main .empty', 'To je ena in ista različica.');
+        $this->get('/patches/'.$patch->getId().'/changes?from=1&to=9');
+        self::assertResponseStatusCodeSame(404);
+
+        // Not for whoever can't see the patch.
+        $this->signIn($outside);
+        $this->get('/patches/'.$hidden->getId().'/changes');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     /** The page was opened before somebody else published. Nothing is overwritten or stored until they have seen that. */
     public function testPublishingFromAnOutdatedPageIsHeldBack(): void
     {

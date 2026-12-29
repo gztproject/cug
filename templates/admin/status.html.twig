@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.status_title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('admin') }}">{{ 'account.administration'|trans }}</a></p>
+    <h1>{{ 'admin.status_title'|trans }}</h1>
+
+    <section id="tasks">
+        <h2>{{ 'admin.status_tasks'|trans }}</h2>
+        {% if not tasks_run_here %}
+            <p>{{ 'admin.status_tasks_off'|trans }}</p>
+        {% elseif tasks.late %}
+            <p class="flash flash-error">{{ tasks.lastRan ? 'admin.tasks_late'|trans({when: tasks.lastRan|date(date_and_time)}) : 'admin.tasks_never'|trans }}</p>
+        {% else %}
+            <p>{{ 'admin.status_tasks_ran'|trans({when: tasks.lastRan|date(date_and_time)}) }} {{ 'admin.status_tasks_help'|trans }}</p>
+        {% endif %}
+    </section>
+
+    <section id="backup">
+        <h2>{{ 'admin.status_backup'|trans }}</h2>
+        {% if backup.lastMade is null %}
+            <p>{{ 'admin.status_backup_never'|trans }}</p>
+        {% else %}
+            {% if backup.old %}<p class="flash flash-error">{{ 'admin.status_backup_old'|trans({days: backup_days}) }}</p>{% endif %}
+            <p>{{ 'admin.status_backup_made'|trans({when: backup.lastMade|date(date_and_time)}) }}</p>
+        {% endif %}
+    </section>
+
+    <section id="room">
+        <h2>{{ 'admin.status_room'|trans }}</h2>
+        {% if tight %}<p class="flash flash-error">{{ 'admin.status_tight'|trans }}</p>{% endif %}
+        <dl class="facts">
+            {% if free is not null and total is not null %}
+                <div><dt>{{ 'admin.status_free'|trans }}</dt><dd>{{ 'admin.status_free_of'|trans({free: free|file_size, total: total|file_size}) }}</dd></div>
+            {% endif %}
+            <div><dt>{{ 'admin.status_files'|trans }}</dt><dd>{{ 'admin.status_files_count'|trans({count: files, size: bytes|file_size}) }}</dd></div>
+            <div><dt>{{ 'admin.status_database'|trans }}</dt><dd>{{ database|file_size }}</dd></div>
+        </dl>
+    </section>
+
+    <section id="calendars">
+        <h2>{{ 'admin.status_calendars'|trans }}</h2>
+        {% if failing is empty %}
+            <p>{{ 'admin.status_calendars_fine'|trans }}</p>
+        {% else %}
+            <ul class="plain-list">
+                {% for calendar in failing %}
+                    <li>
+                        <strong>{{ 'admin.status_calendar_of'|trans({name: calendar.name, crew: calendar.crew.name}) }}</strong><br>
+                        {{ ('source.problem_' ~ calendar.problem.value)|trans }}
+                        {{ calendar.lastReadAt ? 'admin.status_calendar_last'|trans({when: calendar.lastReadAt|date(date_and_time)}) : 'admin.status_calendar_never'|trans }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section id="settings">
+        <h2>{{ 'admin.status_settings'|trans }}</h2>
+        <dl class="facts">
+            <div><dt>{{ 'admin.status_mail'|trans }}</dt><dd>{{ (mail.configured ? 'admin.status_set' : 'admin.status_not_set')|trans }}. <a href="{{ path('app_admin_mail') }}">{{ 'mail_check.title'|trans }}</a></dd></div>
+            <div><dt>{{ 'admin.status_password'|trans }}</dt><dd>{{ (local_login ? 'admin.status_on' : 'admin.status_off')|trans }}</dd></div>
+            <div><dt>{{ 'admin.status_sso'|trans }}</dt><dd>{{ oidc.enabled ? (oidc.label ?: 'admin.status_on'|trans) : 'admin.status_off'|trans }}{% if oidc.enabled %}. {{ (oidc.remembers ? 'admin.status_stays' : 'admin.status_stays_not')|trans }}{% endif %}</dd></div>
+        </dl>
+    </section>
+
+    <section id="versions">
+        <h2>{{ 'admin.status_versions'|trans }}</h2>
+        <dl class="facts">
+            <div class="fact-short"><dt>CUG</dt><dd>{{ app_version }}</dd></div>
+            {% for name, version in versions %}
+                <div class="fact-short"><dt>{{ name }}</dt><dd>{{ version }}</dd></div>
+            {% endfor %}
+        </dl>
+    </section>
+{% endblock %}

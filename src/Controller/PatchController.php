@@ -18,6 +18,7 @@ use App\Patch\HeadChanges;
 use App\Patch\HeadType;
 use App\Patch\InvalidVenueFile;
 use App\Patch\OutdatedRevision;
+use App\Patch\PatchComparer;
 use App\Patch\PatchHead;
 use App\Patch\PatchManager;
 use App\Patch\SimpleHead;
@@ -33,6 +34,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -121,6 +123,33 @@ final class PatchController extends AppController
     public function revision(Patch $patch, int $number): Response
     {
         return $this->page($patch, $this->find($patch, $number));
+    }
+
+    /** What differs between two versions: the newest and the one before it, unless others are asked for. */
+    #[Route('/patches/{id:patch}/changes', name: 'app_patch_changes', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'patch', statusCode: 404)]
+    public function changes(Patch $patch, PatchComparer $comparer, #[MapQueryParameter] ?int $from = null, #[MapQueryParameter] ?int $to = null): Response
+    {
+        $revisions = [];
+        foreach ($patch->getRevisions() as $revision) {
+            $revisions[$revision->getNumber()] = $revision;
+        }
+        krsort($revisions);
+        $to ??= array_key_first($revisions);
+        $from ??= max(1, $to - 1);
+        $older = $revisions[$from] ?? throw $this->createNotFoundException();
+        $newer = $revisions[$to] ?? throw $this->createNotFoundException();
+        $before = $this->manager->read($older)->heads;
+        $after = $this->manager->read($newer)->heads;
+
+        return $this->render('patch/changes.html.twig', [
+            'patch' => $patch,
+            'revisions' => $revisions,
+            'older' => $older,
+            'newer' => $newer,
+            // A file of a later version of the app is kept, but its heads can't be read here.
+            'differences' => null === $before || null === $after ? null : $comparer->compare($before, $after),
+        ]);
     }
 
     #[Route('/patches/{id:patch}/revisions/{number}/file', name: 'app_patch_file', requirements: ['id' => Requirement::UUID, 'number' => '[1-9]\d{0,8}'], methods: ['GET'])]

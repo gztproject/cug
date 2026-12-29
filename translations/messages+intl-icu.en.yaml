@@ -814,6 +814,19 @@ patch:
     head_universe: Univ.
     head_address: Address
     head_channels: Channels
+    head_type: Type
+    head_place: Universe.address
+    head_at: "at {place}, {channels, plural, one {# channel} other {# channels}}"
+    changes_title: What changed
+    changes_count: "{count, plural, one {# change} other {# changes}}"
+    changes_help: A fixture is the same one if it has the same number, or else the same name, or else the same address.
+    no_changes: The fixtures are the same in these two versions.
+    changes_same: This is one and the same version. Choose two.
+    changes_unreadable: One of these versions comes from a newer app, so its fixtures can't be read here.
+    changes_since: What has changed since?
+    was_new: new
+    was_gone: removed
+    was_changed: changed
     no_heads: There are no fixtures in this patch.
     no_preview: "This file is from a newer app (format {version}), so it can't be shown here. Downloading works as usual."
     notes: Notes from the app
@@ -1431,6 +1444,38 @@ admin:
     fields: Fields
     tasks_late: "The regular tasks have stopped: they last ran {when}. No notifications are sent and no shared calendars are read. Look at the server's log, or restart it."
     tasks_never: "The regular tasks have never run. No notifications are sent and no shared calendars are read. Look at the server's log, or restart it."
+    status_title: Status
+    status_tasks: Regular tasks
+    status_tasks_ran: "They last ran {when}."
+    status_tasks_help: Every minute they send notifications and read shared calendars.
+    status_tasks_off: "They don't run by themselves here, because this isn't a server for real use. The command app:tasks runs them once."
+    status_backup: Backup
+    status_backup_made: "The last one was made {when}."
+    status_backup_old: "The last backup is more than {days, plural, one {# day} other {# days}} old."
+    status_backup_never: "None has been made here with scripts/backup.sh yet. If you make backups another way, it doesn't show here."
+    status_room: Room
+    status_tight: The disk is running out of room for files.
+    status_free: Free on the disk
+    status_free_of: "{free} of {total}"
+    status_files: Stored files
+    status_files_count: "{count, plural, one {# file} other {# files}}, {size}"
+    status_database: Database
+    status_calendars: Shared calendars
+    status_calendars_fine: None of them has a problem.
+    status_calendar_of: "{name}, crew {crew}"
+    status_calendar_last: "Last read {when}."
+    status_calendar_never: Never read so far.
+    status_settings: Mail and sign-in
+    status_mail: Mail
+    status_set: Set up
+    status_not_set: Not set up
+    status_password: Sign-in with a password
+    status_sso: Single sign-on
+    status_on: On
+    status_off: Off
+    status_stays: People can stay signed in.
+    status_stays_not: People sign in again after every session.
+    status_versions: Versions
 crew:
     plural: Crews
     all: All crews
