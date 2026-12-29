@@ -1,6 +1,6 @@
 # Handoff
 
-State on 29 December 2026: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.8`. It has all of this and the first part of the redesign, except milestone 14, which isn't in a release yet.
+State on 29 December 2026: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.9`. It has all of this and the first part of the redesign.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
