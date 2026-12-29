@@ -111,7 +111,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Signing out takes the token of the page it comes from, so no other page can do it for somebody.
 - The regular tasks run as soon as the container starts, and one that hangs is stopped after ten minutes.
 - The image reads the framework once when it starts and no longer looks whether its files have changed. The first page, the calendar and its links for other calendars ask the database less often, and a venue's page reads only the venues around it.
-- The server starts more PHP threads while requests wait, so a few slow uploads no longer hold up everybody else's pages. `PHP_THREADS` and `PHP_MAX_THREADS` set other limits.
+- The server starts with two PHP threads for each processor and adds more while requests wait, so a few slow uploads no longer hold up everybody else's pages. `PHP_THREADS` and `PHP_MAX_THREADS` set other numbers.
 - The checks read every script of the site and test how the channels of a fixture file are counted. The development image has Node for that, so build it again.
 - **For existing installations:** somebody who is in no crew can't use the site any more. Put them in one in Administration. Site administrators who were editors in a crew now lead it.
 
@@ -126,3 +126,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - A mistake in `MAILER_DSN`, such as an unescaped `#` or `/` in the password, broke the invitation page.
 - A new version on tables that weren't updated yet showed "Oops! An Error Occurred" and filled the log.
 - A venue that only its owner sees could not be edited once it had a contact or file that a crew keeps.
+- 0.1.0-beta.10 started with a single PHP thread instead of two for each processor, and added the others only while requests waited.

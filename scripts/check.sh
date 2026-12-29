@@ -60,6 +60,19 @@ image_tags() {
         && diff <(scripts/image-tags.sh v1.2.3-dev.1 host/app | paste -sd' ') <(echo host/app:{1.2.3-dev.1,dev}) \
         && ! scripts/image-tags.sh v1.2 host/app 2> /dev/null
 }
+# What the start script makes of the thread settings: two for each processor unless a number is given, never
+# more than the most there may be, and no start with something that isn't a number.
+threads() {
+    local usual
+    usual="$(($(app nproc) * 2))"
+    started() { app env "$@" sh docker/entrypoint.sh sh -c 'echo "$PHP_THREADS"'; }
+    [ "$(started)" = "$usual" ] \
+        && [ "$(started PHP_THREADS=0 PHP_MAX_THREADS=auto)" = "$usual" ] \
+        && [ "$(started PHP_THREADS=3)" = 3 ] \
+        && [ "$(started PHP_MAX_THREADS=1)" = 1 ] \
+        && [ "$(started PHP_MAX_THREADS=1000)" = "$usual" ] \
+        && ! started PHP_THREADS=many 2> /dev/null
+}
 
 check composer app composer validate --strict
 check audit app composer audit
@@ -67,6 +80,7 @@ check audit-js audit_js
 check licences licences
 check spdx spdx
 check image-tags image_tags
+check threads threads
 check container app php bin/console lint:container
 check twig app php bin/console lint:twig templates
 check yaml app php bin/console lint:yaml config translations compose.yaml compose.dev.yaml .github --parse-tags

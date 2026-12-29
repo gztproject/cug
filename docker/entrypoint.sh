@@ -9,6 +9,21 @@ esac
 # Room for the other form fields around the file.
 export POST_MAX_MB="$((MAX_UPLOAD_MB + 16))"
 
+# Two PHP threads for each processor from the start, unless PHP_THREADS names a number. The server would
+# begin with a single one, now that more may be added while requests wait. Never more than the most
+# there may be, PHP_MAX_THREADS, or it would not start at all.
+export PHP_THREADS="${PHP_THREADS:-0}"
+case "$PHP_THREADS" in
+    ''|*[!0-9]*) echo "PHP_THREADS must be a whole number, got '$PHP_THREADS'." >&2; exit 1 ;;
+esac
+if [ "$PHP_THREADS" -eq 0 ]; then
+    PHP_THREADS="$(($(nproc) * 2))"
+    case "${PHP_MAX_THREADS:-auto}" in
+        *[!0-9]*) ;;
+        *) [ "$PHP_THREADS" -le "$PHP_MAX_THREADS" ] || PHP_THREADS="$PHP_MAX_THREADS" ;;
+    esac
+fi
+
 # The key that signs the short-lived tokens of the phone app. It is not in the backup: with a new
 # one, a phone only has to ask for its next token early.
 oauth=/var/lib/cug/oauth

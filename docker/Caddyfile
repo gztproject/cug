@@ -6,7 +6,8 @@
 		# Each upload and download keeps a thread for as long as it takes, and with the usual two for each
 		# processor a few slow ones on a small server left no thread for anybody's pages. So more are started
 		# while requests wait, up to what the memory allows, and stopped again when they have nothing to do.
-		# 0 threads means that usual number.
+		# The start script, docker/entrypoint.sh, sets that usual number: with 0 threads and a limit to grow to,
+		# the server would begin with a single one.
 		num_threads {$PHP_THREADS:0}
 		max_threads {$PHP_MAX_THREADS:auto}
 	}

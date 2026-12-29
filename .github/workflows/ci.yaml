@@ -48,6 +48,8 @@ jobs:
           # Only healthy once it has made its tables by itself.
           docker compose up --detach --wait
           curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/login
+          # Two PHP threads for each processor from the start. Left to itself, the server begins with one.
+          docker compose logs app | grep "\"total_threads\":$(($(nproc) * 2)),"
 
       # In an installation of its own, beside the one above: a venue with a file, a backup, and back from it.
       - name: Back it up and restore the backup
