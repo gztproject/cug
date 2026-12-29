@@ -815,11 +815,11 @@ patch:
     head_address: Naslov
     head_channels: Kanali
     head_type: Tip
-    head_place: Univerza.naslov
+    head_place: Naslov
     head_at: "na {place}, {channels, plural, one {# kanal} two {# kanala} few {# kanali} other {# kanalov}}"
     changes_title: Kaj se je spremenilo
     changes_count: "{count, plural, one {# sprememba} two {# spremembi} few {# spremembe} other {# sprememb}}"
-    changes_help: Ista naprava je tista z isto številko, sicer z istim imenom, sicer na istem naslovu.
+    changes_help: Ista naprava je tista z isto številko, sicer z istim imenom, sicer na istem naslovu. Naslov je zapisan kot univerza.naslov.
     no_changes: Med tema različicama se naprave ne razlikujejo.
     changes_same: To je ena in ista različica. Izberi dve.
     changes_unreadable: Ena od teh različic je iz novejše aplikacije, zato njenih naprav tu ni mogoče prebrati.

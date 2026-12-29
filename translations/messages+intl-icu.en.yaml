@@ -815,11 +815,11 @@ patch:
     head_address: Address
     head_channels: Channels
     head_type: Type
-    head_place: Universe.address
+    head_place: Address
     head_at: "at {place}, {channels, plural, one {# channel} other {# channels}}"
     changes_title: What changed
     changes_count: "{count, plural, one {# change} other {# changes}}"
-    changes_help: A fixture is the same one if it has the same number, or else the same name, or else the same address.
+    changes_help: A fixture is the same one if it has the same number, or else the same name, or else the same address. An address is written as universe.address.
     no_changes: The fixtures are the same in these two versions.
     changes_same: This is one and the same version. Choose two.
     changes_unreadable: One of these versions comes from a newer app, so its fixtures can't be read here.
