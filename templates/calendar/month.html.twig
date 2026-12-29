@@ -53,12 +53,24 @@
                     {% set own = people|filter(a => a.isFor(app.user))|first %}
                     {% set is_mine = own and not own.declined %}
                     {% set page = path('app_performance_show', {id: performance.id}) %}
-                    <div class="calendar-entry{% if is_mine %} is-mine{% endif %}{% if performance.status.value != 'confirmed' %} is-{{ performance.status.value }}{% endif %}"
+                    {% set state = (is_mine ? ' is-mine' : '') ~ (performance.status.value != 'confirmed' ? ' is-' ~ performance.status.value : '') %}
+                    {% set run_day = performance.startsOn.diff(day.day).days + 1 %}
+                    {# A run is told once, where it begins, where the page begins and today. The other days only say that it goes on. #}
+                    {% if run_day > 1 and not loop.parent.loop.first and not day.isToday %}
+                    <div class="calendar-entry is-rest{{ state }}">
+                        <a href="{{ page }}">
+                            <strong>{{ performance.show.title }}</strong>
+                            <span>{{ 'calendar.run_day'|trans({day: run_day, days: performance.startsOn.diff(performance.endsOn).days + 1}) }}</span>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="calendar-entry{{ state }}"
                         {%- if can_assign %} data-crew-menu-target="entry" data-action="contextmenu->crew-menu#open" data-page="{{ page }}" data-title="{{ record_name(performance) }}" data-crew="{{ crew_id }}" data-working="{{ working(people)|json_encode }}"{% endif %}>
                         <a href="{{ page }}">
                             <strong>{{ performance.show.title }}</strong>
                             {% if performance.status.value != 'confirmed' %}<span class="calendar-status">{{ performance.status.label|trans }}</span>{% endif %}
                             {% if own and own.answer.value == 'asked' and not performance.cancelled and not day.isPast %}<span class="calendar-status">{{ 'answer.mine_asked'|trans }}</span>{% endif %}
+                            {% if performance.run %}<span>{{ 'calendar.run_day'|trans({day: run_day, days: performance.startsOn.diff(performance.endsOn).days + 1}) }}</span>{% endif %}
                             <span>{{ performance.venue|name_and_town }}</span>
                             {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
                             {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}
@@ -66,6 +78,7 @@
                         </a>
                         {% if can_assign %}<a class="calendar-people" href="{{ path('app_performance_people', {id: performance.id}) }}" data-action="crew-menu#open"><span class="visually-hidden">{{ 'calendar.assign'|trans }}: </span><span data-names>{{ people|who_works }}</span></a>{% endif %}
                     </div>
+                    {% endif %}
                 {% endfor %}
             </li>
         {% endfor %}
@@ -92,5 +105,12 @@
     {% endif %}
     </div>
     {% if is_empty %}<p class="empty">{{ (mine ? 'calendar.empty_mine' : 'calendar.empty')|trans }}</p>{% endif %}
+    {# The grid of a wide screen has the next month one click away, and shows this only when it is empty itself. #}
+    {% if later is not empty %}
+        <section class="calendar-later{% if is_empty %} is-alone{% endif %}">
+            <h2>{{ 'calendar.later'|trans }}</h2>
+            {{ include('performance/_agenda.html.twig', {performances: later, by: 'show', here: false}) }}
+        </section>
+    {% endif %}
     <p class="hint">{{ 'calendar.zone'|trans({zone: zone}) }} <a href="{{ path('app_calendar_links') }}">{{ 'calendar.links'|trans }}</a></p>
 {% endblock %}

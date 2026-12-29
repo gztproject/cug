@@ -98,7 +98,7 @@
                     {{ ui.directions(venue, venue.name, 'button button-primary') }}
                 {% endif %}
                 {% if reachable %}<a class="button button-secondary" href="tel:{{ reachable.contact.phone|tel }}">{{ ui.icon('call') }}{{ 'today.call'|trans({name: reachable.contact.name}) }}</a>{% endif %}
-                <a class="button button-secondary" href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
+                <a class="button button-secondary" href="{{ path('app_performance_sheet', {id: next.id}) }}">{{ ui.icon('print') }}{{ 'performance.sheet'|trans }}</a>
             </div>
         </section>
     {% else %}

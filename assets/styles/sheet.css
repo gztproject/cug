@@ -20,6 +20,13 @@
 .sheet .figure { text-align: right; font-variant-numeric: tabular-nums; }
 .sheet .as-one { white-space: nowrap; }
 .sheet .heads tbody th .row-detail { display: inline; font-size: inherit; font-weight: 400; }
+/* The sheet of one performance begins with what, when and at what time, larger than the rest. */
+.sheet-day { font-size: 1.25rem; }
+.sheet-day strong { margin-left: .5rem; padding: .0625rem .5rem; border: 1.5px solid #000; border-radius: 4px; font-size: 1rem; }
+.sheet-times { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin: .75rem 0 0; }
+.sheet-times dt { color: var(--quiet); font-size: .8125rem; }
+.sheet-times dd { margin: 0; font-size: 1.75rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.sheet .sheet-venue { font-size: 1.375rem; }
 .sheet-equipment :is(th, td):nth-child(2) { width: 45%; }
 .sheet-equipment :is(th, td).figure { width: 1%; }
 .sheet-photos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -36,6 +43,8 @@
     main { max-width: none; padding: 0; }
     .sheet { max-width: none; margin: 0; padding: 0; overflow: visible; font-size: 9.5pt; }
     .sheet h1 { font-size: 20pt; }
+    .sheet-times dd { font-size: 18pt; }
+    .sheet .sheet-venue { font-size: 14pt; }
     .sheet h2 { font-size: 12pt; break-after: avoid; }
     .sheet .space { grid-template-columns: auto minmax(0, 1fr); }
     .sheet .space:not(.has-plan) { grid-template-columns: minmax(0, 1fr); }

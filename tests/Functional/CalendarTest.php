@@ -96,9 +96,21 @@ final class CalendarTest extends AppTestCase
         );
         self::assertStringContainsString('zbor 14:00, začetek 19:30', $page->filter('.calendar-entry')->text());
         self::assertStringContainsString('Nihče še ni razporejen', $page->filter('.calendar-entry')->text());
+        // A run is told once. The days that follow only say that it goes on.
+        self::assertSame(['Nevihta; prvi del, znova 2. dan od 4', 'Nevihta; prvi del, znova 3. dan od 4', 'Nevihta; prvi del, znova 4. dan od 4'], $page->filter('.calendar-entry.is-rest')->each(static fn ($entry): string => $entry->text()));
+        self::assertStringContainsString('1. dan od 4 Gledališče Primer, Škofja Loka', $page->filter('.calendar-entry:not(.is-rest)')->eq(1)->text());
+        self::assertCount(2, $page->filter('.calendar-entry [data-names]'), 'And who works is said once.');
+        // What follows the month is listed below it, for phones, where the month is a list that would simply end.
+        self::assertSame(['14. 5. sreda Aprilska Gledališče Primer, Škofja Loka'], $page->filter('.calendar-later li')->each(static fn ($row): string => $row->text()));
+
+        // April begins on a Tuesday, so its page begins in the middle of that run, and says it in full there.
+        $page = $this->get('/calendar?month=2031-04');
+        self::assertStringContainsString('2. dan od 4 Gledališče Primer, Škofja Loka', $page->filter('.calendar-entry:not(.is-rest)')->first()->text());
+        self::assertCount(2, $page->filter('.calendar-entry.is-rest'));
 
         $this->get('/calendar?month=2021-03');
         self::assertSame(['2021-03-16' => ['Odpovedana predstava']], $this->entries(), 'It did play then.');
+        self::assertCount(0, $this->client->getCrawler()->filter('.calendar-later'), 'Nothing follows a month that is over.');
         foreach (['', '2031-13', 'x', '9999-01'] as $month) {
             self::assertCount(1, $this->get('/calendar?month='.$month)->filter('.is-today'), $month);
         }

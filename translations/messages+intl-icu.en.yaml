@@ -228,6 +228,8 @@ performance:
     problems: What went wrong
     problems_short: "What went wrong: {text}"
     last_time: Last time here
+    sheet: Sheet for the day
+    sheet_help: "The sheet has only what you see yourself. Names of the crew and contacts are personal data, so mind whom you give it to."
     problems_help: Also shown at the venue, so that it doesn't happen again. Seen by whoever can see the show.
     nothing_noted: No notes yet. What would help next time?
     patch: Patch used
@@ -235,6 +237,8 @@ performance:
     patch_unknown: Not noted
 calendar:
     show_past: Show past days too
+    run_day: "day {day} of {days}"
+    later: After this month
     title: Calendar
     of_crew: The crew's calendar
     enabled: The crew uses the calendar

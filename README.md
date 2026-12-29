@@ -235,6 +235,8 @@ The activity log keeps who sent which show or venue and when, but not to whom. O
 
 *List za tiskanje* (Sheet to print), at the top of a venue, has its address, access, stage and remarks on A4. Tick what else should be on it: contacts, equipment, patches with all their heads, photos. It only has what you can see yourself, and never the shows. To get a PDF, choose that instead of a printer.
 
+*List za izvedbo* (Sheet for the day), at the top of a performance and on the first page, is the same sheet for one date. It begins with the show, the day and the times, who works and with which task, the notes and what went wrong there the last time, and goes on with the venue, its contacts and the stage that is played on. Who works is on it only for the crew whose calendar it is. Equipment, patches and photos can be ticked as well.
+
 ## Seating plans
 
 A venue's page has *Sedežni redi* (Seating plans), one for each way a space is set up. Rows are typed, not clicked together: `1-10: 1-12 | 13-24` is ten rows with an aisle in the middle, and the auditorium is drawn beside it while you type. Wheelchair places and seats with a restricted view are written the same way. [docs/seating.md](docs/seating.md) lists everything that can be typed.

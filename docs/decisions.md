@@ -143,6 +143,8 @@ A module is something that a crew turns on for itself, off by default, so that a
 - **Who works is the crew's own business.** Others don't see it, even on a show that is shared with everyone. An assignment belongs to the crew that made it: if the show moves to another crew, that one doesn't see the names, and if it comes back, they are there again. Somebody who has left the crew stays on what they did, marked.
 - **Times belong to the site's time zone,** `APP_TIMEZONE`, and are stored as they were entered. One zone for all is enough for crews that work in one country, and it is what the posters say. An end before the call or the start means the next day.
 - A performance over several days has one set of times. Other calendars get it as whole days with the times in the text, because each day can differ.
+- **A run is told once in the month,** where it begins, and the days that follow have one line with which day of how many it is. The whole card comes again on the first day of the page and on today, because that is where a list on a phone begins. A bar across the days was considered and left out: the month is a list of days on a phone and a grid on a wide screen, and a bar would have needed a second way of laying both out.
+- **Below the month a phone lists the next five dates of the half year after it.** There a month is a list of the days that have something, and it used to simply end. A wide screen shows the list only when the month is empty, because its grid has the next month one click away.
 - If nobody entered an end, other calendars get none, rather than one that CUG made up.
 - **Links for other calendars are the only thing that can be read without signing in,** because Nextcloud and Google can't sign in. The address holds 32 random bytes, of which the database has only a hash. Each person makes their own, can replace it, and sees when it was last read.
 - **A link never shows more than its owner sees.** That is asked again every time it is read. When there is nothing left to show, the answer is an empty calendar and not an error, since programs keep what they had after an error. After the link is replaced or removed, it is "not found".
@@ -300,7 +302,8 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 ## The sheet to print
 
 - **It is a web page with print styles, not a PDF made on the server.** Every browser can save it as a PDF, and a PDF library would be one more dependency to keep safe.
-- **Shows aren't on it,** because paper is passed on and shows are what crews keep to themselves. Contacts can be left out, and the page reminds people that they are personal data.
+- **Shows aren't on a venue's sheet,** because paper is passed on and shows are what crews keep to themselves. Contacts can be left out, and the page reminds people that they are personal data.
+- **A performance has a sheet of its own,** which is the same page with the day in front: the show, the times, who works, the notes and what went wrong there the last time. It is for the crew that goes there, so it does name the show. Who works is on it only for that crew, as on the page of the performance, and whoever can't come isn't. The house's equipment is one tick away, because the crew mostly brings its own. One controller writes both, so that what a venue's sheet may show is decided in one place.
 
 ## Feedback instead of approval
 

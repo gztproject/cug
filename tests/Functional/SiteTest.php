@@ -85,7 +85,7 @@ final class SiteTest extends AppTestCase
                 ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/send', '/sheet', '/equipment/import', '/sheet?chosen=1&parts[]=patches&parts[]=photos', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
                 ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/send', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x', '/performances/bulk']),
-                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),
+                ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people', '/sheet', '/sheet?chosen=1&parts[]=people&parts[]=equipment']),
                 '/calendar', '/calendar?mine=1', '/calendar/new', '/calendar/links', '/shows/new?calendar=1',
                 '/calendar/incoming', '/calendar/incoming/'.$incoming->getId(), '/calendar/sources', '/calendar/sources/new/'.$crew->getId(), '/calendar/sources/'.$source->getId().'/edit',
                 '/seating/'.$seating->getId(), '/seating/'.$seating->getId().'/edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/new', '/records/seating/'.$seating->getId().'/delete',

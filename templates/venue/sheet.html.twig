@@ -1,21 +1,25 @@
 {% extends 'base.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
-{% block title %}{{ venue.name }}, {{ 'venue.sheet'|trans }}{% endblock %}
+{% block title %}{{ performance ? record_name(performance) ~ ', ' ~ 'performance.sheet'|trans : venue.name ~ ', ' ~ 'venue.sheet'|trans }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ asset('styles/sheet.css') }}">{% endblock %}
 
 {% block body %}
     <div class="sheet-tools" data-controller="sheet">
-        <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a></p>
-        <form action="{{ path('app_venue_sheet', {id: venue.id}) }}" data-sheet-target="form" data-action="change->sheet#refresh">
+        {% if performance %}
+            <p class="crumb"><a href="{{ path('app_performance_show', {id: performance.id}) }}">{{ record_name(performance) }}</a></p>
+        {% else %}
+            <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ venue.name }}</a></p>
+        {% endif %}
+        <form action="{{ performance ? path('app_performance_sheet', {id: performance.id}) : path('app_venue_sheet', {id: venue.id}) }}" data-sheet-target="form" data-action="change->sheet#refresh">
             <input type="hidden" name="chosen" value="1">
             <fieldset>
                 <legend>{{ 'venue.sheet_parts'|trans }}</legend>
                 {% for part, chosen in parts %}
-                    <label class="choice"><input type="checkbox" name="parts[]" value="{{ part }}"{{ chosen ? ' checked' }}> {{ {contacts: 'nav.contacts', equipment: 'equipment.title', patches: 'venue.sheet_patches', photos: 'attachment.photos_title'}[part]|trans }}</label>
+                    <label class="choice"><input type="checkbox" name="parts[]" value="{{ part }}"{{ chosen ? ' checked' }}> {{ {people: 'calendar.people', contacts: 'nav.contacts', equipment: 'equipment.title', patches: 'venue.sheet_patches', photos: 'attachment.photos_title'}[part]|trans }}</label>
                 {% endfor %}
             </fieldset>
-            <p class="hint">{{ 'venue.sheet_help'|trans }}</p>
+            <p class="hint">{{ (performance ? 'performance.sheet_help' : 'venue.sheet_help')|trans }}</p>
             <div class="form-actions">
                 <button type="button" class="button button-primary" data-sheet-target="print" data-action="sheet#print" hidden>{{ 'venue.sheet_print'|trans }}</button>
                 <noscript><button type="submit" class="button button-secondary">{{ 'venue.sheet_refresh'|trans }}</button></noscript>
@@ -25,8 +29,53 @@
 
     {# Paper is white, so this is light in the dark theme too. #}
     <article class="sheet" data-theme="light">
+        {% if performance %}
+            {% set show = performance.show %}
+            <header class="sheet-call">
+                <h1>{{ [show.title, show.company]|filter(v => v)|join(', ') }}</h1>
+                <p class="sheet-day">
+                    {{ performance|dates }}{% if not performance.run %}, {{ performance.startsOn|format_date(pattern: 'EEEE', timezone: 'UTC') }}{% endif %}
+                    {% if performance.status.value != 'confirmed' %}<strong>{{ performance.status.label|trans }}</strong>{% endif %}
+                </p>
+                {% if has_times and (performance.callTime or performance.startTime or performance.endTime) %}
+                    <dl class="sheet-times">
+                        {% for label, time in {'performance.call_time': performance.callTime, 'performance.start_time': performance.startTime, 'performance.end_time': performance.endTime} %}
+                            {% if time %}<div><dt>{{ label|trans }}</dt> <dd>{{ time|date('H:i', 'UTC') }}</dd></div>{% endif %}
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+            </header>
+
+            {% if people is not empty %}
+                <section>
+                    <h2>{{ 'calendar.people'|trans }}</h2>
+                    <table>
+                        <tbody>
+                            {% for assignment in people|filter(a => not a.declined) %}
+                                <tr>
+                                    <th scope="row">{{ assignment.person.name }}</th>
+                                    <td>{{ assignment.task }}</td>
+                                    <td>{{ assignment.answer.value == 'asked' ? 'answer.asked'|trans }}</td>
+                                    <td class="as-one">{{ assignment.contact ? assignment.contact.phone }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </section>
+            {% endif %}
+
+            {% if performance.notes %}<section><h2>{{ 'performance.notes'|trans }}</h2><div class="prose">{{ performance.notes|remarks }}</div></section>{% endif %}
+            {% if last_time %}
+                <section>
+                    <h2>{{ 'performance.last_time'|trans }}</h2>
+                    <p class="hint">{{ last_time|dates }}, {{ last_time.show.title }}</p>
+                    <div class="prose">{{ last_time.problems|remarks }}</div>
+                </section>
+            {% endif %}
+        {% endif %}
+
         <header>
-            <h1>{{ venue.name }}</h1>
+            <{{ performance ? 'h2' : 'h1' }}{% if performance %} class="sheet-venue"{% endif %}>{{ venue.name }}{% if performance and venue.hasSeveralSpaces %}, {{ performance.space.name }}{% endif %}</{{ performance ? 'h2' : 'h1' }}>
             {% if venue.address or venue.postalTown or venue.country %}<address>{{ [venue.address, ui.place(venue.postalTown, venue.country)|trim]|filter(v => v)|join(', ') }}</address>{% endif %}
             {% set general = [venue.phone, venue.email, venue.website]|filter(v => v) %}
             {% if general is not empty %}<p>{{ general|join(', ') }}</p>{% endif %}
@@ -57,7 +106,7 @@
         {% if venue.access %}<section><h2>{{ 'venue.access'|trans }}</h2><div class="prose">{{ venue.access|remarks }}</div></section>{% endif %}
         {% if venue.remarks %}<section><h2>{{ 'venue.remarks'|trans }}</h2><div class="prose">{{ venue.remarks|remarks }}</div></section>{% endif %}
 
-        {% for space in venue.activeSpaces %}
+        {% for space in performance ? [performance.space] : venue.activeSpaces %}
             <section>
                 <h2>{{ venue.hasSeveralSpaces ? space.name : 'space.title'|trans }}</h2>
                 {{ include('venue/_space.html.twig') }}
@@ -116,6 +165,6 @@
             </section>
         {% endif %}
 
-        <footer>{{ 'venue.sheet_printed'|trans({date: 'now'|date, address: url('app_venue_show', {id: venue.id})}) }}</footer>
+        <footer>{{ 'venue.sheet_printed'|trans({date: 'now'|date, address: performance ? url('app_performance_show', {id: performance.id}) : url('app_venue_show', {id: venue.id})}) }}</footer>
     </article>
 {% endblock %}

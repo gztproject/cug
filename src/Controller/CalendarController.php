@@ -35,6 +35,9 @@ final class CalendarController extends AppController
 {
     /** A new address waits here for the page after the redirect, and is shown once. */
     private const string NEW_LINK = 'calendar_link';
+    /** How much of what follows the month is listed below it. */
+    private const int LATER = 5;
+    private const string LATER_WITHIN = '+6 months';
 
     #[Route('/calendar', name: 'app_calendar', methods: ['GET'])]
     public function month(
@@ -59,10 +62,15 @@ final class CalendarController extends AppController
             }
         }
 
+        // On a phone the month is a list of its dates, and after the last one it would simply end.
+        $after = max($page->to->modify('+1 day'), $today);
+        $later = $page->to < $today ? [] : \array_slice($performances->findInCalendar($this->currentUser(), null === $chosen ? $crews : [$chosen], $today, $after, $after->modify(self::LATER_WITHIN), $mine), 0, self::LATER);
+
         return $this->render('calendar/month.html.twig', [
             'month' => $page,
             'days' => $page->fill($found, $today),
             'is_empty' => [] === $found,
+            'later' => $later,
             'assignments' => $assignments->findAt($found),
             // Who can be asked to work, for each crew that the user leads.
             'assignable' => $assignable,

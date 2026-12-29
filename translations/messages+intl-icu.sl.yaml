@@ -228,6 +228,8 @@ performance:
     problems: Kaj je šlo narobe
     problems_short: "Kaj je šlo narobe: {text}"
     last_time: Zadnjič tukaj
+    sheet: List za izvedbo
+    sheet_help: "Na listu je samo, kar vidiš ti. Imena ekipe in kontakti so osebni podatki, zato pazi, komu list daš."
     problems_help: Pokaže se tudi pri prizorišču, da se naslednjič ne ponovi. Vidi, kdor vidi predstavo.
     nothing_noted: Tu še ni zapiskov. Kaj bi pomagalo naslednjič?
     patch: Uporabljeni patch
@@ -235,6 +237,8 @@ performance:
     patch_unknown: Ni zapisano
 calendar:
     show_past: Pokaži tudi pretekle dni
+    run_day: "{day}. dan od {days}"
+    later: Po tem mesecu
     title: Koledar
     of_crew: Koledar ekipe
     enabled: Ekipa uporablja koledar

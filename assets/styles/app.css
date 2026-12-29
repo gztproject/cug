@@ -687,6 +687,12 @@ section.usual > :is(p, form) { max-width: none; }
 .calendar-entry > a.calendar-people { padding-block: .375rem; }
 .calendar-entry > a.calendar-people > [data-names] { color: var(--cue); text-decoration: underline; text-underline-offset: .2em; }
 .calendar ~ .hint { margin-top: 1.25rem; }
+/* A day on which a run goes on: one line, not the whole card again. */
+.calendar-entry.is-rest { padding-block: .25rem; }
+.calendar-entry.is-rest > a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; min-height: 2.25rem; }
+.calendar-entry.is-rest > a > strong { font-weight: 500; }
+.calendar-later { margin-top: 2rem; }
+@media (min-width: 60rem) { .calendar-later:not(.is-alone) { display: none; } }
 .crew-menu { position: absolute; z-index: 6; width: min(24rem, calc(100vw - 2rem)); padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); }
 .crew-menu-title { font-weight: 650; }
 .crew-menu ul { list-style: none; margin: .375rem 0; padding: 0; max-height: min(20rem, 50vh); overflow-y: auto; }

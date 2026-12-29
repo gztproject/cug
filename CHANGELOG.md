@@ -69,10 +69,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Whoever leads a crew can enter an answer for anybody, for example after a phone call, or ask again. The first page lists who hasn't answered and who can't come.
 - More is told about one's work: that a performance is cancelled, confirmed, somewhere else or at another time, that it moved to another day, that one was taken off it, a reminder the evening before, and once more after two days if an answer is still missing. Whoever leads a crew hears a week before a performance who hasn't answered.
 - *Kaj ti sporočimo* (What you are told) on *Moj profil*: everybody chooses for each kind of news whether it comes as a notification, by email, both or not at all. Mail is on to begin with only for being put on a performance, for changes to it, and for somebody who can't come.
+- *List za izvedbo* (Sheet for the day) on a performance: the show, the day and the times in large type, who works with their tasks, the notes, what went wrong there the last time, and then the venue with its contacts and stage, on A4. Who works is on it only for the crew itself.
+- On a phone the calendar lists the next dates after the month it shows, so that it doesn't end with the last day that has something.
 - People who work with a crew without an account: a contact of the crew is marked as such, and can then be put on performances like a member. Whoever leads the crew enters their answer. Once they have an account, by invitation from that contact or by saying *To sem jaz* (That's me) on the first page, what was entered for them is theirs.
 
 ### Changed
 
+- A performance over several days is told once in the calendar, on its first day. The days that follow have one line that says which day of how many it is.
 - *Pot do tja* (Directions) opens the phone's own navigation app. On a computer it opens OpenStreetMap, as before.
 - The badge with the initials or picture leads to one's own page, which is now called *Moj profil* (My profile) instead of *Račun*.
 - Venue and show pages show only what there is, with links to their parts that stay on top. What is still missing is listed once, at the end. Performances to come are apart from past ones.
