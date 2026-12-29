@@ -28,6 +28,7 @@ services:
       OIDC_ISSUER: ${OIDC_ISSUER:-}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email}
       OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
       MAILER_DSN: ${MAILER_DSN:-null://null}
       MAIL_FROM: ${MAIL_FROM:-}

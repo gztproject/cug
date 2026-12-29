@@ -1135,6 +1135,7 @@ login:
     submit: Sign in
     remember: Remember me on this device
     remember_help: "You stay signed in for 30 days after your last visit. Only choose this on a device of your own."
+    stay_help: "You stay signed in for 30 days after your last visit. Meanwhile the sign-in provider is asked again and again whether you may still come in, and which groups you are in. Choose this only on a device of your own."
     with_provider: "Sign in with {provider}"
     with_password: Or with a password
     single_sign_on: single sign-on
@@ -1144,6 +1145,18 @@ login:
     oidc_failed: Signing in through the provider did not work. Try again, or tell an administrator if it keeps happening.
     oidc_no_access: None of your groups gives access to CUG. Ask an administrator.
     oidc_unreachable: The sign-in provider can't be reached at the moment.
+    kept_ended: The sign-in on this device has ended. Sign in again.
+    forgotten: Forgotten your password?
+    forgotten_title: Sign in with a link
+    forgotten_help: Enter the email address of your account. We send you a link that signs you in once, and then you choose a new password.
+    forgotten_send: Send the link
+    forgotten_back: Back to signing in
+    forgotten_sent: If an account with a password has this address, the link is on its way. It works once, and only for a few minutes.
+    forgotten_too_many: Too many attempts. Try again in an hour.
+    link_mail_subject: Your link for signing in to CUG
+    link_mail_text: "Somebody, probably you, asked for a link to sign in to CUG. This one signs you in without a password:"
+    link_mail_until: "It works once, for {minutes, plural, one {# minute} other {# minutes}}. After signing in, choose a new password on your profile."
+    link_mail_not_you: If it wasn't you who asked, do nothing. Nobody gets into your account without this link, and your password stays as it is.
 account:
     picture: Your picture
     picture_file: Picture
@@ -1168,6 +1181,10 @@ account:
     contact_add: Add yourself as a contact
     password_title: Password
     password_unused: Signing in with a password is switched off here at the moment.
+    password_by_link: You signed in with a link from your mail, so the old password isn't needed.
+    email_changed_subject: The email address of your CUG account was changed
+    email_changed_text: "The email address of your CUG account has just been changed. The new one is {email}. No more mail from CUG will come to this address."
+    email_changed_not_you: "If it wasn't you, turn to the site's administrator as soon as you can: somebody else is in your account."
     password_current: Current password
     password_new: New password
     password_repeat: New password again

@@ -11,6 +11,9 @@ framework:
         # Addresses of shared calendars that somebody tries out, and "read now".
         calendar_source: { policy: sliding_window, limit: 40, interval: '1 hour' }
         lookup: { policy: sliding_window, limit: 60, interval: '1 hour' }
+        # Links for whoever forgot their password: for each address, and for each computer that asks.
+        login_link: { policy: sliding_window, limit: 3, interval: '1 hour' }
+        login_link_asker: { policy: sliding_window, limit: 10, interval: '1 hour' }
         # Signing in to GDTF Share.
         library: { policy: sliding_window, limit: 8, interval: '15 minutes' }
         # Comparing a big file takes a while.

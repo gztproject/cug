@@ -52,6 +52,8 @@ security:
                 signature_properties: ['passwordHash', 'linkedToOidc']
             custom_authenticators:
                 - App\Security\Oidc\OidcAuthenticator
+                # Whoever asked to stay signed in through the identity provider, which is asked every time.
+                - App\Security\Oidc\KeptSignInAuthenticator
             logout:
                 path: app_logout
                 target: app_login
@@ -62,6 +64,8 @@ security:
                 # The account at GDTF Share, see App\GdtfShare\SavedAccount.
                 delete_cookies:
                     cug_gdtf: { path: /fixtures/library, samesite: strict }
+                    # Staying signed in through the identity provider, see App\Security\Oidc\KeptSignIn.
+                    cug_sso: { path: /, samesite: lax }
 
     # What a user may do with a record is decided by voters, see src/Security/Voter.
     access_control:

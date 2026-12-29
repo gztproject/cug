@@ -31,6 +31,7 @@ final class PermissionTest extends AppTestCase
     /** Routes that change something and are open to more people, and why. Every other one is tried below. */
     private const array OPEN_ON_PURPOSE = [
         'app_login' => 'signing in',
+        'app_login_forgotten' => 'a link for whoever forgot their password, see LoginTest',
         'app_logout' => 'signing out',
         'app_preference' => 'own language and theme',
         'app_account' => 'own password',

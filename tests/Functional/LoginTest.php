@@ -11,9 +11,12 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\Mime\Email;
 
 final class LoginTest extends AppTestCase
 {
+    private const array WITH_MAIL = ['MAILER_DSN' => 'failover(null://null null://null)', 'MAIL_FROM' => 'CUG <cug@example.org>'];
+
     public function testSigningInAndOut(): void
     {
         $this->user('nina', ['sever' => CrewRole::Editor]);
@@ -128,6 +131,106 @@ final class LoginTest extends AppTestCase
         $this->get($link);
         $this->get('/');
         self::assertResponseRedirects('http://localhost/login', message: 'The link has been used.');
+    }
+
+    /** For whoever forgot their password. The page says the same to everybody, so nobody learns who has an account. */
+    public function testALinkByMailForAForgottenPassword(): void
+    {
+        $this->restartWith([...self::WITH_MAIL, 'DEFAULT_URI' => 'https://cug.example.org/']);
+        $user = $this->user('nina', ['sever' => CrewRole::Editor]);
+        $user->setLocale('sl');
+        $this->user('jan')->setActive(false);
+        $this->user('vida', password: false);
+        $this->em()->flush();
+
+        $page = $this->get('/login');
+        $this->get((string) $page->filter('a[href="/login/forgotten"]')->attr('href'));
+        self::assertResponseIsSuccessful();
+        $answers = [];
+        foreach (['nikogar@example.org', 'jan@example.org', 'vida@example.org', ' Nina@Example.org '] as $address) {
+            $this->get('/login/forgotten');
+            $this->client->submit($this->client->getCrawler()->filter('form[action="/login/forgotten"]')->form(), ['email' => $address]);
+            self::assertResponseRedirects('/login', 303);
+            $mails[$address] = \count(self::getMailerMessages());
+            $mail = self::getMailerMessage();
+            $answers[] = $this->client->followRedirect()->filter('.flash-success')->text();
+        }
+        self::assertSame([0, 0, 0, 1], array_values($mails), 'Nobody, a disabled account and one without a password get nothing.');
+        self::assertCount(1, array_unique($answers));
+        self::assertStringStartsWith('Če ima ta naslov račun z geslom', $answers[0]);
+
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertSame(['nina@example.org'], array_map(static fn ($to): string => $to->getAddress(), $mail->getTo()));
+        self::assertSame('Povezava za prijavo v CUG', $mail->getSubject());
+        $text = (string) $mail->getTextBody();
+        self::assertStringContainsString('Deluje enkrat in velja 10 minut.', $text);
+        self::assertSame(1, preg_match('#^https://cug\.example\.org(/login/link\?\S+)$#m', $text, $match), 'On the site\'s own address, whatever the request called it: '.$text);
+
+        // The link signs in once, and leads to where the new password is chosen without the old one.
+        $this->get($match[1] ?? '');
+        self::assertResponseRedirects('/account#password');
+        $page = $this->client->followRedirect();
+        self::assertCount(0, $page->filter('#change_password_current'));
+        self::assertStringContainsString('starega gesla ni treba', $page->filter('#password')->text());
+        $this->submit('change_password', ['new' => ['first' => 'precej boljše geslo 73', 'second' => 'precej boljše geslo 73']]);
+        self::assertResponseRedirects('/account');
+        self::assertCount(1, $this->client->followRedirect()->filter('#change_password_current'), 'Once. After that it takes the password again.');
+
+        $this->client->getCookieJar()->clear();
+        $this->get($match[1] ?? '');
+        $this->get('/');
+        self::assertResponseRedirects('http://localhost/login', message: 'The link has been used.');
+        $this->client->followRedirect();
+        $this->signInWith('nina@example.org', 'precej boljše geslo 73');
+        self::assertResponseRedirects('http://localhost/');
+    }
+
+    public function testNobodyIsBuriedInLinks(): void
+    {
+        $this->restartWith(self::WITH_MAIL);
+        $this->user('nina');
+        $ask = function (string $address): void {
+            $this->get('/login/forgotten');
+            $this->client->submit($this->client->getCrawler()->filter('form[action="/login/forgotten"]')->form(), ['email' => $address]);
+        };
+
+        foreach (range(1, 5) as $time) {
+            $ask('nina@example.org');
+            self::assertResponseRedirects('/login', 303);
+            self::assertEmailCount($time <= 3 ? 1 : 0, message: 'Three an hour for one address, and no word about the fourth.');
+        }
+        foreach (range(6, 10) as $time) {
+            $ask('nekdo'.$time.'@example.org');
+            self::assertResponseRedirects('/login', 303);
+        }
+        $ask('nekdo@example.org');
+        self::assertResponseRedirects('/login/forgotten', 303, 'Ten an hour from one computer.');
+        self::assertSame('Preveč poskusov. Poskusi znova čez eno uro.', $this->client->followRedirect()->filter('[role="alert"]')->text());
+
+        // Without the token of the form nothing is sent: the framework takes it for somebody not signed in.
+        $this->restartWith(self::WITH_MAIL);
+        $this->client->request('POST', '/login/forgotten', ['email' => 'nina@example.org']);
+        self::assertResponseRedirects('http://localhost/login');
+        self::assertEmailCount(0);
+    }
+
+    /** Without mail there is nothing to send, and without passwords nothing to forget. */
+    public function testNoSuchPageWhereItCouldNotWork(): void
+    {
+        $this->user('nina');
+        self::assertCount(0, $this->get('/login')->filter('a[href="/login/forgotten"]'));
+        $this->get('/login/forgotten');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->restartWith([...self::WITH_MAIL, 'LOCAL_LOGIN_ENABLED' => 'false']);
+        $this->get('/login/forgotten');
+        self::assertResponseStatusCodeSame(404);
+
+        // Whoever is signed in already is taken to where the password is.
+        $this->restartWith([...self::WITH_MAIL, 'LOCAL_LOGIN_ENABLED' => 'true']);
+        $this->signIn($this->user('vida'));
+        $this->get('/login/forgotten');
+        self::assertResponseRedirects('/account#password');
     }
 
     public function testChangingThePasswordEndsOtherSessions(): void

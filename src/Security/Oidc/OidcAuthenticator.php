@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Security\Oidc;
 
+use App\Entity\User;
 use Drenso\OidcBundle\Exception\OidcException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -33,11 +34,16 @@ final class OidcAuthenticator extends AbstractAuthenticator
 
     /** Session key: the id of the signed-in user who asked to link their account. */
     public const LINK_INTENT = 'oidc_link_user';
+    /** Session key: they ticked that they want to stay signed in on this device. */
+    public const STAY_INTENT = 'oidc_stay';
+    /** On the request: the refresh token that the provider gave with the sign-in. */
+    private const string REFRESH_TOKEN = '_oidc_refresh_token';
 
     public function __construct(
         private readonly OidcSettings $settings,
         private readonly OidcIdentityReader $identities,
         private readonly OidcUserSynchronizer $synchronizer,
+        private readonly KeptSignIn $kept,
         private readonly UrlGeneratorInterface $urls,
         private readonly LoggerInterface $logger,
     ) {
@@ -62,6 +68,7 @@ final class OidcAuthenticator extends AbstractAuthenticator
 
         $user = $this->synchronizer->synchronize($identity)
             ?? throw new CustomUserMessageAuthenticationException('login.oidc_no_access');
+        $request->attributes->set(self::REFRESH_TOKEN, $identity->refreshToken);
 
         return new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), static fn () => $user));
     }
@@ -69,8 +76,21 @@ final class OidcAuthenticator extends AbstractAuthenticator
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): Response
     {
         $target = $this->getTargetPath($request->getSession(), $firewallName);
+        $response = new RedirectResponse($target ?? $this->urls->generate('app_home'));
 
-        return new RedirectResponse($target ?? $this->urls->generate('app_home'));
+        // A sign-in without the tick ends what an earlier one on this device asked for.
+        $refreshToken = $request->attributes->get(self::REFRESH_TOKEN);
+        $user = $token->getUser();
+        $stays = true === $request->getSession()->remove(self::STAY_INTENT) && $this->settings->remembers && \is_string($refreshToken) && $user instanceof User;
+        $cookie = $stays ? $this->kept->seal($request, $user, $refreshToken) : null;
+        if ($stays && null === $cookie) {
+            $this->logger->warning('The identity provider\'s refresh token is too long for a cookie, so nobody can stay signed in.');
+        }
+        if (null !== $cookie || $request->cookies->has(KeptSignIn::COOKIE)) {
+            $this->kept->keep($request, $cookie ?? $this->kept->cookie($request, ''));
+        }
+
+        return $response;
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response

@@ -14,12 +14,22 @@
     <h1>{{ 'login.title'|trans }}</h1>
 
     {% for message in app.flashes('error') %}<p class="flash flash-error" role="alert">{{ message|trans }}</p>{% endfor %}
+    {% for message in app.flashes('success') %}<p class="flash flash-success" role="status">{{ message|trans }}</p>{% endfor %}
     {% if error %}
         {# Our own messages are in "messages", Symfony's in "security". #}
         <p class="flash flash-error" role="alert">{{ error.messageKey starts with 'login.' ? error.messageKey|trans(error.messageData) : error.messageKey|trans(error.messageData, 'security') }}</p>
     {% endif %}
 
-    {% if oidc.enabled %}
+    {% if oidc.enabled and oidc.remembers %}
+        {# A form, so that the tick goes along. It leaves the site, so it is never sent in the background. #}
+        <form method="get" action="{{ path('app_oidc_start') }}" data-turbo="false" data-unguarded>
+            <div class="field">
+                <label class="choice"><input type="checkbox" name="stay" value="1" aria-describedby="stay-help" {{ stimulus_controller('remember') }}> {{ 'login.remember'|trans }}</label>
+                <p id="stay-help" class="hint">{{ 'login.stay_help'|trans }}</p>
+            </div>
+            <button type="submit" class="button button-primary button-wide">{{ 'login.with_provider'|trans({provider: oidc.label ?: 'login.single_sign_on'|trans}) }}</button>
+        </form>
+    {% elseif oidc.enabled %}
         <p><a class="button button-primary button-wide" href="{{ path('app_oidc_start') }}" data-turbo="false">{{ 'login.with_provider'|trans({provider: oidc.label ?: 'login.single_sign_on'|trans}) }}</a></p>
     {% endif %}
 
@@ -41,6 +51,7 @@
             </div>
             <button type="submit" class="button {{ oidc.enabled ? 'button-secondary' : 'button-primary' }} button-wide">{{ 'login.submit'|trans }}</button>
         </form>
+        {% if mail.configured %}<p class="aside-link"><a href="{{ path('app_login_forgotten') }}">{{ 'login.forgotten'|trans }}</a></p>{% endif %}
     {% elseif not oidc.enabled %}
         <p>{{ 'login.none_enabled'|trans }}</p>
     {% endif %}

@@ -32,7 +32,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - CUG can be put on a phone's home screen. Pages that were opened stay readable without a connection.
 - Photos can be taken straight from a venue or show, and shared from the phone's gallery. They wait on the phone if there is no connection.
 - The search field suggests venues, shows, contacts, equipment and patches while one is typing.
-- Whoever ticks it stays signed in for 30 days after their last visit.
+- Whoever ticks it stays signed in for 30 days after their last visit. With `offline_access` in `OIDC_SCOPES` that also holds for accounts of the identity provider, which is then asked about them every time a session ends.
+- *Pozabljeno geslo?* (Forgotten your password?) on the sign-in page, where mail is set up: a link by mail that signs in once, after which a new password is chosen without the old one.
+- When the email address of an account changes, the old address is told.
 - A first page for today: where your crews go next, when and with whom, the way there, whom to call, what is near and which reported changes wait for you. The list of venues has moved to `/venues`.
 - The list of shows says when and where each one plays next.
 - "Is this still current?" isn't asked for 6 months after somebody has confirmed a venue.

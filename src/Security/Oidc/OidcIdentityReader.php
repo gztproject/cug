@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Security\Oidc;
 
+use Drenso\OidcBundle\Model\OidcTokens;
 use Drenso\OidcBundle\OidcClientInterface;
 use Drenso\OidcBundle\OidcJwtHelper;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -25,9 +26,16 @@ class OidcIdentityReader
     ) {
     }
 
-    public function startSignIn(): RedirectResponse
+    /** @param bool $stay whether to ask for what lets them stay signed in, see KeptSignIn */
+    public function startSignIn(bool $stay = false): RedirectResponse
     {
-        return $this->client->generateAuthorizationRedirect(scopes: $this->settings->scopes);
+        return $this->client->generateAuthorizationRedirect(scopes: $stay && $this->settings->remembers ? [...$this->settings->scopes, OidcSettings::STAYS] : $this->settings->scopes);
+    }
+
+    /** Asks about somebody again, with the token from their last sign-in. The answer is checked like the first one. */
+    public function refresh(#[\SensitiveParameter] string $refreshToken): OidcIdentity
+    {
+        return $this->identity($this->client->refreshTokens($refreshToken));
     }
 
     /** Exchanges the code and validates the tokens, then reads who it is. */
@@ -39,7 +47,11 @@ class OidcIdentityReader
             throw new \UnexpectedValueException(\sprintf('The provider answered with the error "%s".', 1 === preg_match('/^[a-z_]{1,60}$/D', $error) ? $error : 'unknown'));
         }
 
-        $tokens = $this->client->authenticate($request);
+        return $this->identity($this->client->authenticate($request));
+    }
+
+    private function identity(OidcTokens $tokens): OidcIdentity
+    {
         $claims = OidcJwtHelper::parseToken($tokens->getIdToken())->claims()->all();
 
         // Providers may keep the ID token small and leave the rest to the userinfo endpoint.
@@ -63,6 +75,7 @@ class OidcIdentityReader
             self::text($claims, 'name') ?: self::text($claims, 'preferred_username') ?: $email ?: self::text($claims, 'sub'),
             $email,
             array_values(array_filter(\is_array($groups) ? $groups : [$groups], is_string(...))),
+            $tokens->getRefreshToken(),
         );
     }
 

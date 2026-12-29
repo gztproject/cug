@@ -14,6 +14,10 @@ final readonly class OidcSettings
 
     /** @var list<string> */
     public array $scopes;
+    /** The scope that asks the provider for a refresh token. */
+    public const string STAYS = 'offline_access';
+    /** Whether people may stay signed in: OIDC_SCOPES names the scope for it. It is asked for only when somebody ticks that. */
+    public bool $remembers;
 
     public function __construct(
         #[Autowire(env: 'bool:OIDC_ENABLED')]
@@ -31,8 +35,9 @@ final readonly class OidcSettings
         #[Autowire(env: 'OIDC_ROLE_MAP')]
         string $roleMap,
     ) {
-        $words = preg_split('/\s+/', trim($scopes), flags: \PREG_SPLIT_NO_EMPTY);
-        $this->scopes = array_values(array_unique(['openid', ...(false === $words ? [] : $words)]));
+        $words = preg_split('/\s+/', trim($scopes), flags: \PREG_SPLIT_NO_EMPTY) ?: [];
+        $this->remembers = $enabled && \in_array(self::STAYS, $words, true);
+        $this->scopes = array_values(array_unique(['openid', ...array_filter($words, static fn (string $word): bool => self::STAYS !== $word)]));
         $this->roleMap = $enabled ? RoleMap::parse($roleMap) : RoleMap::parse('');
     }
 }

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Enum\CrewRole;
+use Symfony\Component\Mime\Email;
 
 /** What somebody changes about themselves, and what they take along to their phone. */
 final class ProfileTest extends AppTestCase
@@ -51,6 +52,28 @@ final class ProfileTest extends AppTestCase
         self::assertResponseRedirects('/account');
         self::assertSame(1, $this->rows('app_user', "email = 'nova@example.org' AND name = 'Vida'"));
         self::assertSelectorTextContains('.person-head', 'nova@example.org', (string) $this->client->followRedirect()->text());
+    }
+
+    /** Whoever takes an account over changes its address first. The person it belongs to should hear of that. */
+    public function testTheOldAddressHearsOfANewOne(): void
+    {
+        $this->restartWith(['MAILER_DSN' => 'failover(null://null null://null)', 'MAIL_FROM' => 'CUG <cug@example.org>']);
+        $this->signIn($this->user('vida', ['sever' => CrewRole::Viewer]));
+        $this->get('/account');
+        $this->submit('profile', ['name' => 'Vida Nova']);
+        self::assertResponseRedirects('/account');
+        self::assertEmailCount(0, message: 'Only for the address.');
+
+        $this->client->followRedirect();
+        $this->submit('profile', ['email' => 'nova@example.org', 'current' => self::PASSWORD]);
+        self::assertResponseRedirects('/account');
+        self::assertEmailCount(1);
+        $mail = self::getMailerMessage() ?? self::fail('No letter.');
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertSame(['vida@example.org'], array_map(static fn ($to): string => $to->getAddress(), $mail->getTo()));
+        self::assertSame('E-poštni naslov tvojega računa v CUG-u je spremenjen', $mail->getSubject());
+        self::assertStringContainsString('Novi naslov je nova@example.org.', (string) $mail->getTextBody());
+        self::assertStringContainsString('nekdo drug je v tvojem računu', (string) $mail->getTextBody());
     }
 
     /** The identity provider writes name and address anew at every sign-in. */

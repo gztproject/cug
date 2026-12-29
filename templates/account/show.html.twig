@@ -192,6 +192,7 @@
         <section id="password" class="half">
             <h2>{{ 'account.password_title'|trans }}</h2>
             {% if not local_login %}<p>{{ 'account.password_unused'|trans }}</p>{% endif %}
+            {% if chooses_freely %}<p class="notice">{{ 'account.password_by_link'|trans }}</p>{% endif %}
             {{ form_start(form) }}
                 {{ form_widget(form) }}
                 <div class="form-actions"><button type="submit" class="button button-primary">{{ 'account.password_change'|trans }}</button></div>

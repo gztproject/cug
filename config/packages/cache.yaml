@@ -14,6 +14,7 @@ framework:
         # APCu (not recommended with heavy random-write workloads as memory fragmentation can cause perf issues)
         #app: cache.adapter.apcu
 
-        # Namespaced pools use the above "app" backend by default
-        #pools:
-            #my.dedicated.cache: null
+        pools:
+            # The answer about somebody who stays signed in, for the other requests of the same page.
+            # See App\Security\Oidc\Renewal. On disk, so that it is the same for every request in the container.
+            cache.kept_sign_in: { adapter: cache.adapter.filesystem, default_lifetime: 60 }

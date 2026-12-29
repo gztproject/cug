@@ -63,6 +63,7 @@ abstract class AppTestCase extends WebTestCase
         FakePushService::reset();
         $this->client = static::createClient();
         static::getContainer()->get('cache.rate_limiter')->clear();
+        static::getContainer()->get('cache.kept_sign_in')->clear();
     }
 
     protected function tearDown(): void

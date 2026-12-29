@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'login.forgotten_title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block site_header %}
+    <header class="site-header fly">
+        {{ include('_wordmark.html.twig') }}
+        <p class="tagline">{{ 'nav.tagline'|trans }}</p>
+    </header>
+{% endblock %}
+
+{% block body %}
+    <h1>{{ 'login.forgotten_title'|trans }}</h1>
+    {% for message in app.flashes('error') %}<p class="flash flash-error" role="alert">{{ message|trans }}</p>{% endfor %}
+    <p>{{ 'login.forgotten_help'|trans }}</p>
+    <form method="post" action="{{ path('app_login_forgotten') }}" data-unguarded>
+        <input type="hidden" name="_token" value="{{ csrf_token('forgotten') }}">
+        <div class="field">
+            <label for="email">{{ 'login.email'|trans }}</label>
+            <input type="email" id="email" name="email" autocomplete="username" maxlength="180" required autofocus>
+        </div>
+        <button type="submit" class="button button-primary button-wide">{{ 'login.forgotten_send'|trans }}</button>
+    </form>
+    <p class="aside-link"><a href="{{ path('app_login') }}">{{ 'login.forgotten_back'|trans }}</a></p>
+{% endblock %}

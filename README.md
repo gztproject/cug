@@ -200,11 +200,11 @@ Only whoever leads the crew sees all this. Calendars are read every 15 minutes, 
 
 ## Mail
 
-CUG sends four kinds of letters: invitations, shows and venues that people [send to somebody outside](#sending-a-show-or-venue-by-email), ideas that people write from the foot of each page, and what people chose to be [told by email](#notifications) about their work. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
+CUG sends these letters: invitations, shows and venues that people [send to somebody outside](#sending-a-show-or-venue-by-email), ideas that people write from the foot of each page, what people chose to be [told by email](#notifications) about their work, a link for whoever [forgot their password](#when-nobody-can-sign-in), and a word to the old address when somebody changes the address of their account. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
 
 Then send yourself a test: switch on the administrator view and choose *Administration*, *Preizkus pošte* (Test email). If the mail server refuses the letter, the page shows its answer, says what to check, and has the whole conversation with the server without the password. A letter that was taken can still end up as spam or come back later. The page can't know that.
 
-Without these settings nothing is lost. The link of an invitation is shown on the crew's page, ideas are kept in Administration, the page for sending a show or venue says that mail isn't set up, and news about work comes as notifications only.
+Without these settings nothing is lost. The link of an invitation is shown on the crew's page, ideas are kept in Administration, the page for sending a show or venue says that mail isn't set up, news about work comes as notifications only, and a forgotten password takes the link from the console.
 
 **Staying out of the spam folder** depends mostly on the domain in `MAIL_FROM` and the server that sends for it:
 
@@ -341,6 +341,13 @@ Tested with Authentik 2026.11. Other OpenID Connect providers work the same way 
 
 Once everybody uses it, `LOCAL_LOGIN_ENABLED=false` hides the password form.
 
+**Staying signed in.** Without it, everybody signs in through Authentik again after `SESSION_LIFETIME`. To let people stay signed in for 30 days after their last visit, as with a password:
+
+1. In Authentik, open the provider and add *authentik default OAuth Mapping: OpenID 'offline_access'* to its scopes, under *Advanced protocol settings*. Without that scope Authentik gives out no refresh token.
+2. In `.env`, set `OIDC_SCOPES=openid profile email offline_access` and run `docker compose up --detach`.
+
+The sign-in page then has a tick, *Zapomni si me na tej napravi* (Remember me on this device), above the button for Authentik. The scope is asked for only when somebody ticks it. Whoever did is asked about at Authentik each time their session ends, without seeing anything of it: their groups are read again, so a right that was taken away is gone after at most `SESSION_LIFETIME`, and somebody who was disabled or removed there is signed out. If Authentik doesn't answer, people stay in for up to a day with the rights that they had, and are asked about again every few minutes. Signing out removes it from that device. How long a refresh token lasts is set in the provider, *Refresh Token validity*; 30 days there fits what the page promises.
+
 **If it doesn't work**, the reason is in `docker compose logs app`:
 
 | Message | Usual cause |
@@ -352,7 +359,9 @@ Once everybody uses it, `LOCAL_LOGIN_ENABLED=false` hides the password form.
 
 ## When nobody can sign in
 
-If the provider is down or a password is lost, this prints a link that works once, for ten minutes:
+**A forgotten password.** With [mail](#mail) set up and the password form on, the sign-in page has *Pozabljeno geslo?* (Forgotten your password?). It sends a link that signs in once, for ten minutes, and leads to where a new password is chosen without the old one. The page answers the same whether the address has an account or not. Accounts that sign in through the provider get no such link. An address gets at most three an hour.
+
+If the provider is down, or there is no mail, this prints such a link:
 
 ```bash
 docker compose exec app php bin/console app:user:login-link you@example.org

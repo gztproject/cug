@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use Drenso\OidcBundle\OidcUrlFetcher;
+use Symfony\Component\Clock\Clock;
 
 /**
  * An OpenID Connect provider inside the test process. It replaces only the HTTP client of the
@@ -27,6 +28,16 @@ final class FakeIdentityProvider extends OidcUrlFetcher
     public static array $discovery = [];
     public static bool $signWithOtherKey = false;
     public static bool $down = false;
+    /** Whether it gives refresh tokens to whoever asks for the scope. */
+    public static bool $staysSignedIn = true;
+    /** The scopes of the last request to sign in, as startAtProvider() of the tests noted them. */
+    public static string $scope = '';
+    /** The refresh token that it would take now. Each is good once, as with Authentik. */
+    public static ?string $refreshToken = null;
+    /** How often somebody was asked about again. */
+    public static int $renewed = 0;
+    /** An answer that isn't one, as from a proxy while the provider restarts. */
+    public static bool $garbled = false;
     public static string $nonce = '';
     public static string $codeChallenge = '';
     /** @var list<string> */
@@ -38,8 +49,11 @@ final class FakeIdentityProvider extends OidcUrlFetcher
     public static function reset(): void
     {
         self::$claims = self::$userInfo = self::$discovery = self::$fetched = [];
-        self::$signWithOtherKey = self::$down = false;
-        self::$nonce = self::$codeChallenge = '';
+        self::$signWithOtherKey = self::$down = self::$garbled = false;
+        self::$staysSignedIn = true;
+        self::$nonce = self::$codeChallenge = self::$scope = '';
+        self::$refreshToken = null;
+        self::$renewed = 0;
     }
 
     public function fetchUrl(string $url, ?array $params = null, array $headers = []): string
@@ -47,6 +61,10 @@ final class FakeIdentityProvider extends OidcUrlFetcher
         self::$fetched[] = $url;
         if (self::$down) {
             throw new \Drenso\OidcBundle\Security\Exception\OidcAuthenticationException('Curl error: could not connect');
+        }
+
+        if (self::$garbled && 'https://auth.example.org/token' === $url) {
+            return '<html><body>502 Bad Gateway</body></html>';
         }
 
         return json_encode(match ($url) {
@@ -73,24 +91,35 @@ final class FakeIdentityProvider extends OidcUrlFetcher
      */
     private function token(array $params): array
     {
-        $verifier = $params['code_verifier'] ?? null;
-        if ('good-code' !== ($params['code'] ?? null) || !\is_string($verifier) || self::encode(hash('sha256', $verifier, true)) !== self::$codeChallenge) {
-            return ['error' => 'invalid_grant'];
+        $renews = 'refresh_token' === ($params['grant_type'] ?? null);
+        if ($renews) {
+            if (null === self::$refreshToken || self::$refreshToken !== ($params['refresh_token'] ?? null)) {
+                return ['error' => 'invalid_grant', 'error_description' => 'Token is invalid or has been used'];
+            }
+            ++self::$renewed;
+        } else {
+            $verifier = $params['code_verifier'] ?? null;
+            if ('good-code' !== ($params['code'] ?? null) || !\is_string($verifier) || self::encode(hash('sha256', $verifier, true)) !== self::$codeChallenge) {
+                return ['error' => 'invalid_grant'];
+            }
         }
+        $gives = self::$staysSignedIn && ($renews || \in_array('offline_access', explode(' ', self::$scope), true));
+        self::$refreshToken = $gives ? 'refresh-'.bin2hex(random_bytes(12)) : null;
 
         $claims = array_filter(array_replace([
             'iss' => self::ISSUER,
             'sub' => 'subject-1',
             'aud' => self::CLIENT_ID,
-            'iat' => time(),
-            'exp' => time() + 300,
-            'nonce' => self::$nonce,
+            // By the clock that the tests set, because that is the one the tokens are checked with.
+            'iat' => $now = Clock::get()->now()->getTimestamp(),
+            'exp' => $now + 300,
+            'nonce' => $renews ? null : self::$nonce,
             'name' => 'Živa Primer',
             'email' => 'ziva@example.org',
             'groups' => [],
         ], self::$claims), static fn (mixed $value): bool => null !== $value);
 
-        return ['access_token' => 'opaque', 'token_type' => 'Bearer', 'expires_in' => 300, 'id_token' => self::sign($claims)];
+        return array_filter(['access_token' => 'opaque', 'token_type' => 'Bearer', 'expires_in' => 300, 'id_token' => self::sign($claims), 'refresh_token' => self::$refreshToken]);
     }
 
     /** @param array<string, mixed> $claims */

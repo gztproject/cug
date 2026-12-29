@@ -41,3 +41,4 @@ when@test:
             app: cache.adapter.array
             pools:
                 cache.rate_limiter: { adapter: cache.adapter.filesystem, public: true }
+                cache.kept_sign_in: { adapter: cache.adapter.filesystem, default_lifetime: 60, public: true }

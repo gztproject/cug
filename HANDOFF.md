@@ -98,6 +98,13 @@ The owner added these after writing it:
 - In tests, `AppTestCase::assignment()` makes one that is answered with a yes. `new Assignment(...)` is a question that nobody has heard yet.
 - A new column in a table that `OutdatedDatabaseTest` takes away has to be put back there too: add its migration to `STEPS`.
 
+**Signing in:**
+
+- Three things keep somebody in: the session, the cookie `cug_remember` for local accounts, and `cug_sso` for accounts of the provider, which holds its refresh token. `src/Security/Oidc/Renewal.php` is the only place that spends one. `MaximumSessionAgeListener` asks it when a session is too old, `KeptSignInAuthenticator` when there is none.
+- A test that moves the clock has to move the stand-in provider's clock with it: the library checks tokens by Symfony's clock. `FakeIdentityProvider` reads it for that reason.
+- Not built: taking the refresh token back at the provider when somebody signs out, and a list of one's own devices for browsers, as there is for apps.
+- `ForgottenPassword` writes the link with `DEFAULT_URI`. The context of a letter must not be called `email`; the framework keeps that name.
+
 **Exchanging venues:**
 
 - [docs/exchange.md](docs/exchange.md) is the contract. The reader, the schema and the example are compared by a test, so change them together. A new optional field doesn't need a new version, a changed meaning does.
@@ -154,6 +161,8 @@ The owner added these after writing it:
 - The publish workflow has run on GitHub for beta tags only. The other channels were only rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye. The owner has settled two: a DMX universe is *univerza*, and moving heads stay *moving-head*.
 - Single sign-on was tested with Authentik 2026.11 over HTTP on one machine, not behind HTTPS.
+- **Staying signed in through the provider has not met a real Authentik.** It was built after the OpenID Connect standard and what is known of Authentik: no refresh token without the `offline_access` scope, a new one with every use, and an ID token in each answer, which the library insists on. The tests use a stand-in that behaves so. To try it: the two steps in [README.md](README.md#single-sign-on-with-authentik), sign in with the tick, set `SESSION_LIFETIME=60` and reload after a minute; then take the person out of a group, and then disable them.
+- **The link for a forgotten password and the letter to an old address went to no real inbox,** like every other letter. Their pages were looked at in Chromium, at the width of a computer and of a phone.
 - Nobody has checked trademarks or Google Play for the name. An unrelated app called CUG is in Apple's App Store, and cug.si, cug.app, cug.io, cug.eu and cug.com are registered.
 - **The notice about stopped tasks was tried in a built image before its last change.** Then the site knew from `APP_ENV` that the container runs them; now `docker/entrypoint.sh` says so with `TASKS_LOOP`. Since then only the tests have tried it, and a look that such a variable reaches PHP in development. To try: start the image, run `touch -d '20 minutes ago' /var/lib/cug/tasks-ran` in the container and ask `/healthz/tasks` within a minute.
 - **Dependabot's settings can't be tried before they are on GitHub.** Whether it also finds `compose.dev.yaml` will show with its first pull request for PostgreSQL: both compose files have to name the same version.

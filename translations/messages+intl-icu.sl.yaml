@@ -1135,6 +1135,7 @@ login:
     submit: Prijava
     remember: Zapomni si me na tej napravi
     remember_help: "Prijava velja še 30 dni po zadnjem obisku. Izberi to samo na svoji napravi."
+    stay_help: "Prijava velja še 30 dni po zadnjem obisku. Ponudnika prijave vmes sproti vprašamo, ali še smeš noter in v katerih skupinah si. Izberi to samo na svoji napravi."
     with_provider: "Prijava: {provider}"
     with_password: Ali z geslom
     single_sign_on: enotna prijava
@@ -1144,6 +1145,18 @@ login:
     oidc_failed: Prijava prek ponudnika ni uspela. Poskusi znova; če se ponavlja, obvesti skrbnika sistema.
     oidc_no_access: Nobena od tvojih skupin nima dostopa do CUG-a. Obrni se na skrbnika sistema.
     oidc_unreachable: Ponudnik prijave trenutno ni dosegljiv.
+    kept_ended: Prijava na tej napravi se je iztekla. Prijavi se znova.
+    forgotten: Pozabljeno geslo?
+    forgotten_title: Prijava s povezavo
+    forgotten_help: Vpiši e-poštni naslov svojega računa. Poslali ti bomo povezavo, s katero se enkrat prijaviš in si izbereš novo geslo.
+    forgotten_send: Pošlji povezavo
+    forgotten_back: Nazaj na prijavo
+    forgotten_sent: Če ima ta naslov račun z geslom, je povezava na poti. Deluje enkrat in samo nekaj minut.
+    forgotten_too_many: Preveč poskusov. Poskusi znova čez eno uro.
+    link_mail_subject: Povezava za prijavo v CUG
+    link_mail_text: "Nekdo, verjetno ti, je prosil za povezavo za prijavo v CUG. S to se prijaviš brez gesla:"
+    link_mail_until: "Deluje enkrat in velja {minutes, plural, one {# minuto} two {# minuti} few {# minute} other {# minut}}. Po prijavi si na profilu izberi novo geslo."
+    link_mail_not_you: Če zanjo nisi prosil ti, ne naredi ničesar. Brez te povezave ne more nihče v tvoj račun, tvoje geslo pa ostane, kot je.
 account:
     picture: Tvoja slika
     picture_file: Slika
@@ -1168,6 +1181,10 @@ account:
     contact_add: Vpiši se med kontakte
     password_title: Geslo
     password_unused: Prijava z geslom je tu trenutno izklopljena.
+    password_by_link: Prijavil si se s povezavo iz e-pošte, zato starega gesla ni treba vpisati.
+    email_changed_subject: E-poštni naslov tvojega računa v CUG-u je spremenjen
+    email_changed_text: "E-poštni naslov tvojega računa v CUG-u je bil pravkar spremenjen. Novi naslov je {email}. Na ta naslov ne bo več pošte iz CUG-a."
+    email_changed_not_you: "Če tega nisi naredil ti, se čim prej obrni na skrbnika sistema: nekdo drug je v tvojem računu."
     password_current: Trenutno geslo
     password_new: Novo geslo
     password_repeat: Še enkrat novo geslo

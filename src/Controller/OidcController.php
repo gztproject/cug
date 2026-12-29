@@ -33,8 +33,11 @@ final class OidcController extends AppController
     public function start(Request $request): Response
     {
         $request->getSession()->remove(OidcAuthenticator::LINK_INTENT);
+        // The tick on the sign-in page. Without it nothing is asked of the provider that it wasn't asked before.
+        $stay = $this->settings->remembers && $request->query->getBoolean('stay');
+        $request->getSession()->set(OidcAuthenticator::STAY_INTENT, $stay);
 
-        return $this->toProvider('app_login');
+        return $this->toProvider('app_login', $stay);
     }
 
     /**
@@ -102,11 +105,11 @@ final class OidcController extends AppController
         return $this->redirectToRoute('app_account', status: Response::HTTP_SEE_OTHER);
     }
 
-    private function toProvider(string $onFailure): Response
+    private function toProvider(string $onFailure, bool $stay = false): Response
     {
         $this->assertEnabled();
         try {
-            return $this->identities->startSignIn();
+            return $this->identities->startSignIn($stay);
         } catch (AuthenticationException|OidcException $exception) {
             $this->logger->error('The OIDC provider can\'t be used: {reason}', ['reason' => $exception->getMessage()]);
             $this->addFlash('error', 'login.oidc_unreachable');
