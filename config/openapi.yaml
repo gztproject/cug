@@ -545,7 +545,7 @@ components:
     Performance:
       type: object
       description: One show in one space, on one or more days.
-      required: [id, show, venue, space_id, starts_on, ends_on, notes, problems, patch]
+      required: [id, show, venue, space_id, starts_on, ends_on, status, notes, problems, patch]
       properties:
         id: { type: string, format: uuid }
         show: { $ref: '#/components/schemas/ShowTitle' }
@@ -553,6 +553,7 @@ components:
         space_id: { type: string, format: uuid }
         starts_on: { type: string, format: date }
         ends_on: { type: string, format: date, nullable: true, description: "Null when it was a single day." }
+        status: { type: string, enum: [option, confirmed, cancelled], description: "An option is held for the show but not agreed yet. Treat a value that you don't know as confirmed." }
         notes: { type: string, nullable: true, description: "Markdown." }
         problems: { type: string, nullable: true, description: "What went wrong." }
         patch: { $ref: '#/components/schemas/PatchUse' }

@@ -13,6 +13,7 @@
         {% if can_edit %}{{ ui.quiet(path('app_performance_edit', {id: performance.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
     {% if venue.hasSeveralSpaces %}<p class="lead">{{ performance.space.name }}</p>{% endif %}
+    {% if performance.status.value != 'confirmed' %}<p class="status-line">{{ ui.status(performance) }} {{ ('performance.status_' ~ performance.status.value ~ '_help')|trans }}</p>{% endif %}
     <p class="reach-row">
         <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ ui.icon('venue') }}{{ 'performance.to_venue'|trans }}</a>
         {% if venue.latitude is not null and venue.longitude is not null %}{{ ui.directions(venue, venue.name) }}{% endif %}

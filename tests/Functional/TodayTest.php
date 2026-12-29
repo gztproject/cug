@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Entity\Venue;
 use App\Entity\VenueFeedback;
 use App\Enum\CrewRole;
+use App\Enum\PerformanceStatus;
 use App\Repository\PerformanceRepository;
 use Doctrine\ORM\PersistentCollection;
 
@@ -58,6 +59,39 @@ final class TodayTest extends AppTestCase
         $page = $this->get('/')->filter('.next');
         self::assertSame(['14:00', '19:30'], $page->filter('.next-times dd')->each(static fn ($time): string => $time->text()));
         self::assertStringContainsString($this->member->getName(), $page->filter('.next-people')->text());
+    }
+
+    /** Where the crew is tomorrow is of little use to somebody who works on Friday. */
+    public function testWhereIWorkComesFirst(): void
+    {
+        $crewOnly = $this->performance($this->show, $this->venue, $this->day(1));
+        $off = $this->performance($this->show, $this->venue, $this->day(2))->setStatus(PerformanceStatus::Cancelled);
+        $mine = $this->performance($this->show, $this->venue, $this->day(5))->setStatus(PerformanceStatus::Option);
+        $this->em()->persist(new Assignment($crewOnly, $this->crew('sever'), $this->leader));
+        $this->em()->persist(new Assignment($off, $this->crew('sever'), $this->member, 'Lučni pult'));
+        $this->em()->persist(new Assignment($mine, $this->crew('sever'), $this->member, 'Sledilec'));
+        $this->em()->flush();
+        $this->signIn($this->member);
+
+        $page = $this->get('/');
+        self::assertSame('/performances/'.$crewOnly->getId(), $page->filter('.next h2 a')->attr('href'), 'Without the calendar nobody is assigned anywhere.');
+        self::assertCount(0, $page->filter('.next-kind, .next-task'));
+
+        $this->crew('sever')->setCalendarEnabled(true);
+        $this->em()->flush();
+        $page = $this->get('/');
+        self::assertSame('/performances/'.$mine->getId(), $page->filter('.next.is-mine h2 a')->attr('href'), 'Not the one that is off.');
+        self::assertSame('Tu delaš', $page->filter('.next-kind')->text());
+        self::assertSame('Tvoja naloga: Sledilec', $page->filter('.next-task')->text());
+        self::assertSame('Opcija Termin je rezerviran, a še ni dogovorjen.', $page->filter('.next .tag-option')->closest('p')?->text());
+        self::assertSame(['/performances/'.$crewOnly->getId(), '/performances/'.$off->getId()], $page->filter('.agenda a')->each(static fn ($row): string => (string) $row->attr('href')));
+        self::assertSame('Odpovedano', $page->filter('.agenda .is-cancelled .tag')->text());
+
+        $this->signIn($this->user('jan', ['sever' => CrewRole::Viewer]));
+        $page = $this->get('/');
+        self::assertSame('/performances/'.$crewOnly->getId(), $page->filter('.next h2 a')->attr('href'));
+        self::assertCount(0, $page->filter('.next.is-mine'));
+        self::assertSame('Naslednja izvedba ekipe, ti nisi razporejen', $page->filter('.next-kind')->text());
     }
 
     /** What went wrong there before is otherwise only at the venue, far down among the past dates. */

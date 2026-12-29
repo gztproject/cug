@@ -10,6 +10,7 @@ use App\Entity\Assignment;
 use App\Entity\CalendarLink;
 use App\Entity\Performance;
 use App\Entity\User;
+use App\Enum\PerformanceStatus;
 use App\Repository\AssignmentRepository;
 use App\Repository\PerformanceRepository;
 use App\Service\RecordPresenter;
@@ -81,7 +82,7 @@ final readonly class CalendarWriter
         $own = array_find($this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [], static fn (Assignment $assignment): bool => $assignment->getUser() === $user);
         // PUBLISH: something to add, not an invitation to answer.
         $calendar = new VCalendar(['PRODID' => '-//CUG//CUG//EN', 'METHOD' => 'PUBLISH']);
-        $event = $calendar->add('VEVENT', [...$this->describe($performance, $timed ? $own : null, $timed), 'TRANSP' => 'OPAQUE']);
+        $event = $calendar->add('VEVENT', [...$this->describe($performance, $timed ? $own : null, $timed), 'TRANSP' => $performance->isCancelled() ? 'TRANSPARENT' : 'OPAQUE']);
         \assert($event instanceof VEvent);
         foreach ($this->when($performance, $timed) as $name => [$moment, $kind]) {
             $event->add($name, $moment, $kind);
@@ -99,7 +100,13 @@ final readonly class CalendarWriter
         return [
             'UID' => $performance->getId()->toRfc4122(),
             'DTSTAMP' => $performance->getUpdatedAt(),
-            'SUMMARY' => $show->getTitle(),
+            // Also in words: not every program shows a date that is only held or off any differently.
+            'SUMMARY' => PerformanceStatus::Confirmed === $performance->getStatus() ? $show->getTitle() : $this->translator->trans($performance->getStatus()->label()).': '.$show->getTitle(),
+            'STATUS' => match ($performance->getStatus()) {
+                PerformanceStatus::Option => 'TENTATIVE',
+                PerformanceStatus::Confirmed => 'CONFIRMED',
+                PerformanceStatus::Cancelled => 'CANCELLED',
+            },
             'LOCATION' => $this->describePlace($performance),
             'DESCRIPTION' => implode("\n", array_filter([
                 $timed ? $this->presenter->times($performance) : '',
@@ -109,8 +116,8 @@ final readonly class CalendarWriter
             ], static fn (?string $line): bool => null !== $line && '' !== $line)),
             'URL' => $url,
             'CATEGORIES' => (string) $show->getCrew()?->getName(),
-            // Other people's work doesn't make this person busy.
-            'TRANSP' => null === $own ? 'TRANSPARENT' : 'OPAQUE',
+            // Other people's work doesn't make this person busy, and neither does a date that is off.
+            'TRANSP' => null === $own || $performance->isCancelled() ? 'TRANSPARENT' : 'OPAQUE',
         ];
     }
 

@@ -143,6 +143,20 @@ final class BulkDatesTest extends AppTestCase
         self::assertCount(0, $this->get($this->path)->filter('[data-cell=call], [data-cell=people]'));
         $this->submit('performance_batch', ['rows' => [['startsOn' => '14. 3. 2031', 'space' => $this->space($this->venue)]]]);
         self::assertResponseRedirects('/shows/'.$this->show->getId().'#performances', 303);
+        self::assertSame(['confirmed'], $this->column('SELECT status FROM performance'), 'Agreed, unless somebody says otherwise.');
+    }
+
+    /** A tour is entered while its dates are still only held. */
+    public function testAllOfThemAsOptions(): void
+    {
+        $this->signIn($this->leader);
+        $page = $this->get($this->path);
+        self::assertSame(['confirmed', 'option'], $page->filter('[name="performance_batch[status]"]')->each(static fn ($choice): string => (string) $choice->attr('value')), 'Nobody enters a list of dates that are off.');
+        $this->submit('performance_batch', ['status' => 'option', 'rows' => [
+            ['startsOn' => '14. 3. 2031', 'space' => $this->space($this->venue)],
+            ['startsOn' => '15. 3. 2031', 'space' => $this->space($this->venue)],
+        ]]);
+        self::assertSame(['option', 'option'], $this->column('SELECT status FROM performance'));
     }
 
     private function space(Venue $venue): string

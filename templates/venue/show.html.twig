@@ -182,8 +182,8 @@
                     {% if performances.coming is not empty %}<h3>{{ 'performance.past'|trans }}</h3>{% endif %}
                     <ul class="rows dated">
                         {% for performance in performances.past %}
-                            <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
-                                <span class="row-title">{{ performance.show.title }}</span>
+                            <li{% if performance.cancelled %} class="is-cancelled"{% endif %}><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
+                                <span class="row-title"><span class="named">{{ performance.show.title }}</span> {{ ui.status(performance) }}</span>
                                 <span class="row-detail">{{ [performance.show.company, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
                                 <span class="row-side">{{ performance|dates }}</span>
                                 {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}

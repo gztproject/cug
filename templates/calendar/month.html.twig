@@ -52,10 +52,11 @@
                     {% set can_assign = assignable[crew_id] is defined %}
                     {% set is_mine = people|filter(a => a.user == app.user) is not empty %}
                     {% set page = path('app_performance_show', {id: performance.id}) %}
-                    <div class="calendar-entry{% if is_mine %} is-mine{% endif %}"
+                    <div class="calendar-entry{% if is_mine %} is-mine{% endif %}{% if performance.status.value != 'confirmed' %} is-{{ performance.status.value }}{% endif %}"
                         {%- if can_assign %} data-crew-menu-target="entry" data-action="contextmenu->crew-menu#open" data-page="{{ page }}" data-title="{{ record_name(performance) }}" data-crew="{{ crew_id }}" data-working="{{ working(people)|json_encode }}"{% endif %}>
                         <a href="{{ page }}">
                             <strong>{{ performance.show.title }}</strong>
+                            {% if performance.status.value != 'confirmed' %}<span class="calendar-status">{{ performance.status.label|trans }}</span>{% endif %}
                             <span>{{ performance.venue|name_and_town }}</span>
                             {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
                             {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}

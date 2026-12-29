@@ -187,6 +187,10 @@ A performance is one show in one space, on a day or a run of days. It is the lin
 - That page has no last day, notes or patch. Several evenings in a row are a row each, because each has its own times and people. A performance over several days is entered on its own page.
 - **Venues are found by typing,** in the list that the form has anyway. Without JavaScript it is that list. The whole list is in the page, for each row of many dates; with thousands of venues it would have to come from the server.
 - A performance can name the version of the patch that was used. The form offers those of its space. Somebody who can't see that patch doesn't see the name either.
+- **A performance is an option, confirmed or cancelled.** Everything from before counts as confirmed, and that is what a new one starts as, so nobody has to think about it who doesn't use options. Only the other two are ever said in words.
+- **A cancelled performance stays in the lists and the calendar,** crossed out. Somebody who looks for the date should find out what became of it, and the people who were on it are still there if it comes back. It is never the one that the first page begins with, it keeps nobody busy in other calendars, and nobody is told that they were assigned to it. To get rid of it for good, archive it.
+- Other calendars get the three as `TENTATIVE`, `CONFIRMED` and `CANCELLED`, and the first and last also as a word in front of the title, because not every program shows them any differently.
+- **The first page begins with where the person works,** not with where the crew is next. Only crews with the calendar assign people, so for the others nothing changes. Somebody who works nowhere yet sees the crew's next date and is told that they aren't on it.
 
 ## Patches
 

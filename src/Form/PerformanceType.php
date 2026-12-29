@@ -9,8 +9,10 @@ namespace App\Form;
 use App\Calendar\SiteTime;
 use App\Entity\PatchRevision;
 use App\Entity\Performance;
+use App\Enum\PerformanceStatus;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -29,6 +31,14 @@ final class PerformanceType extends AbstractType
             ->add('space', SpaceChoiceType::class, ['help' => 'performance.space_help', 'choices' => $options['spaces']])
             ->add('startsOn', DayType::class, ['label' => 'performance.starts_on'])
             ->add('endsOn', DayType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'required' => false])
+            ->add('status', EnumType::class, [
+                'class' => PerformanceStatus::class,
+                'label' => 'performance.status',
+                'help' => 'performance.status_help',
+                'choice_label' => static fn (PerformanceStatus $status): string => $status->label(),
+                'expanded' => true,
+                'attr' => ['class' => 'radios radios-inline'],
+            ])
             ->add('notes', TextareaType::class, ['label' => 'performance.notes', 'help' => 'form.markdown_help', 'required' => false])
             ->add('problems', TextareaType::class, ['label' => 'performance.problems', 'help' => 'performance.problems_help', 'required' => false]);
         // Only a crew with a calendar has a use for times.

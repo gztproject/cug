@@ -15,6 +15,7 @@ use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
+use App\Enum\PerformanceStatus;
 use PHPUnit\Framework\Attributes\TestWith;
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
@@ -333,6 +334,37 @@ final class CalendarTest extends AppTestCase
         foreach (['Zaupn', 'Ana', 'Vodja', 'Vida', '@example.org'] as $private) {
             self::assertStringNotContainsString($private, str_replace("\r\n ", '', $contents), $private);
         }
+    }
+
+    /** A date that is only held, and one that is off: on the pages, and in the words that calendar programs know. */
+    public function testOptionsAndCancelledDates(): void
+    {
+        $held = $this->performance($this->show, $this->venue, '2031-01-14');
+        $off = $this->performance($this->show($this->leader, 'sever', false, 'Poletna'), $this->venue, '2031-01-20')->setStatus(PerformanceStatus::Cancelled);
+        $this->assign($held, $this->member);
+        $this->assign($off, $this->member);
+        $this->em()->flush();
+        $this->signIn($this->leader);
+
+        $page = $this->get('/performances/'.$held->getId().'/edit');
+        self::assertSame('confirmed', $page->filter('[name="performance[status]"][checked]')->attr('value'));
+        $this->submit('performance', ['status' => 'option']);
+        self::assertSame('Opcija Termin je rezerviran, a še ni dogovorjen.', $this->client->followRedirect()->filter('.status-line')->text());
+        self::assertSame('Odpovedano Te izvedbe ne bo.', $this->get('/performances/'.$off->getId())->filter('.status-line')->text());
+
+        $page = $this->get('/calendar?month=2031-01');
+        self::assertSame('Opcija', $page->filter('.calendar-entry.is-option .calendar-status')->text());
+        self::assertSame('Odpovedano', $page->filter('.calendar-entry.is-cancelled .calendar-status')->text());
+        self::assertSame(['Nevihta; prvi del, znova Opcija', 'Poletna Odpovedano'], $this->get('/venues/'.$this->venue->getId())->filter('#shows .row-title')->each(static fn ($row): string => $row->text()));
+
+        $this->signIn($this->member);
+        $this->client->submit($this->get('/calendar/links')->filter('form[action="/calendar/links/new"]')->form());
+        $url = (string) $this->client->followRedirect()->filter('#calendar-link')->attr('value');
+        $this->client->getCookieJar()->clear();
+        $events = $this->events($url);
+        self::assertSame(['Opcija: Nevihta; prvi del, znova', 'Odpovedano: Poletna'], array_column($events, 'SUMMARY'));
+        self::assertSame(['TENTATIVE', 'CANCELLED'], array_column($events, 'STATUS'));
+        self::assertSame(['OPAQUE', 'TRANSPARENT'], array_column($events, 'TRANSP'), 'A date that is off keeps nobody busy.');
     }
 
     public function testHowALinkIsServed(): void

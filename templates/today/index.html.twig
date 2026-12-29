@@ -44,12 +44,16 @@
         {% set days = next.startsOn <= today ? 0 : today.diff(next.startsOn).days %}
         {% set times = show.crew and show.crew.calendarEnabled ? {call_time: next.callTime, start_time: next.startTime, end_time: next.endTime}|filter(time => time) : {} %}
         {% set reachable = contacts|filter(link => link.contact.phone)|first %}
-        <section class="next" aria-labelledby="next-title">
+        {% set own = people|filter(a => a.user == app.user)|first %}
+        <section class="next{% if is_mine %} is-mine{% endif %}" aria-labelledby="next-title">
+            {# Only where people are assigned is there a difference to speak of. #}
+            {% if app.user.calendarCrews is not empty %}<p class="next-kind">{{ (is_mine ? 'today.next_mine' : 'today.next_crew')|trans }}</p>{% endif %}
             <p class="next-when">
                 <strong>{{ 'today.in_days'|trans({days: days}) }}</strong>
                 {{ next.run ? next|dates : next.startsOn|format_date(pattern: 'EEEE, d. M.', timezone: 'UTC') }}
             </p>
             <h2 id="next-title"><a href="{{ path('app_performance_show', {id: next.id}) }}" data-keep>{{ show.title }}</a></h2>
+            {% if next.status.value != 'confirmed' %}<p>{{ ui.status(next) }} {{ ('performance.status_' ~ next.status.value ~ '_help')|trans }}</p>{% endif %}
             <p class="next-where"><a href="{{ path('app_venue_show', {id: venue.id}) }}" data-keep>{{ venue.name }}</a>{% if venue|town_beside %}, {{ venue.city }}{% endif %}{% if venue.hasSeveralSpaces %}, {{ next.space.name }}{% endif %}</p>
             {% if times is not empty %}
                 <dl class="next-times">
@@ -57,6 +61,7 @@
                 </dl>
             {% endif %}
             {% if has_people %}<p class="next-people">{{ 'calendar.people'|trans }}: {{ people|who_works }}</p>{% endif %}
+            {% if own and own.task %}<p class="next-task">{{ 'calendar.your_task'|trans({task: own.task}) }}</p>{% endif %}
             {{ include('performance/_last_time.html.twig') }}
             <div class="actions">
                 {% if venue.latitude is not null and venue.longitude is not null %}

@@ -16,6 +16,7 @@ use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\PerformanceStatus;
 use App\Form\PerformanceBatchType;
 use App\Form\PerformanceType;
 use App\Repository\AssignmentRepository;
@@ -96,6 +97,8 @@ final class PerformanceController extends AppController
             foreach ($rows as $row) {
                 /** @var Performance $performance */
                 $performance = $row->getData();
+                $status = $form->get('status')->getData();
+                $performance->setStatus($status instanceof PerformanceStatus ? $status : PerformanceStatus::Confirmed);
                 $this->entityManager->persist($performance);
                 $first = null === $first || $performance->getStartsOn() < $first ? $performance->getStartsOn() : $first;
                 /** @var list<User> $people */

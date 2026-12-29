@@ -12,6 +12,7 @@ use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Trait\ArchivableTrait;
 use App\Entity\Trait\TrackedTrait;
+use App\Enum\PerformanceStatus;
 use App\Repository\PerformanceRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -48,6 +49,9 @@ class Performance implements Tracked, Archivable
     #[ORM\Column(type: 'date_immutable')]
     #[Assert\NotNull(message: 'performance.date_missing')]
     private ?\DateTimeImmutable $startsOn = null; // @phpstan-ignore doctrine.columnType (the same)
+
+    #[ORM\Column(length: 12, enumType: PerformanceStatus::class)]
+    private PerformanceStatus $status = PerformanceStatus::Confirmed;
 
     /** The patch as it was used, if somebody noted it. */
     #[ORM\ManyToOne]
@@ -136,6 +140,23 @@ class Performance implements Tracked, Archivable
         if (null !== $this->patchRevision && $this->patchRevision->getPatch()->getSpace() !== $this->space) {
             $context->buildViolation('performance.patch_elsewhere')->atPath('patchRevision')->addViolation();
         }
+    }
+
+    public function getStatus(): PerformanceStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(PerformanceStatus $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function isCancelled(): bool
+    {
+        return PerformanceStatus::Cancelled === $this->status;
     }
 
     public function getStartsOn(): ?\DateTimeImmutable

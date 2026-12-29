@@ -58,6 +58,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - An upload can be stopped, and one that stalls says so instead of waiting for ever.
 - *Moj profil* (My profile) has links to its parts, as venue pages do.
 - The first page and a performance that is still to come say what went wrong at that venue the last time.
+- A performance is an option, confirmed or cancelled. Lists, the calendar and the links for other calendars say which, and a cancelled one stays where it was instead of vanishing. Several dates can be entered as options at once. The API has it as `status`.
+- The first page begins with where you work yourself, with your task, also when the crew is somewhere else before that.
 - A contact can be saved to the phone's own contacts, and one performance to a calendar.
 - On *Moj profil*, people change their own name, email address and language. A new address takes the password. Whoever signs in through the identity provider changes name and address there.
 - A link that is shown once has a button that copies it, and a new calendar link goes into the device's calendar with one tap.

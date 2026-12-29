@@ -261,6 +261,10 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .tag { display: inline-block; padding: .125rem .625rem; border: 1px solid var(--line); border-radius: 4px; font-size: .9375rem; color: var(--quiet); }
 .tag-faulty { border-color: var(--fault); color: var(--fault); }
 .tag-uncertain { border-color: var(--lamp-line); color: var(--lamp-line); }
+/* A date that is only held has a broken line, here and in the calendar. One that is off is crossed out, and says so in words. */
+.tag-option { border-style: dashed; }
+.is-cancelled .named, .calendar-entry.is-cancelled strong { text-decoration: line-through; color: var(--quiet); }
+.status-line { margin-top: .75rem; }
 
 /* Two levels: sound, light and so on, and what there is of each. */
 .tree-group { font-size: 1.1875rem; font-weight: 700; color: var(--text); }
@@ -313,6 +317,8 @@ div.half > .next, main > .next, .half:has(> .next) + .half { margin-top: 1.5rem;
 .next::before { content: ''; position: absolute; inset: 0 0 auto; height: 7px; border-radius: 4px; background: var(--text); }
 .next > * + * { margin-top: .375rem; }
 .next > p { max-width: none; }
+.next.is-mine::before { background: var(--lamp-line); }
+.next-kind { color: var(--quiet); font-size: .9375rem; }
 .next-when { color: var(--quiet); }
 .next-when strong { margin-right: .375rem; color: var(--text); }
 .next h2 { font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem); letter-spacing: -.02em; }
@@ -646,6 +652,11 @@ section.usual > :is(p, form) { max-width: none; }
 .calendar-entry > a { display: block; color: var(--text); text-decoration: none; }
 .calendar-entry > a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .calendar-entry.is-mine { border-color: var(--lamp-line); }
+/* Not solid yet, or not there any more: neither is a filled block like a date that is agreed. */
+.calendar-entry.is-option { border-style: dashed; border-color: var(--quiet); background: none; }
+.calendar-entry.is-option.is-mine { border-color: var(--lamp-line); }
+.calendar-entry.is-cancelled { background: none; border-color: var(--line); }
+.calendar-status { font-weight: 650; }
 .calendar-entry > a > :is(strong, span:not(.visually-hidden)) { display: block; }
 .calendar-entry > a > span { color: var(--quiet); font-size: .9375rem; }
 .calendar-entry > a.calendar-people { padding-block: .375rem; }
@@ -687,6 +698,11 @@ section.usual > :is(p, form) { max-width: none; }
 .radios input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--lamp); }
 .radios label { margin: 0; padding-block: .625rem; font-weight: 400; cursor: pointer; }
 .radios input:disabled + label { color: var(--quiet); cursor: default; }
+/* A few short answers side by side, where there is room. A circle never ends a line without its word. */
+@media (min-width: 30rem) {
+    .radios.radios-inline { grid-template-columns: repeat(3, auto auto); justify-content: start; }
+    .radios.radios-inline label { padding-right: 1.75rem; }
+}
 .choice-apart { margin-top: .875rem; font-weight: 650; }
 
 /* The preview of an import */

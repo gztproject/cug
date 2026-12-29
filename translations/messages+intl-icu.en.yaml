@@ -21,6 +21,8 @@ test_site:
 today:
     title: Today
     in_days: "{days, plural, =0 {Today} =1 {Tomorrow} other {In # days}}"
+    next_mine: You work here
+    next_crew: The crew's next date; you aren't assigned
     call: "Call {name}"
     nothing: Your crews have nothing ahead. Once you add a performance to a show, this page says where and when.
     later: Soon after
@@ -208,6 +210,13 @@ performance:
     starts_on: Day
     ends_on: Last day
     ends_on_help: Only if it took several days.
+    status: Status
+    status_help: An option is a date that is held for the show but not agreed yet.
+    status_option: Option
+    status_confirmed: Confirmed
+    status_cancelled: Cancelled
+    status_option_help: The date is held, but not agreed yet.
+    status_cancelled_help: This performance won't take place.
     call_time: Crew call
     start_time: Start
     end_time: End

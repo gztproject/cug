@@ -96,7 +96,7 @@ final readonly class WorkNews
         $found = [];
         foreach ($this->performances->findInCalendar($user, $crews, $today, $today, onlyAssigned: true) as $performance) {
             $assignment = array_find($assignments, static fn (Assignment $assignment): bool => $assignment->getPerformance() === $performance && $assignment->getCrew() === $performance->getShow()->getCrew());
-            if (null !== $assignment && $assignment->getCreatedBy() !== $user) {
+            if (null !== $assignment && $assignment->getCreatedBy() !== $user && !$performance->isCancelled()) {
                 $found[] = [$performance, $assignment->getTask()];
             }
         }

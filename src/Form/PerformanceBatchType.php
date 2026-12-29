@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Performance;
+use App\Enum\PerformanceStatus;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Event\PreSubmitEvent;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -32,6 +34,17 @@ final class PerformanceBatchType extends AbstractType
         $builder
             // Not a performance, so it mustn't be checked as one.
             ->add('usual', PerformanceRowType::class, [...$row, 'with_day' => false, 'mapped' => false])
+            // A tour is often entered while its dates are still held and not agreed. One answer for all of them.
+            ->add('status', EnumType::class, [
+                'class' => PerformanceStatus::class,
+                'label' => 'performance.status',
+                'mapped' => false,
+                'data' => PerformanceStatus::Confirmed,
+                'choices' => [PerformanceStatus::Confirmed, PerformanceStatus::Option],
+                'choice_label' => static fn (PerformanceStatus $status): string => $status->label(),
+                'expanded' => true,
+                'attr' => ['class' => 'radios radios-inline'],
+            ])
             ->add('rows', CollectionType::class, [
                 'label' => false,
                 'entry_type' => PerformanceRowType::class,

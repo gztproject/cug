@@ -108,6 +108,7 @@ final class ApiTest extends AppTestCase
         self::assertSame([$patch->getId()->toRfc4122()], $this->value('patches.*.id'));
         self::assertSame([1, 2], $this->value('patches.0.newest_revision.universes'));
         self::assertSame('Dimer 4 je izpadel.', $this->value('performances.0.problems'));
+        self::assertSame('confirmed', $this->value('performances.0.status'));
         self::assertSame(['id' => $patch->getId()->toRfc4122(), 'name' => 'Hišni rig', 'revision' => 1], $this->value('performances.0.patch'));
         self::assertTrue($this->value('can_publish'));
 

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Calendar\SiteTime;
+use App\Entity\Performance;
 use App\Repository\AssignmentRepository;
 use App\Repository\ContactRepository;
 use App\Repository\IncomingEventRepository;
@@ -35,7 +36,9 @@ final class TodayController extends AppController
     ): Response {
         $user = $this->currentUser();
         $coming = $performances->findComing($user, $time->today(), self::SHOWN);
-        $next = $coming[0] ?? null;
+        // Where this person works comes first, even if the crew is somewhere else before that.
+        $mine = $performances->findNextCallOf($user, $time->today());
+        $next = $mine ?? array_find($coming, static fn (Performance $performance): bool => !$performance->isCancelled());
         $venue = $next?->getVenue();
         // Who works is for crews that use the calendar.
         $hasPeople = true === $next?->getShow()->getCrew()?->isCalendarEnabled();
@@ -43,7 +46,8 @@ final class TodayController extends AppController
         return $this->render('today/index.html.twig', [
             'today' => $time->today(),
             'next' => $next,
-            'later' => \array_slice($coming, 1),
+            'is_mine' => null !== $mine,
+            'later' => array_values(array_filter($coming, static fn (Performance $performance): bool => $performance !== $next)),
             'has_people' => $hasPeople,
             'people' => null !== $next && $hasPeople ? $assignments->findAt([$next])[$next->getId()->toRfc4122()] ?? [] : [],
             'contacts' => null === $venue ? [] : $contacts->findAt($venue, $user),

@@ -54,6 +54,7 @@
             <h2>{{ 'performance.usual'|trans }}</h2>
             <p class="help-text">{{ 'performance.usual_help'|trans }}</p>
             <div class="date-row">{{ _self.cells(form.usual) }}</div>
+            {{ form_row(form.status) }}
             <p class="actions">
                 <button type="button" class="button button-secondary" data-dates-target="fill" data-action="dates#fill" hidden>{{ 'performance.fill'|trans }}</button>
                 <span class="hint" role="status" data-dates-target="status"></span>

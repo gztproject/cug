@@ -21,6 +21,8 @@ test_site:
 today:
     title: Danes
     in_days: "{days, plural, =0 {Danes} =1 {Jutri} =2 {Pojutrišnjem} two {Čez # dni} other {Čez # dni}}"
+    next_mine: Tu delaš
+    next_crew: Naslednja izvedba ekipe, ti nisi razporejen
     call: "Pokliči: {name}"
     nothing: Tvoje ekipe nimajo ničesar pred sabo. Ko pri predstavi dodaš izvedbo, se tu pokaže, kam in kdaj.
     later: Kmalu zatem
@@ -208,6 +210,13 @@ performance:
     starts_on: Dan
     ends_on: Zadnji dan
     ends_on_help: Samo če je trajalo več dni.
+    status: Stanje
+    status_help: Opcija je termin, ki ga držijo za predstavo, a še ni dogovorjen.
+    status_option: Opcija
+    status_confirmed: Potrjeno
+    status_cancelled: Odpovedano
+    status_option_help: Termin je rezerviran, a še ni dogovorjen.
+    status_cancelled_help: Te izvedbe ne bo.
     call_time: Zbor ekipe
     start_time: Začetek
     end_time: Konec

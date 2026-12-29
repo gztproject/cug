@@ -14,6 +14,7 @@ use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\PerformanceStatus;
 use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -148,6 +149,37 @@ class PerformanceRepository extends ServiceEntityRepository
             ->setMaxResults($limit);
 
         return $this->list($this->policy->restrict($query, 'v', $user));
+    }
+
+    /**
+     * Where this person works next, or works now. A date that is off isn't one to go to.
+     *
+     * @return ?Performance at a venue that the user can see
+     */
+    public function findNextCallOf(User $user, \DateTimeImmutable $today): ?Performance
+    {
+        $crews = $user->getCalendarCrews();
+        if ([] === $crews) {
+            return null;
+        }
+        $query = $this->withShowAndVenue()
+            ->addSelect('COALESCE(p.callTime, p.startTime) AS HIDDEN firstTime')
+            ->where('sh.crew IN (:crews)')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('sh.archivedAt IS NULL')
+            ->andWhere('p.status <> :off')
+            ->andWhere('p.startsOn >= :today OR p.endsOn >= :today')
+            ->andWhere('EXISTS (SELECT 1 FROM '.Assignment::class.' a WHERE a.performance = p AND a.crew = sh.crew AND a.user = :user)')
+            ->orderBy('p.startsOn', 'ASC')
+            ->addOrderBy('firstTime', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->setParameter('crews', array_map(static fn (Crew $crew): string => $crew->getId()->toRfc4122(), $crews))
+            ->setParameter('user', $user->getId()->toRfc4122())
+            ->setParameter('off', PerformanceStatus::Cancelled->value)
+            ->setParameter('today', $today, 'date_immutable')
+            ->setMaxResults(1);
+
+        return $this->list($this->policy->restrict($query, 'v', $user))[0] ?? null;
     }
 
     /**

@@ -209,6 +209,7 @@ final readonly class Presenter
             'space_id' => $performance->getSpace()?->getId()->toRfc4122(),
             'starts_on' => $performance->getStartsOn()?->format('Y-m-d'),
             'ends_on' => $performance->getEndsOn()?->format('Y-m-d'),
+            'status' => $performance->getStatus()->value,
             'notes' => $performance->getNotes(),
             'problems' => $performance->getProblems(),
             'patch' => null !== $used && $this->security->isGranted(Permission::VIEW, $used->getPatch())
