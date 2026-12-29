@@ -47,6 +47,7 @@ final class TodayController extends AppController
             'has_people' => $hasPeople,
             'people' => null !== $next && $hasPeople ? $assignments->findAt([$next])[$next->getId()->toRfc4122()] ?? [] : [],
             'contacts' => null === $venue ? [] : $contacts->findAt($venue, $user),
+            'last_time' => null === $next ? null : $performances->findLastTroubleAt($next->getVenue(), $user, $next->getStartsOn() ?? $time->today()),
             'incoming' => $incoming->countWaiting($user->getLedCalendarCrews(), $time->today()),
             'reports' => $feedback->findOpenFor($user),
             'places' => $venues->findPlaces($user, $clock->now()),

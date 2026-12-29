@@ -18,6 +18,8 @@ use App\Repository\ContactRepository;
 use App\Security\Permission;
 use App\Service\RecordPresenter;
 use Doctrine\ORM\EntityManagerInterface;
+use Sabre\VObject\Component\VCard;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +28,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 final class ContactController extends AppController
 {
@@ -116,6 +119,36 @@ final class ContactController extends AppController
         $response->headers->set('Content-Disposition', 'attachment; filename="contact.json"');
 
         return $response;
+    }
+
+    /** For the phone's own contacts, so that nobody has to type a number again. Without the remarks, which are the crew's. */
+    #[Route('/contacts/{id:contact}/card', name: 'app_contact_card', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'contact', statusCode: 404)]
+    public function card(Contact $contact, SluggerInterface $slugger): Response
+    {
+        // A guess that fits most names here: the last word is the family name.
+        $given = explode(' ', trim($contact->getName()));
+        $family = \count($given) > 1 ? array_pop($given) : '';
+        $card = new VCard(['VERSION' => '3.0', 'FN' => $contact->getName(), 'N' => [$family, implode(' ', $given), '', '', '']]);
+        $roles = array_values(array_unique(array_filter(array_map(
+            static fn (VenueContact|ShowContact $link): ?string => $link->getRole(),
+            [...$this->contacts->findVenuesOf($contact, $this->currentUser()), ...$this->contacts->findShowsOf($contact, $this->currentUser())],
+        ))));
+        // One role is a title. Several are what the pages here are for.
+        foreach (['ORG' => $contact->getOrganisation(), 'TITLE' => 1 === \count($roles) ? $roles[0] : null, 'EMAIL' => $contact->getEmail()] as $name => $value) {
+            if (null !== $value && '' !== $value) {
+                $card->add($name, $value);
+            }
+        }
+        if (null !== $contact->getPhone() && '' !== $contact->getPhone()) {
+            $card->add('TEL', $contact->getPhone(), ['TYPE' => 'CELL']);
+        }
+        $name = $slugger->slug($contact->getName())->lower()->toString();
+
+        return new Response($card->serialize(), headers: [
+            'Content-Type' => 'text/vcard; charset=utf-8',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, ($name ?: 'contact').'.vcf'),
+        ]);
     }
 
     #[Route('/venues/{id:venue}/contacts/new', name: 'app_venue_contact_new', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]

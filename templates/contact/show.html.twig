@@ -12,6 +12,7 @@
     <div class="actions">
         {% if contact.phone %}<a class="button button-primary" href="tel:{{ contact.phone|tel }}">{{ ui.icon('call') }}{{ contact.phone }}</a>{% endif %}
         {% if contact.email %}<a class="button button-secondary" href="mailto:{{ contact.email }}">{{ ui.icon('mail') }}{{ contact.email }}</a>{% endif %}
+        {% if contact.phone or contact.email %}<a class="button button-secondary" href="{{ path('app_contact_card', {id: contact.id}) }}" data-turbo="false">{{ ui.icon('contact') }}{{ 'contact.card'|trans }}</a>{% endif %}
     </div>
     {% if contact.account %}
         <p>{{ 'contact.is_user'|trans({name: contact.account.name}) }}</p>

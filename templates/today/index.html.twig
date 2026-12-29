@@ -57,6 +57,7 @@
                 </dl>
             {% endif %}
             {% if has_people %}<p class="next-people">{{ 'calendar.people'|trans }}: {{ people|who_works }}</p>{% endif %}
+            {{ include('performance/_last_time.html.twig') }}
             <div class="actions">
                 {% if venue.latitude is not null and venue.longitude is not null %}
                     {{ ui.directions(venue, venue.name, 'button button-primary') }}

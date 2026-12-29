@@ -31,6 +31,9 @@ today:
 form:
     save: Shrani spremembe
     cancel: Prekliči
+    unsaved: Kar je vpisano, še ni shranjeno. Zapustim stran?
+    copy: Kopiraj
+    copied: Kopirano
     not_set: Ni določeno
     pick_day: Izberi v koledarju
     day_placeholder: d. m. llll
@@ -201,6 +204,7 @@ performance:
     venue_missing: Prizorišča ni na seznamu?
     venue_hidden: Tega prizorišča ne vidijo vsi, ki vodijo predstavo, zato ga ni mogoče izbrati. Pri prizorišču nastavi, da ga vidi ista ekipa ali vsi.
     to_venue: Stran prizorišča
+    to_calendar: V moj koledar
     starts_on: Dan
     ends_on: Zadnji dan
     ends_on_help: Samo če je trajalo več dni.
@@ -214,6 +218,7 @@ performance:
     notes: Zapiski
     problems: Kaj je šlo narobe
     problems_short: "Kaj je šlo narobe: {text}"
+    last_time: Zadnjič tukaj
     problems_help: Pokaže se tudi pri prizorišču, da se naslednjič ne ponovi. Vidi, kdor vidi predstavo.
     nothing_noted: Tu še ni zapiskov. Kaj bi pomagalo naslednjič?
     patch: Uporabljeni patch
@@ -263,6 +268,7 @@ calendar:
     new_link_own: Povezava do tvojega dela
     new_link_crew: "Povezava do vsega, {crew}"
     link_secret: Kopiraj jo zdaj, ker se ne pokaže več. Kdor jo ima, vidi koledar brez prijave, zato je ne deli. Če pride v napačne roke, jo zamenjaj.
+    link_add: Dodaj v koledar te naprave
     how: Kam s povezavo
     how_nextcloud: "Nextcloud: v Koledarju dodaj novo naročnino s povezavo."
     how_google: "Google: v Koledarju na računalniku pri drugih koledarjih izberi dodajanje z naslovom URL."
@@ -378,6 +384,7 @@ contact:
     account_help: Če ima ta oseba račun, jo tu poveži z njim. Na voljo so ljudje iz tvojih ekip.
     account_none: Ni povezano
     is_user: "Uporablja CUG: {name}"
+    card: Shrani med kontakte
     invite: Povabi v ekipo
     phone: Telefon
     email: E-pošta
@@ -624,7 +631,8 @@ equipment:
     kind_other_intercom: Interkom
     kind_other_other: Nekaj drugega
     unsorted: Še nerazvrščeno
-    unsorted_help: Odpri vnos in mu izberi kategorijo.
+    unsorted_help: Vsakemu izberi kategorijo, kar tukaj.
+    sort: Razvrsti
     category: Vrsta
     category_help: S svojimi besedami, na primer profilni reflektorji, moving-head ali brezžični ročni mikrofoni.
     quantity: Količina
@@ -1086,6 +1094,13 @@ account:
     sign_out: Odjava
     sign_out_unsent: "Na tej napravi so nenaložene fotografije ali neobjavljene spremembe patcha. Odjava jih izbriše. Se vseeno želiš odjaviti?"
     crews: Tvoje ekipe
+    details: Tvoji podatki
+    details_elsewhere: "Ime in e-pošta prihajata od tam, kjer se prijaviš ({provider}). Tam ju tudi spremeniš."
+    name: Ime in priimek
+    email: E-pošta
+    email_needs_password: Samo če spreminjaš e-pošto.
+    password_wrong: Geslo ni pravo.
+    language: Jezik
     contacts: Ti kot kontakt
     contacts_help: Če se vpišeš med kontakte, te ekipa najde s telefonsko številko vred. Vsaka ekipa ima lahko svoj vnos o tebi.
     contact_add: Vpiši se med kontakte

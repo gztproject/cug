@@ -25,6 +25,9 @@
         <p class="reach-row">
             {% if place %}{{ ui.directions(place, venue.name) }}{% endif %}
             {% if venue.phone %}<a href="tel:{{ venue.phone|tel }}">{{ ui.icon('call') }}{{ venue.phone }}</a>{% endif %}
+            {# The same person as on the first page: the first contact here who has a number. #}
+            {% set reachable = contacts|filter(link => link.contact.phone)|first %}
+            {% if reachable %}<a href="tel:{{ reachable.contact.phone|tel }}">{{ ui.icon('call') }}{{ 'today.call'|trans({name: reachable.contact.name}) }}</a>{% endif %}
             {% if venue.email %}<a href="mailto:{{ venue.email }}">{{ ui.icon('mail') }}{{ venue.email }}</a>{% endif %}
             {% if venue.website %}<a href="{{ venue.website }}" rel="noreferrer">{{ ui.icon('web') }}{{ 'venue.website'|trans }}</a>{% endif %}
             <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
@@ -156,7 +159,7 @@
                 {% if equipment.unsorted is not empty %}
                     <h3 class="tree-group">{{ 'equipment.unsorted'|trans }}</h3>
                     {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
-                    {{ include('equipment/_rows.html.twig', {items: equipment.unsorted}) }}
+                    {{ include('equipment/_rows.html.twig', {items: equipment.unsorted, sortable: true}) }}
                 {% endif %}
                 <div class="actions">
                     <a class="button-plain" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a>

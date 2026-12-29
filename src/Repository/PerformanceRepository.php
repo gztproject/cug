@@ -39,6 +39,26 @@ class PerformanceRepository extends ServiceEntityRepository
         return $this->list($this->policy->restrict($query, 'sh', $user));
     }
 
+    /**
+     * The last time before this day that something went wrong here and somebody wrote it down. It is what whoever goes
+     * there next should read first.
+     *
+     * @return Performance|null of a show that the user can see
+     */
+    public function findLastTroubleAt(Venue $venue, User $user, \DateTimeImmutable $before): ?Performance
+    {
+        $query = $this->withShowAndVenue()
+            ->where('v = :venue')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere("p.problems IS NOT NULL AND p.problems <> ''")
+            ->andWhere('p.startsOn < :before')
+            ->setParameter('venue', $venue)
+            ->setParameter('before', $before, 'date_immutable')
+            ->setMaxResults(1);
+
+        return $this->list($this->policy->restrict($query, 'sh', $user))[0] ?? null;
+    }
+
     /** @return list<Performance> newest first, at the venues that the user can see */
     public function findOfShow(Show $show, User $user, ?bool $archived = false): array
     {

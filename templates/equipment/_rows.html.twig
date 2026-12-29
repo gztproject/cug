@@ -1,4 +1,4 @@
-{# Needs: items, venue, can_edit. #}
+{# Needs: items, venue, can_edit. With sortable, each has a list of categories to choose from. #}
 <ul class="rows equipment">
     {% for item in items %}
         {% set detail = [item.category, venue.hasSeveralSpaces and item.space ? item.space.name : null, item.location]|filter(v => v)|join(', ') %}
@@ -10,6 +10,21 @@
                 <span class="row-side">{% if item.condition.value in ['worn', 'faulty'] %}<span class="tag tag-{{ item.condition.value }}">{{ ('equipment.condition_' ~ item.condition.value)|trans }}</span>{% endif %}</span>
                 {% if item.remarks %}<span class="row-note">{{ item.remarks }}</span>{% endif %}
             {% if can_edit %}</a>{% else %}</div>{% endif %}
+            {% if sortable|default(false) and can_edit %}
+                <form method="post" action="{{ path('app_equipment_sort', {id: item.id}) }}" class="sort-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                    <label class="visually-hidden" for="kind-{{ item.id }}">{{ 'equipment.kind'|trans }}: {{ item.fullName }}</label>
+                    <select id="kind-{{ item.id }}" name="kind" required>
+                        <option value="">{{ 'equipment.kind_placeholder'|trans }}</option>
+                        {% for group in enum_cases('App\\Enum\\EquipmentGroup') %}
+                            <optgroup label="{{ ('equipment.group_' ~ group.value)|trans }}">
+                                {% for kind in enum_cases('App\\Enum\\EquipmentKind')|filter(kind => kind.group == group) %}<option value="{{ kind.value }}">{{ kind.label|trans }}</option>{% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="button button-secondary">{{ 'equipment.sort'|trans }}</button>
+                </form>
+            {% endif %}
         </li>
     {% endfor %}
 </ul>

@@ -103,6 +103,16 @@ final class VenueTest extends AppTestCase
             $page->filter('#equipment h3, #equipment h4, #equipment .row-title')->each(static fn (Crawler $part): string => $part->text()),
         );
 
+        // What has no category gets one in the list itself, one after another without opening each.
+        $pickers = $page->filter('#equipment form[action$="/kind"]');
+        self::assertCount(1, $pickers, 'Only where a category is missing.');
+        $this->client->submit($pickers->form(['kind' => 'light_dimmer']));
+        self::assertResponseRedirects('/venues/'.$venue->getId().'#equipment');
+        $page = $this->client->followRedirect();
+        self::assertSame(1, $this->rows('equipment_item', "model = 'Stara luč' AND kind = 'light_dimmer'"));
+        self::assertCount(0, $page->filter('#equipment form[action$="/kind"]'));
+        self::assertStringNotContainsString('Še nerazvrščeno', $page->filter('#equipment')->text());
+
         // Found by its place in the tree too, although nobody wrote "mikrofoni" anywhere.
         self::assertSame(['SM58'], $this->get('/search?q=mikrofoni')->filter('.equipment .row-title')->each(static fn (Crawler $item): string => $item->text()));
     }

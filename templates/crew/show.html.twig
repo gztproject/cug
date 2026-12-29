@@ -52,7 +52,10 @@
                     <p>{{ (new_link.sent ? 'invitation.sent' : 'invitation.not_sent')|trans({email: new_link.email}) }}{% if not new_link.sent and is_granted('ADMIN_VIEW') %} <a href="{{ path('app_admin_mail') }}">{{ 'mail_check.why'|trans }}</a>{% endif %}</p>
                     <div class="field">
                         <label for="invitation-link">{{ 'invitation.link'|trans }}</label>
-                        <input type="text" id="invitation-link" value="{{ new_link.link }}" readonly>
+                        <div class="copy-row" {{ stimulus_controller('copy', {done: 'form.copied'|trans}) }}>
+                            <input type="text" id="invitation-link" value="{{ new_link.link }}" readonly data-copy-target="source" data-action="focus->copy#select">
+                            <button type="button" class="button button-secondary" data-copy-target="button" data-action="copy#copy" aria-live="polite" hidden>{{ 'form.copy'|trans }}</button>
+                        </div>
                         <p class="help-text">{{ 'invitation.link_help'|trans }}</p>
                     </div>
                 </div>

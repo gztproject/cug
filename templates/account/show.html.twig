@@ -19,6 +19,7 @@
     {# Some of them only show on a device that can use them. The links follow, see sections_controller.js. #}
     {{ include('_section_nav.html.twig', {sections: [
         ['crews', 'account.crews', true],
+        ['details', 'account.details', true],
         ['picture', 'account.picture', true],
         ['admin-view', 'admin_view.title', app.user.admin],
         ['my-contacts', 'account.contacts', app.user.hasCrew],
@@ -43,6 +44,15 @@
                 {% endfor %}
             </ul>
         {% endif %}
+    </section>
+
+    <section id="details" class="half">
+        <h2>{{ 'account.details'|trans }}</h2>
+        {% if app.user.linkedToOidc %}<p>{{ 'account.details_elsewhere'|trans({provider: provider}) }}</p>{% endif %}
+        {{ form_start(profile_form) }}
+            {{ form_widget(profile_form) }}
+            <div class="form-actions"><button type="submit" class="button button-secondary">{{ 'form.save'|trans }}</button></div>
+        {{ form_end(profile_form) }}
     </section>
 
     <section id="picture" class="half">

@@ -24,7 +24,8 @@
     {% endif %}
 
     <figure class="seating-figure">
-        {{ include('seating/_plan.html.twig', {name: plan.name}) }}
+        {# On a phone the plan keeps its size, so that the numbers can be read, and is moved about with a finger. #}
+        <div class="seating-scroll" {{ stimulus_controller('pan') }}>{{ include('seating/_plan.html.twig', {name: plan.name}) }}</div>
         <figcaption>{{ include('seating/_legend.html.twig') }}</figcaption>
     </figure>
 

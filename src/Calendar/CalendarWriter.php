@@ -9,6 +9,7 @@ namespace App\Calendar;
 use App\Entity\Assignment;
 use App\Entity\CalendarLink;
 use App\Entity\Performance;
+use App\Entity\User;
 use App\Repository\AssignmentRepository;
 use App\Repository\PerformanceRepository;
 use App\Service\RecordPresenter;
@@ -70,8 +71,27 @@ final readonly class CalendarWriter
         return $calendar->serialize();
     }
 
+    /**
+     * One performance, to put into a calendar by hand. For whoever is asked to come and doesn't want the whole feed.
+     *
+     * @param bool $timed days alone where the crew doesn't use the calendar, as on its pages
+     */
+    public function writeOne(Performance $performance, User $user, bool $timed): string
+    {
+        $own = array_find($this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [], static fn (Assignment $assignment): bool => $assignment->getUser() === $user);
+        // PUBLISH: something to add, not an invitation to answer.
+        $calendar = new VCalendar(['PRODID' => '-//CUG//CUG//EN', 'METHOD' => 'PUBLISH']);
+        $event = $calendar->add('VEVENT', [...$this->describe($performance, $timed ? $own : null, $timed), 'TRANSP' => 'OPAQUE']);
+        \assert($event instanceof VEvent);
+        foreach ($this->when($performance, $timed) as $name => [$moment, $kind]) {
+            $event->add($name, $moment, $kind);
+        }
+
+        return $calendar->serialize();
+    }
+
     /** @return array<string, string|\DateTimeImmutable> */
-    private function describe(Performance $performance, ?Assignment $own): array
+    private function describe(Performance $performance, ?Assignment $own, bool $timed = true): array
     {
         $show = $performance->getShow();
         $url = $this->urls->generate('app_performance_show', ['id' => $performance->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
@@ -82,7 +102,7 @@ final readonly class CalendarWriter
             'SUMMARY' => $show->getTitle(),
             'LOCATION' => $this->describePlace($performance),
             'DESCRIPTION' => implode("\n", array_filter([
-                $this->presenter->times($performance),
+                $timed ? $this->presenter->times($performance) : '',
                 null === $own?->getTask() ? '' : $this->translator->trans('calendar.your_task', ['task' => $own->getTask()]),
                 $show->getCompany(),
                 $url,
@@ -95,9 +115,9 @@ final readonly class CalendarWriter
     }
 
     /** @return array<string, array{\DateTimeImmutable, array<string, string>}> */
-    private function when(Performance $performance): array
+    private function when(Performance $performance, bool $timed = true): array
     {
-        $span = $this->time->span($performance);
+        $span = $timed ? $this->time->span($performance) : null;
         if (null !== $span) {
             return ['DTSTART' => [$span[0], []], ...(null === $span[1] ? [] : ['DTEND' => [$span[1], []]])];
         }

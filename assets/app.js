@@ -26,3 +26,41 @@ function showMistake() {
 // Turbo puts the page at its top after it has shown the form again, so this has to come later than that.
 document.addEventListener('turbo:render', () => setTimeout(showMistake));
 addEventListener('DOMContentLoaded', showMistake);
+
+// Something typed into a form, and then a tap beside it: the bottom of a phone's screen is full of links. Asks before
+// the page goes. Only for what was typed, because a tick or a choice is quickly made again, and not where the page
+// keeps a draft by itself.
+let typed = null;
+const isText = (field) => field.matches?.('textarea, input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=submit], [type=button], [type=password])');
+document.addEventListener('input', (event) => {
+    const form = isText(event.target) ? event.target.closest('main form[method=post]:not([data-unguarded])') : null;
+    if (form) {
+        typed = form;
+    }
+});
+// On its way to be saved. Also for forms that a script sends, which then moves on by itself.
+document.addEventListener('submit', (event) => {
+    if (event.target === typed) {
+        typed = null;
+    }
+}, true);
+// Back with a mistake in it: still not saved.
+document.addEventListener('turbo:render', () => {
+    typed = document.querySelector('main form[method=post]:not([data-unguarded]):has(.field-invalid)') ?? (typed?.isConnected ? typed : null);
+});
+document.addEventListener('turbo:before-visit', (event) => {
+    if (!typed?.isConnected) {
+        return;
+    }
+    if (confirm(document.body.dataset.unsaved)) {
+        typed = null;
+    } else {
+        event.preventDefault();
+    }
+});
+// Closing the tab, or a link that Turbo doesn't follow. The browser asks in its own words.
+addEventListener('beforeunload', (event) => {
+    if (typed?.isConnected) {
+        event.preventDefault();
+    }
+});

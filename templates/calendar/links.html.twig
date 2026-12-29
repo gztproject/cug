@@ -12,9 +12,14 @@
         <div class="notice notice-stacked" role="status">
             <div class="field">
                 <label for="calendar-link">{{ new_link.crew ? 'calendar.new_link_crew'|trans({crew: new_link.crew}) : 'calendar.new_link_own'|trans }}</label>
-                <input type="text" id="calendar-link" value="{{ new_link.url }}" readonly>
+                <div class="copy-row" {{ stimulus_controller('copy', {done: 'form.copied'|trans}) }}>
+                    <input type="text" id="calendar-link" value="{{ new_link.url }}" readonly data-copy-target="source" data-action="focus->copy#select">
+                    <button type="button" class="button button-secondary" data-copy-target="button" data-action="copy#copy" aria-live="polite" hidden>{{ 'form.copy'|trans }}</button>
+                </div>
                 <p class="help-text">{{ 'calendar.link_secret'|trans }}</p>
             </div>
+            {# The calendar that this device uses takes the address from here. Google wants it pasted in. #}
+            <p><a class="button button-primary" href="{{ new_link.url|replace({'https://': 'webcal://', 'http://': 'webcal://'}) }}">{{ 'calendar.link_add'|trans }}</a></p>
         </div>
     {% endif %}
     <ul class="rows">

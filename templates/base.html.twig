@@ -22,7 +22,7 @@
         {% block head %}{% endblock %}
         {% block importmap %}{{ importmap('app', {nonce: csp_nonce('script')}) }}{% endblock %}
     </head>
-    <body{% if app.user %} class="signed-in" data-user="{{ app.user.id }}"{% endif %}>
+    <body{% if app.user %} class="signed-in" data-user="{{ app.user.id }}"{% endif %} data-unsaved="{{ 'form.unsaved'|trans }}">
         <a class="skip-link" href="#content">{{ 'nav.skip'|trans }}</a>
         {{ include('_test_site.html.twig') }}
         <p {{ stimulus_controller('connection', {lost: 'phone.lost'|trans, failed: 'phone.failed'|trans, slow: 'phone.slow'|trans, kept: 'phone.kept'|trans({when: '#when'}), again: 'phone.kept_again'|trans}) }} data-action="offline@window->connection#lost online@window->connection#back turbo:fetch-request-error@document->connection#failed turbo:submit-start@document->connection#sending turbo:submit-end@document->connection#sent" class="connection" hidden></p>

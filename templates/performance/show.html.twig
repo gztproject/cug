@@ -17,6 +17,7 @@
         <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ ui.icon('venue') }}{{ 'performance.to_venue'|trans }}</a>
         {% if venue.latitude is not null and venue.longitude is not null %}{{ ui.directions(venue, venue.name) }}{% endif %}
         <a href="{{ path('app_venue_sheet', {id: venue.id}) }}">{{ ui.icon('print') }}{{ 'venue.sheet'|trans }}</a>
+        {% if not performance.archived %}<a href="{{ path('app_performance_ics', {id: performance.id}) }}" data-turbo="false">{{ ui.icon('calendar') }}{{ 'performance.to_calendar'|trans }}</a>{% endif %}
         {% if mail.configured or app.user.admin %}<a href="{{ path('app_show_letter', {id: show.id, venue: venue.id}) }}">{{ ui.icon('send') }}{{ 'letter.to_venue'|trans }}</a>{% endif %}
     </p>
 
@@ -28,6 +29,8 @@
             {% if can_edit %}{{ ui.action(path('app_record_restore', {type: 'performance', id: performance.id}), 'record.restore'|trans) }}{% endif %}
         </div>
     {% endif %}
+
+    {{ include('performance/_last_time.html.twig') }}
 
     {% if performance.problems or performance.notes %}
         <section class="columns">

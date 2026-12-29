@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Calendar\CalendarWriter;
+use App\Calendar\SiteTime;
 use App\Entity\Assignment;
 use App\Entity\Contract\Scoped;
 use App\Entity\PatchRevision;
@@ -20,17 +22,20 @@ use App\Repository\AssignmentRepository;
 use App\Repository\AttachmentRepository;
 use App\Repository\CrewMembershipRepository;
 use App\Repository\PatchRepository;
+use App\Repository\PerformanceRepository;
 use App\Repository\ShowRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
 use App\Security\ScopePolicy;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Which show played where. Entered from the show or from the venue, and shown on both. */
@@ -113,8 +118,9 @@ final class PerformanceController extends AppController
 
     #[Route('/performances/{id:performance}', name: 'app_performance_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
-    public function show(Performance $performance, AssignmentRepository $assignments): Response
+    public function show(Performance $performance, AssignmentRepository $assignments, PerformanceRepository $performances, SiteTime $time): Response
     {
+        $day = $performance->getStartsOn() ?? $time->today();
         $crew = $performance->getShow()->getCrew();
         $canAssign = true === $crew?->isCalendarEnabled() && $this->isGranted(Permission::MANAGE, $crew);
         $isOwnCalendar = $canAssign || (null !== $crew && \in_array($crew, $this->currentUser()->getCalendarCrews(), true));
@@ -126,6 +132,22 @@ final class PerformanceController extends AppController
             'has_people' => $isOwnCalendar,
             'people' => $isOwnCalendar ? $assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] : [],
             'can_assign' => $canAssign,
+            // For whoever is still to go there. Afterwards it has its own "what went wrong".
+            'last_time' => ($performance->getEndsOn() ?? $day) >= $time->today() ? $performances->findLastTroubleAt($performance->getVenue(), $this->currentUser(), $day) : null,
+        ]);
+    }
+
+    /** For the calendar on somebody's phone, without giving it the whole feed. */
+    #[Route('/performances/{id:performance}/date.ics', name: 'app_performance_ics', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
+    public function calendarFile(Performance $performance, CalendarWriter $writer, SluggerInterface $slugger): Response
+    {
+        $crew = $performance->getShow()->getCrew();
+        $name = $slugger->slug($performance->getShow()->getTitle().' '.$performance->getStartsOn()?->format('Y-m-d'))->lower()->toString();
+
+        return new Response($writer->writeOne($performance, $this->currentUser(), true === $crew?->isCalendarEnabled() && \in_array($crew, $this->currentUser()->getCalendarCrews(), true)), headers: [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, ($name ?: 'cug').'.ics'),
         ]);
     }
 

@@ -57,6 +57,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Site administrators are told on every page when the regular tasks have stopped, which send notifications and read shared calendars. `/healthz/tasks` says the same to a monitor.
 - An upload can be stopped, and one that stalls says so instead of waiting for ever.
 - *Moj profil* (My profile) has links to its parts, as venue pages do.
+- The first page and a performance that is still to come say what went wrong at that venue the last time.
+- A contact can be saved to the phone's own contacts, and one performance to a calendar.
+- On *Moj profil*, people change their own name, email address and language. A new address takes the password. Whoever signs in through the identity provider changes name and address there.
+- A link that is shown once has a button that copies it, and a new calendar link goes into the device's calendar with one tap.
+- Equipment without a category gets one from a list beside it, without opening each.
+- A venue's page has the button that calls its contact, as the first page does.
 
 ### Changed
 
@@ -73,6 +79,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Adding a user in Administration sends an invitation. Administrators no longer choose a password for somebody new.
 - Site administrators see the site like anybody else until they switch on the administrator view on their account page.
 - A form that comes back with a mistake opens at the first one, and a screen reader says the mistake with its field.
+- Leaving a page with something typed into a form asks first.
+- On a phone a seating plan keeps its size, so that the seat numbers can be read, and is moved about with a finger.
 - A button shows that its form is on its way, and the page says so when the server hasn't answered after 15 seconds.
 - In the calendar, the menu of people says when a tick is saved. One that wasn't saved is marked on the performance, also after the menu is closed.
 - *Pošlji po e-pošti* (Send by email) is only offered where the server can send mail. Site administrators still see it, and are told what is missing.

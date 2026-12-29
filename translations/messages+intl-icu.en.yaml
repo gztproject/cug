@@ -31,6 +31,9 @@ today:
 form:
     save: Save changes
     cancel: Cancel
+    unsaved: What you typed isn't saved yet. Leave the page?
+    copy: Copy
+    copied: Copied
     not_set: Not set
     pick_day: Pick in a calendar
     day_placeholder: d. m. yyyy
@@ -201,6 +204,7 @@ performance:
     venue_missing: The venue isn't listed?
     venue_hidden: Not everyone who keeps the show can see this venue, so it can't be chosen. Edit the venue so that the same crew or everyone can see it.
     to_venue: Venue page
+    to_calendar: Add to my calendar
     starts_on: Day
     ends_on: Last day
     ends_on_help: Only if it took several days.
@@ -214,6 +218,7 @@ performance:
     notes: Notes
     problems: What went wrong
     problems_short: "What went wrong: {text}"
+    last_time: Last time here
     problems_help: Also shown at the venue, so that it doesn't happen again. Seen by whoever can see the show.
     nothing_noted: No notes yet. What would help next time?
     patch: Patch used
@@ -263,6 +268,7 @@ calendar:
     new_link_own: Link to your work
     new_link_crew: "Link to everything, {crew}"
     link_secret: Copy it now, it won't be shown again. Whoever has it sees the calendar without signing in, so don't share it. If it gets into the wrong hands, replace it.
+    link_add: Add to this device's calendar
     how: Where to put the link
     how_nextcloud: "Nextcloud: in Calendar, add a new subscription from a link."
     how_google: "Google: in Calendar on a computer, add another calendar from a URL."
@@ -378,6 +384,7 @@ contact:
     account_help: If this person has an account, link it here. You can choose people from your crews.
     account_none: Not linked
     is_user: "Uses CUG: {name}"
+    card: Save to contacts
     invite: Invite to the crew
     phone: Phone
     email: Email
@@ -624,7 +631,8 @@ equipment:
     kind_other_intercom: Intercom
     kind_other_other: Something else
     unsorted: Not sorted yet
-    unsorted_help: Open an item to choose its category.
+    unsorted_help: Choose a category for each, right here.
+    sort: Sort
     category: Type
     category_help: In your own words, for example profiles, moving heads or wireless handhelds.
     quantity: Quantity
@@ -1086,6 +1094,13 @@ account:
     sign_out: Sign out
     sign_out_unsent: "There are photos on this device that aren't uploaded, or patch changes that aren't published. Signing out deletes them. Sign out all the same?"
     crews: Your crews
+    details: Your details
+    details_elsewhere: "Your name and email come from where you sign in ({provider}). Change them there."
+    name: Name
+    email: Email
+    email_needs_password: Only when you change the email address.
+    password_wrong: That isn't the password.
+    language: Language
     contacts: You as a contact
     contacts_help: Add yourself to the contacts and your crew can find you, phone number included. Each crew may have its own entry for you.
     contact_add: Add yourself as a contact

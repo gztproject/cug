@@ -25,7 +25,7 @@
 
     {% if local_login %}
         {% if oidc.enabled %}<h2>{{ 'login.with_password'|trans }}</h2>{% endif %}
-        <form method="post" action="{{ path('app_login') }}">
+        <form method="post" action="{{ path('app_login') }}" data-unguarded>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
             <div class="field">
                 <label for="username">{{ 'login.email'|trans }}</label>

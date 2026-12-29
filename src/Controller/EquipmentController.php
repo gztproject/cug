@@ -53,6 +53,23 @@ final class EquipmentController extends AppController
         return $this->redirectToRoute('app_equipment_edit', ['id' => $item->getId()], Response::HTTP_SEE_OTHER);
     }
 
+    /** From the list of what has no category yet, without opening each one. */
+    #[Route('/equipment/{id:item}/kind', name: 'app_equipment_sort', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[IsGranted(Permission::EDIT, subject: 'item')]
+    #[IsCsrfTokenValid(self::ACTION_TOKEN)]
+    public function sort(Request $request, EquipmentItem $item): Response
+    {
+        $kind = EquipmentKind::tryFrom($request->request->getString('kind'));
+        if (null !== $kind) {
+            $item->setKind($kind);
+            $this->entityManager->flush();
+            $this->addFlash('success', 'flash.saved');
+        }
+
+        // Back to the list, where the next one waits.
+        return $this->redirectToRoute('app_venue_show', ['id' => $item->getVenue()->getId(), '_fragment' => 'equipment'], Response::HTTP_SEE_OTHER);
+    }
+
     private function handle(Request $request, EquipmentItem $item, bool $new): Response
     {
         $form = $this->createForm(EquipmentItemType::class, $item)->handleRequest($request);

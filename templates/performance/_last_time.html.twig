@@ -1,0 +1,8 @@
+{# What went wrong the last time somebody was at this venue, for whoever goes there next. Needs: last_time (a performance or nothing). #}
+{% if last_time %}
+    <p class="last-time">
+        <strong>{{ 'performance.last_time'|trans }}</strong>
+        <a href="{{ path('app_performance_show', {id: last_time.id}) }}">{{ last_time|dates }}, {{ last_time.show.title }}</a>
+        <span class="clamp">{{ last_time.problems }}</span>
+    </p>
+{% endif %}

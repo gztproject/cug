@@ -329,6 +329,7 @@ final class PermissionTest extends AppTestCase
             ['app_equipment_new', '/venues/'.$venue->getId().'/equipment/new'],
             ['app_equipment_edit', '/equipment/'.$item->getId().'/edit'],
             ['app_equipment_checked', '/equipment/'.$item->getId().'/checked'],
+            ['app_equipment_sort', '/equipment/'.$item->getId().'/kind'],
             ['app_contact_edit', '/contacts/'.$contact->getId().'/edit'],
             ['app_venue_contact_edit', '/venue-contacts/'.$link->getId().'/edit'],
             ['app_venue_contact_remove', '/venue-contacts/'.$link->getId().'/remove'],

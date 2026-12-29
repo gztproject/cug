@@ -60,6 +60,30 @@ final class TodayTest extends AppTestCase
         self::assertStringContainsString($this->member->getName(), $page->filter('.next-people')->text());
     }
 
+    /** What went wrong there before is otherwise only at the venue, far down among the past dates. */
+    public function testWhatWentWrongThereLastTime(): void
+    {
+        $this->performance($this->show, $this->venue, $this->day(-400), problems: 'Dimnik ni vlekel.');
+        $last = $this->performance($this->show, $this->venue, $this->day(-30), problems: 'Zavesa se je zataknila.');
+        $this->performance($this->show, $this->venue, $this->day(-10));
+        $hidden = $this->show($this->user('jan', ['jug' => CrewRole::Editor]), 'zahod', false, 'Tuja');
+        $this->performance($hidden, $this->venue, $this->day(-5), problems: 'Tega ne vidi.');
+        $next = $this->performance($this->show, $this->venue, $this->day(3));
+        $this->signIn($this->member);
+
+        $note = $this->get('/')->filter('.next .last-time');
+        self::assertStringContainsString('Zadnjič tukaj', $note->text());
+        self::assertStringContainsString('Zavesa se je zataknila.', $note->text());
+        self::assertSame('/performances/'.$last->getId(), $note->filter('a')->attr('href'));
+
+        self::assertStringContainsString('Zavesa se je zataknila.', $this->get('/performances/'.$next->getId())->filter('.last-time')->text());
+        self::assertCount(0, $this->get('/performances/'.$last->getId())->filter('.last-time'), 'A date that is over has its own note. What came before it is no longer news.');
+
+        // What somebody else's show noted is theirs.
+        $this->em()->getConnection()->executeStatement("UPDATE performance SET problems = NULL WHERE problems <> 'Tega ne vidi.'");
+        self::assertCount(0, $this->get('/')->filter('.last-time'));
+    }
+
     public function testARunThatHasBegunIsToday(): void
     {
         $this->performance($this->show, $this->venue, $this->day(-2), $this->day(2));
