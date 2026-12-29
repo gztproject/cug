@@ -263,6 +263,26 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 .tag-uncertain { border-color: var(--lamp-line); color: var(--lamp-line); }
 /* A date that is only held has a broken line, here and in the calendar. One that is off is crossed out, and says so in words. */
 .tag-option { border-style: dashed; }
+/* No answer yet is something to wait for; a no is something to put right. */
+.tag-asked { border-color: var(--lamp-line); color: var(--lamp-line); }
+.tag-declined { border-color: var(--fault); color: var(--fault); }
+.person-outside { border-style: dashed; }
+
+/* Yes or no to being put on a performance */
+.answer { margin-top: 1rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.answer.is-asked { border-color: var(--lamp-line); }
+.answer > p { max-width: none; }
+.answer .actions { align-items: flex-start; margin-top: .625rem; }
+.answer-no > summary { list-style: none; }
+.answer-no > summary::-webkit-details-marker { display: none; }
+.answer-no[open] { flex: 1 1 100%; }
+.answer-no[open] > summary { display: none; }
+.answer-no form > * + * { margin-top: .75rem; }
+.answers > li { padding-block: .875rem; }
+.answer-what { display: block; color: var(--text); text-decoration: none; }
+.answer-what:hover .row-title { text-decoration: underline; text-underline-offset: .2em; }
+.answer-what > span { display: block; }
+.answers .answer { margin-top: .5rem; }
 .is-cancelled .named, .calendar-entry.is-cancelled strong { text-decoration: line-through; color: var(--quiet); }
 .status-line { margin-top: .75rem; }
 
@@ -592,7 +612,12 @@ section > .more-fields > summary { font-weight: 600; }
     .field-town { grid-template-columns: 8.5rem repeat(2, minmax(0, 1fr)); }
     .field-town > :last-child { grid-column: auto; }
 }
-.person-row { padding-top: .75rem; border-top: 1px solid var(--line); align-items: center; }
+/* Who works: the person, what they do, and what they said. One below the other on a phone. */
+.person-row { display: grid; gap: 0 1.25rem; padding-top: .75rem; border-top: 1px solid var(--line); align-items: end; }
+.person-who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; align-self: center; }
+@media (width >= 40rem) {
+    .person-row { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); }
+}
 
 /* Many dates at once: a card for each on a phone, and lines of a table where there is room */
 
@@ -662,10 +687,18 @@ section.usual > :is(p, form) { max-width: none; }
 .calendar-entry > a.calendar-people { padding-block: .375rem; }
 .calendar-entry > a.calendar-people > [data-names] { color: var(--cue); text-decoration: underline; text-underline-offset: .2em; }
 .calendar ~ .hint { margin-top: 1.25rem; }
-.crew-menu { position: absolute; z-index: 6; width: min(20rem, calc(100vw - 2rem)); padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); }
+.crew-menu { position: absolute; z-index: 6; width: min(24rem, calc(100vw - 2rem)); padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .35); }
 .crew-menu-title { font-weight: 650; }
 .crew-menu ul { list-style: none; margin: .375rem 0; padding: 0; max-height: min(20rem, 50vh); overflow-y: auto; }
 .crew-menu small { color: var(--quiet); font-size: .9375rem; }
+/* The answer stands beside the name it belongs to. */
+.crew-menu li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .5rem; }
+.crew-menu select { width: auto; min-height: 2.5rem; margin: 0; padding-block: .25rem; font-size: .9375rem; }
+/* What they do goes below the name: beside it there is no room once the answer is there. */
+.crew-menu .choice { flex-wrap: wrap; row-gap: 0; padding-block: .375rem; }
+.crew-menu .choice > span { flex: 1 1 0; min-width: 0; }
+.crew-menu .choice > small { flex-basis: 100%; padding-left: 2.25rem; }
+.crew-menu .choice > small:empty { display: none; }
 /* Always a line high, so that the menu doesn't jump when it says that it is saving. */
 .crew-menu-status { min-height: 1.55em; color: var(--quiet); font-size: .9375rem; }
 .crew-menu-status:has(+ .form-error:not([hidden])) { display: none; }

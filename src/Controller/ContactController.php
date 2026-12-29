@@ -8,12 +8,15 @@ namespace App\Controller;
 
 use App\Entity\Contact;
 use App\Entity\ContactLink;
+use App\Entity\Crew;
+use App\Entity\Scope;
 use App\Entity\Show;
 use App\Entity\ShowContact;
 use App\Entity\Venue;
 use App\Entity\VenueContact;
 use App\Form\ContactLinkType;
 use App\Form\ContactType;
+use App\Repository\AssignmentRepository;
 use App\Repository\ContactRepository;
 use App\Security\Permission;
 use App\Service\RecordPresenter;
@@ -36,6 +39,7 @@ final class ContactController extends AppController
         private readonly EntityManagerInterface $entityManager,
         private readonly ContactRepository $contacts,
         private readonly RecordPresenter $presenter,
+        private readonly AssignmentRepository $assignments,
     ) {
     }
 
@@ -46,19 +50,27 @@ final class ContactController extends AppController
     }
 
     #[Route('/contacts/new', name: 'app_contact_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, #[MapQueryParameter] bool $self = false): Response
+    public function new(Request $request, #[MapQueryParameter] bool $self = false, #[MapQueryParameter] string $works = ''): Response
     {
         $contact = new Contact($this->currentUser(), $this->defaultScope(everyone: false));
         if ($self) {
             $contact->setName($this->currentUser()->getName())->setEmail($this->currentUser()->getEmail())->setAccount($this->currentUser());
         }
+        // From a crew's page: somebody who works with it and has no account.
+        $crew = array_find($this->currentUser()->getLedCalendarCrews(), static fn (Crew $crew): bool => $crew->getId()->toRfc4122() === $works);
+        if (null !== $crew) {
+            $contact->setScope(new Scope($crew, false))->setWorksWithCrew(true);
+        }
         $form = $this->createForm(ContactType::class, $contact)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($contact);
             $this->entityManager->flush();
+            $this->assignments->handOver();
             $this->addFlash('success', 'flash.saved');
 
-            return $this->redirectToRoute('app_contact_show', ['id' => $contact->getId()], Response::HTTP_SEE_OTHER);
+            return null !== $crew && $contact->worksWithCrew()
+                ? $this->redirectToRoute('app_crew_show', ['id' => $crew->getId(), '_fragment' => 'outside'], Response::HTTP_SEE_OTHER)
+                : $this->redirectToRoute('app_contact_show', ['id' => $contact->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => null, 'place' => null]);
@@ -82,12 +94,34 @@ final class ContactController extends AppController
         $form = $this->createForm(ContactType::class, $contact)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->flush();
+            // Somebody who worked without an account may have one now.
+            $this->assignments->handOver();
             $this->addFlash('success', 'flash.saved');
 
             return $this->redirectToRoute('app_contact_show', ['id' => $contact->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('contact/form.html.twig', ['form' => $form, 'contact' => $contact, 'place' => null]);
+    }
+
+    /**
+     * "That is me": somebody whom the crew entered without an account has signed in. What they were put on becomes theirs.
+     *
+     * Only for whoever the first page offers it to: in the same crew, with the same name or address.
+     */
+    #[Route('/contacts/{id:contact}/claim', name: 'app_contact_claim', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[IsCsrfTokenValid(self::ACTION_TOKEN)]
+    public function claim(Contact $contact): Response
+    {
+        if (!\in_array($contact, $this->contacts->findLikely($this->currentUser()), true)) {
+            throw $this->createNotFoundException();
+        }
+        $contact->setAccount($this->currentUser());
+        $this->entityManager->flush();
+        $this->assignments->handOver();
+        $this->addFlash('success', 'contact.claimed');
+
+        return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);
     }
 
     /** Everything held about a person that the user can see, to hand over on request. */

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Entity\Contact;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\User;
@@ -44,8 +45,8 @@ final class PerformanceRowType extends AbstractType
                 'expanded' => true,
                 'multiple' => true,
                 'choices' => $options['people'],
-                'choice_value' => ChoiceList::value($this, static fn (?User $user): string => $user?->getId()->toRfc4122() ?? ''),
-                'choice_label' => ChoiceList::label($this, static fn (User $user): string => $user->getName()),
+                'choice_value' => ChoiceList::value($this, static fn (User|Contact|null $person): string => $person?->getId()->toRfc4122() ?? ''),
+                'choice_label' => ChoiceList::label($this, static fn (User|Contact $person): string => $person->getName()),
                 'choice_translation_domain' => false,
             ]);
         }

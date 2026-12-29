@@ -1,0 +1,43 @@
+{#
+    What one person says to being put on a performance: yes or no, as often as they change their mind.
+    assignment: theirs. back: 'home' to return to the first page, otherwise to the performance.
+#}
+{% set to = path('app_assignment_answer', {id: assignment.id}) %}
+{% set answer = assignment.answer.value %}
+<div class="answer{% if answer == 'asked' %} is-asked{% endif %}" id="answer-{{ assignment.id }}">
+    <p>
+        {%- if answer == 'asked' -%}
+            <strong>{{ (assignment.task ? 'answer.question_task' : 'answer.question')|trans({task: assignment.task}) }}</strong>
+        {%- elseif answer == 'accepted' -%}
+            {{ 'answer.said_yes'|trans }}{% if assignment.task %} {{ 'calendar.your_task'|trans({task: assignment.task}) }}{% endif %}
+        {%- else -%}
+            {{ 'answer.said_no'|trans }}{% if assignment.reason %} {{ 'answer.reason_given'|trans({reason: assignment.reason}) }}{% endif %}
+        {%- endif -%}
+    </p>
+    <div class="actions">
+        {% if answer != 'accepted' %}
+            <form method="post" action="{{ to }}" class="inline-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                <input type="hidden" name="answer" value="accepted">
+                {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+                <button type="submit" class="button {{ answer == 'asked' ? 'button-primary' : 'button-secondary' }}">{{ (answer == 'asked' ? 'answer.yes' : 'answer.change_to_yes')|trans }}</button>
+            </form>
+        {% endif %}
+        {% if answer != 'declined' %}
+            <details class="answer-no">
+                <summary class="button button-secondary">{{ (answer == 'asked' ? 'answer.no' : 'answer.change_to_no')|trans }}</summary>
+                <form method="post" action="{{ to }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                    <input type="hidden" name="answer" value="declined">
+                    {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+                    <div class="field">
+                        <label for="reason-{{ assignment.id }}">{{ 'answer.reason'|trans }}</label>
+                        <p class="help-text" id="reason-help-{{ assignment.id }}">{{ 'answer.reason_help'|trans }}</p>
+                        <input type="text" id="reason-{{ assignment.id }}" name="reason" maxlength="{{ constant('App\\Entity\\Assignment::REASON_LENGTH') }}" aria-describedby="reason-help-{{ assignment.id }}">
+                    </div>
+                    <button type="submit" class="button button-secondary">{{ 'answer.send_no'|trans }}</button>
+                </form>
+            </details>
+        {% endif %}
+    </div>
+</div>

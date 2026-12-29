@@ -252,7 +252,7 @@ calendar:
     zone: "Ure veljajo za časovni pas {zone}."
     pick_empty: Ekipa s koledarjem še nima predstave, ki bi jo lahko urejal. Najprej jo dodaj in jo daj v skrb tej ekipi.
     people: Kdo dela
-    people_help: "Označi, kdo dela na tej izvedbi. Pokaže se jim v koledarju."
+    people_help: "Označi, kdo dela na tej izvedbi. Kdor ima račun, dobi vprašanje, ali lahko pride. Odgovor lahko vpišeš tudi sam, na primer po telefonskem klicu."
     assign: Razporedi ljudi
     assign_hint: Ljudi razporediš z desnim klikom na izvedbo ali s klikom na imena v njej. Vsaka kljukica se shrani takoj.
     open: Odpri izvedbo
@@ -286,6 +286,38 @@ calendar:
     name_own: "CUG: moje delo"
     name_crew: "CUG: {crew}"
     your_task: "Tvoja naloga: {task}"
+answer:
+    label: Odgovor
+    asked: Čaka na odgovor
+    accepted: Pride
+    declined: Ne more
+    short_asked: čaka
+    short_declined: ne more
+    outside: brez računa
+    question: Na tej izvedbi delaš. Lahko prideš?
+    question_task: "Na tej izvedbi delaš: {task}. Lahko prideš?"
+    yes: Pridem
+    no: Ne morem
+    reason: Zakaj ne
+    reason_help: Ni obvezno. Vidi, kdor vodi ekipo.
+    send_no: Sporoči, da ne morem
+    said_yes: Zapisano je, da prideš.
+    said_no: Zapisano je, da ne moreš.
+    reason_given: "Razlog: {reason}"
+    change_to_no: Vseeno ne morem
+    change_to_yes: Vseeno lahko pridem
+    thanks_accepted: Hvala. Zapisano je, da prideš.
+    thanks_declined: Zapisano je, da ne moreš. Kdor vodi ekipo, bo obveščen.
+    asked_again: Shranjeno. Dan se je spremenil, zato so vsi znova vprašani, ali lahko pridejo.
+    waiting_title: Čaka na tvoj odgovor
+    mine_asked: Čaka na tvoj odgovor
+    in_calendar: Še brez odgovora
+    chase_title: Odgovori ekipe
+    chase_help: Kdo še ni odgovoril in kdo ne more. Pokliči ga ali razporedi koga drugega.
+    mark_yes: Vpiši, da pride
+    mark_no: Vpiši, da ne more
+    ask_again: Vprašaj znova
+    missing: "Koga ni na seznamu?"
 incoming:
     title: Za pregled
     help: To je prišlo iz deljenih koledarjev. V koledarju ekipe se pokaže šele, ko potrdiš.
@@ -393,6 +425,13 @@ contact:
     account_help: Če ima ta oseba račun, jo tu poveži z njim. Na voljo so ljudje iz tvojih ekip.
     account_none: Ni povezano
     is_user: "Uporablja CUG: {name}"
+    works: Dela z ekipo, čeprav nima računa
+    works_help: Kdor vodi ekipo, ga lahko razporedi na izvedbe in zanj vpiše, ali pride. Velja za ekipo, ki skrbi za ta kontakt.
+    works_now: Dela z ekipo brez računa.
+    likely: "Ekipa {crew} ima vpisano osebo brez računa: {name}. Si to ti?"
+    claim: To sem jaz
+    claim_help: Kar so ti vpisali, preden si imel račun, bo potem tvoje.
+    claimed: Povezano. Kar je bilo vpisano zate, je zdaj tvoje.
     card: Shrani med kontakte
     invite: Povabi v ekipo
     phone: Telefon
@@ -1183,6 +1222,9 @@ push:
     work_title: "Delaš: {show}"
     work_title_many: "{count, plural, one {Delaš na # novi izvedbi} two {Delaš na # novih izvedbah} few {Delaš na # novih izvedbah} other {Delaš na # novih izvedbah}}"
     work_more: "{count, plural, one {in še # izvedba} two {in še # izvedbi} few {in še # izvedbe} other {in še # izvedb}}"
+    ask_title: "Lahko prideš? {show}"
+    ask_title_many: "{count, plural, one {# izvedba čaka na tvoj odgovor} two {# izvedbi čakata na tvoj odgovor} few {# izvedbe čakajo na tvoj odgovor} other {# izvedb čaka na tvoj odgovor}}"
+    declined_title: "{name} ne more: {show}"
     incoming_title: "{crew}: {count, plural, one {# dogodek za pregled} two {# dogodka za pregled} few {# dogodki za pregled} other {# dogodkov za pregled}}"
     incoming_new: "Novo: {title}, {date}"
     incoming_changed: "Spremenjeno: {title}, {date}"
@@ -1341,6 +1383,10 @@ crew:
     members: Člani
     members_count: "{count, plural, =0 {brez članov} one {# član} two {# člana} few {# člani} other {# članov}}"
     nobody: V ekipi še ni nikogar. Povabi nekoga, ki jo bo vodil.
+    outside: Delajo z ekipo brez računa
+    outside_help: Razporediš jih kot vse druge, le da zanje sam vpišeš, ali pridejo. Ko dobijo račun, je vse to njihovo.
+    outside_add: Dodaj osebo brez računa
+    outside_none: Tudi kdor nima računa, je lahko razporejen na izvedbe.
     role: Pravica
     role_help: Kdor vodi ekipo, tudi vabi ljudi in ureja, kdo je v njej.
     change_role: Spremeni pravico

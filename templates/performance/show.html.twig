@@ -3,6 +3,16 @@
 
 {% block title %}{{ record_name(performance) }}{% endblock %}
 
+{# A button with which a lead enters somebody's answer. #}
+{% macro say(to, answer, label, name) %}
+    <form method="post" action="{{ to }}" class="inline-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <input type="hidden" name="works" value="1">
+        <input type="hidden" name="answer" value="{{ answer }}">
+        <button type="submit" class="button-plain">{{ label }}<span class="visually-hidden">: {{ name }}</span></button>
+    </form>
+{% endmacro %}
+
 {% block body %}
     {% set show = performance.show %}
     {% set venue = performance.venue %}
@@ -31,6 +41,8 @@
         </div>
     {% endif %}
 
+    {% if own and not performance.archived and not performance.cancelled %}{{ include('performance/_answer.html.twig', {assignment: own, back: null}) }}{% endif %}
+
     {{ include('performance/_last_time.html.twig') }}
 
     {% if performance.problems or performance.notes %}
@@ -53,10 +65,29 @@
             {% else %}
                 <ul class="rows">
                     {% for assignment in people %}
-                        <li class="contact-row">{{ ui.person(assignment.user) }}<div>
-                            <span class="row-title">{{ assignment.user.name }}</span>
-                            <span class="row-detail">{{ [assignment.task, assignment.user.isMemberOf(show.crew) ? null : 'calendar.has_left'|trans]|filter(v => v)|join(', ') }}</span>
-                        </div></li>
+                        {% set who = assignment.person %}
+                        {% set answer = assignment.answer.value %}
+                        <li class="contact-row">{% if assignment.user %}{{ ui.person(assignment.user) }}{% else %}<span class="person person-outside" aria-hidden="true">{{ who.name|split(' ')|slice(0, 2)|map(word => word|first)|join|upper }}</span>{% endif %}<div>
+                            <span class="row-title">{{ who.name }}{% if answer != 'accepted' %} <span class="tag tag-{{ answer }}">{{ assignment.answer.label|trans }}</span>{% endif %}</span>
+                            <span class="row-detail">{{ [
+                                assignment.task,
+                                assignment.user ? (assignment.user.isMemberOf(show.crew) ? null : 'calendar.has_left'|trans) : 'answer.outside'|trans,
+                                assignment.reason ? 'answer.reason_given'|trans({reason: assignment.reason}) : null,
+                            ]|filter(v => v)|join(', ') }}</span>
+                        </div>
+                        {# Whoever leads the crew enters what they heard on the phone. #}
+                        {% if can_assign and answer != 'accepted' and not performance.archived %}
+                            {% set to = path('app_performance_person', {id: performance.id, person: who.id}) %}
+                            <div class="actions">
+                                {% if not assignment.user and who.phone %}<a class="button-quiet" href="tel:{{ who.phone|tel }}">{{ ui.icon('call') }}{{ who.phone }}</a>{% endif %}
+                                {{ _self.say(to, 'accepted', 'answer.mark_yes'|trans, who.name) }}
+                                {% if answer == 'asked' %}
+                                    {{ _self.say(to, 'declined', 'answer.mark_no'|trans, who.name) }}
+                                    {% if assignment.user %}{{ _self.say(to, 'asked', 'answer.ask_again'|trans, who.name) }}{% endif %}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        </li>
                     {% endfor %}
                 </ul>
             {% endif %}

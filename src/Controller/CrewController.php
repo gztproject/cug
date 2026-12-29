@@ -59,6 +59,8 @@ final class CrewController extends AppController
             'crew' => $crew,
             'memberships' => $this->memberships->findIn($crew),
             'contact_of' => $contactOf,
+            // Whoever leads the crew puts them on performances and answers for them.
+            'outside' => $crew->isCalendarEnabled() && $this->currentUser()->isMemberOf($crew) ? array_values($contacts->findWorkingWith($crew)) : [],
             'venues' => $venues->findOwnedBy($crew),
             'new_link' => $request->getSession()->remove(InvitationController::NEW_LINK),
             'invitations' => $this->isGranted(Permission::MANAGE, $crew)

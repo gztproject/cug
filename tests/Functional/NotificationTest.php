@@ -145,7 +145,7 @@ final class NotificationTest extends AppTestCase
         $this->tasks('+2 minutes');
         self::assertSame([[
             'device' => 'telefon',
-            'title' => 'Delaš: Nevihta',
+            'title' => 'Lahko prideš? Nevihta',
             'text' => "14. 3. 2031, Gledališče Primer, Škofja Loka\nZbor 14:00, začetek 19:30\nTvoja naloga: Lučni pult",
             'path' => '/performances/'.$performance->getId(),
             'tag' => 'work-'.$performance->getId(),
@@ -168,7 +168,8 @@ final class NotificationTest extends AppTestCase
         self::assertStringContainsString('7', $shown[0]['title']);
         self::assertStringStartsWith("10. 4. 2031: Nevihta, Gledališče Primer, Škofja Loka\n11. 4. 2031: ", $shown[0]['text']);
         self::assertStringContainsString('3 more', $shown[0]['text']);
-        self::assertSame('/calendar?month=2031-04&mine=1', $shown[0]['path']);
+        self::assertSame('7 dates wait for your answer', $shown[0]['title']);
+        self::assertSame('/#answers', $shown[0]['path'], 'Where the questions are, with their buttons.');
     }
 
     /** Somebody who plans the whole season for an hour doesn't keep people waiting that long. */
@@ -214,6 +215,41 @@ final class NotificationTest extends AppTestCase
         $this->tasks('+3 minutes');
         self::assertSame([], FakePushService::shown());
         self::assertSame(0, $this->rows('assignment', 'announced_at IS NULL'), 'And it is not looked at again.');
+    }
+
+    /** A no is something to act on. A yes is read in the calendar, and what a lead typed in is no news to a lead. */
+    public function testANoGoesToWhoeverLeads(): void
+    {
+        $this->device($this->lead, 'anin');
+        $this->device($this->member, 'vidin');
+        $other = $this->user('jan', ['sever' => CrewRole::Administrator]);
+        $this->device($other, 'janov');
+        $performance = $this->assign('2031-03-14', $this->member);
+        $yes = $this->assign('2031-03-15', $this->member);
+        $entered = $this->assign('2031-03-16', $this->member);
+        $this->tasks('+3 minutes');
+        self::assertSame(['vidin'], array_column(FakePushService::shown(), 'device'), 'The question.');
+
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->again($this->member));
+        $this->client->submit($this->get('/performances/'.$performance->getId())->filter('.answer-no form')->form(['reason' => 'Zdravnik ob 17h']));
+        $this->client->submit($this->get('/performances/'.$yes->getId())->filter('.answer form')->first()->form());
+        $this->client->getCookieJar()->clear();
+        $this->signIn($this->again($this->lead));
+        $this->client->submit($this->get('/performances/'.$entered->getId())->filter('#people form')->eq(1)->form());
+        self::assertSame(3, $this->rows('assignment', "answer <> 'asked'"));
+
+        $this->tasks('+1 minute');
+        $shown = FakePushService::shown();
+        self::assertSame(['anin', 'janov'], $this->sorted(array_column($shown, 'device')), 'Every lead, and not the person who said it.');
+        self::assertSame([
+            'title' => 'Vida ne more: Nevihta',
+            'text' => "14. 3. 2031, Gledališče Primer, Škofja Loka\nZdravnik ob 17h",
+            'path' => '/performances/'.$performance->getId().'/people',
+        ], array_diff_key($shown[0], ['device' => 1, 'tag' => 1]));
+        $this->tasks('+1 minute');
+        self::assertSame([], FakePushService::shown(), 'Once.');
+        self::assertSame(0, $this->rows('assignment', 'answered_at IS NOT NULL AND answer_told_at IS NULL'));
     }
 
     /** Whoever puts themselves on the list knows. Everybody else hears of it. */

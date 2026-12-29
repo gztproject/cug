@@ -10,6 +10,7 @@ use App\Entity\CrewMembership;
 use App\Entity\Invitation;
 use App\Entity\User;
 use App\Enum\MembershipSource;
+use App\Repository\AssignmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -27,6 +28,7 @@ final readonly class InvitationManager
         private MailSender $mail,
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
+        private AssignmentRepository $assignments,
     ) {
     }
 
@@ -81,6 +83,8 @@ final readonly class InvitationManager
         $this->entityManager->persist($user);
         $this->entityManager->remove($invitation);
         $this->entityManager->flush();
+        // Somebody who worked with the crew without an account: what they were put on is theirs now.
+        $this->assignments->handOver();
     }
 
     /** Names and addresses of people who never came aren't kept for ever. */

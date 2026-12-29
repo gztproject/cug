@@ -17,6 +17,7 @@ use App\Entity\SeatingPlan;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\Venue;
+use App\Enum\Answer;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
@@ -80,7 +81,7 @@ final readonly class RecordPresenter
     }
 
     /**
-     * "Ana, Vida", or that there is nobody yet.
+     * "Ana, Vida (waiting), Jan (can't)", or that there is nobody yet. A yes is the ordinary case and isn't said.
      *
      * @param list<Assignment> $assignments
      */
@@ -89,7 +90,9 @@ final readonly class RecordPresenter
     {
         return [] === $assignments
             ? $this->translator->trans('calendar.nobody_yet')
-            : implode(', ', array_map(static fn (Assignment $assignment): string => $assignment->getUser()->getName(), $assignments));
+            : implode(', ', array_map(fn (Assignment $assignment): string => Answer::Accepted === $assignment->getAnswer()
+                ? $assignment->getPerson()->getName()
+                : \sprintf('%s (%s)', $assignment->getPerson()->getName(), $this->translator->trans('answer.short_'.$assignment->getAnswer()->value)), $assignments));
     }
 
     /**
@@ -104,7 +107,12 @@ final readonly class RecordPresenter
     {
         $people = [];
         foreach ($assignments as $assignment) {
-            $people[$assignment->getUser()->getId()->toRfc4122()] = ['name' => $assignment->getUser()->getName(), 'task' => $assignment->getTask() ?? ''];
+            $people[$assignment->getPerson()->getId()->toRfc4122()] = [
+                'name' => $assignment->getPerson()->getName(),
+                'task' => $assignment->getTask() ?? '',
+                'answer' => $assignment->getAnswer()->value,
+                'outside' => null === $assignment->getUser(),
+            ];
         }
 
         return (object) $people;

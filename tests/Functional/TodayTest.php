@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Calendar\SiteTime;
-use App\Entity\Assignment;
 use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
@@ -41,8 +40,7 @@ final class TodayTest extends AppTestCase
         $next->setCallTime($this->time('14:00'))->setStartTime($this->time('19:30'));
         $this->performance($this->show, $this->venue, $this->day(9));
         $this->at($this->venue, 46.0569, 14.5058);
-        $this->em()->persist(new Assignment($next, $this->crew('sever'), $this->member));
-        $this->em()->flush();
+        $this->assignment($next, $this->member);
         $this->signIn($this->member);
 
         $page = $this->get('/')->filter('.next');
@@ -67,10 +65,9 @@ final class TodayTest extends AppTestCase
         $crewOnly = $this->performance($this->show, $this->venue, $this->day(1));
         $off = $this->performance($this->show, $this->venue, $this->day(2))->setStatus(PerformanceStatus::Cancelled);
         $mine = $this->performance($this->show, $this->venue, $this->day(5))->setStatus(PerformanceStatus::Option);
-        $this->em()->persist(new Assignment($crewOnly, $this->crew('sever'), $this->leader));
-        $this->em()->persist(new Assignment($off, $this->crew('sever'), $this->member, 'Lučni pult'));
-        $this->em()->persist(new Assignment($mine, $this->crew('sever'), $this->member, 'Sledilec'));
-        $this->em()->flush();
+        $this->assignment($crewOnly, $this->leader);
+        $this->assignment($off, $this->member, 'Lučni pult');
+        $this->assignment($mine, $this->member, 'Sledilec');
         $this->signIn($this->member);
 
         $page = $this->get('/');

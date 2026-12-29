@@ -117,6 +117,8 @@ A crew can say that a venue is theirs, and a site administrator confirms it. The
 
 A contact can be linked with a user, and a user can have contacts, but neither needs the other: a house technician without an account is still a contact. The form offers only people from one's own crews. An invitation can start at a contact, and links the two when it is accepted. Deleting the contact doesn't touch the user.
 
+A contact that a crew keeps can be marked as somebody who works with that crew. Only whoever leads the crew can mark it, since it puts a name on the list of people to assign. [The calendar](#modules-the-calendar-and-perhaps-a-board) says what follows from it.
+
 ## Maps
 
 - **Leaflet with OpenStreetMap's pictures.** Free, without a key, and any other server with the same scheme can take its place. The library is served from here; only the pictures come from outside. Leaflet 2 is still a beta.
@@ -148,7 +150,17 @@ A module is something that a crew turns on for itself, off by default, so that a
 - An archived show loses its future performances from the calendar, and keeps those that were.
 - `sabre/vobject` writes the file, under the BSD licence. Nextcloud uses the same library. The tests read every file back with it and check it against the standard.
 
-Not decided: whether people confirm that they can come, whether changes are mailed, and the board. [HANDOFF.md](../HANDOFF.md#milestones) has the list.
+- **Being put on a performance is a question,** as the owner asked: that is how crews work now, by phone. There are three states, not answered, comes and can't come, and not answered is said everywhere, because that is what somebody has to act on. A reason for a no is optional and only the crew reads it.
+- **Whoever leads the crew can enter any answer for anybody.** A call is still the quickest way to ask, and the calendar should then say what was agreed. Who entered an answer is stored. What a lead entered isn't sent to leads as news.
+- **Only a no is told to the leads.** A yes is the ordinary case and is read in the calendar; a notification for each would be thirty on a planning day.
+- **A new day asks everybody again,** because what they said was about another day. New times, a new venue or a cancellation don't: the person is told instead.
+- **What was assigned before this existed counts as a yes.** Otherwise every crew would begin with a calendar full of open questions about dates that were agreed long ago.
+- **Somebody who can't come is no longer "mine":** not in their own calendar link, not in their filter of the month, not as their next call. Somebody who hasn't answered is, as tentative, so that the date isn't given away meanwhile.
+- **Answering takes a sign-in.** A notification opens the page with the two buttons. A link that answers by itself would be a second thing readable without signing in, and mail programs open links on their own.
+- **People without an account are contacts of the crew,** marked as working with it. Nothing new had to be invented for their phone number, and the lead who puts them on a date is the one who calls them. They are told nothing and can't answer themselves.
+- **An account takes over what was entered for its contact,** with the answers as they stand: when the contact is linked to a member of the crew, when an invitation that started at the contact is accepted, or when the person says so themselves. That last offer appears only to a member of the same crew with the same name or email address. A crew's own members can already see its contacts, so it gives away nothing, and whoever leads the crew can undo it on the contact.
+
+Not decided: whether it should also hold what isn't a performance, such as a rehearsal, and the board. [HANDOFF.md](../HANDOFF.md#milestones) has the list.
 
 ## Shared calendars
 
@@ -167,7 +179,7 @@ Crews get their dates in calendars that others keep, one for each show or one fo
 ## Notifications
 
 - **They are Web Push,** which browsers have built in, so there is no account with another service. The text is encrypted for the device; the browser's maker only learns that something was sent, and when.
-- **They tell about work given by somebody else, and about events that wait for review.** Nobody is told what they did themselves. Being taken off, or a date that changes, isn't announced yet.
+- **They tell about work given by somebody else, about somebody who can't come, and about events that wait for review.** Nobody is told what they did themselves. Being taken off, or a date that changes, isn't announced yet.
 - They wait until two quiet minutes have passed, ten at the most, so that planning a whole month sends one and not thirty.
 - **Each device is asked for separately,** in the installed app once and otherwise only on the account page. Browsers block sites that ask too often.
 - A device that the push service no longer knows is forgotten, and signing out removes it, because the next person at that device shouldn't read about somebody else's work.

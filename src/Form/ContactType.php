@@ -11,16 +11,22 @@ use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Repository\CrewMembershipRepository;
+use App\Security\Permission;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Event\PostSubmitEvent;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** @extends AbstractType<Contact> */
 final class ContactType extends AbstractType
@@ -28,6 +34,7 @@ final class ContactType extends AbstractType
     public function __construct(
         private readonly Security $security,
         private readonly CrewMembershipRepository $memberships,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -60,6 +67,19 @@ final class ContactType extends AbstractType
             ])
             ->add('remarks', TextareaType::class, ['label' => 'contact.remarks', 'required' => false])
             ->add('scope', ScopeType::class, ['record' => $builder->getData(), 'everyone_help' => 'contact.everyone_help']);
+        $user = $this->security->getUser();
+        // Only whoever leads a crew with a calendar has a use for it: they are the ones who put people on dates.
+        if ($user instanceof User && [] !== $user->getLedCalendarCrews()) {
+            $builder
+                ->add('worksWithCrew', CheckboxType::class, ['label' => 'contact.works', 'help' => 'contact.works_help', 'required' => false])
+                ->addEventListener(FormEvents::POST_SUBMIT, function (PostSubmitEvent $event): void {
+                    $contact = $event->getData();
+                    $crew = $contact instanceof Contact ? $contact->getCrew() : null;
+                    if ($contact instanceof Contact && $contact->worksWithCrew() && null !== $crew && !($crew->isCalendarEnabled() && $this->security->isGranted(Permission::MANAGE, $crew))) {
+                        $event->getForm()->get('worksWithCrew')->addError(new FormError($this->translator->trans('contact.works_needs_lead', domain: 'validators')));
+                    }
+                });
+        }
     }
 
     /** @return list<User> everybody from the user's own crews, and whoever is linked already */

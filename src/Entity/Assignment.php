@@ -9,6 +9,7 @@ namespace App\Entity;
 use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Trait\TrackedTrait;
+use App\Enum\Answer;
 use App\Repository\AssignmentRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -22,11 +23,14 @@ use Symfony\Component\Uid\Uuid;
  */
 #[ORM\Entity(repositoryClass: AssignmentRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_assignment', fields: ['performance', 'crew', 'user'])]
+#[ORM\UniqueConstraint(name: 'uniq_assignment_contact', fields: ['performance', 'crew', 'contact'])]
+#[ORM\Index(name: 'idx_assignment_answer', fields: ['answer'])]
 class Assignment implements Tracked
 {
     use TrackedTrait;
 
     public const int TASK_LENGTH = 80;
+    public const int REASON_LENGTH = 300;
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -40,9 +44,34 @@ class Assignment implements Tracked
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Crew $crew;
 
+    /** Whoever works: somebody with an account, or else a contact of the crew, never both. The database checks that. */
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private User $user;
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
+    /** Somebody who works with the crew and has no account. They become the user once they have one. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?Contact $contact = null;
+
+    #[ORM\Column(length: 10, enumType: Answer::class)]
+    private Answer $answer = Answer::Asked;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $answeredAt = null;
+
+    /** The person, or whoever leads the crew and heard it from them. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $answeredBy = null;
+
+    /** Why not, if they said. */
+    #[ORM\Column(length: self::REASON_LENGTH, nullable: true)]
+    private ?string $reason = null;
+
+    /** When whoever leads the crew was told what the person answered. Empty while that is still to do, see App\Push\AnswerNews. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $answerToldAt = null;
 
     /** What they do there, such as "light desk". */
     #[ORM\Column(length: self::TASK_LENGTH, nullable: true)]
@@ -52,12 +81,16 @@ class Assignment implements Tracked
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $announcedAt = null;
 
-    public function __construct(Performance $performance, Crew $crew, User $user, ?string $task = null)
+    public function __construct(Performance $performance, Crew $crew, User|Contact $person, ?string $task = null)
     {
         $this->id = Uuid::v7();
         $this->performance = $performance;
         $this->crew = $crew;
-        $this->user = $user;
+        if ($person instanceof User) {
+            $this->user = $person;
+        } else {
+            $this->contact = $person;
+        }
         $this->task = $task;
     }
 
@@ -76,9 +109,98 @@ class Assignment implements Tracked
         return $this->crew;
     }
 
-    public function getUser(): User
+    /** Nobody, for somebody without an account. */
+    public function getUser(): ?User
     {
         return $this->user;
+    }
+
+    public function getContact(): ?Contact
+    {
+        return $this->contact;
+    }
+
+    public function getPerson(): User|Contact
+    {
+        return $this->user ?? $this->contact ?? throw new \LogicException('An assignment is always somebody\'s.');
+    }
+
+    public function isFor(?User $user): bool
+    {
+        return null !== $user && $this->user === $user;
+    }
+
+    /** Somebody without an account got one. What was said for them stays said. */
+    public function handOverTo(User $user): void
+    {
+        $this->user = $user;
+        $this->contact = null;
+    }
+
+    public function getAnswer(): Answer
+    {
+        return $this->answer;
+    }
+
+    public function isDeclined(): bool
+    {
+        return Answer::Declined === $this->answer;
+    }
+
+    public function getAnsweredAt(): ?\DateTimeImmutable
+    {
+        return $this->answeredAt;
+    }
+
+    public function getAnsweredBy(): ?User
+    {
+        return $this->answeredBy;
+    }
+
+    public function getReason(): ?string
+    {
+        return $this->reason;
+    }
+
+    /**
+     * Yes or no, from the person or from somebody who heard it from them.
+     *
+     * Whoever leads the crew is told what people say themselves, not what a lead typed in.
+     */
+    public function answerWith(Answer $answer, User $by, \DateTimeImmutable $at, ?string $reason = null): void
+    {
+        if (Answer::Asked === $answer) {
+            $this->ask($at);
+
+            return;
+        }
+        $reason = null === $reason ? '' : mb_substr(trim($reason), 0, self::REASON_LENGTH);
+        $this->answer = $answer;
+        $this->answeredAt = $at;
+        $this->answeredBy = $by;
+        $this->reason = Answer::Declined === $answer && '' !== $reason ? $reason : null;
+        $this->answerToldAt = $this->isFor($by) ? null : $at;
+    }
+
+    /** Asks again, as after the day has changed: what they said was about another day. */
+    public function ask(\DateTimeImmutable $at): void
+    {
+        $this->answer = Answer::Asked;
+        $this->answeredAt = null;
+        $this->answeredBy = null;
+        $this->reason = null;
+        $this->answerToldAt = $at;
+        $this->announcedAt = null;
+    }
+
+    public function getAnswerToldAt(): ?\DateTimeImmutable
+    {
+        return $this->answerToldAt;
+    }
+
+    public function markAnswerTold(\DateTimeImmutable $at): void
+    {
+        $this->answerToldAt = $at;
     }
 
     public function getTask(): ?string

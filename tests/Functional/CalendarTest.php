@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Calendar\SiteTime;
-use App\Entity\Assignment;
 use App\Entity\CalendarLink;
 use App\Entity\Performance;
 use App\Entity\Scope;
@@ -167,7 +166,9 @@ final class CalendarTest extends AppTestCase
         $this->get($path.'/people');
         $this->submit('form', [$this->member->getId()->toRfc4122() => ['works' => '1', 'task' => 'Lučni pult'], $this->leader->getId()->toRfc4122() => ['works' => '1']]);
         self::assertResponseRedirects($path.'#people');
-        self::assertSame(['Ana', 'Vida Lučni pult'], $this->client->followRedirect()->filter('#people li > div')->each(static fn ($row): string => $row->text()));
+        $page = $this->client->followRedirect();
+        self::assertSame(['Ana', 'Vida Čaka na odgovor'], $page->filter('#people .row-title')->each(static fn ($row): string => $row->text()), 'Whoever puts themselves there has said yes. Everybody else is asked.');
+        self::assertSame(['', 'Lučni pult'], $page->filter('#people .row-detail')->each(static fn ($row): string => $row->text()));
 
         $this->get($path.'/people');
         $this->submit('form', [$this->member->getId()->toRfc4122() => ['task' => 'Ton']]);
@@ -193,22 +194,30 @@ final class CalendarTest extends AppTestCase
         $page = $this->get('/calendar?month=2031-03');
         $entry = $page->filter('.calendar-entry')->first();
         self::assertSame('Razporedi ljudi: Vida', $entry->filter('a[href="/performances/'.$performance->getId().'/people"]')->text());
-        self::assertSame([$this->member->getId()->toRfc4122() => ['name' => 'Vida', 'task' => 'Lučni pult']], json_decode((string) $entry->attr('data-working'), true));
+        self::assertSame([$this->member->getId()->toRfc4122() => ['name' => 'Vida', 'task' => 'Lučni pult', 'answer' => 'accepted', 'outside' => false]], json_decode((string) $entry->attr('data-working'), true));
         $menu = $page->filter('[data-controller="crew-menu"]');
-        self::assertSame([$this->crew('sever')->getId()->toRfc4122() => [$this->leader->getId()->toRfc4122() => 'Ana', $this->member->getId()->toRfc4122() => 'Vida']], json_decode((string) $menu->attr('data-crew-menu-crews-value'), true));
+        self::assertSame(
+            [$this->crew('sever')->getId()->toRfc4122() => [$this->leader->getId()->toRfc4122() => ['name' => 'Ana', 'outside' => false], $this->member->getId()->toRfc4122() => ['name' => 'Vida', 'outside' => false]]],
+            json_decode((string) $menu->attr('data-crew-menu-crews-value'), true),
+        );
 
         $token = (string) $menu->attr('data-crew-menu-token-value');
         $set = function (User $user, array $fields) use ($performance): mixed {
-            $this->client->request('POST', '/performances/'.$performance->getId().'/people/'.$user->getId(), $fields);
+            $this->client->request('POST', '/performances/'.$performance->getId().'/people/'.$user->getId(), $fields, server: ['HTTP_ACCEPT' => 'application/json']);
+            $answer = json_decode((string) $this->client->getResponse()->getContent(), true);
 
-            return json_decode((string) $this->client->getResponse()->getContent(), true);
+            // What the menu shows; the rest is for the next time it opens.
+            return \is_array($answer) ? array_intersect_key($answer, ['people' => 1, 'mine' => 1]) : $answer;
         };
         self::assertSame(['people' => 'Ana, Vida', 'mine' => true], $set($this->leader, ['_token' => $token, 'works' => '1']));
         self::assertSame(['people' => 'Ana, Vida', 'mine' => true], $set($this->leader, ['_token' => $token, 'works' => '1']), 'Twice is as good as once.');
         self::assertSame(['people' => 'Ana', 'mine' => true], $set($this->member, ['_token' => $token, 'works' => '0']));
         self::assertSame(['people' => 'Nihče še ni razporejen', 'mine' => false], $set($this->leader, ['_token' => $token, 'works' => '0']));
-        $set($this->member, ['_token' => $token, 'works' => '1', 'task' => 'Lučni pult']);
+        self::assertSame(['people' => 'Vida (čaka)', 'mine' => false], $set($this->member, ['_token' => $token, 'works' => '1', 'task' => 'Lučni pult']), 'Somebody else is asked first.');
         self::assertSame(['Lučni pult'], $this->column('SELECT task FROM assignment'), 'After a slip, the task is back.');
+        self::assertSame(['people' => 'Vida (ne more)', 'mine' => false], $set($this->member, ['_token' => $token, 'works' => '1', 'answer' => 'declined']), 'What a lead heard on the phone.');
+        self::assertSame(['people' => 'Vida', 'mine' => false], $set($this->member, ['_token' => $token, 'works' => '1', 'answer' => 'accepted']));
+        self::assertSame(['accepted '.$this->leader->getId()], $this->column("SELECT concat_ws(' ', answer, answered_by_id) FROM assignment"));
 
         $set($stranger, ['_token' => $token, 'works' => '1']);
         self::assertResponseStatusCodeSame(404, 'Only people of the crew.');
@@ -458,8 +467,7 @@ final class CalendarTest extends AppTestCase
 
     private function assign(Performance $performance, User $user, ?string $task = null): void
     {
-        $this->em()->persist(new Assignment($performance, $performance->getShow()->getCrew() ?? $this->crew('sever'), $user, $task));
-        $this->em()->flush();
+        $this->assignment($performance, $user, $task);
     }
 
     private function link(User $user, ?string $crew = null): string

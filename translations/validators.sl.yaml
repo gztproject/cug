@@ -43,3 +43,5 @@ password.mismatch: Gesli se razlikujeta.
 user.email_taken: Ta naslov že uporablja drug račun z geslom.
 user.last_admin: Ostati mora vsaj en dejaven skrbnik sistema.
 unbound.version_invalid: Različica naj bo takšna kot 0.1.0 ali 0.1.0-beta.2.
+contact.works_needs_crew: Izberi ekipo, s katero dela. »Samo jaz« tu ne gre.
+contact.works_needs_lead: To lahko označi samo, kdor vodi to ekipo, in ekipa mora uporabljati koledar.

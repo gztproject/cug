@@ -10,6 +10,7 @@ use App\Entity\Assignment;
 use App\Entity\CalendarLink;
 use App\Entity\Performance;
 use App\Entity\User;
+use App\Enum\Answer;
 use App\Enum\PerformanceStatus;
 use App\Repository\AssignmentRepository;
 use App\Repository\PerformanceRepository;
@@ -61,7 +62,7 @@ final readonly class CalendarWriter
         $calendar->add('REFRESH-INTERVAL', 'PT1H', ['VALUE' => 'DURATION']);
         $calendar->add('X-PUBLISHED-TTL', 'PT1H');
         foreach ($performances as $performance) {
-            $own = array_find($assignments[$performance->getId()->toRfc4122()] ?? [], static fn (Assignment $assignment): bool => $assignment->getUser() === $user);
+            $own = array_find($assignments[$performance->getId()->toRfc4122()] ?? [], static fn (Assignment $assignment): bool => $assignment->isFor($user) && !$assignment->isDeclined());
             $event = $calendar->add('VEVENT', $this->describe($performance, $own));
             \assert($event instanceof VEvent);
             foreach ($this->when($performance) as $name => [$moment, $kind]) {
@@ -79,7 +80,7 @@ final readonly class CalendarWriter
      */
     public function writeOne(Performance $performance, User $user, bool $timed): string
     {
-        $own = array_find($this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [], static fn (Assignment $assignment): bool => $assignment->getUser() === $user);
+        $own = array_find($this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [], static fn (Assignment $assignment): bool => $assignment->isFor($user) && !$assignment->isDeclined());
         // PUBLISH: something to add, not an invitation to answer.
         $calendar = new VCalendar(['PRODID' => '-//CUG//CUG//EN', 'METHOD' => 'PUBLISH']);
         $event = $calendar->add('VEVENT', [...$this->describe($performance, $timed ? $own : null, $timed), 'TRANSP' => $performance->isCancelled() ? 'TRANSPARENT' : 'OPAQUE']);
@@ -96,15 +97,18 @@ final readonly class CalendarWriter
     {
         $show = $performance->getShow();
         $url = $this->urls->generate('app_performance_show', ['id' => $performance->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+        // Somebody who hasn't said yet whether they come has it in their calendar as a question.
+        $isAsked = Answer::Asked === $own?->getAnswer() && PerformanceStatus::Confirmed === $performance->getStatus();
+        $word = $isAsked ? 'answer.in_calendar' : $performance->getStatus()->label();
 
         return [
             'UID' => $performance->getId()->toRfc4122(),
             'DTSTAMP' => $performance->getUpdatedAt(),
             // Also in words: not every program shows a date that is only held or off any differently.
-            'SUMMARY' => PerformanceStatus::Confirmed === $performance->getStatus() ? $show->getTitle() : $this->translator->trans($performance->getStatus()->label()).': '.$show->getTitle(),
+            'SUMMARY' => PerformanceStatus::Confirmed === $performance->getStatus() && !$isAsked ? $show->getTitle() : $this->translator->trans($word).': '.$show->getTitle(),
             'STATUS' => match ($performance->getStatus()) {
                 PerformanceStatus::Option => 'TENTATIVE',
-                PerformanceStatus::Confirmed => 'CONFIRMED',
+                PerformanceStatus::Confirmed => $isAsked ? 'TENTATIVE' : 'CONFIRMED',
                 PerformanceStatus::Cancelled => 'CANCELLED',
             },
             'LOCATION' => $this->describePlace($performance),

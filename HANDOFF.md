@@ -46,7 +46,8 @@ The owner added these after writing it:
    - On the owner's wish since: pages that were opened stay readable without a network, contacts included, new photos wait on the phone, and people can stay signed in for 30 days after their last visit. Done, waits for review.
 8. **Calendar,** a module that each crew turns on for itself, off by default: times and people for performances, a month view, and private links for other calendars. Done, waits for review. [How to use it](README.md#calendar), [why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
    - Many dates on one page, venues found by typing, and assigning people with a right click in the calendar. "Loading time" was taken to mean the crew call, there is no separate time for the load-in.
-   - To decide: whether people confirm that they can come, whether changes are mailed, and whether it should also hold what isn't a performance, such as a rehearsal.
+   - People answer whether they can come, a lead can answer for them, and people without an account can be put on dates. Done, waits for review. [Why it is this way](docs/decisions.md#modules-the-calendar-and-perhaps-a-board).
+   - To decide: whether it should also hold what isn't a performance, such as a rehearsal.
 9. **Board,** the same kind of module: topics for a crew, perhaps tied to a show or venue. A live chat is not planned, the brief rules out live collaboration and crews have one already. The owner hasn't decided about it yet.
 10. **Linux Show Player files.** The cue list, checks and a comparison of two versions are done and wait for review. [Why it is this way](docs/decisions.md#show-files).
     - Next, once the owner has looked at it: small changes to name, notes, colour, waits, fades, next action, order, perhaps volume. Only those values change, unknown fields stay, and the result is a new version. The patch editor shows how.
@@ -84,6 +85,13 @@ The owner added these after writing it:
 - `app:tasks` does the work, every minute in production. In development nothing runs it: `docker compose -f compose.dev.yaml exec app php bin/console app:tasks`.
 - `TaskWatch` tells administrators and `/healthz/tasks` when they have stopped. A task that fails every time counts as stopped, so a new task should catch what may go wrong with one calendar or one device.
 - `src/Incoming` reads and recognises, `src/Push` sends. The tests use `FakeCalendars` and `FakePushService` instead of real servers.
+
+**Who works, and their answers:**
+
+- An `Assignment` is for a user or for a contact, never both; the database checks it. `getPerson()` gives whichever it is, and `Roster` lists whom a crew can put on a date.
+- `answerWith()` is the only way to an answer. It notes who gave it, and whether the leads still have to hear of it. `ask()` is the way back, and makes the person hear the question again.
+- `AssignmentRepository::handOver()` gives a contact's dates to its account. It runs wherever the two get linked, and once a minute with the tasks, so a new way to link them needs nothing more.
+- In tests, `AppTestCase::assignment()` makes one that is answered with a yes. `new Assignment(...)` is a question that nobody has heard yet.
 - A new column in a table that `OutdatedDatabaseTest` takes away has to be put back there too: add its migration to `STEPS`.
 
 **Exchanging venues:**

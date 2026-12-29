@@ -57,6 +57,65 @@ class ContactRepository extends ServiceEntityRepository
         return $contacts;
     }
 
+    /**
+     * Who works with this crew without an account. Whoever leads it puts them on performances and answers for them.
+     *
+     * Not somebody who has an account in the crew by now: they are in it as themselves.
+     *
+     * @return array<string, Contact> by id, in the order of their names
+     */
+    public function findWorkingWith(Crew $crew): array
+    {
+        /** @var list<Contact> $contacts */
+        $contacts = $this->createQueryBuilder('c')
+            ->where('c.crew = :crew')
+            ->andWhere('c.worksWithCrew = true')
+            ->andWhere('c.account IS NULL OR NOT EXISTS (SELECT 1 FROM '.CrewMembership::class.' m WHERE m.user = c.account AND m.crew = :crew)')
+            ->orderBy('c.name', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
+            ->setParameter('crew', $crew)
+            ->getQuery()
+            ->getResult();
+
+        $people = [];
+        foreach ($contacts as $contact) {
+            $people[$contact->getId()->toRfc4122()] = $contact;
+        }
+
+        return $people;
+    }
+
+    /**
+     * The people without an account in this user's crews who look like this user: the same address, or the same name.
+     * Offered to them, so that what they were put on before they signed in becomes theirs.
+     *
+     * @return list<Contact>
+     */
+    public function findLikely(User $user): array
+    {
+        $crews = $user->getCalendarCrews();
+        if ([] === $crews) {
+            return [];
+        }
+
+        /** @var list<Contact> $contacts */
+        $contacts = $this->createQueryBuilder('c')
+            ->addSelect('crew')
+            ->join('c.crew', 'crew')
+            ->where('c.crew IN (:crews)')
+            ->andWhere('c.worksWithCrew = true')
+            ->andWhere('c.account IS NULL')
+            ->andWhere('LOWER(c.email) = :email OR LOWER(c.name) = :name')
+            ->orderBy('c.name', 'ASC')
+            ->setParameter('crews', array_map(static fn (Crew $crew): string => $crew->getId()->toRfc4122(), $crews))
+            ->setParameter('email', mb_strtolower($user->getEmail()))
+            ->setParameter('name', mb_strtolower($user->getName()))
+            ->getQuery()
+            ->getResult();
+
+        return $contacts;
+    }
+
     /** @return list<Contact> the ones for members of the crew that the user can see, its own first */
     public function findOfMembers(Crew $crew, User $user): array
     {

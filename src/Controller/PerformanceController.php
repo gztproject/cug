@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Calendar\CalendarWriter;
+use App\Calendar\Roster;
 use App\Calendar\SiteTime;
 use App\Entity\Assignment;
+use App\Entity\Contact;
 use App\Entity\Contract\Scoped;
 use App\Entity\PatchRevision;
 use App\Entity\Performance;
@@ -16,12 +18,12 @@ use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\Answer;
 use App\Enum\PerformanceStatus;
 use App\Form\PerformanceBatchType;
 use App\Form\PerformanceType;
 use App\Repository\AssignmentRepository;
 use App\Repository\AttachmentRepository;
-use App\Repository\CrewMembershipRepository;
 use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\ShowRepository;
@@ -29,6 +31,7 @@ use App\Repository\VenueRepository;
 use App\Security\Permission;
 use App\Security\ScopePolicy;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -51,6 +54,8 @@ final class PerformanceController extends AppController
         private readonly AttachmentRepository $attachments,
         private readonly PatchRepository $patches,
         private readonly ScopePolicy $policy,
+        private readonly AssignmentRepository $assignments,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -81,7 +86,7 @@ final class PerformanceController extends AppController
     #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
     #[IsGranted(Permission::EDIT, subject: 'show')]
     #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
-    public function bulk(Request $request, Show $show, CrewMembershipRepository $memberships, TranslatorInterface $translator): Response
+    public function bulk(Request $request, Show $show, Roster $roster, TranslatorInterface $translator): Response
     {
         $crew = $show->getCrew();
         $hasCalendar = true === $crew?->isCalendarEnabled();
@@ -89,7 +94,7 @@ final class PerformanceController extends AppController
             'show' => $show,
             'spaces' => $this->spacesFor(new Performance($show)),
             'times' => $hasCalendar,
-            'people' => $hasCalendar && $this->isGranted(Permission::MANAGE, $crew) ? array_values($memberships->findPeople($crew)) : [],
+            'people' => $hasCalendar && $this->isGranted(Permission::MANAGE, $crew) ? array_values($roster->of($crew)) : [],
         ])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $rows = $form->get('rows');
@@ -101,11 +106,16 @@ final class PerformanceController extends AppController
                 $performance->setStatus($status instanceof PerformanceStatus ? $status : PerformanceStatus::Confirmed);
                 $this->entityManager->persist($performance);
                 $first = null === $first || $performance->getStartsOn() < $first ? $performance->getStartsOn() : $first;
-                /** @var list<User> $people */
+                /** @var list<User|Contact> $people */
                 $people = $row->has('people') ? $row->get('people')->getData() : [];
                 foreach ($people as $person) {
                     \assert(null !== $crew);
-                    $this->entityManager->persist(new Assignment($performance, $crew, $person));
+                    $assignment = new Assignment($performance, $crew, $person);
+                    // Whoever puts themselves there has said yes. Everybody else is asked.
+                    if ($person === $this->currentUser()) {
+                        $assignment->answerWith(Answer::Accepted, $this->currentUser(), $this->clock->now());
+                    }
+                    $this->entityManager->persist($assignment);
                 }
             }
             $this->entityManager->flush();
@@ -121,7 +131,7 @@ final class PerformanceController extends AppController
 
     #[Route('/performances/{id:performance}', name: 'app_performance_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
-    public function show(Performance $performance, AssignmentRepository $assignments, PerformanceRepository $performances, SiteTime $time): Response
+    public function show(Performance $performance, PerformanceRepository $performances, SiteTime $time): Response
     {
         $day = $performance->getStartsOn() ?? $time->today();
         $crew = $performance->getShow()->getCrew();
@@ -133,7 +143,9 @@ final class PerformanceController extends AppController
             'attachments' => $this->attachments->findOfPerformance($performance, $this->currentUser()),
             // Who works is for the crew alone, also when everyone sees the show.
             'has_people' => $isOwnCalendar,
-            'people' => $isOwnCalendar ? $assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] : [],
+            'people' => $people = $isOwnCalendar ? $this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] : [],
+            // What this person was asked, if they were.
+            'own' => array_find($people, fn (Assignment $assignment): bool => $assignment->isFor($this->currentUser())),
             'can_assign' => $canAssign,
             // For whoever is still to go there. Afterwards it has its own "what went wrong".
             'last_time' => ($performance->getEndsOn() ?? $day) >= $time->today() ? $performances->findLastTroubleAt($performance->getVenue(), $this->currentUser(), $day) : null,
@@ -167,11 +179,13 @@ final class PerformanceController extends AppController
      */
     private function handle(Request $request, Performance $performance, array $spaces, bool $new, bool $venueHidden = false): Response
     {
+        $days = [$performance->getStartsOn(), $performance->getEndsOn()];
         $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces, 'patches' => $this->patchesFor($performance, $spaces), 'times' => true === $performance->getShow()->getCrew()?->isCalendarEnabled()])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($performance);
+            $askedAgain = !$new && $days != [$performance->getStartsOn(), $performance->getEndsOn()] && $this->askAgain($performance);
             $this->entityManager->flush();
-            $this->addFlash('success', 'flash.saved');
+            $this->addFlash('success', $askedAgain ? 'answer.asked_again' : 'flash.saved');
 
             // A tour is entered faster when the empty form comes straight back.
             return $new && $request->request->has('save_and_add')
@@ -180,6 +194,24 @@ final class PerformanceController extends AppController
         }
 
         return $this->render('performance/form.html.twig', ['form' => $form, 'performance' => $performance, 'is_new' => $new, 'venue_hidden' => $venueHidden]);
+    }
+
+    /**
+     * What people said was about another day. Whoever moves the day is there on the new one, so they aren't asked.
+     *
+     * @return bool whether there was anybody to ask
+     */
+    private function askAgain(Performance $performance): bool
+    {
+        $asked = false;
+        foreach ($this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] as $assignment) {
+            if (!$assignment->isFor($this->currentUser())) {
+                $assignment->ask($this->clock->now());
+                $asked = true;
+            }
+        }
+
+        return $asked;
     }
 
     /**

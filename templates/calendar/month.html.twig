@@ -33,7 +33,7 @@
         </nav>
     </div>
 
-    <div{% if assignable %} data-controller="crew-menu" data-crew-menu-token-value="{{ csrf_token('action') }}" data-crew-menu-crews-value="{{ assignable|json_encode }}" data-crew-menu-saving-value="{{ 'calendar.saving'|trans }}" data-crew-menu-saved-value="{{ 'flash.saved'|trans }}" data-crew-menu-not-saved-value="{{ 'calendar.not_saved'|trans }}" data-action="pointerdown@window->crew-menu#closeOutside keydown.esc@window->crew-menu#dismiss"{% endif %}>
+    <div{% if assignable %} data-controller="crew-menu" data-crew-menu-token-value="{{ csrf_token('action') }}" data-crew-menu-crews-value="{{ assignable|json_encode }}" data-crew-menu-outside-value="{{ 'answer.outside'|trans }}" data-crew-menu-saving-value="{{ 'calendar.saving'|trans }}" data-crew-menu-saved-value="{{ 'flash.saved'|trans }}" data-crew-menu-not-saved-value="{{ 'calendar.not_saved'|trans }}" data-action="pointerdown@window->crew-menu#closeOutside keydown.esc@window->crew-menu#dismiss"{% endif %}>
     {# On a phone the days are a list, and it should begin with today. Doesn't need JavaScript. #}
     {% if days|filter(day => day.isToday) is not empty and days|filter(day => day.isPast and day.performances is not empty) is not empty %}
         <label class="calendar-past choice"><input type="checkbox"> <span>{{ 'calendar.show_past'|trans }}</span></label>
@@ -50,13 +50,15 @@
                     {% set people = assignments[performance.id.toRfc4122] ?? [] %}
                     {% set crew_id = performance.show.crew.id.toRfc4122 %}
                     {% set can_assign = assignable[crew_id] is defined %}
-                    {% set is_mine = people|filter(a => a.user == app.user) is not empty %}
+                    {% set own = people|filter(a => a.isFor(app.user))|first %}
+                    {% set is_mine = own and not own.declined %}
                     {% set page = path('app_performance_show', {id: performance.id}) %}
                     <div class="calendar-entry{% if is_mine %} is-mine{% endif %}{% if performance.status.value != 'confirmed' %} is-{{ performance.status.value }}{% endif %}"
                         {%- if can_assign %} data-crew-menu-target="entry" data-action="contextmenu->crew-menu#open" data-page="{{ page }}" data-title="{{ record_name(performance) }}" data-crew="{{ crew_id }}" data-working="{{ working(people)|json_encode }}"{% endif %}>
                         <a href="{{ page }}">
                             <strong>{{ performance.show.title }}</strong>
                             {% if performance.status.value != 'confirmed' %}<span class="calendar-status">{{ performance.status.label|trans }}</span>{% endif %}
+                            {% if own and own.answer.value == 'asked' and not performance.cancelled and not day.isPast %}<span class="calendar-status">{{ 'answer.mine_asked'|trans }}</span>{% endif %}
                             <span>{{ performance.venue|name_and_town }}</span>
                             {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
                             {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}
@@ -79,7 +81,12 @@
                 <a data-crew-menu-target="tasks">{{ 'calendar.tasks'|trans }}</a>
                 <button type="button" class="button-plain" data-action="crew-menu#dismiss">{{ 'calendar.close'|trans }}</button>
             </p>
-            <template data-crew-menu-target="person"><li><label class="choice"><input type="checkbox"> <span></span> <small></small></label></li></template>
+            <template data-crew-menu-target="person"><li>
+                <label class="choice"><input type="checkbox"> <span></span> <small></small></label>
+                <select aria-label="{{ 'answer.label'|trans }}" hidden>
+                    {% for answer in enum_cases('App\\Enum\\Answer') %}<option value="{{ answer.value }}">{{ answer.label|trans }}</option>{% endfor %}
+                </select>
+            </li></template>
         </div>
         {% if not is_empty %}<p class="hint">{{ 'calendar.assign_hint'|trans }}</p>{% endif %}
     {% endif %}

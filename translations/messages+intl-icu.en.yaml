@@ -252,7 +252,7 @@ calendar:
     zone: "Times are in the time zone {zone}."
     pick_empty: No crew with a calendar has a show that you can edit. Add one first and let that crew keep it.
     people: Who works
-    people_help: "Tick who works at this performance. It appears in their calendars."
+    people_help: "Tick who works at this performance. Whoever has an account is asked whether they can come. You can also enter the answer yourself, after a phone call for example."
     assign: Assign people
     assign_hint: Assign people with a right click on a performance, or a click on the names in it. Every tick is saved at once.
     open: Open performance
@@ -286,6 +286,38 @@ calendar:
     name_own: "CUG: my work"
     name_crew: "CUG: {crew}"
     your_task: "Your task: {task}"
+answer:
+    label: Answer
+    asked: No answer yet
+    accepted: Coming
+    declined: Can't come
+    short_asked: waiting
+    short_declined: can't
+    outside: no account
+    question: You are on this performance. Can you come?
+    question_task: "You are on this performance: {task}. Can you come?"
+    yes: I'll come
+    no: I can't
+    reason: Why not
+    reason_help: Optional. Whoever leads the crew sees it.
+    send_no: Say that I can't
+    said_yes: It is noted that you are coming.
+    said_no: It is noted that you can't come.
+    reason_given: "Reason: {reason}"
+    change_to_no: I can't after all
+    change_to_yes: I can come after all
+    thanks_accepted: Thanks. It is noted that you are coming.
+    thanks_declined: It is noted that you can't come. Whoever leads the crew will be told.
+    asked_again: Saved. The day has changed, so everybody is asked again whether they can come.
+    waiting_title: Waiting for your answer
+    mine_asked: Waiting for your answer
+    in_calendar: No answer yet
+    chase_title: Answers from the crew
+    chase_help: Who hasn't answered yet, and who can't come. Call them, or put somebody else there.
+    mark_yes: Enter that they come
+    mark_no: Enter that they can't
+    ask_again: Ask again
+    missing: "Is somebody missing from the list?"
 incoming:
     title: To review
     help: This came in from shared calendars. It appears in the crew's calendar only once you confirm it.
@@ -393,6 +425,13 @@ contact:
     account_help: If this person has an account, link it here. You can choose people from your crews.
     account_none: Not linked
     is_user: "Uses CUG: {name}"
+    works: Works with the crew without an account
+    works_help: Whoever leads the crew can put them on performances and enter whether they come. It counts for the crew that keeps this contact.
+    works_now: Works with the crew without an account.
+    likely: "{crew} has somebody without an account: {name}. Is that you?"
+    claim: That's me
+    claim_help: What was entered for you before you had an account will then be yours.
+    claimed: Linked. What was entered for you is yours now.
     card: Save to contacts
     invite: Invite to the crew
     phone: Phone
@@ -1183,6 +1222,9 @@ push:
     work_title: "You work: {show}"
     work_title_many: "{count, plural, one {You work at # new performance} other {You work at # new performances}}"
     work_more: "{count, plural, one {and # more} other {and # more}}"
+    ask_title: "Can you come? {show}"
+    ask_title_many: "{count, plural, one {# date waits for your answer} other {# dates wait for your answer}}"
+    declined_title: "{name} can't come: {show}"
     incoming_title: "{crew}: {count, plural, one {# event to review} other {# events to review}}"
     incoming_new: "New: {title}, {date}"
     incoming_changed: "Changed: {title}, {date}"
@@ -1341,6 +1383,10 @@ crew:
     members: Members
     members_count: "{count, plural, =0 {nobody yet} one {# member} other {# members}}"
     nobody: There is nobody in this crew yet. Invite somebody to lead it.
+    outside: Work with the crew without an account
+    outside_help: They are put on performances like everybody else, only that you enter for them whether they come. Once they have an account, all of that is theirs.
+    outside_add: Add somebody without an account
+    outside_none: Somebody without an account can be put on performances too.
     role: Right
     role_help: Whoever leads the crew also invites people and decides who is in it.
     change_role: Change right

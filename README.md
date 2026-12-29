@@ -159,6 +159,10 @@ A module that each crew turns on for itself. Until then, nothing on the site men
 
 **Say who works.** Whoever leads the crew right-clicks a performance in the calendar, or clicks the names in it, and ticks people. Each tick is saved at once. *Razporedi ljudi* (Assign people) on the performance's page does the same and also has a task for each. Only members of the crew see who works, also when the show itself is shared with everyone.
 
+**They answer.** Whoever is ticked is asked whether they can come, and answers on the first page or on the performance: *Pridem* (I'm coming) or *Ne morem* (I can't), with a reason if they like. Until then the calendar says *čaka* (waiting) beside their name. Whoever leads the crew reads on the first page who hasn't answered and who can't come, can enter an answer after a phone call, in the same menu or on the performance's page, and can ask again. Moving a performance to another day asks everybody again.
+
+**People without an account.** On the crew's page, *Dodaj osebo brez računa* (Add somebody without an account) makes a contact that can be ticked like a member. Nothing is sent to them, so whoever leads the crew enters their answer. When they get an account later, invite them from that contact, or let them press *To sem jaz* (That's me) on their first page: what was entered for them is then theirs.
+
 **Set `APP_TIMEZONE`,** for example to `Europe/Ljubljana`. Times are entered in that time zone, and other calendars get them converted from it. Without it, they are taken as UTC and end up an hour or two off. The calendar page says which one is used.
 
 **See it in another calendar.** *Povezave za druge koledarje* (Links for other calendars), below the month, makes a link: one for what you are assigned to, and one for everything in each crew.
@@ -368,8 +372,8 @@ CUG can be put on the home screen of a phone. The page for today offers that on 
 
 ### Notifications
 
-- **Everybody** gets one when somebody else assigns them to a performance. Several within a few minutes come as one.
-- **Whoever leads a crew** also gets one when something new or changed comes in from a [shared calendar](#shared-calendars).
+- **Everybody** gets one when somebody else assigns them to a performance, with the question whether they can come. Several within a few minutes come as one.
+- **Whoever leads a crew** also gets one when somebody says that they can't come, and when something new or changed comes in from a [shared calendar](#shared-calendars).
 
 Each person turns them on for each device, on the account page or when the installed app offers it, and can send themselves a test there. On an iPhone they work only once CUG is on the home screen. Signing out turns them off on that device.
 

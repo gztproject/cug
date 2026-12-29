@@ -14,6 +14,7 @@
         {% if contact.email %}<a class="button button-secondary" href="mailto:{{ contact.email }}">{{ ui.icon('mail') }}{{ contact.email }}</a>{% endif %}
         {% if contact.phone or contact.email %}<a class="button button-secondary" href="{{ path('app_contact_card', {id: contact.id}) }}" data-turbo="false">{{ ui.icon('contact') }}{{ 'contact.card'|trans }}</a>{% endif %}
     </div>
+    {% if contact.worksWithCrew and contact.crew and not (contact.account and contact.account.isMemberOf(contact.crew)) %}<p><span class="tag">{{ 'answer.outside'|trans }}</span> {{ 'contact.works_now'|trans }}</p>{% endif %}
     {% if contact.account %}
         <p>{{ 'contact.is_user'|trans({name: contact.account.name}) }}</p>
     {% elseif contact.crew and is_granted('MANAGE', contact.crew) and is_granted('EDIT', contact) %}

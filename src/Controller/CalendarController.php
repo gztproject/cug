@@ -8,13 +8,12 @@ namespace App\Controller;
 
 use App\Calendar\CalendarWriter;
 use App\Calendar\Month;
+use App\Calendar\Roster;
 use App\Calendar\SiteTime;
 use App\Entity\CalendarLink;
 use App\Entity\Crew;
-use App\Entity\User;
 use App\Repository\AssignmentRepository;
 use App\Repository\CalendarLinkRepository;
-use App\Repository\CrewMembershipRepository;
 use App\Repository\IncomingEventRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\ShowRepository;
@@ -41,7 +40,7 @@ final class CalendarController extends AppController
     public function month(
         PerformanceRepository $performances,
         AssignmentRepository $assignments,
-        CrewMembershipRepository $memberships,
+        Roster $roster,
         IncomingEventRepository $incoming,
         SiteTime $time,
         #[MapQueryParameter] string $month = '',
@@ -56,7 +55,7 @@ final class CalendarController extends AppController
         $assignable = [];
         foreach ($crews as $one) {
             if ($this->isGranted(Permission::MANAGE, $one)) {
-                $assignable[$one->getId()->toRfc4122()] = array_map(static fn (User $user): string => $user->getName(), $memberships->findPeople($one));
+                $assignable[$one->getId()->toRfc4122()] = $roster->names($one);
             }
         }
 

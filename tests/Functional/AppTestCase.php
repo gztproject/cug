@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\Assignment;
 use App\Entity\Attachment;
 use App\Entity\Contact;
 use App\Entity\ContactLink;
@@ -21,6 +22,7 @@ use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\Answer;
 use App\Enum\AttachmentKind;
 use App\Enum\CalendarKind;
 use App\Enum\CrewRole;
@@ -163,6 +165,21 @@ abstract class AppTestCase extends WebTestCase
         $this->em()->flush();
 
         return $contact;
+    }
+
+    /** Somebody on a performance who has said yes, unless the test is about the asking. */
+    protected function assignment(Performance $performance, User|Contact $person, ?string $task = null, Answer $answer = Answer::Accepted): Assignment
+    {
+        $assignment = new Assignment($performance, $performance->getShow()->getCrew() ?? $this->crew('sever'), $person, $task);
+        if (Answer::Asked !== $answer) {
+            $assignment->answerWith($answer, $person instanceof User ? $person : $performance->getShow()->getOwner(), new \DateTimeImmutable());
+            // As if whoever leads the crew had heard of it long ago.
+            $assignment->markAnswerTold(new \DateTimeImmutable());
+        }
+        $this->em()->persist($assignment);
+        $this->em()->flush();
+
+        return $assignment;
     }
 
     protected function equipment(Venue $venue, string $model = 'Source Four 26°'): EquipmentItem

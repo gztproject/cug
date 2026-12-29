@@ -14,6 +14,13 @@
     <p class="flash" {{ stimulus_controller('waiting-note') }} hidden><a href="{{ path('app_waiting') }}">{{ 'waiting.title'|trans }}</a>: <span data-waiting-note-target="count"></span></p>
     {{ include('patch/_drafts.html.twig') }}
     {% if incoming > 0 %}<p class="flash"><a href="{{ path('app_calendar_incoming') }}">{{ 'incoming.waiting'|trans({count: incoming}) }}</a></p>{% endif %}
+    {# Somebody the crew entered before they had an account. #}
+    {% for contact in likely %}
+        <div class="flash offer">
+            <p>{{ 'contact.likely'|trans({crew: contact.crew.name, name: contact.name}) }} {{ 'contact.claim_help'|trans }}</p>
+            <div class="actions">{{ ui.action(path('app_contact_claim', {id: contact.id}), 'contact.claim'|trans, 'button-primary') }}</div>
+        </div>
+    {% endfor %}
     {# Only on a phone that hasn't installed it, and once. The script decides. #}
     <div class="flash offer on-the-web" {{ stimulus_controller('install', {offer: true}) }} hidden>
         <div data-install-target="question">
@@ -37,6 +44,28 @@
         </div>
     {% endif %}
 
+    {# Without the one that the page begins with: that one asks for itself. #}
+    {% set waiting = asked|filter(one => not (next and one == next)) %}
+    {% if waiting is not empty %}
+        <section id="answers">
+            <h2>{{ 'answer.waiting_title'|trans }}</h2>
+            <ul class="rows answers">
+                {% for performance in waiting %}
+                    {% set mine = asked_as[performance.id.toRfc4122] ?? null %}
+                    {% if mine %}
+                        <li>
+                            <a class="answer-what" href="{{ path('app_performance_show', {id: performance.id}) }}">
+                                <span class="row-title">{{ performance|dates }}, {{ performance.show.title }}</span>
+                                <span class="row-detail">{{ [performance.venue|name_and_town, performance|times]|filter(v => v)|join(', ') }}</span>
+                            </a>
+                            {{ include('performance/_answer.html.twig', {assignment: mine, back: 'home'}) }}
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     <div class="half">
     {% if next %}
         {% set venue = next.venue %}
@@ -44,7 +73,7 @@
         {% set days = next.startsOn <= today ? 0 : today.diff(next.startsOn).days %}
         {% set times = show.crew and show.crew.calendarEnabled ? {call_time: next.callTime, start_time: next.startTime, end_time: next.endTime}|filter(time => time) : {} %}
         {% set reachable = contacts|filter(link => link.contact.phone)|first %}
-        {% set own = people|filter(a => a.user == app.user)|first %}
+        {% set own = people|filter(a => a.isFor(app.user))|first %}
         <section class="next{% if is_mine %} is-mine{% endif %}" aria-labelledby="next-title">
             {# Only where people are assigned is there a difference to speak of. #}
             {% if app.user.calendarCrews is not empty %}<p class="next-kind">{{ (is_mine ? 'today.next_mine' : 'today.next_crew')|trans }}</p>{% endif %}
@@ -61,7 +90,8 @@
                 </dl>
             {% endif %}
             {% if has_people %}<p class="next-people">{{ 'calendar.people'|trans }}: {{ people|who_works }}</p>{% endif %}
-            {% if own and own.task %}<p class="next-task">{{ 'calendar.your_task'|trans({task: own.task}) }}</p>{% endif %}
+            {% if own and own.task and own.answer.value != 'asked' %}<p class="next-task">{{ 'calendar.your_task'|trans({task: own.task}) }}</p>{% endif %}
+            {% if own and own.answer.value == 'asked' %}{{ include('performance/_answer.html.twig', {assignment: own, back: 'home'}) }}{% endif %}
             {{ include('performance/_last_time.html.twig') }}
             <div class="actions">
                 {% if venue.latitude is not null and venue.longitude is not null %}
@@ -102,6 +132,24 @@
         </section>
     {% endif %}
     </div>
+
+    {% if chase is not empty %}
+        <section id="chase">
+            <h2>{{ 'answer.chase_title'|trans }}</h2>
+            <p class="help-text">{{ 'answer.chase_help'|trans }}</p>
+            <ul class="rows">
+                {% for assignment in chase %}
+                    {% set performance = assignment.performance %}
+                    <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id, _fragment: 'people'}) }}">
+                        <span class="row-title">{{ assignment.person.name }} <span class="tag tag-{{ assignment.answer.value }}">{{ assignment.answer.label|trans }}</span></span>
+                        <span class="row-detail">{{ performance.show.title }}, {{ performance.venue|name_and_town }}</span>
+                        <span class="row-side">{{ performance|dates }}</span>
+                        {% if assignment.reason %}<span class="row-note clamp">{{ 'answer.reason_given'|trans({reason: assignment.reason}) }}</span>{% endif %}
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
 
     {% if later is not empty %}
         <section class="half">

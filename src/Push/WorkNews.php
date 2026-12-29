@@ -10,6 +10,7 @@ use App\Calendar\SiteTime;
 use App\Entity\Assignment;
 use App\Entity\Performance;
 use App\Entity\User;
+use App\Enum\Answer;
 use App\Repository\AssignmentRepository;
 use App\Repository\PerformanceRepository;
 use App\Service\RecordPresenter;
@@ -54,7 +55,8 @@ final readonly class WorkNews
     {
         $byPerson = [];
         foreach ($this->assignments->findUnannounced() as $assignment) {
-            $byPerson[$assignment->getUser()->getId()->toRfc4122()][] = $assignment;
+            // Never somebody without an account: the query leaves them out.
+            $byPerson[(string) $assignment->getUser()?->getId()->toRfc4122()][] = $assignment;
         }
         $now = $this->clock->now();
         $told = 0;
@@ -63,7 +65,7 @@ final readonly class WorkNews
             if (max($since) > $now->modify(self::QUIET_SINCE) && min($since) > $now->modify(self::AT_LATEST)) {
                 continue;
             }
-            $user = $assignments[0]->getUser();
+            $user = $assignments[0]->getUser() ?? throw new \LogicException('Only people with an account are told.');
             $performances = $this->worthTelling($user, $assignments);
             // Before sending: rather one that never arrives than the same one every minute.
             foreach ($assignments as $assignment) {
@@ -84,7 +86,7 @@ final readonly class WorkNews
      *
      * @param non-empty-list<Assignment> $assignments of this person
      *
-     * @return list<array{Performance, ?string}> with what they do there, soonest first
+     * @return list<array{Performance, ?string, bool}> with what they do there and whether they are asked, soonest first
      */
     private function worthTelling(User $user, array $assignments): array
     {
@@ -96,21 +98,23 @@ final readonly class WorkNews
         $found = [];
         foreach ($this->performances->findInCalendar($user, $crews, $today, $today, onlyAssigned: true) as $performance) {
             $assignment = array_find($assignments, static fn (Assignment $assignment): bool => $assignment->getPerformance() === $performance && $assignment->getCrew() === $performance->getShow()->getCrew());
-            if (null !== $assignment && $assignment->getCreatedBy() !== $user && !$performance->isCancelled()) {
-                $found[] = [$performance, $assignment->getTask()];
+            // What they answered themselves, or put there themselves, is no news to them.
+            if (null !== $assignment && $assignment->getCreatedBy() !== $user && $assignment->getAnsweredBy() !== $user && !$performance->isCancelled()) {
+                $found[] = [$performance, $assignment->getTask(), Answer::Asked === $assignment->getAnswer()];
             }
         }
 
         return $found;
     }
 
-    /** @param non-empty-list<array{Performance, ?string}> $work */
+    /** @param non-empty-list<array{Performance, ?string, bool}> $work */
     private function write(array $work): News
     {
-        [$first, $task] = $work[0];
+        [$first, $task, $isAsked] = $work[0];
+        $asked = \count(array_filter($work, static fn (array $one): bool => $one[2]));
         if (1 === \count($work)) {
             return new News(
-                $this->translator->trans('push.work_title', ['show' => $first->getShow()->getTitle()]),
+                $this->translator->trans($isAsked ? 'push.ask_title' : 'push.work_title', ['show' => $first->getShow()->getTitle()]),
                 implode("\n", array_filter([
                     $this->presenter->dates($first).', '.$this->presenter->nameAndTown($first->getVenue()),
                     mb_ucfirst($this->presenter->times($first)),
@@ -127,9 +131,10 @@ final readonly class WorkNews
         }
 
         return new News(
-            $this->translator->trans('push.work_title_many', ['count' => \count($work)]),
+            $asked > 0 ? $this->translator->trans('push.ask_title_many', ['count' => $asked]) : $this->translator->trans('push.work_title_many', ['count' => \count($work)]),
             implode("\n", $lines),
-            $this->urls->generate('app_calendar', ['month' => $first->getStartsOn()?->format('Y-m'), 'mine' => 1]),
+            // The first page lists what waits for an answer, with the buttons.
+            $asked > 0 ? $this->urls->generate('app_home', ['_fragment' => 'answers']) : $this->urls->generate('app_calendar', ['month' => $first->getStartsOn()?->format('Y-m'), 'mine' => 1]),
             'work-'.$first->getId()->toRfc4122(),
         );
     }

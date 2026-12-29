@@ -43,3 +43,5 @@ password.mismatch: The two passwords differ.
 user.email_taken: Another account with a password already uses this address.
 user.last_admin: There has to be at least one active administrator.
 unbound.version_invalid: The version should look like 0.1.0 or 0.1.0-beta.2.
+contact.works_needs_crew: Choose the crew that they work with. "Only me" can't be used here.
+contact.works_needs_lead: Only whoever leads this crew can tick this, and the crew has to use the calendar.

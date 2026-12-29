@@ -14,6 +14,7 @@ use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\Answer;
 use App\Enum\PerformanceStatus;
 use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -120,9 +121,43 @@ class PerformanceRepository extends ServiceEntityRepository
             $query->andWhere('p.startsOn <= :to')->setParameter('to', $to, 'date_immutable');
         }
         if ($onlyAssigned) {
-            $query->andWhere('EXISTS (SELECT 1 FROM '.Assignment::class.' a WHERE a.performance = p AND a.crew = sh.crew AND a.user = :user)')
-                ->setParameter('user', $user->getId()->toRfc4122());
+            // Somebody who said no isn't working there.
+            $query->andWhere('EXISTS (SELECT 1 FROM '.Assignment::class.' a WHERE a.performance = p AND a.crew = sh.crew AND a.user = :user AND a.answer <> :no)')
+                ->setParameter('user', $user->getId()->toRfc4122())
+                ->setParameter('no', Answer::Declined->value);
         }
+
+        return $this->list($this->policy->restrict($query, 'v', $user));
+    }
+
+    /**
+     * Where this person was put and hasn't said yet whether they can come.
+     *
+     * @return list<Performance> soonest first, from today on, at the venues that the user can see
+     */
+    public function findWaitingForAnswerOf(User $user, \DateTimeImmutable $today, int $limit): array
+    {
+        $crews = $user->getCalendarCrews();
+        if ([] === $crews) {
+            return [];
+        }
+        $query = $this->withShowAndVenue()
+            ->addSelect('COALESCE(p.callTime, p.startTime) AS HIDDEN firstTime')
+            ->where('sh.crew IN (:crews)')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('sh.archivedAt IS NULL')
+            ->andWhere('p.status <> :off')
+            ->andWhere('p.startsOn >= :today OR p.endsOn >= :today')
+            ->andWhere('EXISTS (SELECT 1 FROM '.Assignment::class.' a WHERE a.performance = p AND a.crew = sh.crew AND a.user = :user AND a.answer = :asked)')
+            ->orderBy('p.startsOn', 'ASC')
+            ->addOrderBy('firstTime', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->setParameter('crews', array_map(static fn (Crew $crew): string => $crew->getId()->toRfc4122(), $crews))
+            ->setParameter('user', $user->getId()->toRfc4122())
+            ->setParameter('asked', Answer::Asked->value)
+            ->setParameter('off', PerformanceStatus::Cancelled->value)
+            ->setParameter('today', $today, 'date_immutable')
+            ->setMaxResults($limit);
 
         return $this->list($this->policy->restrict($query, 'v', $user));
     }
@@ -169,13 +204,14 @@ class PerformanceRepository extends ServiceEntityRepository
             ->andWhere('sh.archivedAt IS NULL')
             ->andWhere('p.status <> :off')
             ->andWhere('p.startsOn >= :today OR p.endsOn >= :today')
-            ->andWhere('EXISTS (SELECT 1 FROM '.Assignment::class.' a WHERE a.performance = p AND a.crew = sh.crew AND a.user = :user)')
+            ->andWhere('EXISTS (SELECT 1 FROM '.Assignment::class.' a WHERE a.performance = p AND a.crew = sh.crew AND a.user = :user AND a.answer <> :no)')
             ->orderBy('p.startsOn', 'ASC')
             ->addOrderBy('firstTime', 'ASC')
             ->addOrderBy('p.id', 'ASC')
             ->setParameter('crews', array_map(static fn (Crew $crew): string => $crew->getId()->toRfc4122(), $crews))
             ->setParameter('user', $user->getId()->toRfc4122())
             ->setParameter('off', PerformanceStatus::Cancelled->value)
+            ->setParameter('no', Answer::Declined->value)
             ->setParameter('today', $today, 'date_immutable')
             ->setMaxResults(1);
 

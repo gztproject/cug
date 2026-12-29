@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /** Personal data. Deleting a contact leaves nothing about the person behind, including in the activity log. */
 #[ORM\Entity(repositoryClass: ContactRepository::class)]
@@ -54,6 +55,13 @@ class Contact implements Scoped, Tracked
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $account = null;
+
+    /**
+     * Works with the crew that keeps this contact, without an account. Whoever leads the crew puts them on
+     * performances and answers for them.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $worksWithCrew = false;
 
     public function __construct(User $owner, Scope $scope)
     {
@@ -137,6 +145,26 @@ class Contact implements Scoped, Tracked
         $this->account = $account;
 
         return $this;
+    }
+
+    public function worksWithCrew(): bool
+    {
+        return $this->worksWithCrew;
+    }
+
+    public function setWorksWithCrew(bool $worksWithCrew): static
+    {
+        $this->worksWithCrew = $worksWithCrew;
+
+        return $this;
+    }
+
+    #[Assert\Callback]
+    public function checkWhomTheyWorkWith(ExecutionContextInterface $context): void
+    {
+        if ($this->worksWithCrew && null === $this->getCrew()) {
+            $context->buildViolation('contact.works_needs_crew')->atPath('worksWithCrew')->addViolation();
+        }
     }
 
     public function getActivityLabel(): ?string

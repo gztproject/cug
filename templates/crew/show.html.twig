@@ -44,6 +44,31 @@
         </ul>
     </section>
 
+    {% if outside is not empty or (can_manage and crew.calendarEnabled) %}
+        <section id="outside">
+            <div class="title-row">
+                <h2>{{ 'crew.outside'|trans }}</h2>
+                {% if can_manage %}{{ ui.quiet(path('app_contact_new', {works: crew.id}), 'crew.outside_add'|trans) }}{% endif %}
+            </div>
+            <p class="help-text">{{ (outside is empty ? 'crew.outside_none' : 'crew.outside_help')|trans }}</p>
+            <ul class="rows">
+                {% for contact in outside %}
+                    <li class="contact-row">
+                        <span class="person person-outside" aria-hidden="true">{{ contact.name|split(' ')|slice(0, 2)|map(word => word|first)|join|upper }}</span>
+                        <div>
+                            <a class="row-title" href="{{ path('app_contact_show', {id: contact.id}) }}">{{ contact.name }}</a>
+                            <span class="row-detail">{{ [contact.organisation, can_manage ? contact.email : null]|filter(v => v)|join(', ') }}</span>
+                        </div>
+                        <div class="actions">
+                            {% if contact.phone %}<a class="button-quiet" href="tel:{{ contact.phone|tel }}">{{ ui.icon('call') }}{{ contact.phone }}</a>{% endif %}
+                            {% if can_manage and not contact.account %}<a class="button-plain" href="{{ path('app_invitation_new', {id: crew.id, contact: contact.id}) }}">{{ 'contact.invite'|trans }}<span class="visually-hidden">: {{ contact.name }}</span></a>{% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     {% if can_manage and (invitations is not empty or new_link) %}
         <section id="invitations">
             <h2>{{ 'invitation.plural'|trans }}</h2>

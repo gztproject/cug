@@ -10,9 +10,13 @@
     {{ form_start(form) }}
         {{ form_errors(form) }}
         {% for person in form.children|filter(child => child.children.works is defined) %}
-            <div class="field-pair person-row">
-                {{ form_row(person.works) }}
+            <div class="person-row">
+                <div class="person-who">
+                    {{ form_row(person.works) }}
+                    {% if person.vars.outside %}<span class="tag">{{ 'answer.outside'|trans }}</span>{% endif %}
+                </div>
                 {{ form_row(person.task) }}
+                {{ form_row(person.answer) }}
             </div>
         {% endfor %}
         <div class="form-actions">
@@ -20,4 +24,5 @@
             <a class="button-plain" href="{{ path('app_performance_show', {id: performance.id}) }}">{{ 'form.cancel'|trans }}</a>
         </div>
     {{ form_end(form) }}
+    <p class="hint aside-link">{{ 'answer.missing'|trans }} <a href="{{ path('app_contact_new', {works: crew.id}) }}">{{ 'crew.outside_add'|trans }}</a></p>
 {% endblock %}
