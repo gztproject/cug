@@ -1,6 +1,6 @@
 # Handoff
 
-State on 29 December 2026: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.9`. It has all of this and the first part of the redesign.
+State on 29 December 2026: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.10`. It has all of this, the first part of the redesign, and what a review of the whole app led to: answers to being put on a performance, a choice of what one is told and how, staying signed in through the provider, a status page, and a backup that is tried for real.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
