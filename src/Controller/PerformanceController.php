@@ -183,7 +183,8 @@ final class PerformanceController extends AppController
         $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces, 'patches' => $this->patchesFor($performance, $spaces), 'times' => true === $performance->getShow()->getCrew()?->isCalendarEnabled()])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist($performance);
-            $askedAgain = !$new && $days != [$performance->getStartsOn(), $performance->getEndsOn()] && $this->askAgain($performance);
+            // App\EventListener\TellWorkersListener asks them, here it is only said.
+            $askedAgain = !$new && $days != [$performance->getStartsOn(), $performance->getEndsOn()] && $this->hasOthersOn($performance);
             $this->entityManager->flush();
             $this->addFlash('success', $askedAgain ? 'answer.asked_again' : 'flash.saved');
 
@@ -196,22 +197,13 @@ final class PerformanceController extends AppController
         return $this->render('performance/form.html.twig', ['form' => $form, 'performance' => $performance, 'is_new' => $new, 'venue_hidden' => $venueHidden]);
     }
 
-    /**
-     * What people said was about another day. Whoever moves the day is there on the new one, so they aren't asked.
-     *
-     * @return bool whether there was anybody to ask
-     */
-    private function askAgain(Performance $performance): bool
+    /** Whether anybody but the person at the keyboard works on it. */
+    private function hasOthersOn(Performance $performance): bool
     {
-        $asked = false;
-        foreach ($this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] as $assignment) {
-            if (!$assignment->isFor($this->currentUser())) {
-                $assignment->ask($this->clock->now());
-                $asked = true;
-            }
-        }
-
-        return $asked;
+        return array_any(
+            $this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [],
+            fn (Assignment $assignment): bool => !$assignment->isFor($this->currentUser()),
+        );
     }
 
     /**

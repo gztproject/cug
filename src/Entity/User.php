@@ -10,6 +10,8 @@ use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Trait\TrackedTrait;
 use App\Enum\CrewRole;
+use App\Enum\NoticeChannel;
+use App\Enum\NoticeKind;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -78,6 +80,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     /** Part of the address of their picture, see App\Entity\Avatar. Null: they have none. */
     #[ORM\Column(length: 16, nullable: true)]
     private ?string $avatarKey = null;
+
+    /**
+     * Only where the person chose something else than what App\Enum\NoticeKind has by default,
+     * so that a default can change later for everybody who never touched it.
+     *
+     * @var array<string, array<string, bool>> kind => channel => whether they want it
+     */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    private array $notices = [];
 
     /** @var Collection<int, CrewMembership> */
     #[ORM\OneToMany(targetEntity: CrewMembership::class, mappedBy: 'user', cascade: ['persist'], orphanRemoval: true)]
@@ -189,6 +200,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function setLocale(?string $locale): static
     {
         $this->locale = $locale;
+
+        return $this;
+    }
+
+    public function wantsNotice(NoticeKind $kind, NoticeChannel $channel): bool
+    {
+        return $this->notices[$kind->value][$channel->value] ?? $kind->isOnByDefault($channel);
+    }
+
+    public function chooseNotice(NoticeKind $kind, NoticeChannel $channel, bool $wanted): static
+    {
+        $notices = $this->notices;
+        unset($notices[$kind->value][$channel->value]);
+        if ($wanted !== $kind->isOnByDefault($channel)) {
+            $notices[$kind->value][$channel->value] = $wanted;
+        }
+        // Sorted, or the same choices in another order would count as a change.
+        $notices = array_filter($notices, static fn (array $channels): bool => [] !== $channels);
+        ksort($notices);
+        array_walk($notices, static function (array &$channels): void { ksort($channels); });
+        $this->notices = $notices;
 
         return $this;
     }

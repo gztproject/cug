@@ -179,8 +179,14 @@ Crews get their dates in calendars that others keep, one for each show or one fo
 ## Notifications
 
 - **They are Web Push,** which browsers have built in, so there is no account with another service. The text is encrypted for the device; the browser's maker only learns that something was sent, and when.
-- **They tell about work given by somebody else, about somebody who can't come, and about events that wait for review.** Nobody is told what they did themselves. Being taken off, or a date that changes, isn't announced yet.
-- They wait until two quiet minutes have passed, ten at the most, so that planning a whole month sends one and not thirty.
+- **They tell what somebody has to act on or be somewhere else for:** being put on a performance, a change to it, being taken off, the evening before, an answer that is missing, and for whoever leads, somebody who can't come and events that wait for review. Nobody is told what they did themselves.
+- **Everybody chooses for each kind of news how it comes:** as a notification, by mail, both or not at all, in one table on the profile page. Only what differs from the usual is stored, so the usual can still change for everybody who never touched it.
+- **The usual is every notification except a yes of somebody else,** which changes nothing for whoever reads it. **By mail only three things:** being put on a performance, a change to it, and for whoever leads, a no. Those must not be missed by somebody who never turned notifications on. The reminder by mail is for whoever asks for it, as the owner said.
+- They wait until two quiet minutes have passed, ten at the most, so that planning a whole month sends one and not thirty. A change says how things are now, compared with what the person last knew: a date cancelled by mistake and put right in that time is never told, and neither is somebody taken off and ticked again.
+- **What is noted is what was saved, not which form was used,** because a performance also changes when a shared calendar does. `TellWorkersListener` watches the day, times, venue, status and archiving, and nothing else: notes are read on the page.
+- **A new day is told as the question that follows from it,** with the day it was before, and not as a change on top of that.
+- **Those that come because of the time come once and never at night.** The reminder between 18:00 and 22:00 the evening before the first day, not to somebody who was told about the date that afternoon. A missing answer once more after two days, and to whoever leads once the performance is a week away, both between 9:00 and 20:00. The hours are those of `APP_TIMEZONE`.
+- **Mail is the same text with a link,** and says which choice sent it and where to change that. Nothing can be answered from the mail itself, see [the calendar](#modules-the-calendar-and-perhaps-a-board).
 - **Each device is asked for separately,** in the installed app once and otherwise only on the account page. Browsers block sites that ask too often.
 - A device that the push service no longer knows is forgotten, and signing out removes it, because the next person at that device shouldn't read about somebody else's work.
 - A loop in the container runs `app:tasks` every minute. Cron or a message queue would be one more thing to set up, for something that may be a minute late.

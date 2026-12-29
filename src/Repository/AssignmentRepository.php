@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Enum\Answer;
 use App\Enum\PerformanceStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Assignment> */
@@ -138,6 +139,84 @@ class AssignmentRepository extends ServiceEntityRepository
 
         // Told again, because they were never told: an account is what notifications go to.
         return (int) $connection->executeStatement('UPDATE assignment a SET user_id = c.account_id, contact_id = NULL, announced_at = NULL '.$theirs);
+    }
+
+    /** @return list<Assignment> of people with an account who are expected on a performance that begins on this day and haven't been reminded */
+    public function findToRemind(\DateTimeImmutable $day): array
+    {
+        /** @var list<Assignment> $assignments */
+        $assignments = $this->soon()
+            ->join('a.user', 'u')
+            ->andWhere('a.remindedAt IS NULL')
+            ->andWhere('a.answer <> :declined')
+            ->andWhere('p.startsOn = :day')
+            ->setParameter('declined', Answer::Declined->value)
+            ->setParameter('day', $day, 'date_immutable')
+            ->getQuery()
+            ->getResult();
+
+        return $assignments;
+    }
+
+    /** @return list<Assignment> of people who heard the question before this moment, haven't answered and haven't been told once more */
+    public function findToNudge(\DateTimeImmutable $askedBefore, \DateTimeImmutable $today): array
+    {
+        /** @var list<Assignment> $assignments */
+        $assignments = $this->soon()
+            ->join('a.user', 'u')
+            ->andWhere('a.answer = :asked')
+            ->andWhere('a.nudgedAt IS NULL')
+            ->andWhere('a.announcedAt <= :before')
+            ->andWhere('COALESCE(p.endsOn, p.startsOn) >= :today')
+            ->setParameter('asked', Answer::Asked->value)
+            ->setParameter('before', $askedBefore, 'datetime_immutable')
+            ->setParameter('today', $today, 'date_immutable')
+            ->getQuery()
+            ->getResult();
+
+        return $assignments;
+    }
+
+    /**
+     * @return list<Assignment> without an answer for something that begins between these days, asked before this moment,
+     *                          of which whoever leads the crew hasn't been told. Also people without an account
+     */
+    public function findUnansweredSoon(\DateTimeImmutable $today, \DateTimeImmutable $until, \DateTimeImmutable $askedBefore): array
+    {
+        /** @var list<Assignment> $assignments */
+        $assignments = $this->soon()
+            ->leftJoin('a.user', 'u')
+            ->leftJoin('a.contact', 'c')
+            ->addSelect('c')
+            ->andWhere('a.answer = :asked')
+            ->andWhere('a.chasedAt IS NULL')
+            ->andWhere('p.startsOn BETWEEN :today AND :until')
+            // Nobody tells somebody without an account, so for them it counts from when they were put on it.
+            ->andWhere('(a.user IS NOT NULL AND a.announcedAt <= :before) OR (a.user IS NULL AND a.createdAt <= :before)')
+            ->setParameter('asked', Answer::Asked->value)
+            ->setParameter('today', $today, 'date_immutable')
+            ->setParameter('until', $until, 'date_immutable')
+            ->setParameter('before', $askedBefore, 'datetime_immutable')
+            ->getQuery()
+            ->getResult();
+
+        return $assignments;
+    }
+
+    public function findOneOf(User $user, Performance $performance): ?Assignment
+    {
+        return $this->findOneBy(['performance' => $performance, 'user' => $user, 'crew' => $performance->getShow()->getCrew()]);
+    }
+
+    /** With the performance and its show, soonest first. Whether a date still counts is asked of each, see Assignment::stillCounts(). */
+    private function soon(): QueryBuilder
+    {
+        return $this->createQueryBuilder('a')
+            ->addSelect('u', 'p', 'sh')
+            ->join('a.performance', 'p')
+            ->join('p.show', 'sh')
+            ->orderBy('p.startsOn', 'ASC')
+            ->addOrderBy('a.id', 'ASC');
     }
 
     /** @return list<Assignment> that the person hasn't been told about, see App\Push\WorkNews */

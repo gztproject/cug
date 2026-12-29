@@ -67,6 +67,7 @@ final class PermissionTest extends AppTestCase
         'app_push_test' => 'the same',
         'app_venue_locate' => 'looks an address up and changes nothing',
         'app_assignment_answer' => 'only one\'s own yes or no, see AnswerTest',
+        'app_account_notices' => 'what one is told oneself, see NoticeTest',
         'app_contact_claim' => 'only whoever the crew entered without an account, see AnswerTest',
     ];
 

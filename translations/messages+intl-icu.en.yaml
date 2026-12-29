@@ -1205,7 +1205,7 @@ phone:
 push:
     title: Notifications
     switch: Notifications on this device
-    help: You get one when somebody assigns you to a performance. Whoever leads a crew also gets one when something new comes in from a shared calendar.
+    help: "This device gets the news about your work: when somebody puts you on a performance, when one changes, and the evening before. Which of them, you choose below under \"What you are told\"."
     help_no_calendar: Notifications come from a crew's calendar, and none of your crews uses one yet.
     elsewhere: "This browser can't show notifications. On an iPhone they work once CUG is on the home screen and you open it from there."
     blocked: Notifications are blocked for this site. You can allow them in the settings of the browser or the phone.
@@ -1224,7 +1224,31 @@ push:
     work_more: "{count, plural, one {and # more} other {and # more}}"
     ask_title: "Can you come? {show}"
     ask_title_many: "{count, plural, one {# date waits for your answer} other {# dates wait for your answer}}"
+    moved_title: "Moved. Can you come? {show}"
+    moved_from: "Before: {date}"
     declined_title: "{name} can't come: {show}"
+    accepted_title: "{name} is coming: {show}"
+    cancelled_title: "Cancelled: {show}"
+    gone_title: "No longer in the calendar: {show}"
+    confirmed_title: "Confirmed: {show}"
+    option_title: "Now only an option: {show}"
+    changed_title: "Changed: {show}"
+    changed_title_many: "{count, plural, one {# change to your performances} other {# changes to your performances}}"
+    changed_what: "New: {what}"
+    what_venue: venue
+    what_times: times
+    short_cancelled: cancelled
+    short_gone: no longer in the calendar
+    short_confirmed: confirmed
+    short_option: now an option
+    short_changed: changed
+    removed_title: "You are no longer on: {show}"
+    removed_title_many: "{count, plural, one {You are no longer on # performance} other {You are no longer on # performances}}"
+    reminder_title: "Tomorrow: {show}"
+    reminder_title_many: "{count, plural, one {You work on # performance tomorrow} other {You work on # performances tomorrow}}"
+    reminder_unanswered: Your answer is still missing. Can you come?
+    nudge_title: "Still waiting for your answer: {show}"
+    unanswered_title: "{crew}: {count, plural, one {# answer is still missing} other {# answers are still missing}}"
     incoming_title: "{crew}: {count, plural, one {# event to review} other {# events to review}}"
     incoming_new: "New: {title}, {date}"
     incoming_changed: "Changed: {title}, {date}"
@@ -1599,3 +1623,23 @@ map:
     unavailable: The address search isn't working right now. Click on the map or try again later.
     too_many: Too many searches in a short time. Click on the map or try again later.
     here: The pin is where you are now. Move it if it isn't exact.
+
+notice:
+    title: What you are told
+    help: "Choose for each kind of news how you get it. Notifications go to the devices on which you turned them on, mail to {email}."
+    help_no_mail: "Choose for each kind of news whether you get a notification. It goes to the devices on which you turned them on. Mail isn't set up on this site."
+    channel_push: Notification
+    channel_mail: Email
+    group_work: When you work on a performance
+    group_leads: When you lead a crew
+    kind_asked: Somebody puts you on a performance
+    kind_changed: A performance you work on is cancelled, confirmed or changed
+    kind_removed: Somebody takes you off a performance
+    kind_reminder: The evening before a performance
+    kind_nudge: Your answer is still missing after two days
+    kind_declined: Somebody says that they can't come
+    kind_accepted: Somebody confirms that they are coming
+    kind_unanswered: Somebody still hasn't answered a week before the performance
+    kind_incoming: Something new comes in from a shared calendar
+    mail_open: "Open it in CUG:"
+    mail_why: "You got this message because mail is on for \"{kind}\". Change that here:"

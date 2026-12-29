@@ -1205,7 +1205,7 @@ phone:
 push:
     title: Obvestila
     switch: Obvestila na tej napravi
-    help: Ko te kdo razporedi na izvedbo, dobiš obvestilo. Kdor vodi ekipo, ga dobi tudi, ko iz deljenega koledarja pride nekaj novega.
+    help: "Na to napravo pridejo novice o tvojem delu: ko te kdo razporedi, ko se izvedba spremeni in večer pred njo. Katere, izbereš spodaj pod »Kaj ti sporočimo«."
     help_no_calendar: Obvestila pošilja koledar ekipe, tvoje ekipe pa ga še ne uporabljajo.
     elsewhere: "Ta brskalnik obvestil ne podpira. Na iPhonu delujejo, ko CUG dodaš na začetni zaslon in ga odpreš od tam."
     blocked: Obvestila so za to stran blokirana. Dovoliš jih v nastavitvah brskalnika ali telefona.
@@ -1224,7 +1224,31 @@ push:
     work_more: "{count, plural, one {in še # izvedba} two {in še # izvedbi} few {in še # izvedbe} other {in še # izvedb}}"
     ask_title: "Lahko prideš? {show}"
     ask_title_many: "{count, plural, one {# izvedba čaka na tvoj odgovor} two {# izvedbi čakata na tvoj odgovor} few {# izvedbe čakajo na tvoj odgovor} other {# izvedb čaka na tvoj odgovor}}"
+    moved_title: "Prestavljeno, lahko prideš? {show}"
+    moved_from: "Prej: {date}"
     declined_title: "{name} ne more: {show}"
+    accepted_title: "{name} pride: {show}"
+    cancelled_title: "Odpovedano: {show}"
+    gone_title: "Ni več v koledarju: {show}"
+    confirmed_title: "Potrjeno: {show}"
+    option_title: "Zdaj samo opcija: {show}"
+    changed_title: "Sprememba: {show}"
+    changed_title_many: "{count, plural, one {# sprememba pri tvojih izvedbah} two {# spremembi pri tvojih izvedbah} few {# spremembe pri tvojih izvedbah} other {# sprememb pri tvojih izvedbah}}"
+    changed_what: "Novo: {what}"
+    what_venue: prizorišče
+    what_times: ure
+    short_cancelled: odpovedano
+    short_gone: ni več v koledarju
+    short_confirmed: potrjeno
+    short_option: zdaj opcija
+    short_changed: spremenjeno
+    removed_title: "Nisi več na izvedbi: {show}"
+    removed_title_many: "{count, plural, one {Nisi več na # izvedbi} two {Nisi več na # izvedbah} few {Nisi več na # izvedbah} other {Nisi več na # izvedbah}}"
+    reminder_title: "Jutri: {show}"
+    reminder_title_many: "{count, plural, one {Jutri delaš na # izvedbi} two {Jutri delaš na # izvedbah} few {Jutri delaš na # izvedbah} other {Jutri delaš na # izvedbah}}"
+    reminder_unanswered: Tvoj odgovor še manjka. Lahko prideš?
+    nudge_title: "Še čaka na tvoj odgovor: {show}"
+    unanswered_title: "{crew}: {count, plural, one {# odgovor še manjka} two {# odgovora še manjkata} few {# odgovori še manjkajo} other {# odgovorov še manjka}}"
     incoming_title: "{crew}: {count, plural, one {# dogodek za pregled} two {# dogodka za pregled} few {# dogodki za pregled} other {# dogodkov za pregled}}"
     incoming_new: "Novo: {title}, {date}"
     incoming_changed: "Spremenjeno: {title}, {date}"
@@ -1599,3 +1623,23 @@ map:
     unavailable: Iskanje naslovov trenutno ne deluje. Klikni na zemljevid ali poskusi pozneje.
     too_many: Preveč iskanj v kratkem času. Klikni na zemljevid ali poskusi pozneje.
     here: Oznaka je tam, kjer si zdaj. Če ni točno, jo premakni.
+
+notice:
+    title: Kaj ti sporočimo
+    help: "Za vsako novico izberi, kako jo dobiš. Obvestila pridejo na naprave, na katerih si jih vklopil, e-pošta na {email}."
+    help_no_mail: "Za vsako novico izberi, ali dobiš obvestilo. Pride na naprave, na katerih si jih vklopil. E-pošta na tej strani ni nastavljena."
+    channel_push: Obvestilo
+    channel_mail: E-pošta
+    group_work: Ko delaš na izvedbi
+    group_leads: Ko vodiš ekipo
+    kind_asked: Nekdo te razporedi na izvedbo
+    kind_changed: Izvedba, na kateri delaš, je odpovedana, potrjena ali spremenjena
+    kind_removed: Nekdo te odstrani z izvedbe
+    kind_reminder: Večer pred izvedbo
+    kind_nudge: Tvoj odgovor po dveh dneh še manjka
+    kind_declined: Nekdo sporoči, da ne more
+    kind_accepted: Nekdo potrdi, da pride
+    kind_unanswered: Teden pred izvedbo kdo še ni odgovoril
+    kind_incoming: Iz deljenega koledarja pride nekaj novega
+    mail_open: "Odpri v CUG:"
+    mail_why: "To sporočilo si dobil, ker imaš za »{kind}« vklopljeno e-pošto. To spremeniš tukaj:"

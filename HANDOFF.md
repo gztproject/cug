@@ -63,7 +63,9 @@ The owner added these after writing it:
 13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, the venue form, and the pages of a file, patch, seating plan and crew. Not touched yet: administration, sign-in, and the other forms. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
 14. **Calendars of others, notifications and sending.** Done, waits for review.
     - [Shared calendars](README.md#shared-calendars) with a list to review, [notifications](README.md#notifications), [sending a show or venue by email](README.md#sending-a-show-or-venue-by-email), [a testing version](README.md#a-testing-version), and the offer to install the app on a phone.
-    - Left out until somebody misses it: a notification when somebody is taken off or a date changes, and Nextcloud calendars that need a sign-in.
+    - Since then: changes, removals, reminders and missing answers are told too, and everybody chooses for each kind of news whether it comes as a notification or by mail. Done, waits for review. [Why it is this way](docs/decisions.md#notifications).
+    - Left out until somebody misses it: Nextcloud calendars that need a sign-in.
+    - Kinds of news that were thought of and not built: a reported change to a venue the crew keeps, a new file or version on a show one works on, a summary of the week, and a new member of the crew.
 
 ## Notes for the next steps
 
@@ -84,7 +86,9 @@ The owner added these after writing it:
 
 - `app:tasks` does the work, every minute in production. In development nothing runs it: `docker compose -f compose.dev.yaml exec app php bin/console app:tasks`.
 - `TaskWatch` tells administrators and `/healthz/tasks` when they have stopped. A task that fails every time counts as stopped, so a new task should catch what may go wrong with one calendar or one device.
-- `src/Incoming` reads and recognises, `src/Push` sends. The tests use `FakeCalendars` and `FakePushService` instead of real servers.
+- `src/Incoming` reads and recognises, `src/Push` writes what is told, and `Notifier` sends it the ways the person chose. The tests use `FakeCalendars` and `FakePushService` instead of real servers.
+- A new kind of news is a case in `NoticeKind` with its usual choices, two texts under `notice.kind_…`, and a sender that calls `Notifier::tell()`. The table on the profile page and the saving follow by themselves.
+- What happens in a request and is told later goes through `PendingNews`, with how things were before. What depends on the time is a mark on the `Assignment`, set before sending, so a failure can't repeat it every minute.
 
 **Who works, and their answers:**
 

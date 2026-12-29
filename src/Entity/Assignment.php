@@ -81,6 +81,22 @@ class Assignment implements Tracked
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $announcedAt = null;
 
+    /** The day they knew about, while they are still to hear that it moved. */
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $movedFrom = null;
+
+    /** When they were reminded the evening before, see App\Push\ReminderNews for this and the two below. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $remindedAt = null;
+
+    /** When they were told once more that their answer is missing. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $nudgedAt = null;
+
+    /** When whoever leads the crew was told that the answer is still missing. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $chasedAt = null;
+
     public function __construct(Performance $performance, Crew $crew, User|Contact $person, ?string $task = null)
     {
         $this->id = Uuid::v7();
@@ -182,15 +198,60 @@ class Assignment implements Tracked
         $this->answerToldAt = $this->isFor($by) ? null : $at;
     }
 
-    /** Asks again, as after the day has changed: what they said was about another day. */
-    public function ask(\DateTimeImmutable $at): void
+    /**
+     * Asks again, as after the day has changed: what they said was about another day.
+     *
+     * @param \DateTimeImmutable|null $movedFrom the day they knew about, if they had heard of it
+     */
+    public function ask(\DateTimeImmutable $at, ?\DateTimeImmutable $movedFrom = null): void
     {
         $this->answer = Answer::Asked;
         $this->answeredAt = null;
         $this->answeredBy = null;
         $this->reason = null;
         $this->answerToldAt = $at;
+        // The first day they knew about, if it moves twice before they hear of it.
+        $this->movedFrom ??= $movedFrom;
         $this->announcedAt = null;
+        $this->remindedAt = null;
+        $this->nudgedAt = null;
+        $this->chasedAt = null;
+    }
+
+    public function getMovedFrom(): ?\DateTimeImmutable
+    {
+        return $this->movedFrom;
+    }
+
+    /** Still part of what the crew plans: its own show, in its calendar, and not over. Not whether the date is on. */
+    public function stillCounts(\DateTimeImmutable $today): bool
+    {
+        $performance = $this->performance;
+
+        return !$performance->isArchived()
+            && $performance->getShow()->getCrew() === $this->crew
+            && $this->crew->isCalendarEnabled()
+            && ($performance->getEndsOn() ?? $performance->getStartsOn()) >= $today;
+    }
+
+    public function getRemindedAt(): ?\DateTimeImmutable
+    {
+        return $this->remindedAt;
+    }
+
+    public function markReminded(\DateTimeImmutable $at): void
+    {
+        $this->remindedAt = $at;
+    }
+
+    public function markNudged(\DateTimeImmutable $at): void
+    {
+        $this->nudgedAt = $at;
+    }
+
+    public function markChased(\DateTimeImmutable $at): void
+    {
+        $this->chasedAt = $at;
     }
 
     public function getAnswerToldAt(): ?\DateTimeImmutable
@@ -223,6 +284,7 @@ class Assignment implements Tracked
     public function markAnnounced(\DateTimeImmutable $at): void
     {
         $this->announcedAt = $at;
+        $this->movedFrom = null;
     }
 
     /** Without the person's name. */

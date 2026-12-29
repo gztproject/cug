@@ -53,6 +53,13 @@ final readonly class OutdatedDatabaseListener
             return true;
         });
 
+        // The health check answers in one line, also to somebody whose session needs a table that isn't right yet.
+        if (str_starts_with($event->getRequest()->getPathInfo(), '/healthz')) {
+            $event->setResponse(new Response("database outdated\n", Response::HTTP_SERVICE_UNAVAILABLE, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']));
+
+            return;
+        }
+
         $language = $event->getRequest()->cookies->getString(UserLocaleListener::COOKIE);
         if (\in_array($language, $this->locales, true)) {
             $this->localeSwitcher->setLocale($language);

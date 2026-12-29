@@ -8,7 +8,9 @@ namespace App\Command;
 
 use App\Incoming\CalendarSync;
 use App\Push\AnswerNews;
+use App\Push\ChangeNews;
 use App\Push\IncomingNews;
+use App\Push\ReminderNews;
 use App\Push\WorkNews;
 use App\Repository\AssignmentRepository;
 use App\Service\DatabaseUpdate;
@@ -30,6 +32,8 @@ final readonly class TasksCommand
         private DatabaseUpdate $update,
         private WorkNews $workNews,
         private AnswerNews $answerNews,
+        private ChangeNews $changeNews,
+        private ReminderNews $reminderNews,
         private AssignmentRepository $assignments,
         private CalendarSync $calendars,
         private IncomingNews $incomingNews,
@@ -53,7 +57,7 @@ final readonly class TasksCommand
         try {
             $worked = true;
             // Reading may take a while, so whoever is waiting for a notification comes first.
-            foreach ([$this->assignments->handOver(...), $this->workNews->send(...), $this->answerNews->send(...), $this->calendars->readDue(...), $this->incomingNews->send(...)] as $task) {
+            foreach ([$this->assignments->handOver(...), $this->workNews->send(...), $this->answerNews->send(...), $this->changeNews->send(...), $this->reminderNews->send(...), $this->calendars->readDue(...), $this->incomingNews->send(...)] as $task) {
                 try {
                     $task();
                 } catch (\Throwable $error) {

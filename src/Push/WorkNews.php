@@ -6,19 +6,20 @@ declare(strict_types=1);
 
 namespace App\Push;
 
+use App\Calendar\DateFormat;
 use App\Calendar\SiteTime;
 use App\Entity\Assignment;
 use App\Entity\Performance;
 use App\Entity\User;
 use App\Enum\Answer;
+use App\Enum\NoticeKind;
+use App\Notice\Notifier;
 use App\Repository\AssignmentRepository;
 use App\Repository\PerformanceRepository;
 use App\Service\RecordPresenter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -38,15 +39,12 @@ final readonly class WorkNews
         private AssignmentRepository $assignments,
         private PerformanceRepository $performances,
         private EntityManagerInterface $entityManager,
-        private Pusher $pusher,
+        private Notifier $notifier,
         private RecordPresenter $presenter,
         private SiteTime $time,
         private ClockInterface $clock,
-        private LocaleSwitcher $localeSwitcher,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
-        #[Autowire('%kernel.default_locale%')]
-        private string $defaultLocale,
     ) {
     }
 
@@ -72,8 +70,7 @@ final readonly class WorkNews
                 $assignment->markAnnounced($now);
             }
             $this->entityManager->flush();
-            if ([] !== $performances) {
-                $this->pusher->send($user, $this->localeSwitcher->runWithLocale($user->getLocale() ?? $this->defaultLocale, fn (): News => $this->write($performances)));
+            if ([] !== $performances && $this->notifier->tell($user, NoticeKind::Asked, fn (): News => $this->write($performances))) {
                 ++$told;
             }
         }
@@ -86,7 +83,7 @@ final readonly class WorkNews
      *
      * @param non-empty-list<Assignment> $assignments of this person
      *
-     * @return list<array{Performance, ?string, bool}> with what they do there and whether they are asked, soonest first
+     * @return list<array{Performance, ?string, bool, ?\DateTimeImmutable}> with what they do there, whether they are asked, and the day they knew if it moved, soonest first
      */
     private function worthTelling(User $user, array $assignments): array
     {
@@ -100,23 +97,28 @@ final readonly class WorkNews
             $assignment = array_find($assignments, static fn (Assignment $assignment): bool => $assignment->getPerformance() === $performance && $assignment->getCrew() === $performance->getShow()->getCrew());
             // What they answered themselves, or put there themselves, is no news to them.
             if (null !== $assignment && $assignment->getCreatedBy() !== $user && $assignment->getAnsweredBy() !== $user && !$performance->isCancelled()) {
-                $found[] = [$performance, $assignment->getTask(), Answer::Asked === $assignment->getAnswer()];
+                $found[] = [$performance, $assignment->getTask(), Answer::Asked === $assignment->getAnswer(), $assignment->getMovedFrom()];
             }
         }
 
         return $found;
     }
 
-    /** @param non-empty-list<array{Performance, ?string, bool}> $work */
+    /** @param non-empty-list<array{Performance, ?string, bool, ?\DateTimeImmutable}> $work */
     private function write(array $work): News
     {
-        [$first, $task, $isAsked] = $work[0];
+        [$first, $task, $isAsked, $movedFrom] = $work[0];
         $asked = \count(array_filter($work, static fn (array $one): bool => $one[2]));
         if (1 === \count($work)) {
             return new News(
-                $this->translator->trans($isAsked ? 'push.ask_title' : 'push.work_title', ['show' => $first->getShow()->getTitle()]),
+                $this->translator->trans(match (true) {
+                    $isAsked && null !== $movedFrom => 'push.moved_title',
+                    $isAsked => 'push.ask_title',
+                    default => 'push.work_title',
+                }, ['show' => $first->getShow()->getTitle()]),
                 implode("\n", array_filter([
                     $this->presenter->dates($first).', '.$this->presenter->nameAndTown($first->getVenue()),
+                    null === $movedFrom ? '' : $this->translator->trans('push.moved_from', ['date' => $movedFrom->format(DateFormat::DAY)]),
                     mb_ucfirst($this->presenter->times($first)),
                     null === $task ? '' : $this->translator->trans('calendar.your_task', ['task' => $task]),
                 ], static fn (string $line): bool => '' !== $line)),

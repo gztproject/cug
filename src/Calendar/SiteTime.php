@@ -36,6 +36,12 @@ final readonly class SiteTime
         return self::day($this->clock->now()->setTimezone($this->zone)->format('Y-m-d'));
     }
 
+    /** The hour that the clocks of the site show, 0 to 23. */
+    public function hour(): int
+    {
+        return (int) $this->clock->now()->setTimezone($this->zone)->format('G');
+    }
+
     /** The day of a moment, written out. Templates do the same with "|date". */
     public function dayOf(\DateTimeImmutable $moment): string
     {

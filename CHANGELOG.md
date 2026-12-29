@@ -67,6 +67,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - A venue's page has the button that calls its contact, as the first page does.
 - Whoever is put on a performance is asked whether they can come, and answers with one tap: *Pridem* (I'm coming) or *Ne morem* (I can't), with a reason if they like. Until then they count as not answered, and lists, the calendar and their own calendar link say so. A no goes to whoever leads the crew as a notification.
 - Whoever leads a crew can enter an answer for anybody, for example after a phone call, or ask again. The first page lists who hasn't answered and who can't come.
+- More is told about one's work: that a performance is cancelled, confirmed, somewhere else or at another time, that it moved to another day, that one was taken off it, a reminder the evening before, and once more after two days if an answer is still missing. Whoever leads a crew hears a week before a performance who hasn't answered.
+- *Kaj ti sporočimo* (What you are told) on *Moj profil*: everybody chooses for each kind of news whether it comes as a notification, by email, both or not at all. Mail is on to begin with only for being put on a performance, for changes to it, and for somebody who can't come.
 - People who work with a crew without an account: a contact of the crew is marked as such, and can then be put on performances like a member. Whoever leads the crew enters their answer. Once they have an account, by invitation from that contact or by saying *To sem jaz* (That's me) on the first page, what was entered for them is theirs.
 
 ### Changed
@@ -76,6 +78,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Venue and show pages show only what there is, with links to their parts that stay on top. What is still missing is listed once, at the end. Performances to come are apart from past ones.
 - On a phone, the navigation has signs and the calendar begins with today.
 - The form for a new version of a file or patch is folded away until somebody opens it.
+- The health check answers `database outdated` in one line also when the request carries a session.
 - Putting somebody on a performance is now a question to them. What was assigned before counts as a yes. Whoever puts themselves on one has said yes already. When the day of a performance changes, everybody on it is asked again.
 - File sizes and the measures in an import have a decimal comma in Slovenian.
 - Wide screens are used: lists read like tables, related parts of a page stand side by side, and forms are in the middle instead of at the left edge.

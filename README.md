@@ -200,11 +200,11 @@ Only whoever leads the crew sees all this. Calendars are read every 15 minutes, 
 
 ## Mail
 
-CUG sends three kinds of letters: invitations, shows and venues that people [send to somebody outside](#sending-a-show-or-venue-by-email), and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
+CUG sends four kinds of letters: invitations, shows and venues that people [send to somebody outside](#sending-a-show-or-venue-by-email), ideas that people write from the foot of each page, and what people chose to be [told by email](#notifications) about their work. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
 
 Then send yourself a test: switch on the administrator view and choose *Administration*, *Preizkus pošte* (Test email). If the mail server refuses the letter, the page shows its answer, says what to check, and has the whole conversation with the server without the password. A letter that was taken can still end up as spam or come back later. The page can't know that.
 
-Without these settings nothing is lost. The link of an invitation is shown on the crew's page, ideas are kept in Administration, and the page for sending a show or venue says that mail isn't set up.
+Without these settings nothing is lost. The link of an invitation is shown on the crew's page, ideas are kept in Administration, the page for sending a show or venue says that mail isn't set up, and news about work comes as notifications only.
 
 **Staying out of the spam folder** depends mostly on the domain in `MAIL_FROM` and the server that sends for it:
 
@@ -372,10 +372,23 @@ CUG can be put on the home screen of a phone. The page for today offers that on 
 
 ### Notifications
 
-- **Everybody** gets one when somebody else assigns them to a performance, with the question whether they can come. Several within a few minutes come as one.
-- **Whoever leads a crew** also gets one when somebody says that they can't come, and when something new or changed comes in from a [shared calendar](#shared-calendars).
+| | Notification | Email |
+|---|---|---|
+| Somebody puts you on a performance, with the question whether you can come | yes | yes |
+| A performance you work on is cancelled, confirmed, moved or changed | yes | yes |
+| Somebody takes you off a performance | yes | |
+| The evening before a performance, from 18:00 | yes | |
+| Your answer is still missing after two days | yes | |
+| *For whoever leads a crew:* somebody says that they can't come | yes | yes |
+| Somebody confirms that they are coming | | |
+| A week before a performance somebody still hasn't answered | yes | |
+| Something new or changed comes in from a [shared calendar](#shared-calendars) | yes | |
 
-Each person turns them on for each device, on the account page or when the installed app offers it, and can send themselves a test there. On an iPhone they work only once CUG is on the home screen. Signing out turns them off on that device.
+That is what everybody gets to begin with. Under *Kaj ti sporočimo* (What you are told) on *Moj profil*, each person ticks for each line what they want. Several things within a few minutes come as one, nobody is told what they did themselves, and nothing that depends on the time comes at night.
+
+Each person turns notifications on for each device, on *Moj profil* or when the installed app offers it, and can send themselves a test there. On an iPhone they work only once CUG is on the home screen. Signing out turns them off on that device.
+
+Email needs the [mail server](#mail). Without it the column isn't shown, and everything still comes as a notification.
 
 There is nothing to set up. CUG makes a key for this the first time and keeps it in the `files` volume. It isn't in the backup: after a restore CUG makes a new one, and each device registers again when somebody opens the site on it. The server has to reach the internet: a notification goes through the push service of the browser's maker, such as Google, Apple or Mozilla, which can't read what is in it.
 

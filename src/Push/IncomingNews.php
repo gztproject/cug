@@ -11,13 +11,13 @@ use App\Calendar\SiteTime;
 use App\Entity\Crew;
 use App\Entity\IncomingEvent;
 use App\Entity\User;
+use App\Enum\NoticeKind;
+use App\Notice\Notifier;
 use App\Repository\CrewMembershipRepository;
 use App\Repository\IncomingEventRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Tells whoever leads a crew that something from a shared calendar waits for them. One notification for each crew, however much it is. */
@@ -29,14 +29,11 @@ final readonly class IncomingNews
         private IncomingEventRepository $events,
         private CrewMembershipRepository $memberships,
         private EntityManagerInterface $entityManager,
-        private Pusher $pusher,
+        private Notifier $notifier,
         private SiteTime $time,
         private ClockInterface $clock,
-        private LocaleSwitcher $localeSwitcher,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
-        #[Autowire('%kernel.default_locale%')]
-        private string $defaultLocale,
     ) {
     }
 
@@ -56,8 +53,7 @@ final readonly class IncomingNews
             $crew = $events[0]->getCalendar()->getCrew();
             foreach ($this->memberships->findLeads($crew) as $lead) {
                 $news = array_values(array_filter($events, static fn (IncomingEvent $event): bool => !self::sawIt($lead, $event)));
-                if ([] !== $news) {
-                    $this->pusher->send($lead, $this->localeSwitcher->runWithLocale($lead->getLocale() ?? $this->defaultLocale, fn (): News => $this->write($crew, $news)));
+                if ([] !== $news && $this->notifier->tell($lead, NoticeKind::Incoming, fn (): News => $this->write($crew, $news))) {
                     ++$told;
                 }
             }

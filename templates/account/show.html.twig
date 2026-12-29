@@ -26,6 +26,7 @@
         ['devices', 'account.devices', true],
         ['phone', 'phone.title', true],
         ['notifications', 'push.title', true],
+        ['notices', 'notice.title', notice_kinds(app.user) is not empty],
         ['offline', 'phone.keep_title', true],
         ['single-sign-on', 'account.oidc_title', oidc.enabled, {provider: provider}],
         ['password', 'account.password_title', form is not null],
@@ -131,6 +132,41 @@
         <p data-push-target="status" role="status" hidden></p>
         <button type="button" class="button button-secondary" data-push-target="test" data-action="push#test" hidden>{{ 'push.test'|trans }}</button>
     </section>
+
+    {# Apart from the switch above, which only shows on a device that can get notifications: mail needs none. #}
+    {% set kinds = notice_kinds(app.user) %}
+    {% if kinds is not empty %}
+        {% set channels = notice_channels() %}
+        <section id="notices" class="half">
+            <h2>{{ 'notice.title'|trans }}</h2>
+            <p class="hint">{{ (channels|length > 1 ? 'notice.help' : 'notice.help_no_mail')|trans({email: app.user.email}) }}</p>
+            <form method="post" action="{{ path('app_account_notices') }}" name="notices">
+                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                <table class="notices">
+                    <thead>
+                        <tr>
+                            <td></td>
+                            {% for channel in channels %}<th scope="col">{{ channel.label|trans }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kind in kinds %}
+                            {% if loop.first or kind.forLeads != kinds[loop.index0 - 1].forLeads %}
+                                <tr class="notices-group"><th colspan="{{ channels|length + 1 }}" scope="colgroup">{{ (kind.forLeads ? 'notice.group_leads' : 'notice.group_work')|trans }}</th></tr>
+                            {% endif %}
+                            <tr>
+                                <th scope="row">{{ kind.label|trans }}</th>
+                                {% for channel in channels %}
+                                    <td><label class="notices-tick"><input type="checkbox" name="notices[{{ kind.value }}][{{ channel.value }}]" value="1" aria-label="{{ kind.label|trans }}: {{ channel.label|trans }}"{% if app.user.wantsNotice(kind, channel) %} checked{% endif %}></label></td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="form-actions"><button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button></div>
+            </form>
+        </section>
+    {% endif %}
 
     <section id="offline" class="half" {{ stimulus_controller('keep', {count: 'phone.keep_count'|trans({count: '#count'})}) }} hidden>
         <h2>{{ 'phone.keep_title'|trans }}</h2>
