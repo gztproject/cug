@@ -24,7 +24,7 @@ use Twig\Environment;
 final readonly class RequireCrewListener
 {
     /** Beginnings of route names. */
-    private const array OPEN = ['app_account', 'app_admin_view', 'app_avatar', 'app_device_', 'app_health', 'app_invitation_accept', 'app_invitation_join', 'app_login', 'app_logout', 'app_oidc_', 'app_phone_', 'app_preference', '_'];
+    private const array OPEN = ['app_account', 'app_admin_view', 'app_avatar', 'app_device_', 'app_health', 'app_invitation_accept', 'app_invitation_join', 'app_login', 'app_logout', 'app_oidc_', 'app_phone_', 'app_preference', 'app_push_', '_'];
 
     public function __construct(
         private Security $security,

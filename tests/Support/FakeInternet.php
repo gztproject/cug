@@ -14,6 +14,11 @@ final class FakeInternet
     /** @param array<string, mixed> $options */
     public function __invoke(string $method, string $url, array $options): ResponseInterface
     {
-        return 'gdtf-share.com' === parse_url($url, \PHP_URL_HOST) ? FakeGdtfShare::answer($method, $url, $options) : new FakeGeocoder()($method, $url, $options);
+        return match (parse_url($url, \PHP_URL_HOST)) {
+            'gdtf-share.com' => FakeGdtfShare::answer($method, $url, $options),
+            FakeCalendars::HOST, 'calendar.google.com' => FakeCalendars::answer($url, $options),
+            FakePushService::HOST => FakePushService::answer($url, $options),
+            default => new FakeGeocoder()($method, $url, $options),
+        };
     }
 }

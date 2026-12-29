@@ -48,6 +48,10 @@ class Assignment implements Tracked
     #[ORM\Column(length: self::TASK_LENGTH, nullable: true)]
     private ?string $task;
 
+    /** When this person was told, or when it turned out that there was no need to, see App\Push\WorkNews. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $announcedAt = null;
+
     public function __construct(Performance $performance, Crew $crew, User $user, ?string $task = null)
     {
         $this->id = Uuid::v7();
@@ -87,6 +91,16 @@ class Assignment implements Tracked
         $this->task = $task;
 
         return $this;
+    }
+
+    public function getAnnouncedAt(): ?\DateTimeImmutable
+    {
+        return $this->announcedAt;
+    }
+
+    public function markAnnounced(\DateTimeImmutable $at): void
+    {
+        $this->announcedAt = $at;
     }
 
     /** Without the person's name. */

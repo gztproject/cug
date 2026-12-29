@@ -16,3 +16,9 @@
     --border-color: #434a54;
     --text-color: #efe9dc;
 }
+
+/* As in app.css. */
+.test-site { padding: 1rem 1rem 1.75rem; background: repeating-linear-gradient(-45deg, #14161a 0 1rem, #ffb020 1rem 2rem) bottom / 100% .75rem no-repeat #ffb020; color: #14161a; }
+.test-site p { margin: 0; }
+.test-site strong { font-size: 1.5rem; }
+.test-site a { color: inherit; font-weight: 650; text-decoration: underline; }

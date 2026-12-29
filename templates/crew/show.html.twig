@@ -10,7 +10,7 @@
         <h1>{{ crew.name }}</h1>
         {% if can_manage %}{{ ui.quiet(path('app_crew_edit', {id: crew.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
-    {% if crew.calendarEnabled and app.user.isMemberOf(crew) %}<p class="reach-row"><a href="{{ path('app_calendar', {crew: crew.id}) }}">{{ ui.icon('calendar') }}{{ 'calendar.of_crew'|trans }}</a></p>{% endif %}
+    {% if crew.calendarEnabled and app.user.isMemberOf(crew) %}<p class="reach-row"><a href="{{ path('app_calendar', {crew: crew.id}) }}">{{ ui.icon('calendar') }}{{ 'calendar.of_crew'|trans }}</a>{% if app.user.isAdministratorOf(crew) %}<a href="{{ path('app_calendar_sources') }}">{{ ui.icon('calendar') }}{{ 'source.plural'|trans }}</a>{% endif %}</p>{% endif %}
 
     <section id="members">
         <div class="title-row">

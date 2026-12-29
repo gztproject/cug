@@ -1,0 +1,10 @@
+{# On every page of an installation that is only for trying things out, see App\Service\TestSite. #}
+{% if test_site.enabled %}
+    <aside class="test-site" aria-labelledby="test-site-title">
+        <div>
+            <p id="test-site-title"><strong>{{ 'test_site.title'|trans }}</strong></p>
+            <p>{{ test_site.text ?? 'test_site.text'|trans }}</p>
+            {% if test_site.realUrl %}<p><a href="{{ test_site.realUrl }}" rel="noreferrer">{{ 'test_site.real'|trans({host: test_site.realUrl|web_host}) }}</a></p>{% endif %}
+        </div>
+    </aside>
+{% endif %}

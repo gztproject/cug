@@ -59,7 +59,7 @@ final class CalendarTest extends AppTestCase
 
         $this->get('/crews/'.$crew->getId().'/edit');
         $this->submit('crew', ['calendarEnabled' => '1']);
-        self::assertCount(2, $this->client->followRedirect()->filter('a[href^="/calendar"]'), 'In the menu and on the page.');
+        self::assertCount(3, $this->client->followRedirect()->filter('a[href^="/calendar"]'), 'In the menu, and with the shared calendars on the page.');
         $this->get('/calendar?month=2031-03');
         self::assertSelectorTextContains('.calendar', 'Južna');
         self::assertSelectorTextNotContains('.calendar', 'Nevihta', 'Of another crew.');

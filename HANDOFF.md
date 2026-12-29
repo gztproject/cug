@@ -1,6 +1,6 @@
 # Handoff
 
-State on 28 December 2026: **milestones 1 to 3, 5 to 7 and 10 to 12, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.8`. It has all of this and the first part of the redesign.
+State on 29 December 2026: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The newest test release is `v0.1.0-beta.8`. It has all of this and the first part of the redesign, except milestone 14, which isn't in a release yet.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -29,6 +29,7 @@ The owner added these after writing it:
 - **The address of a venue** has a postal code of its own.
 - **Directions** open the phone's own navigation app.
 - **HEIC photos,** as iPhones save them, are shown like any other.
+- **Shared calendars, notifications, sending by email, a banner for the testing version** and an offer to install the app, see milestone 14.
 - **The app updates its database when it starts,** instead of by a separate command, see [how it behaves](docs/decisions.md#releases).
 
 ## Milestones
@@ -59,6 +60,9 @@ The owner added these after writing it:
     - New types come out of a GDTF file or from [GDTF Share](README.md#fixture-library), by name, mode and number of channels.
     - Left out until somebody misses it: moving several heads by the same amount, sorting, and showing what each channel of a fixture does.
 13. **Redesign and review of the whole interface.** Begun, waits for review: the first page, navigation, venue and show pages, lists, the calendar on a phone, the venue form, and the pages of a file, patch, seating plan and crew. Not touched yet: administration, sign-in, and the other forms. [Why it is this way](docs/decisions.md#name-and-look). Logo, colours and typeface are the ones the owner chose earlier.
+14. **Calendars of others, notifications and sending.** Done, waits for review.
+    - [Shared calendars](README.md#shared-calendars) with a list to review, [notifications](README.md#notifications), [sending a show or venue by email](README.md#sending-a-show-or-venue-by-email), [a testing version](README.md#a-testing-version), and the offer to install the app on a phone.
+    - Left out until somebody misses it: a notification when somebody is taken off or a date changes, and Nextcloud calendars that need a sign-in.
 
 ## Notes for the next steps
 
@@ -74,6 +78,12 @@ The owner added these after writing it:
 - `PermissionTest` fails for every new address that changes something until it is covered there, and `SiteTest` has the list of pages.
 - A migration that has been in a tagged version is never changed, and each has to work inside a transaction: servers run them by themselves when they start.
 - A new kind of record that a crew keeps at a venue or show belongs in `ScopeGuard`, and its files in `PermanentDeleter` and `backup.sh`.
+
+**Shared calendars and notifications:**
+
+- `app:tasks` does the work, every minute in production. In development nothing runs it: `docker compose -f compose.dev.yaml exec app php bin/console app:tasks`.
+- `src/Incoming` reads and recognises, `src/Push` sends. The tests use `FakeCalendars` and `FakePushService` instead of real servers.
+- A new column in a table that `OutdatedDatabaseTest` takes away has to be put back there too: add its migration to `STEPS`.
 
 **Exchanging venues:**
 
@@ -107,7 +117,10 @@ The owner added these after writing it:
 
 ## Not verified
 
-- **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine. *Preizkus pošte* in Administration tests the real one, and says why it refuses. Whether letters reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
+- **No shared calendar from a real Google, Nextcloud or iCloud account was read.** The tests and a running site used invented files in the same format, and the addresses are converted after what those services document.
+- **Notifications were tried in Chromium on a computer only,** where one test notification went through Google's push service and arrived. No phone, iPhone, Firefox or Safari was at hand.
+- **The offer to install was tried in a desktop browser that said it was a phone,** and nothing was installed.
+- **No letter has gone through a real mail server.** Invitations and ideas were sent to a mail catcher on this machine, and shows and venues only as far as the tests go. *Preizkus pošte* in Administration tests the real one, and says why it refuses. Whether letters reach the inbox depends on the domain's SPF, DKIM and DMARC, see [README.md](README.md#mail).
 - **The address lookup has not worked against OpenStreetMap's public server.** It refused the app's first real request with a 403, "Access blocked", at a time when the app gave only `CUG/dev` as its name. The app now also sends its purpose and the site's address, and leaves the server alone for 12 hours after a refusal. The server says that a block ends after some hours without requests. Everything around it was tested with a stand-in that gave a real answer of that server. To try it: *Poišči po naslovu* on a venue's edit page.
 - **No HEIC photo from a real iPhone was at hand.** The ones in the tests were made with libheif: turned, tiled as phones do it, 48 megapixels, and several in one file.
 - **No table from Excel or Google Sheets was at hand.** LibreOffice opened a downloaded table and saved it in two ways, and both came back unchanged. The rest was made after what those programs are known to write.

@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% set heading = (calendar ? 'source.edit' : 'source.add')|trans %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_calendar_sources') }}">{{ 'source.plural'|trans }}</a></p>
+    <h1>{{ heading }}</h1>
+    {% if has_several_crews %}<p class="lead">{{ crew.name }}</p>{% endif %}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.address) }}
+        <details class="more-fields"{% if not calendar and form.address.vars.errors|length %} open{% endif %}>
+            <summary>{{ 'source.where'|trans }}</summary>
+            <ul>
+                <li>{{ 'source.where_google'|trans }}</li>
+                <li>{{ 'source.where_nextcloud'|trans }}</li>
+                <li>{{ 'source.where_apple'|trans }}</li>
+            </ul>
+            <p class="hint">{{ 'source.where_secret'|trans }}</p>
+        </details>
+        {{ form_row(form.kind) }}
+        {{ form_row(form.show) }}
+        {{ form_row(form.startsWithCall) }}
+        {{ form_row(form.name) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ (calendar ? 'form.save' : 'source.add')|trans }}</button>
+            <a class="button-plain" href="{{ path('app_calendar_sources') }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+    {% if calendar %}
+        <section>
+            <h2>{{ 'source.remove_title'|trans }}</h2>
+            <p>{{ 'source.remove_help'|trans }}</p>
+            {{ ui.action(path('app_calendar_source_remove', {id: calendar.id}), 'source.remove'|trans) }}
+        </section>
+    {% endif %}
+{% endblock %}

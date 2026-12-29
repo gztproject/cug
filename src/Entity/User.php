@@ -241,6 +241,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return array_values(array_filter($this->getCrews(), static fn (Crew $crew): bool => $crew->isCalendarEnabled()));
     }
 
+    /** @return list<Crew> with a calendar, that this user leads: they decide what goes into it */
+    public function getLedCalendarCrews(): array
+    {
+        return array_values(array_filter($this->getCalendarCrews(), $this->isAdministratorOf(...)));
+    }
+
     public function getMembershipIn(Crew $crew): ?CrewMembership
     {
         return $this->memberships->findFirst(

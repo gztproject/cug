@@ -97,7 +97,16 @@
         </ul>
     </section>
 
-    {# Without HTTPS there is nothing to turn on. #}
+    {# Without HTTPS there is nothing to turn on, here and below. #}
+    <section id="notifications" class="half" {{ stimulus_controller('push', {blocked: 'push.blocked'|trans, failed: 'push.failed'|trans, on: 'push.is_on'|trans, sent: 'push.sent'|trans, none: 'push.none'|trans}) }} hidden>
+        <h2>{{ 'push.title'|trans }}</h2>
+        <label class="choice"><input type="checkbox" data-push-target="switch" data-action="push#toggle" aria-describedby="push-help"> {{ 'push.switch'|trans }}</label>
+        <p id="push-help" class="hint">{{ (app.user.calendarCrews is empty ? 'push.help_no_calendar' : 'push.help')|trans }}</p>
+        <p data-push-target="elsewhere" hidden>{{ 'push.elsewhere'|trans }}</p>
+        <p data-push-target="status" role="status" hidden></p>
+        <button type="button" class="button button-secondary" data-push-target="test" data-action="push#test" hidden>{{ 'push.test'|trans }}</button>
+    </section>
+
     <section id="offline" class="half" {{ stimulus_controller('keep', {count: 'phone.keep_count'|trans({count: '#count'})}) }} hidden>
         <h2>{{ 'phone.keep_title'|trans }}</h2>
         <label class="choice"><input type="checkbox" data-keep-target="switch" data-action="keep#toggle" aria-describedby="keep-help"> {{ 'phone.keep'|trans }}</label>

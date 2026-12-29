@@ -7,6 +7,9 @@ parameters:
     env(DEFAULT_LOCALE): 'sl'
     env(DEFAULT_URI): 'http://localhost:8080'
     env(SITE_NAME): 'CUG'
+    env(TEST_SITE): 'false'
+    env(TEST_SITE_TEXT): ''
+    env(REAL_SITE_URL): ''
     env(DEVICE_LIFETIME_DAYS): '90'
     env(APP_TIMEZONE): 'UTC'
     env(APP_VERSION): 'dev'
@@ -22,6 +25,7 @@ parameters:
     env(MAP_ATTRIBUTION): ''
     env(GEOCODER_URL): ''
     env(GDTF_SHARE_ENABLED): 'true'
+    env(CALENDARS_ON_LOCAL_NETWORK): 'false'
     env(GDTF_SHARE_URL): 'https://gdtf-share.com/apis/public/'
     env(LOCAL_LOGIN_ENABLED): 'true'
     env(OIDC_ENABLED): 'false'
@@ -44,6 +48,13 @@ services:
             - '../src/Entity/'
             - '../src/Enum/'
             - '../src/Kernel.php'
+
+    # For addresses that come from a person or a browser. They must not lead into the network that the server is in.
+    app.public_http_client:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        arguments: ['@http_client']
+        autoconfigure: false
+        autowire: false
 
 when@dev:
     services:

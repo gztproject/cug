@@ -7,12 +7,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="color-scheme" content="{{ theme }}">
         <meta name="robots" content="noindex">
-        <title>{{ 'error.outdated.title'|trans }}, CUG</title>
+        <title>{{ 'error.outdated.title'|trans }}, {{ test_site.name }}</title>
         <link rel="icon" href="{{ asset('images/icon.svg') }}" type="image/svg+xml">
         <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/inter/index.css') }}">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     </head>
     <body>
+        {{ include('_test_site.html.twig') }}
         <header class="site-header">
             <a class="brand" href="{{ path('app_home') }}">{{ include('_wordmark.html.twig') }}</a>
         </header>

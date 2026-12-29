@@ -1,0 +1,13 @@
+{# What a shared calendar says about an event. Needs: event. #}
+<div class="incoming-head">
+    <h3 class="row-title">{{ event.title ?: 'incoming.untitled'|trans }}</h3>
+    <p class="row-detail">
+        {%- if event.endsOn -%}
+            {{ event.startsOn|format_date(pattern: 'EEE, d. M.', timezone: 'UTC') }} – {{ event.endsOn|format_date(pattern: 'EEE, d. M. y', timezone: 'UTC') }}
+        {%- else -%}
+            {{ event.startsOn|format_date(pattern: 'EEEE, d. M. y', timezone: 'UTC') }}
+        {%- endif -%}
+        {%- if event.startTime %}, {{ event.startTime|date('H:i', 'UTC') }}{% if event.endTime %}–{{ event.endTime|date('H:i', 'UTC') }}{% endif %}{% endif -%}
+    </p>
+    {% if event.location %}<p class="row-detail">{{ event.location }}</p>{% endif %}
+</div>

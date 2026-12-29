@@ -1,0 +1,5 @@
+<div class="actions">
+    {% for crew in crews %}
+        <a class="button button-primary" href="{{ path('app_calendar_source_new', {id: crew.id}) }}">{{ crews|length > 1 ? 'source.add_for'|trans({crew: crew.name}) : 'source.add'|trans }}</a>
+    {% endfor %}
+</div>

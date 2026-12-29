@@ -15,12 +15,16 @@ Patches are the venue files of Unbound 512, an app for lighting over DMX. You ca
 - [Install](#install)
 - [Behind your HTTPS proxy](#behind-your-https-proxy)
 - [Users and crews](#users-and-crews)
+- [A testing version](#a-testing-version)
 - [Calendar](#calendar)
+- [Shared calendars](#shared-calendars)
 - [Mail](#mail)
+- [Sending a show or venue by email](#sending-a-show-or-venue-by-email)
 - [Maps](#maps)
 - [Single sign-on with Authentik](#single-sign-on-with-authentik)
 - [When nobody can sign in](#when-nobody-can-sign-in)
 - [Phones](#phones)
+- [Notifications](#notifications)
 - [Update](#update)
 - [Backup and restore](#backup-and-restore)
 - [Development](#development)
@@ -62,6 +66,17 @@ The site now answers on `http://127.0.0.1:8080`. All other settings are explaine
 To show 3D rigs from MVR files, the server needs a recent Linux kernel with Landlock. `cat /sys/kernel/security/lsm` has to name `landlock`. Without it everything else works, and the files are downloads only.
 
 Two volumes hold everything: `database` and `files`. The app runs as an ordinary user without any privileges.
+
+## A testing version
+
+If you run one installation for trying things out and another for real work, set this in the `.env` of the first and run `docker compose up --detach`:
+
+```
+TEST_SITE=true
+REAL_SITE_URL=https://cug.example.org
+```
+
+Every page, also the one for signing in, then begins with a big banner: this is a testing version, everything in it may be deleted. `REAL_SITE_URL` adds a link to the real one. `TEST_SITE_TEXT` replaces the explanation with your own words, the same in both languages. On a phone's home screen the app is called *CUG test*, so that nobody mixes the two up.
 
 ## Behind your HTTPS proxy
 
@@ -154,13 +169,36 @@ A module that each crew turns on for itself. Until then, nothing on the site men
 
 **The link is the key.** Other calendars can't sign in, so whoever has the link can read it. It gives titles, venues with their addresses, times and your own task, and never who else works, notes, problems or contacts. It is shown once. *Zamenjaj* (Replace) makes a new one and ends the old. A link also shows nothing any more once its owner leaves the crew or is switched off, or the crew turns the calendar off.
 
+## Shared calendars
+
+Whoever leads a crew often gets the dates in a calendar that somebody else keeps, one for each show or one for all the crew's work. CUG reads both kinds. **Nothing gets into the crew's calendar by itself:** every event first waits under *Za pregled* (To review).
+
+**Add one.** In *Koledar* choose *Za pregled*, then *Deljeni koledarji* (Shared calendars), and paste the address of its iCal file:
+
+| | |
+|---|---|
+| Google | On a computer, open the calendar's settings, *Integrate calendar*, and copy the *Secret address in iCal format*. [Only the owner of the calendar sees it](https://support.google.com/calendar/answer/37648), so with a calendar that was shared with you, ask them to send it. The ordinary link for sharing works only for public calendars |
+| Nextcloud | Make a public link to the calendar and paste it as it is |
+| iCloud | Turn on *Public Calendar* and copy the link |
+| Others | Any address of an iCalendar or `.ics` file, `https://` or `webcal://`, that opens without signing in |
+
+Then say whether it is the calendar of one show or of the crew's work, and whether events begin when the show starts or when the crew has to be there.
+
+**What CUG makes of an event.** In the calendar of a show, every event is a performance of it. In one of the crew's work, the show is looked for in the title. The venue is looked for in the place and the title, by name and town. If there is only a town, its only venue is proposed, or you choose among several. What isn't known yet can be added with the same click, and is marked as new.
+
+**Review it.** *Potrdi* (Confirm) puts the performance into the crew's calendar, *Uredi in potrdi* (Edit and confirm) lets you change it first, and *Zavrni* (Reject) puts it away; it can be taken back. Those whose show and venue are both known can be confirmed together.
+
+**Later changes** wait for review as well. If the time or place of a confirmed event changes, or it disappears, CUG says what is different and you decide. It never changes or removes a performance by itself.
+
+Only whoever leads the crew sees all this. Calendars are read every 15 minutes, up to 18 months ahead, and CUG never writes into them. The address is stored encrypted and isn't shown again; if you change `APP_SECRET`, enter the addresses anew. A calendar on a server in your own network is refused unless you set `CALENDARS_ON_LOCAL_NETWORK=true`.
+
 ## Mail
 
-CUG sends two kinds of letters: invitations, and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
+CUG sends three kinds of letters: invitations, shows and venues that people [send to somebody outside](#sending-a-show-or-venue-by-email), and ideas that people write from the foot of each page. Set `MAILER_DSN`, `MAIL_FROM` and `IDEAS_TO` in `.env` and run `docker compose up --detach`. In the user name and password, write special characters as `%XX`: `@` is `%40`, `#` is `%23`, `/` is `%2F` and `$` is `%24`.
 
 Then send yourself a test: switch on the administrator view and choose *Administration*, *Preizkus pošte* (Test email). If the mail server refuses the letter, the page shows its answer, says what to check, and has the whole conversation with the server without the password. A letter that was taken can still end up as spam or come back later. The page can't know that.
 
-Without these settings nothing is lost. The link of an invitation is shown on the crew's page, and ideas are kept in Administration.
+Without these settings nothing is lost. The link of an invitation is shown on the crew's page, ideas are kept in Administration, and the page for sending a show or venue says that mail isn't set up.
 
 **Staying out of the spam folder** depends mostly on the domain in `MAIL_FROM` and the server that sends for it:
 
@@ -172,7 +210,20 @@ Without these settings nothing is lost. The link of an invitation is shown on th
 
 To check it, send the test to an account at Gmail or Outlook and look at the original of the letter: SPF, DKIM and DMARC should all say *pass*. No setting can promise the inbox, so ask the first few people whether the letter came.
 
-The letters themselves are short plain text with one link. An invitation greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
+The letters themselves are plain text. An invitation has one link, greets the person by name, says who invites them, and can hold a personal note. A reply goes to whoever sent it, so that person's address is in the letter.
+
+## Sending a show or venue by email
+
+For people without an account: a show's rider for the venue, or what is known about a venue for a colleague from outside. *Pošlji po e-pošti* (Send by email) is at the top of a show and of a venue. On a performance, *Pošlji podatke prizorišču* (Send details to the venue) starts with that venue's email address.
+
+- **You choose what goes into it:** the parts of the page, single files, and single contacts. No file and no person is ticked from the start.
+- **Never sent:** notes about contacts, who works, notes and problems of performances, and anything you can't see yourself.
+- **Photos** are sent smaller and without what the camera noted, such as the place. Other files go as they are. All together may have 15 MB.
+- **You are responsible for what you send,** and have to confirm that. It can't be taken back. The letter says who sent it, and a reply goes to that person.
+- Everything is in the letter itself. It has no link into CUG, so nothing becomes public.
+- The headings can be in Slovenian or English. What people wrote isn't translated.
+
+The activity log keeps who sent which show or venue and when, but not to whom. One person can send 20 letters an hour.
 
 ## Printing a venue
 
@@ -303,7 +354,7 @@ Add `--make-admin` if that account should also become a site administrator.
 
 ## Phones
 
-CUG can be put on the home screen of a phone, from the browser's menu or with the button on the account page. It then opens like an app, on the page for today.
+CUG can be put on the home screen of a phone. The page for today offers that on phones and tablets, with a button or, where the browser has none, with the steps for that phone. Whoever answers isn't asked again on that device; the account page keeps the button and the steps. It then opens like an app, on the page for today.
 
 - **Today** says where your crews go next, when, with whom, how to get there and whom to call.
 - **The nearest venue** is on the same page once somebody allows their location. The browser works that out itself; the location isn't sent to CUG.
@@ -312,6 +363,17 @@ CUG can be put on the home screen of a phone, from the browser's menu or with th
 - **Directions** open the phone's own navigation app: on Android the one it is set to use, or it asks, and on an iPhone Apple Maps. This needs the venue's place on the map.
 - **Photos** can be taken straight from a venue, a show or a performance. Without a connection they wait on the phone. On Android, CUG is also in the menu for sharing photos from the gallery.
 - **HTTPS is required** for all of this.
+
+### Notifications
+
+- **Everybody** gets one when somebody else assigns them to a performance. Several within a few minutes come as one.
+- **Whoever leads a crew** also gets one when something new or changed comes in from a [shared calendar](#shared-calendars).
+
+Each person turns them on for each device, on the account page or when the installed app offers it, and can send themselves a test there. On an iPhone they work only once CUG is on the home screen. Signing out turns them off on that device.
+
+There is nothing to set up. CUG makes a key for this the first time and keeps it in the `files` volume. It isn't in the backup: after a restore CUG makes a new one, and each device registers again when somebody opens the site on it. The server has to reach the internet: a notification goes through the push service of the browser's maker, such as Google, Apple or Mozilla, which can't read what is in it.
+
+The container checks for work every minute by itself; you don't need cron.
 
 ### The Unbound 512 app
 
@@ -325,7 +387,7 @@ An app such as Unbound 512 signs in through the browser, with the same account a
 
 - **Rights from groups** are read when somebody signs in, on the site or on the phone. To take them away from a phone at once, switch the user off in administration.
 - **HTTPS is required.** If a phone gets "HTTPS required" although the address begins with `https://`, the proxy doesn't pass on `X-Forwarded-Proto`, or its address is missing in `TRUSTED_PROXIES`.
-- **Keep `APP_SECRET`.** With a new one, every phone has to sign in again, and saved sign-ins for GDTF Share are lost.
+- **Keep `APP_SECRET`.** With a new one, every phone has to sign in again, saved sign-ins for GDTF Share are lost, and the addresses of shared calendars have to be entered again.
 
 [docs/api.md](docs/api.md) is for whoever writes an app. To try the API without one, use [scripts/api-client.py](scripts/api-client.py); how to set it up is at its top.
 

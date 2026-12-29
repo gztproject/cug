@@ -2,8 +2,14 @@ framework:
     rate_limiter:
         # For each user. High enough for a big crew, low enough that nobody mails half the town.
         invitation: { policy: sliding_window, limit: 40, interval: '1 hour' }
+        # Shows and venues sent to people outside.
+        letter: { policy: sliding_window, limit: 20, interval: '1 hour' }
         mail_check: { policy: sliding_window, limit: 30, interval: '1 hour' }
         idea: { policy: sliding_window, limit: 20, interval: '1 hour' }
+        # Devices for notifications: each says once a day that it is still there.
+        push: { policy: sliding_window, limit: 30, interval: '1 hour' }
+        # Addresses of shared calendars that somebody tries out, and "read now".
+        calendar_source: { policy: sliding_window, limit: 40, interval: '1 hour' }
         lookup: { policy: sliding_window, limit: 60, interval: '1 hour' }
         # Signing in to GDTF Share.
         library: { policy: sliding_window, limit: 8, interval: '15 minutes' }

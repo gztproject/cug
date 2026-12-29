@@ -51,6 +51,19 @@ class CrewMembershipRepository extends ServiceEntityRepository
         return $people;
     }
 
+    /** @return list<User> who looks after this crew */
+    public function findLeads(Crew $crew): array
+    {
+        $leads = [];
+        foreach ($this->findIn($crew) as $membership) {
+            if (CrewRole::Administrator === $membership->getRole() && $membership->getUser()->isActive()) {
+                $leads[] = $membership->getUser();
+            }
+        }
+
+        return $leads;
+    }
+
     /** Whether a crew would have nobody left to look after it without this membership. */
     public function isLastAdministrator(CrewMembership $membership): bool
     {

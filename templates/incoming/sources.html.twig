@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'source.plural'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_calendar_incoming') }}">{{ 'incoming.title'|trans }}</a></p>
+    <h1>{{ 'source.plural'|trans }}</h1>
+    <p>{{ 'source.help'|trans }}</p>
+
+    {% if calendars is empty %}<p class="empty">{{ 'source.none'|trans }}</p>{% endif %}
+    <ul class="rows">
+        {% for calendar in calendars %}
+            <li class="contact-row">
+                <div>
+                    <span class="row-title">{{ calendar.name }}</span>
+                    <span class="row-detail">{{ [
+                        ('source.is_' ~ calendar.kind.value)|trans,
+                        calendar.host,
+                        crews|length > 1 ? calendar.crew.name : null,
+                        calendar.lastReadAt ? 'source.last_read'|trans({date: calendar.lastReadAt|date(date_and_time)}) : null,
+                    ]|filter(v => v)|join(', ') }}</span>
+                    {% if calendar.problem %}<p class="row-note form-error">{{ ('source.problem_' ~ calendar.problem.value)|trans }}</p>{% endif %}
+                </div>
+                <div class="actions">
+                    {{ ui.action(path('app_calendar_source_read', {id: calendar.id}), 'source.read'|trans) }}
+                    <a class="button-plain" href="{{ path('app_calendar_source_edit', {id: calendar.id}) }}">{{ 'record.edit'|trans }}<span class="visually-hidden">: {{ calendar.name }}</span></a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+    {{ include('incoming/_add.html.twig') }}
+{% endblock %}

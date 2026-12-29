@@ -9,6 +9,7 @@ namespace App\Repository;
 use App\Entity\Crew;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Enum\Visibility;
 use App\Map\Place;
 use App\Security\ScopePolicy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -142,6 +143,27 @@ class VenueRepository extends ServiceEntityRepository
 
         /** @var list<Venue> $venues */
         $venues = $this->policy->restrict($query, 'v', $user)->getQuery()->getResult();
+
+        return $venues;
+    }
+
+    /** @return list<Venue> with their spaces, by name: those that everybody in this crew can see */
+    public function findAllVisibleToCrew(Crew $crew): array
+    {
+        /** @var list<Venue> $venues */
+        $venues = $this->createQueryBuilder('v')
+            ->addSelect('s')
+            ->join('v.spaces', 's')
+            ->where('v.archivedAt IS NULL')
+            ->andWhere('v.visibility = :everyone OR v.crew = :crew')
+            ->orderBy('v.name', 'ASC')
+            ->addOrderBy('v.id', 'ASC')
+            ->addOrderBy('s.createdAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->setParameter('everyone', Visibility::Everyone)
+            ->setParameter('crew', $crew)
+            ->getQuery()
+            ->getResult();
 
         return $venues;
     }

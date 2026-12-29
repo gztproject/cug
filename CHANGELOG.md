@@ -49,6 +49,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - Search across venues, shows, patches, contacts and equipment, activity log, administration, dark and light theme. Slovenian first, with English as the second language.
 - Backup and restore of the database and files together.
 - Images for version tags, with the channels `latest`, `rc`, `beta` and `dev`.
+- Shared calendars from Google, Nextcloud, iCloud and others, for one show or for a crew. Shows and venues are recognised, and every event waits until whoever leads the crew confirms, edits or rejects it. Later changes wait as well.
+- Notifications on phones and computers: when somebody assigns you to a performance, and for whoever leads a crew, when something new comes in from a shared calendar.
+- A show or venue can be sent by email to somebody without an account, with chosen parts, files and contacts. Contacts are left out unless they are ticked, photos lose the place where they were taken, and the sender confirms that they may share it.
+- Phones and tablets are asked once whether to install CUG, with a button or with the steps for that phone.
+- A testing version says so in a banner on every page, with a link to the real one: `TEST_SITE`, `TEST_SITE_TEXT` and `REAL_SITE_URL`.
 
 ### Changed
 

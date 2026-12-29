@@ -15,6 +15,7 @@ use App\Entity\User;
 use App\Repository\AssignmentRepository;
 use App\Repository\CalendarLinkRepository;
 use App\Repository\CrewMembershipRepository;
+use App\Repository\IncomingEventRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\ShowRepository;
 use App\Security\Permission;
@@ -41,6 +42,7 @@ final class CalendarController extends AppController
         PerformanceRepository $performances,
         AssignmentRepository $assignments,
         CrewMembershipRepository $memberships,
+        IncomingEventRepository $incoming,
         SiteTime $time,
         #[MapQueryParameter] string $month = '',
         #[MapQueryParameter] string $crew = '',
@@ -69,6 +71,8 @@ final class CalendarController extends AppController
             'crew' => $chosen,
             'mine' => $mine,
             'zone' => $time->getZoneName(),
+            // Only for whoever leads a crew.
+            'incoming' => [] === $this->currentUser()->getLedCalendarCrews() ? null : $incoming->countWaiting($this->currentUser()->getLedCalendarCrews(), $today),
             'can_add' => array_any($crews, fn (Crew $crew): bool => $this->currentUser()->isEditorOf($crew)),
         ]);
     }

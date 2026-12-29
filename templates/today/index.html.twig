@@ -13,6 +13,29 @@
     {# About this device, so the server doesn't know. #}
     <p class="flash" {{ stimulus_controller('waiting-note') }} hidden><a href="{{ path('app_waiting') }}">{{ 'waiting.title'|trans }}</a>: <span data-waiting-note-target="count"></span></p>
     {{ include('patch/_drafts.html.twig') }}
+    {% if incoming > 0 %}<p class="flash"><a href="{{ path('app_calendar_incoming') }}">{{ 'incoming.waiting'|trans({count: incoming}) }}</a></p>{% endif %}
+    {# Only on a phone that hasn't installed it, and once. The script decides. #}
+    <div class="flash offer on-the-web" {{ stimulus_controller('install', {offer: true}) }} hidden>
+        <div data-install-target="question">
+            <p>{{ 'phone.offer'|trans }}</p>
+            <div class="actions">
+                <button type="button" class="button button-primary" data-action="install#accept">{{ 'phone.install'|trans }}</button>
+                <button type="button" class="button button-secondary" data-action="install#decline">{{ 'phone.decline'|trans }}</button>
+            </div>
+        </div>
+        <p data-install-target="android" role="status" hidden>{{ 'phone.android'|trans }}</p>
+        <p data-install-target="apple" role="status" hidden>{{ 'phone.iphone'|trans }}</p>
+    </div>
+    {% if app.user.calendarCrews is not empty %}
+        <div class="flash offer" {{ stimulus_controller('push', {offer: true, failed: 'push.failed'|trans, on: 'push.is_on'|trans}) }} hidden>
+            <p>{{ 'push.offer'|trans }}</p>
+            <div class="actions">
+                <button type="button" class="button button-primary" data-action="push#accept">{{ 'push.accept'|trans }}</button>
+                <button type="button" class="button button-secondary" data-action="push#decline">{{ 'push.decline'|trans }}</button>
+            </div>
+            <p data-push-target="status" role="status" hidden></p>
+        </div>
+    {% endif %}
 
     <div class="half">
     {% if next %}

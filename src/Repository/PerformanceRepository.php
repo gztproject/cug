@@ -176,6 +176,22 @@ class PerformanceRepository extends ServiceEntityRepository
         return $next;
     }
 
+    /** @return list<Performance> of the shows that this crew keeps, from this day on */
+    public function findOfCrewFrom(Crew $crew, \DateTimeImmutable $from): array
+    {
+        /** @var list<Performance> $performances */
+        $performances = $this->withShowAndVenue()
+            ->where('sh.crew = :crew')
+            ->andWhere('p.archivedAt IS NULL')
+            ->andWhere('p.startsOn >= :from')
+            ->setParameter('crew', $crew)
+            ->setParameter('from', $from, 'date_immutable')
+            ->getQuery()
+            ->getResult();
+
+        return $performances;
+    }
+
     private function withShowAndVenue(): QueryBuilder
     {
         return $this->createQueryBuilder('p')

@@ -8,6 +8,7 @@ namespace App\Tests\Functional;
 
 use App\AppRelease\AppReleases;
 use App\Entity\Crew;
+use App\Entity\IncomingEvent;
 use App\Entity\Invitation;
 use App\Entity\ShowContact;
 use App\Entity\User;
@@ -18,6 +19,7 @@ use App\Entity\VenueFeedback;
 use App\Entity\VenueImport;
 use App\Entity\VenueLink;
 use App\Enum\CrewRole;
+use App\Tests\Support\FakeCalendars;
 use App\Tests\Support\SampleExchange;
 use App\Tests\Support\SampleFiles;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -52,12 +54,17 @@ final class PermissionTest extends AppTestCase
         'app_invitation_join' => 'whoever has the link, see CrewTest',
         'app_idea_new' => 'anybody may have one',
         'app_share' => 'stores nothing, see PhoneTest',
+        'app_show_letter' => 'whoever sees a show may send what they see of it, see LetterTest',
+        'app_venue_letter' => 'the same for venues',
         'app_library_open' => 'their own account at GDTF Share, see FixtureLibraryTest',
         'app_library_close' => 'the same',
         'app_venue_export' => 'changes nothing, and only offers what they see, see ExchangeTest',
         'app_venue_import' => 'the same as a new venue, see ExchangeTest',
         'app_calendar_link_new' => 'only one\'s own, see CalendarTest',
         'app_calendar_link_remove' => 'only one\'s own, see CalendarTest',
+        'app_push_on' => 'only for one\'s own browser, see NotificationTest',
+        'app_push_off' => 'the same',
+        'app_push_test' => 'the same',
         'app_venue_locate' => 'looks an address up and changes nothing',
     ];
 
@@ -276,7 +283,21 @@ final class PermissionTest extends AppTestCase
         \assert(null !== $membership);
         $release = static::getContainer()->get(AppReleases::class)->add('0.1.'.$this->rows('app_release'), SampleFiles::upload('unbound512.apk', SampleFiles::apk()));
 
+        $source = $this->sharedCalendar($editor, 'sever', FakeCalendars::put(uniqid(), "UID:a\nSUMMARY:Gledališče Primer\nDTSTART:".new \DateTimeImmutable('+2 weeks')->format('Ymd\THis')));
+        $incoming = $this->em()->getRepository(IncomingEvent::class)->findOneBy(['calendar' => $source]);
+        \assert(null !== $incoming);
+
         $targets = [
+            ['app_calendar_source_new', '/calendar/sources/new/'.$crew->getId()],
+            ['app_calendar_source_edit', '/calendar/sources/'.$source->getId().'/edit'],
+            ['app_calendar_source_read', '/calendar/sources/'.$source->getId().'/read'],
+            ['app_calendar_source_remove', '/calendar/sources/'.$source->getId().'/remove'],
+            ['app_calendar_incoming_confirm_clear', '/calendar/incoming/confirm'],
+            ['app_calendar_incoming_review', '/calendar/incoming/'.$incoming->getId()],
+            ['app_calendar_incoming_confirm', '/calendar/incoming/'.$incoming->getId().'/confirm'],
+            ['app_calendar_incoming_reject', '/calendar/incoming/'.$incoming->getId().'/reject'],
+            ['app_calendar_incoming_archive', '/calendar/incoming/'.$incoming->getId().'/archive'],
+            ['app_calendar_incoming_restore', '/calendar/incoming/'.$incoming->getId().'/restore'],
             ['app_admin_view', '/account/administrator-view/on'],
             ['app_crew_edit', '/crews/'.$crew->getId().'/edit'],
             ['app_membership_edit', '/memberships/'.$membership->getId().'/edit'],

@@ -46,6 +46,21 @@ A record is a venue, a show, a patch, a contact or a file. Each has an owner, wh
 
 The rule is in one class, `App\Security\ScopePolicy`, once for objects and once for queries. `RecordVoter` applies it. `ScopePolicyTest` checks this table and `PermissionTest` sends the requests directly.
 
+## Sending a show or venue to somebody outside
+
+- **It is a letter with everything in it, and not a link.** A link would be a way into the site without signing in, which somebody would have to look after, end and explain. The price is that files may have only 15 MB together, because most mailboxes refuse more than 25 and files grow by a third in a letter.
+- **Whoever sees a record can send it.** They could copy it into a letter of their own too. This way they only have what they see, and are told what to think about.
+- **People are left out until somebody ticks them,** one by one, and then only with their name, role, organisation, phone and email. Notes about them, who works, and notes and problems of performances can't be sent from here at all.
+- **The sender is responsible,** and confirms that each time. The letter names them, and a reply goes to them.
+- Photos go as copies without what the camera noted, because that often includes the place and time.
+- The activity log has who sent what, but not to whom. The recipient never agreed to be in it.
+- The message can't hold web addresses, for the same reasons as an [invitation](#invitations).
+
+## A testing version
+
+- **It is a setting of the server and not of the database.** Data is copied between installations, and then neither may start to say the wrong thing.
+- The banner is on every page, also before signing in and in Administration, and can't be closed. Somebody who enters real data in the wrong place loses it.
+
 ## Crews and who leads them
 
 An organisation and a crew are the same thing here. The site calls it *ekipa*.
@@ -130,6 +145,29 @@ A module is something that a crew turns on for itself, off by default, so that a
 - `sabre/vobject` writes the file, under the BSD licence. Nextcloud uses the same library. The tests read every file back with it and check it against the standard.
 
 Not decided: whether people confirm that they can come, whether changes are mailed, and the board. [HANDOFF.md](../HANDOFF.md#milestones) has the list.
+
+## Shared calendars
+
+Crews get their dates in calendars that others keep, one for each show or one for all of a crew's work. CUG reads both.
+
+- **Everything waits for review,** as the owner asked. An event is somebody's free text, and a guess that goes straight into the calendar sends people to the wrong town. Several can be confirmed at once only if both the show and the venue were recognised.
+- **It reads iCal addresses and doesn't sign in to Google.** One way works for Google, Nextcloud, iCloud and the rest, and needs no app registered at Google and no access to somebody's whole account. The price: the secret address has to come from the calendar's owner, and private Nextcloud calendars need a public link.
+- **The address is a key,** so it is stored encrypted with `APP_SECRET`, never shown again and never logged.
+- **The server fetches an address that somebody typed,** so it refuses addresses in its own network, also after a redirect. `CALENDARS_ON_LOCAL_NETWORK` allows them where the calendar server stands next to CUG.
+- **Only whoever leads the crew sees the events.** A shared calendar can hold what isn't meant for everybody, and the crew sees a performance once it is confirmed.
+- **Venues are compared by name and town, without accents.** A town with one known venue proposes that one and says that it is a guess. What was decided once for a text such as "KD" counts the next time.
+- **A confirmed performance is the crew's own.** If the event changes or disappears, CUG shows what is different and asks. Otherwise a mistake in somebody else's calendar would move the crew's.
+- Repeated events are read one by one, up to 18 months ahead and at most 1000. Decisions about past events are forgotten after a year.
+- It only reads. Nothing about the crew goes back into the shared calendar.
+
+## Notifications
+
+- **They are Web Push,** which browsers have built in, so there is no account with another service. The text is encrypted for the device; the browser's maker only learns that something was sent, and when.
+- **They tell about work given by somebody else, and about events that wait for review.** Nobody is told what they did themselves. Being taken off, or a date that changes, isn't announced yet.
+- They wait until two quiet minutes have passed, ten at the most, so that planning a whole month sends one and not thirty.
+- **Each device is asked for separately,** in the installed app once and otherwise only on the account page. Browsers block sites that ask too often.
+- A device that the push service no longer knows is forgotten, and signing out removes it, because the next person at that device shouldn't read about somebody else's work.
+- A loop in the container runs `app:tasks` every minute. Cron or a message queue would be one more thing to set up, for something that may be a minute late.
 
 ## Shows and performances
 
@@ -244,6 +282,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 ## On the phone
 
 - **The site itself is the app.** It is one interface to maintain, and there is no app store in between. Unbound 512 is another matter: it needs patches without a network and uses the [API](api.md).
+- **Installing it is offered once,** on phones and tablets only, as the owner asked. Any answer counts for good on that device, also after signing out. Browsers on Android give the site a button for it; on an iPhone only words are possible.
 - It opens with the page for today: where the crew goes next, and right after that what is near. The nearest venue is worked out in the browser, as on the map.
 - Whoever writes a venue down has confirmed it, so it isn't asked about for the next six months. An imported one is: nobody here has seen it.
 - The question isn't asked on that first page, only announced there: to answer it, one has to see the details.

@@ -1,0 +1,23 @@
+{% extends 'mail/_letter.txt.twig' %}
+{% set show = letter.about %}
+{% block intro %}{{ 'letter.mail_show'|trans({name: by.name, title: show.title}) }}{% endblock %}
+{% block content %}
+{{ show.title|upper }}
+{{ show.company }}
+{% if 'description' in letter.parts %}
+
+{{ show.description }}
+{% endif %}
+{% if 'performances' in letter.parts %}
+
+{{ 'performance.coming'|trans|upper }}
+{% for performance in performances %}
+- {{ performance|dates }}: {{ performance.venue|name_and_town }}{{ performance.venue.hasSeveralSpaces ? ', ' ~ performance.space.name }}
+{% endfor %}
+{% endif %}
+{% if 'remarks' in letter.parts %}
+
+{{ 'show.remarks'|trans|upper }}
+{{ show.remarks }}
+{% endif %}
+{% endblock %}

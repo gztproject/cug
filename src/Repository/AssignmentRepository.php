@@ -49,4 +49,21 @@ class AssignmentRepository extends ServiceEntityRepository
 
         return $found;
     }
+
+    /** @return list<Assignment> that the person hasn't been told about, see App\Push\WorkNews */
+    public function findUnannounced(): array
+    {
+        /** @var list<Assignment> $assignments */
+        $assignments = $this->createQueryBuilder('a')
+            ->addSelect('u', 'p', 'sh')
+            ->join('a.user', 'u')
+            ->join('a.performance', 'p')
+            ->join('p.show', 'sh')
+            ->where('a.announcedAt IS NULL')
+            ->orderBy('a.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $assignments;
+    }
 }

@@ -79,6 +79,12 @@ final readonly class FileStorage
         return is_file($path) || ($this->thumbnailer->make($this->path($key), $key) && is_file($path)) ? $path : null;
     }
 
+    /** The contents of a JPEG to give to somebody outside. */
+    public function plainPhoto(string $key): ?string
+    {
+        return null === $this->largePath($key) ? null : $this->thumbnailer->jpeg($key);
+    }
+
     /** @return iterable<string> */
     public function keys(): iterable
     {

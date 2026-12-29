@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% set type = about.title is defined ? 'show' : 'venue' %}
+{% block title %}{{ 'letter.title'|trans }}, {{ record_name(about) }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ record_url(about) }}">{{ record_name(about) }}</a></p>
+    <h1>{{ 'letter.title'|trans }}</h1>
+    <p>{{ ('letter.help_' ~ type)|trans }}</p>
+    {% if not is_ready %}
+        <div class="notice"><p>{{ 'letter.without_mail'|trans }}</p></div>
+    {% else %}
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.to) }}
+            {% if addresses is not empty %}<datalist id="letter-addresses">{% for address, name in addresses %}<option value="{{ address }}">{{ name }}</option>{% endfor %}</datalist>{% endif %}
+            {{ form_row(form.language) }}
+            {{ form_row(form.note) }}
+            {% for field in ['parts', 'files', 'contacts'] %}{% if form[field] is defined %}{{ form_row(form[field]) }}{% endif %}{% endfor %}
+            {{ form_row(form.copy) }}
+            <div class="notice notice-stacked">
+                <div>
+                    <h2>{{ 'letter.warning'|trans }}</h2>
+                    <ul>
+                        <li>{{ 'letter.warning_gone'|trans }}</li>
+                        <li>{{ 'letter.warning_people'|trans }}</li>
+                        <li>{{ 'letter.warning_texts'|trans }}</li>
+                        <li>{{ 'letter.warning_never'|trans }}</li>
+                    </ul>
+                </div>
+                {{ form_row(form.agreed) }}
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">{{ 'letter.send'|trans }}</button>
+                <a class="button-plain" href="{{ record_url(about) }}">{{ 'form.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}

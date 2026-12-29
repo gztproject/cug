@@ -25,6 +25,11 @@ fi
 # starts and shows a notice instead of its pages. In development, vendor may not be installed yet.
 if [ "${1:-}" = frankenphp ] && [ -f vendor/autoload.php ]; then
     php bin/console app:database:update || true
+    # Notifications and shared calendars, every minute for as long as the site runs. In development they
+    # wait until somebody runs the command, so that nobody gets a notification from a half-finished change.
+    if [ "${APP_ENV:-}" = prod ]; then
+        while sleep 60; do php bin/console app:tasks || true; done &
+    fi
 fi
 
 exec "$@"

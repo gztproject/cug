@@ -11,6 +11,10 @@ venue_contact.exists: This contact is already at the venue.
 show.others_have_records: Others keep contacts or files of their own at this show and would lose sight of them. Leave it visible to everyone, or ask them to move those first.
 show.keeper_misses_venues: The new keeper can't see every venue where the show played, and would lose sight of those performances. Let them see the venues first.
 show_contact.exists: This contact is already in the show.
+letter.not_agreed: Confirm that you may share this.
+letter.too_big: "The chosen files are larger than {{ limit }} MB together. Leave some out."
+letter.nothing_chosen: Choose what goes into the letter.
+incoming.show_missing: Choose a show, or enter the title of a new one.
 performance.space_missing: Choose a venue.
 form.day_invalid: Enter the day as 27. 12. 2026.
 form.time_invalid: "Enter the time as 14:30."

@@ -11,6 +11,7 @@ twig:
         source_code_url: '%env(SOURCE_CODE_URL)%'
         max_upload_mb: '%env(int:MAX_UPLOAD_MB)%'
         maps: '@App\Map\MapSettings'
+        test_site: '@App\Service\TestSite'
 
 when@dev: &strict
     twig:

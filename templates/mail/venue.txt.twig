@@ -1,0 +1,44 @@
+{% extends 'mail/_letter.txt.twig' %}
+{% set venue = letter.about %}
+{% block intro %}{{ 'letter.mail_venue'|trans({name: by.name, venue: venue.name}) }}{% endblock %}
+{% block content %}
+{{ venue.name|upper }}
+{{ [venue.address, venue.postalTown, venue.country ? venue.country|country_name : null]|filter(v => v)|join(', ') }}
+{{ [venue.phone, venue.email, venue.website]|filter(v => v)|join("\n") }}
+{% if 'access' in letter.parts %}
+
+{{ 'venue.access'|trans|upper }}
+{{ venue.access }}
+{% endif %}
+{% if 'stage' in letter.parts %}
+{% for space in venue.activeSpaces|filter(space => space.described) %}
+
+{{ (venue.hasSeveralSpaces ? space.name : 'space.title'|trans)|upper }}
+{% for label, size in {'space.width': space.stageWidth, 'space.depth': space.stageDepth, 'space.height': space.stageHeight}|filter(size => size) %}
+{{ label|trans }}: {{ size|format_number({max_fraction_digit: 2}) }} m
+{% endfor %}
+{% if space.capacity is not null %}
+{{ 'space.capacity'|trans }}: {{ space.capacity|format_number }}
+{% endif %}
+{% for label, text in {'space.power': space.power, 'space.dmx_points': space.dmxPoints, 'space.rigging': space.rigging, 'space.remarks': space.remarks}|filter(text => text) %}
+{{ label|trans }}: {{ text }}
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% if not equipment.empty %}
+
+{{ 'equipment.title'|trans|upper }}
+{% for item in equipment.items %}
+- {{ item.quantity }} × {{ [item.fullName, venue.hasSeveralSpaces and item.space ? item.space.name : null, item.location, item.condition.value in ['worn', 'faulty'] ? ('equipment.condition_' ~ item.condition.value)|trans : null, item.remarks]|filter(v => v)|join(', ') }}
+{% endfor %}
+{% endif %}
+{% if 'remarks' in letter.parts %}
+
+{{ 'venue.remarks'|trans|upper }}
+{{ venue.remarks }}
+{% endif %}
+{% if venue.lastCheckedAt %}
+
+{{ 'letter.mail_checked'|trans({date: venue.lastCheckedAt|date}) }}
+{% endif %}
+{% endblock %}

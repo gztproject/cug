@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { stop } from './push.js';
 
 /*
  * Pages on this device, to read without a connection. templates/phone/service_worker.js.twig keeps
@@ -75,6 +76,7 @@ export async function count() {
 
 /** Everything that signing out has to take along, also photos that weren't sent and patches that weren't published. */
 export async function forget() {
+    await stop().catch(() => {});
     if (!isPossible()) {
         return;
     }

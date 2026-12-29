@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\TestSite;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -24,7 +25,7 @@ final class PhoneController extends AbstractController
     }
 
     #[Route('/manifest.webmanifest', name: 'app_phone_manifest', methods: ['GET'])]
-    public function manifest(Request $request, TranslatorInterface $translator): JsonResponse
+    public function manifest(Request $request, TranslatorInterface $translator, TestSite $testSite): JsonResponse
     {
         $ground = 'light' === $request->cookies->get('theme') ? '#f2f3f4' : '#14161a';
         $icon = fn (string $name, string $sizes, string $type, string $purpose): array => ['src' => $this->assets->getUrl('images/'.$name), 'sizes' => $sizes, 'type' => $type, 'purpose' => $purpose];
@@ -32,8 +33,8 @@ final class PhoneController extends AbstractController
 
         return new JsonResponse([
             'id' => $this->generateUrl('app_home'),
-            'name' => 'CUG',
-            'short_name' => 'CUG',
+            'name' => $testSite->name(),
+            'short_name' => $testSite->name(),
             'description' => $translator->trans('phone.description'),
             'lang' => $request->getLocale(),
             'start_url' => $this->generateUrl('app_home'),
@@ -65,7 +66,7 @@ final class PhoneController extends AbstractController
 
     /** A new version, language or theme makes a different script, and so the phone gets the page for "no connection" again. */
     #[Route('/service-worker.js', name: 'app_phone_worker', methods: ['GET'])]
-    public function worker(Request $request, #[Autowire(env: 'APP_VERSION')] string $version): Response
+    public function worker(Request $request, TestSite $testSite, #[Autowire(env: 'APP_VERSION')] string $version): Response
     {
         $files = [
             $this->generateUrl('app_phone_offline'),
@@ -74,11 +75,16 @@ final class PhoneController extends AbstractController
             $this->assets->getUrl('images/icon.svg'),
             $this->assets->getUrl('offline.js'),
         ];
+        // The page for "no connection" shows it too.
+        $banner = json_encode($testSite, \JSON_THROW_ON_ERROR);
         $theme = 'light' === $request->cookies->get('theme') ? 'light' : 'dark';
 
         return $this->render('phone/service_worker.js.twig', [
             'files' => $files,
-            'key' => hash('xxh128', implode("\n", [$version, $request->getLocale(), $theme, ...$files])),
+            'name' => $testSite->name(),
+            'icon' => $this->assets->getUrl('images/icon-192.png'),
+            'badge' => $this->assets->getUrl('images/badge.png'),
+            'key' => hash('xxh128', implode("\n", [$version, $request->getLocale(), $theme, $banner, ...$files])),
         ], new Response(headers: ['Content-Type' => 'text/javascript; charset=UTF-8', 'Cache-Control' => 'no-cache']));
     }
 

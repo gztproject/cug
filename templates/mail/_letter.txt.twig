@@ -1,0 +1,31 @@
+{{ 'letter.mail_hello'|trans }}
+
+{{ block('intro') }}
+{% if letter.note %}
+
+{{ 'invitation.mail_note'|trans({name: by.name}) }}
+
+{{ letter.note }}
+{% endif %}
+
+{{ block('content') }}
+{% if letter.contacts is not empty %}
+
+{{ 'nav.contacts'|trans|upper }}
+{% for link in letter.contacts %}
+- {{ [link.contact.name, link.role, link.contact.organisation, link.contact.phone, link.contact.email]|filter(v => v)|join(', ') }}
+{% endfor %}
+{% endif %}
+{% if letter.files is not empty %}
+
+{{ 'letter.mail_files'|trans|upper }}
+{% for file in letter.files %}
+- {{ file.title }}
+{% endfor %}
+{% endif %}
+
+--
+{{ 'letter.mail_reply'|trans({name: by.name, email: by.email}) }}
+{% if letter.contacts is not empty %}
+{{ 'letter.mail_people'|trans }}
+{% endif %}

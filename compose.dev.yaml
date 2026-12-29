@@ -20,6 +20,9 @@ services:
       DATABASE_URL: postgresql://cug:development-only@db:5432/cug?serverVersion=18&charset=utf8
       DEFAULT_URI: http://localhost:${DEV_PORT:-8081}
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Ljubljana}
+      TEST_SITE: ${TEST_SITE:-false}
+      TEST_SITE_TEXT: ${TEST_SITE_TEXT:-}
+      REAL_SITE_URL: ${REAL_SITE_URL:-}
       OIDC_ENABLED: ${OIDC_ENABLED:-false}
       OIDC_LABEL: ${OIDC_LABEL:-}
       OIDC_ISSUER: ${OIDC_ISSUER:-}
@@ -30,6 +33,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       IDEAS_TO: ${IDEAS_TO:-}
       GEOCODER_URL: ${GEOCODER_URL:-}
+      CALENDARS_ON_LOCAL_NETWORK: ${CALENDARS_ON_LOCAL_NETWORK:-true}
     volumes:
       - .:/app
       - files:/var/lib/cug

@@ -168,6 +168,14 @@ main.narrow, .fly { max-width: calc(var(--reading) + 2rem); }
 .site-header .site-account[aria-current] { border-color: transparent; }
 .site-account[aria-current] .person { outline: 2px solid var(--text); outline-offset: 2px; }
 
+/* On every page of an installation that is only for trying things out. Tape in the colours of a stage edge: the one place
+   where amber isn't something to press, because nobody may overlook it. */
+.test-site { padding: 1rem max(1rem, calc((100% - var(--frame)) / 2 + 1rem)) calc(1rem + .75rem); background: repeating-linear-gradient(-45deg, #14161a 0 1rem, #ffb020 1rem 2rem) bottom / 100% .75rem no-repeat #ffb020; color: #14161a; line-height: 1.4; }
+.test-site > div > * + * { margin-top: .25rem; }
+.test-site strong { font-size: clamp(1.375rem, 4vw, 1.875rem); font-weight: 750; line-height: 1.15; }
+.test-site a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 650; }
+.test-site a:focus-visible { outline-color: #14161a; }
+
 /* On every page while an administrator sees more than others do. */
 .admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding: .375rem max(1rem, calc((100% - var(--frame)) / 2 + 1rem)); background: var(--raised); border-bottom: 3px solid var(--cue); }
 .admin-bar a { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -381,6 +389,7 @@ div.half > .next, main > .next, .half:has(> .next) + .half { margin-top: 1.5rem;
 .current-check > * + *, .notice > * + * { margin-top: 0; }
 .notice-stacked { display: block; }
 .notice-stacked > * + * { margin-top: 1rem; }
+form > .notice { margin-top: 1.75rem; }
 .checked { color: var(--quiet); }
 main > .venue-head + .checked { margin-top: 1rem; }
 .checked a { white-space: nowrap; }
@@ -642,6 +651,11 @@ section.usual > :is(p, form) { max-width: none; }
 /* One of several, with a target large enough for a thumb. */
 .choice { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
 .choice input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--lamp); }
+/* One of a few, each with a sentence. */
+.radios { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .75rem; align-items: center; }
+.radios input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--lamp); }
+.radios label { margin: 0; padding-block: .5rem; font-weight: 400; cursor: pointer; }
+.radios input:disabled + label { color: var(--quiet); cursor: default; }
 .choice-apart { margin-top: .875rem; font-weight: 650; }
 
 /* The preview of an import */
@@ -670,6 +684,25 @@ h2 + .changes { margin-top: .75rem; }
 
 .flash { padding: .75rem 1rem; border: 1.5px solid var(--cue); border-radius: 6px; background: var(--raised); font-weight: 650; }
 .flash-error { border-color: var(--fault); }
+.offer > * + *, .offer > div > * + * { margin-top: .75rem; }
+
+/* What came in from shared calendars */
+form:has(#external_calendar_kind_1:checked) .field:has(#external_calendar_show) { display: none; }
+.incoming > li { padding-block: 1.25rem; scroll-margin-top: 1rem; }
+.incoming > li > * + * { margin-top: .75rem; }
+.incoming-head h3 { font-size: 1.1875rem; line-height: 1.3; }
+.incoming-head p { margin-top: .125rem; }
+.incoming-head + .row-note { margin-top: .125rem; }
+.incoming-result { display: grid; gap: .5rem; margin: 0; padding: .75rem 1rem; border-radius: 6px; background: var(--raised); }
+.incoming-result > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0 1rem; align-items: center; }
+.incoming-result dt { color: var(--quiet); }
+.incoming-result dd { margin: 0; }
+.incoming-result select { width: 100%; margin: 0; }
+.incoming-changes { margin: .375rem 0 0; padding: 0; list-style: none; }
+.incoming-changes del { color: var(--quiet); }
+.incoming-changes ins { font-weight: 650; text-decoration: none; }
+.incoming-clear .hint { margin-top: .375rem; }
+.incoming-rejected { margin-top: 2rem; }
 
 .waiting-files { list-style: none; margin: 0; padding: 0; }
 .waiting-files li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; min-height: 3.5rem; }
@@ -787,5 +820,5 @@ h2 + .changes { margin-top: .75rem; }
     /* Without this the dark theme prints black margins. */
     html, html[data-theme] { color-scheme: light; }
     :root, [data-theme] { --ground: #fff; --raised: #fff; --text: #000; --quiet: #333; --line: #999; --lamp: #000; --lamp-line: #000; --rope: #000; --cue: #000; }
-    .site-header, .site-footer, .jump-nav, .actions, .title-row .button, .current-check { display: none; }
+    .site-header, .site-footer, .test-site, .jump-nav, .actions, .title-row .button, .current-check { display: none; }
 }

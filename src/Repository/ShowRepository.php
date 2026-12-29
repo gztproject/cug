@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Crew;
 use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
@@ -75,5 +76,11 @@ class ShowRepository extends ServiceEntityRepository
             ->addOrderBy('sh.id', 'ASC');
 
         return $this->policy->restrict($query, 'sh', $user);
+    }
+
+    /** @return list<Show> by title, those that this crew keeps */
+    public function findOfCrew(Crew $crew): array
+    {
+        return $this->findBy(['crew' => $crew, 'archivedAt' => null], ['title' => 'ASC', 'id' => 'ASC']);
     }
 }

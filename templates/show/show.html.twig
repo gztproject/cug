@@ -12,6 +12,7 @@
             {% if can_edit %}{{ ui.quiet(path('app_show_edit', {id: show.id}), 'record.edit'|trans, 'edit') }}{% endif %}
         </div>
         <p class="lead">{% if show.company %}{{ show.company }} {% endif %}{% if not show.archived %}<span class="tag">{{ ('show.status_' ~ show.status.value)|trans }}</span>{% endif %}</p>
+        <p class="reach-row"><a href="{{ path('app_show_letter', {id: show.id}) }}">{{ ui.icon('send') }}{{ 'letter.link'|trans }}</a></p>
     </header>
 
     {% if show.archived %}

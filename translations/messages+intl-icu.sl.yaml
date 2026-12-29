@@ -14,6 +14,10 @@ nav:
     theme_light: Svetla tema
     source_code: Izvorna koda
     source_code_missing: SOURCE_CODE_URL ni nastavljen, zato tu ni povezave do izvorne kode.
+test_site:
+    title: To je testna različica
+    text: Namenjena je preizkušanju. Vse, kar vpišeš, se lahko kadar koli izbriše, zato tu ne hrani ničesar, kar potrebuješ.
+    real: "Na pravo različico: {host}"
 today:
     title: Danes
     in_days: "{days, plural, =0 {Danes} =1 {Jutri} =2 {Pojutrišnjem} two {Čez # dni} other {Čez # dni}}"
@@ -266,6 +270,106 @@ calendar:
     name_own: "CUG: moje delo"
     name_crew: "CUG: {crew}"
     your_task: "Tvoja naloga: {task}"
+incoming:
+    title: Za pregled
+    help: To je prišlo iz deljenih koledarjev. V koledarju ekipe se pokaže šele, ko potrdiš.
+    waiting: "{count, plural, one {# dogodek čaka na pregled} two {# dogodka čakata na pregled} few {# dogodki čakajo na pregled} other {# dogodkov čaka na pregled}}"
+    nothing: Nič ne čaka. Ko v deljenem koledarju nastane nekaj novega, se pokaže tu.
+    no_calendar: "Nobenega deljenega koledarja še ni. Dodaj ga in njegovi dogodki pridejo sem na pregled."
+    not_read: "Koledarja {name} trenutno ni mogoče prebrati, zato tu morda kaj manjka."
+    why: Zakaj?
+    from: "Iz koledarja {name}"
+    untitled: Brez naslova
+    show: Predstava
+    venue: Prizorišče
+    is_new: novo
+    is_guess: edino v tem kraju
+    unknown: Ni jasno
+    which_venue: Katero prizorišče?
+    choose_in: "{town}: {count, plural, one {# prizorišče} two {# prizorišči} few {# prizorišča} other {# prizorišč}}"
+    another: "Drugo: {name}"
+    entered_already: Ta izvedba je že vpisana. S potrditvijo se poveže z njo, druga ne nastane.
+    is_changed: V deljenem koledarju se je spremenilo
+    is_gone: Tega v deljenem koledarju ni več.
+    is_gone_help: Izvedba je še v koledarju ekipe.
+    nothing_said: nič
+    fact_startsOn: Dan
+    fact_endsOn: Zadnji dan
+    fact_startTime: Od
+    fact_endTime: Do
+    fact_location: Kraj
+    confirm: Potrdi
+    apply: Prevzemi spremembo
+    edit: Uredi in potrdi
+    reject: Zavrni
+    reject_alike: "{count, plural, one {Zavrni # tak} two {Zavrni oba taka} few {Zavrni vse # take} other {Zavrni vseh # takih}}"
+    keep: Pusti, kot je
+    archive: Arhiviraj izvedbo
+    restore: Vrni v pregled
+    confirm_clear: "{count, plural, one {Potrdi # jasnega} two {Potrdi # jasna} few {Potrdi # jasne} other {Potrdi # jasnih}}"
+    confirm_clear_help: Jasni so tisti, pri katerih sta predstava in prizorišče že znana.
+    rejected_title: "Zavrnjeni ({count})"
+    review: Preglej in potrdi
+    show_new: Nova predstava
+    new_show: Naslov nove predstave
+    new_show_help: Samo če je ni na seznamu.
+    new_venue: Ime novega prizorišča
+    new_venue_help: Samo če ga ni na seznamu.
+    new_venue_city: Kraj novega prizorišča
+    confirmed: Potrjeno. Izvedba je v koledarju ekipe.
+    confirmed_many: "{count, plural, =0 {Nič ni bilo potrjeno, ker se je medtem nekaj spremenilo. Preveri še enkrat.} one {Potrjen je # dogodek.} two {Potrjena sta # dogodka.} few {Potrjeni so # dogodki.} other {Potrjenih je # dogodkov.}}"
+    rejected: Zavrnjeno. Najdeš ga spodaj med zavrnjenimi.
+    rejected_many: "{count, plural, one {Zavrnjen je # dogodek.} two {Zavrnjena sta # dogodka.} few {Zavrnjeni so # dogodki.} other {Zavrnjenih je # dogodkov.}}"
+    kept: Izvedba ostane, kot je.
+    restored: Spet čaka na pregled.
+    moved_on: Medtem se je nekaj spremenilo. Preveri, kako je zdaj, in odloči še enkrat.
+    decided_already: O tem je že odločeno.
+source:
+    plural: Deljeni koledarji
+    help: "Koledarji, ki jih vodi kdo drug in jih deli s tabo. CUG jih prebere vsakih 15 minut in nikoli ničesar ne zapiše vanje."
+    none: Deljenega koledarja še ni.
+    add: Dodaj deljeni koledar
+    add_for: "Dodaj deljeni koledar, {crew}"
+    edit: Uredi deljeni koledar
+    address: Naslov koledarja
+    address_help: Naslov datoteke iCal, ki se navadno konča z .ics.
+    address_keep: "Pusti prazno, če ostane isti. Shranjenega naslova CUG ne pokaže, ker je skriven."
+    where: Kje najdem naslov?
+    where_google: "Google: v Koledarju na računalniku odpri nastavitve koledarja, »Integracija koledarja«, in kopiraj »Skrivni naslov v obliki iCal«. Če ga tam ne vidiš, prosi lastnika koledarja, naj ti ga pošlje."
+    where_nextcloud: "Nextcloud: pri koledarju ustvari javno povezavo in jo prilepi sem."
+    where_apple: "iCloud: pri koledarju vklopi »Javni koledar« in kopiraj povezavo."
+    where_secret: Kdor ima ta naslov, lahko bere koledar. CUG ga shrani šifriranega.
+    kind: Kaj je v njem
+    kind_show: Ena predstava. Vsak dogodek je njena izvedba.
+    kind_crew: Delo ekipe. Predstava je v naslovu dogodka.
+    is_show: koledar predstave
+    is_crew: koledar ekipe
+    show: Katera predstava
+    show_help: Samo za koledar ene predstave.
+    show_new: Nova, z imenom koledarja
+    begins_with: Ob uri dogodka
+    begins_with_show: se začne predstava
+    begins_with_call: je zbor ekipe
+    name: Ime
+    name_help: "Če ostane prazno, velja ime predstave ali koledarja."
+    last_read: "prebran {date}"
+    read: Preberi zdaj
+    read_now: Koledar je prebran.
+    added: Koledar je dodan. Preglej, kaj je v njem.
+    remove_title: Odstranitev
+    remove_help: CUG ga neha brati in pozabi, kar še čaka na pregled. Potrjene izvedbe ostanejo.
+    remove: Odstrani koledar
+    removed: Koledar je odstranjen.
+    twice: "Ta koledar je že dodan: {name}."
+    problem_not_an_address: To ni spletni naslov. Začeti se mora s https:// ali webcal://.
+    problem_own: To je koledar iz CUG-a samega.
+    problem_not_shared: "Google tega koledarja ne pokaže, ker ni javen. Od lastnika potrebuješ »Skrivni naslov v obliki iCal«, glej spodaj."
+    problem_not_found: "Na tem naslovu ni več koledarja. Morda ga je lastnik izbrisal ali zamenjal naslov."
+    problem_refused: Strežnik koledarja ne pokaže brez prijave. Potrebuješ naslov, ki deluje brez nje.
+    problem_unreachable: "Strežnik koledarja se ne odziva ali ni na internetu. Poskusi pozneje."
+    problem_not_a_calendar: "Na tem naslovu ni koledarja, ampak nekaj drugega, na primer spletna stran."
+    problem_too_big: Koledar je prevelik. Največ je 5 MB.
+    problem_address_lost: "Shranjenega naslova ni več mogoče prebrati, ker se je spremenil APP_SECRET. Vpiši naslov še enkrat."
 contact:
     name: Ime
     organisation: Organizacija
@@ -1010,6 +1114,8 @@ phone:
     title: CUG na telefonu
     help: "CUG lahko namestiš na začetni zaslon. Odpre se kot aplikacija in pove, kam greš naslednjič in kaj je blizu."
     install: Namesti CUG
+    offer: "Namestiš CUG na to napravo? Potem ga odpreš z začetnega zaslona in prebrane strani so na voljo tudi brez povezave."
+    decline: "Ne, hvala"
     android: "Android: v meniju brskalnika izberi »Namesti aplikacijo« ali »Dodaj na začetni zaslon«."
     iphone: "iPhone: pritisni Deli in izberi »Dodaj na začetni zaslon« (Add to Home Screen)."
     offline_title: Ni povezave
@@ -1028,6 +1134,30 @@ phone:
     keep_progress: "Shranjujem, {done} od {all}"
     keep_done: Shranjeno. To prizorišče lahko zdaj bereš tudi brez povezave.
     keep_failed: Nekaj se ni shranilo. Poskusi znova.
+push:
+    title: Obvestila
+    switch: Obvestila na tej napravi
+    help: Ko te kdo razporedi na izvedbo, dobiš obvestilo. Kdor vodi ekipo, ga dobi tudi, ko iz deljenega koledarja pride nekaj novega.
+    help_no_calendar: Obvestila pošilja koledar ekipe, tvoje ekipe pa ga še ne uporabljajo.
+    elsewhere: "Ta brskalnik obvestil ne podpira. Na iPhonu delujejo, ko CUG dodaš na začetni zaslon in ga odpreš od tam."
+    blocked: Obvestila so za to stran blokirana. Dovoliš jih v nastavitvah brskalnika ali telefona.
+    failed: Ni uspelo. Preveri povezavo in poskusi znova.
+    is_on: Obvestila so vklopljena.
+    test: Pošlji poskusno obvestilo
+    sent: Poslano. Prispeti mora v nekaj sekundah.
+    none: Poslati ni bilo mogoče nikamor. Izklopi obvestila in jih vklopi znova.
+    test_title: Obvestila delujejo
+    test_text: Takole se pokaže, kdaj in kje delaš.
+    offer: "Te CUG obvesti, ko te kdo razporedi na izvedbo?"
+    accept: Vklopi obvestila
+    decline: Ne zdaj
+    work_title: "Delaš: {show}"
+    work_title_many: "{count, plural, one {Delaš na # novi izvedbi} two {Delaš na # novih izvedbah} few {Delaš na # novih izvedbah} other {Delaš na # novih izvedbah}}"
+    work_more: "{count, plural, one {in še # izvedba} two {in še # izvedbi} few {in še # izvedbe} other {in še # izvedb}}"
+    incoming_title: "{crew}: {count, plural, one {# dogodek za pregled} two {# dogodka za pregled} few {# dogodki za pregled} other {# dogodkov za pregled}}"
+    incoming_new: "Novo: {title}, {date}"
+    incoming_changed: "Spremenjeno: {title}, {date}"
+    incoming_gone: "Ni več v koledarju: {title}, {date}"
 waiting:
     title: Čakajo na nalaganje
     help: "Te fotografije in datoteke so samo na tej napravi. Naloži jih, ko bo povezava."
@@ -1113,6 +1243,7 @@ activity:
         VenueClaim: 'Zahtevek za prizorišče'
         VenueLink: 'Povezava'
         VenueOrigin: 'Vir podatkov'
+        ExternalCalendar: 'Deljeni koledar'
     created: ustvarjeno
     changed: spremenjeno
     published: objavljeno
@@ -1120,6 +1251,7 @@ activity:
     archived: arhivirano
     restored: obnovljeno
     deleted: izbrisano
+    sent: poslano
 admin:
     back: Nazaj v CUG
     user: uporabnik
@@ -1311,6 +1443,48 @@ admin_view:
     on: Vklopi skrbniški pogled
     off: Izklopi skrbniški pogled
     hint: Za to najprej vklopi skrbniški pogled.
+letter:
+    link: Pošlji po e-pošti
+    to_venue: Pošlji podatke prizorišču
+    title: Pošlji po e-pošti
+    help_show: "Za nekoga, ki nima računa v CUG, na primer za prizorišče, kamor gre predstava. V pismo gre samo to, kar tu izbereš."
+    help_venue: "Za nekoga, ki nima računa v CUG, na primer za zunanjega sodelavca. V pismo gredo ime, naslov in splošni kontakt prizorišča ter to, kar tu izbereš."
+    without_mail: Ta strežnik še ne more pošiljati pošte. Uredi jo lahko skrbnik sistema.
+    to: E-pošta prejemnika
+    language: Jezik pisma
+    language_help: Velja za pozdrav in naslove. Kar ste vpisali sami, ostane, kot je.
+    note: Sporočilo
+    note_help: "V pismo gre pod tvojim imenom. Spletne naslove izpusti, ker takšna pisma hitro končajo med neželeno pošto."
+    parts: Kaj naj bo v pismu
+    part_description: Opis
+    part_performances: Prihodnje izvedbe, samo kdaj in kje
+    part_remarks: Opombe
+    part_access: Dostop in razkladanje
+    part_stage: Oder in tehnika
+    part_equipment: Oprema
+    files: Datoteke
+    files_help: "Skupaj največ {limit} MB. Fotografije gredo pomanjšane in brez podatka, kje so nastale, druge datoteke pa takšne, kot so."
+    contacts: Kontakti
+    file_too_big: prevelika za pismo
+    contacts_help: "Pošljejo se ime, vloga, organizacija, telefon in e-pošta."
+    copy: Pošlji kopijo tudi meni
+    warning: Preden pošlješ
+    warning_gone: Kar pošlješ, zapusti CUG. Preklicati ali izbrisati se ne da več.
+    warning_people: "Kontakte dodaj samo, če jih prejemnik res potrebuje in če se ti ljudje s tem strinjajo."
+    warning_texts: "Preveri, ali so v opisih, opombah in datotekah osebni ali zaupni podatki."
+    warning_never: "Zapiski o ljudeh, razpored ekipe in težave na izvedbah se od tu nikoli ne pošljejo."
+    agreed: "Te podatke smem deliti in zanje odgovarjam."
+    send: Pošlji
+    sent: "Poslano na {email}."
+    not_sent: Pismo ni bilo poslano. Poskusi znova z manj datotekami ali malo pozneje.
+    mail_subject: "{what}, pošilja {name}"
+    mail_hello: Pozdrav!
+    mail_show: "{name} pošilja podatke o predstavi {title}."
+    mail_venue: "{name} pošilja podatke o prizorišču {venue}."
+    mail_files: Priložene datoteke
+    mail_checked: "Podatki so bili nazadnje preverjeni {date}."
+    mail_reply: "Poslano iz aplikacije CUG. Vsebino pisma je izbral in zanjo odgovarja pošiljatelj: {name}, {email}. Tja gre tudi tvoj odgovor."
+    mail_people: "Kontakte uporabi samo za to delo in jih ne posreduj naprej."
 idea:
     link: Imam idejo
     title: Tvoja ideja

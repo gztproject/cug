@@ -10,6 +10,9 @@
         <h1>{{ title }}</h1>
         {% if can_add %}<a class="button button-primary" href="{{ path('app_calendar_pick') }}">{{ 'performance.add'|trans }}</a>{% endif %}
     </div>
+    {% if incoming is not null %}
+        <p class="{{ incoming > 0 ? 'flash' : 'aside-link' }}"><a href="{{ path('app_calendar_incoming') }}">{{ (incoming > 0 ? 'incoming.waiting' : 'source.plural')|trans({count: incoming}) }}</a></p>
+    {% endif %}
     <div class="calendar-bar">
         <nav class="actions" aria-label="{{ 'calendar.months'|trans }}">
             <a class="button button-secondary" href="{{ path('app_calendar', filter|merge({month: month.previous})) }}" rel="prev">{{ 'calendar.previous'|trans }}</a>

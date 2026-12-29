@@ -1,0 +1,149 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'incoming.title'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_calendar') }}">{{ 'calendar.title'|trans }}</a></p>
+    <div class="title-row">
+        <h1>{{ 'incoming.title'|trans }}</h1>
+        {{ ui.quiet(path('app_calendar_sources'), 'source.plural'|trans, 'calendar') }}
+    </div>
+    <p>{{ 'incoming.help'|trans }}</p>
+
+    {% for calendar in calendars|filter(calendar => calendar.problem) %}
+        <p class="notice">{{ 'incoming.not_read'|trans({name: calendar.name}) }} <a href="{{ path('app_calendar_sources') }}">{{ 'incoming.why'|trans }}</a></p>
+    {% endfor %}
+
+    {% if rows is empty %}
+        <p class="empty">{{ (calendars is empty ? 'incoming.no_calendar' : 'incoming.nothing')|trans }}</p>
+        {% if calendars is empty %}{{ include('incoming/_add.html.twig') }}{% endif %}
+    {% endif %}
+
+    {% if clear|length > 1 %}
+        <form method="post" action="{{ path('app_calendar_incoming_confirm_clear') }}" class="incoming-clear">
+            <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+            {% for id, seen in clear %}<input type="hidden" name="events[{{ id }}]" value="{{ seen }}">{% endfor %}
+            <button type="submit" class="button button-secondary">{{ 'incoming.confirm_clear'|trans({count: clear|length}) }}</button>
+            <p class="hint">{{ 'incoming.confirm_clear_help'|trans }}</p>
+        </form>
+    {% endif %}
+
+    <ul class="rows incoming">
+        {% for row in rows %}
+            {% set event = row.event %}
+            {% set review = row.review %}
+            {% set state = event.state.value %}
+            {% set choices = row.proposal.nearby|filter(space => space != review.space) %}
+            {% set choose = state == 'new' and review.space is null and choices is not empty %}
+            <li id="event-{{ event.id }}">
+                {{ include('incoming/_facts.html.twig') }}
+                <p class="row-note">{{ 'incoming.from'|trans({name: event.calendar.name}) }}{% if crews|length > 1 %}, {{ event.calendar.crew.name }}{% endif %}</p>
+
+                {% if state == 'gone' %}
+                    <p class="incoming-state"><strong>{{ 'incoming.is_gone'|trans }}</strong> {{ 'incoming.is_gone_help'|trans }}</p>
+                {% elseif state == 'changed' %}
+                    <p class="incoming-state"><strong>{{ 'incoming.is_changed'|trans }}</strong></p>
+                    <ul class="incoming-changes">
+                        {% for fact in event.changes %}
+                            {% set before = event.confirmed(fact) %}
+                            <li>{{ ('incoming.fact_' ~ fact)|trans }}: <del>{{ before is null ? 'incoming.nothing_said'|trans : (fact in ['startsOn', 'endsOn'] ? before|date(null, 'UTC') : before) }}</del> <span aria-hidden="true">→</span> <ins>
+                                {%- if fact == 'location' %}{{ event.location ?: 'incoming.nothing_said'|trans -}}
+                                {%- elseif fact in ['startsOn', 'endsOn'] %}{{ attribute(event, fact) ? attribute(event, fact)|date(null, 'UTC') : 'incoming.nothing_said'|trans -}}
+                                {%- else %}{{ attribute(event, fact) ? attribute(event, fact)|date('H:i', 'UTC') : 'incoming.nothing_said'|trans }}{% endif -%}
+                            </ins></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <dl class="incoming-result">
+                    <div>
+                        <dt>{{ 'incoming.show'|trans }}</dt>
+                        <dd>
+                            {%- if event.performance -%}
+                                <a href="{{ path('app_performance_show', {id: event.performance.id}) }}">{{ record_name(event.performance) }}</a>
+                            {%- elseif review.show -%}
+                                <a href="{{ path('app_show_show', {id: review.show.id}) }}">{{ review.show.title }}</a>
+                            {%- elseif review.newShow -%}
+                                {{ review.newShow }} <span class="tag">{{ 'incoming.is_new'|trans }}</span>
+                            {%- else -%}
+                                {{ 'incoming.unknown'|trans }}
+                            {%- endif -%}
+                        </dd>
+                    </div>
+                    {% if state != 'gone' %}
+                        <div>
+                            <dt>{{ 'incoming.venue'|trans }}</dt>
+                            <dd>
+                                {%- if review.space -%}
+                                    <a href="{{ path('app_venue_show', {id: review.space.venue.id}) }}">{{ review.space.venue|name_and_town }}</a>{% if review.space.venue.hasSeveralSpaces %}, {{ review.space.name }}{% endif %}
+                                    {% if row.proposal.isGuess and row.proposal.space == review.space and not row.proposal.performance %} <span class="tag">{{ 'incoming.is_guess'|trans }}</span>{% endif %}
+                                {%- elseif choose -%}
+                                    <label class="visually-hidden" for="space-{{ event.id }}">{{ 'incoming.which_venue'|trans }}</label>
+                                    <select id="space-{{ event.id }}" name="space" form="confirm-{{ event.id }}" required>
+                                        <option value="">{{ 'incoming.choose_in'|trans({town: row.proposal.town, count: choices|length}) }}</option>
+                                        {% for space in choices %}<option value="{{ space.id }}">{{ space.venue.name }}{% if space.venue.hasSeveralSpaces %}, {{ space.name }}{% endif %}</option>{% endfor %}
+                                        {% if row.ready %}<option value="new">{{ 'incoming.another'|trans({name: review.newVenue}) }}</option>{% endif %}
+                                    </select>
+                                {%- elseif review.newVenue and review.newVenueCity -%}
+                                    {{ [review.newVenue, review.newVenueCity in review.newVenue ? null : review.newVenueCity]|filter(v => v)|join(', ') }} <span class="tag">{{ 'incoming.is_new'|trans }}</span>
+                                {%- else -%}
+                                    {{ 'incoming.unknown'|trans }}
+                                {%- endif -%}
+                            </dd>
+                        </div>
+                    {% endif %}
+                </dl>
+                {% if state == 'new' and review.performance %}<p class="row-note">{{ 'incoming.entered_already'|trans }}</p>{% endif %}
+
+                <div class="actions">
+                    {% if state == 'gone' %}
+                        {{ _self.decide('app_calendar_incoming_archive', event, row.seen, 'incoming.archive'|trans, 'button-primary') }}
+                        {{ _self.decide('app_calendar_incoming_reject', event, row.seen, 'incoming.keep'|trans) }}
+                    {% else %}
+                        {% if row.ready or choose %}
+                            {{ _self.decide('app_calendar_incoming_confirm', event, row.seen, (state == 'changed' ? 'incoming.apply' : 'incoming.confirm')|trans, 'button-primary', 'confirm-' ~ event.id) }}
+                        {% endif %}
+                        <a class="button {{ row.ready or choose ? 'button-secondary' : 'button-primary' }}" href="{{ path('app_calendar_incoming_review', {id: event.id}) }}">{{ 'incoming.edit'|trans }}<span class="visually-hidden">: {{ event.title }}</span></a>
+                        {{ _self.decide('app_calendar_incoming_reject', event, row.seen, (state == 'changed' ? 'incoming.keep' : 'incoming.reject')|trans, 'button-plain') }}
+                        {# Such as the weekly meeting. Not for a show that plays often. #}
+                        {% if row.alike > 1 and not review.show %}
+                            <form method="post" action="{{ path('app_calendar_incoming_reject', {id: event.id}) }}" class="inline-form">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <input type="hidden" name="alike" value="1">
+                                <button type="submit" class="button button-plain">{{ 'incoming.reject_alike'|trans({count: row.alike}) }}</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if rejected is not empty %}
+        <details class="more-fields incoming-rejected">
+            <summary>{{ 'incoming.rejected_title'|trans({count: rejected|length}) }}</summary>
+            <ul class="rows">
+                {% for event in rejected %}
+                    <li class="contact-row">
+                        <div>
+                            <span class="row-title">{{ event.title ?: 'incoming.untitled'|trans }}</span>
+                            <span class="row-detail">{{ event.startsOn|date(null, 'UTC') }}{% if event.location %}, {{ event.location }}{% endif %}</span>
+                        </div>
+                        {{ ui.action(path('app_calendar_incoming_restore', {id: event.id}), 'incoming.restore'|trans, 'button-plain') }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+{% endblock %}
+
+{# A decision about what is on this page. If that has changed in the meantime, nothing happens. #}
+{% macro decide(route, event, seen, label, class = 'button-secondary', id = null) %}
+    <form method="post" action="{{ path(route, {id: event.id}) }}" class="inline-form"{% if id %} id="{{ id }}"{% endif %}>
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <input type="hidden" name="seen" value="{{ seen }}">
+        <button type="submit" class="button {{ class }}">{{ label }}<span class="visually-hidden">: {{ event.title }}, {{ event.startsOn|date(null, 'UTC') }}</span></button>
+    </form>
+{% endmacro %}

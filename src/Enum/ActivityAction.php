@@ -15,4 +15,6 @@ enum ActivityAction: string
     case Archived = 'archived';
     case Restored = 'restored';
     case Deleted = 'deleted';
+    /** By email, to somebody outside. */
+    case Sent = 'sent';
 }

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*
- * Two things. For everybody: a page that says there is no connection, instead of the browser's own.
+ * Three things. For everybody: a page that says there is no connection, instead of the browser's own.
  * For whoever keeps pages on this device (assets/kept.js): the pages they opened, to read without one.
  * The network always comes first. A kept page counts only when it doesn't answer, and says how old it is.
+ * And for whoever turned them on (assets/push.js): notifications.
  */
 const CACHE = {{ ('cug-site-' ~ key)|json_encode|raw }};
 const FILES = {{ files|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
@@ -183,6 +184,38 @@ async function dated(kept) {
 
     return new Response(page.replace('<body', `<body data-kept="${kept.headers.get('X-Kept')}"`), { headers: kept.headers });
 }
+
+/** What App\Push\News sends. A browser takes the permission away if nothing is shown, so something always is. */
+self.addEventListener('push', (event) => {
+    let news = {};
+    try {
+        news = event.data.json();
+    } catch {
+        // Nothing in it that could be read.
+    }
+    event.waitUntil(self.registration.showNotification(news.title ?? {{ name|json_encode|raw }}, {
+        body: news.text ?? '',
+        tag: news.tag ?? 'news',
+        // Also makes a sound when it replaces one that nobody read.
+        renotify: true,
+        icon: {{ icon|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }},
+        badge: {{ badge|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }},
+        data: { path: news.path ?? '/' },
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    // Only ever to a page of this site.
+    const url = new URL(event.notification.data?.path ?? '/', location.origin);
+    const target = url.origin === location.origin ? url.href : location.origin;
+    event.waitUntil((async () => {
+        const open = await self.clients.matchAll({ type: 'window' });
+        const there = open.find((client) => client.url === target);
+        // Somebody may be typing on another page, so that one stays as it is.
+        return there ? there.focus() : self.clients.openWindow(target);
+    })());
+});
 
 /** Files that another app shares. They wait on the phone until somebody says where they belong, see assets/waiting.js. */
 async function receive(request) {

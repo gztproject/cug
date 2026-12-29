@@ -11,6 +11,10 @@ venue_contact.exists: Ta kontakt je že na prizorišču.
 show.others_have_records: Drugi imajo pri tej predstavi svoje kontakte ali datoteke in jih potem ne bi več videli. Pusti jo vidno vsem ali jih prosi, naj svoje vnose najprej premaknejo.
 show.keeper_misses_venues: Novi skrbnik ne vidi vseh prizorišč, na katerih je predstava igrala, zato bi se te izvedbe zanj izgubile. Najprej poskrbi, da bo prizorišča videl.
 show_contact.exists: Ta kontakt je že pri predstavi.
+letter.not_agreed: Potrdi, da smeš te podatke deliti.
+letter.too_big: "Izbrane datoteke so skupaj večje od {{ limit }} MB. Kakšno izpusti."
+letter.nothing_chosen: Izberi, kaj naj gre v pismo.
+incoming.show_missing: Izberi predstavo ali vpiši naslov nove.
 performance.space_missing: Izberi prizorišče.
 form.day_invalid: Vpiši dan kot 27. 12. 2026.
 form.time_invalid: "Vpiši čas kot 14:30."

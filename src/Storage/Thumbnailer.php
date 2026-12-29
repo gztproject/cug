@@ -112,6 +112,25 @@ final readonly class Thumbnailer
         return $isWritten && '' !== $contents ? $contents : null;
     }
 
+    /** The large copy as a JPEG, which every mail program shows. It has nothing of what the camera noted, like the place. */
+    public function jpeg(string $key): ?string
+    {
+        $path = $this->largePath($key);
+        $large = is_file($path) ? @imagecreatefromwebp($path) : false;
+        if (!$large instanceof \GdImage) {
+            return null;
+        }
+        // A JPEG has no transparency, and without this it would turn black.
+        $photo = imagecreatetruecolor(imagesx($large), imagesy($large));
+        imagefill($photo, 0, 0, (int) imagecolorallocate($photo, 255, 255, 255));
+        imagecopy($photo, $large, 0, 0, 0, 0, imagesx($large), imagesy($large));
+        ob_start();
+        $isWritten = imagejpeg($photo, null, 85);
+        $contents = (string) ob_get_clean();
+
+        return $isWritten && '' !== $contents ? $contents : null;
+    }
+
     private function shrink(string $source, string $key): bool
     {
         // The thumbnail comes from the larger copy, so the original is decoded and scaled only once.

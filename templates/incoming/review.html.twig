@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'incoming.review'|trans }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_calendar_incoming') }}">{{ 'incoming.title'|trans }}</a></p>
+    <h1>{{ 'incoming.review'|trans }}</h1>
+    <section class="notice notice-stacked" aria-label="{{ 'incoming.from'|trans({name: event.calendar.name}) }}">
+        <p class="hint">{{ 'incoming.from'|trans({name: event.calendar.name}) }}</p>
+        {{ include('incoming/_facts.html.twig') }}
+    </section>
+
+    {{ form_start(form) }}
+        <input type="hidden" name="seen" value="{{ seen }}">
+        {{ form_errors(form) }}
+        {% if form.show is defined %}
+            {{ form_row(form.show) }}
+            {{ form_row(form.newShow) }}
+        {% else %}
+            <p><strong>{{ event.performance.show.title }}</strong></p>
+        {% endif %}
+        {{ form_row(form.space) }}
+        <div class="field-pair">
+            {{ form_row(form.newVenue) }}
+            {{ form_row(form.newVenueCity) }}
+        </div>
+        <div class="field-pair">
+            {{ form_row(form.startsOn) }}
+            {{ form_row(form.endsOn) }}
+        </div>
+        <div class="field-triple">
+            {{ form_row(form.callTime) }}
+            {{ form_row(form.startTime) }}
+            {{ form_row(form.endTime) }}
+        </div>
+        {{ form_row(form.notes) }}
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'incoming.confirm'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_calendar_incoming') }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

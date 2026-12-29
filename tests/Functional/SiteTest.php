@@ -7,12 +7,14 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\AppRelease\AppReleases;
+use App\Entity\IncomingEvent;
 use App\Entity\User;
 use App\Entity\VenueImport;
 use App\Entity\VenueLink;
 use App\Enum\Confidence;
 use App\Enum\CrewRole;
 use App\Service\AttachmentManager;
+use App\Tests\Support\FakeCalendars;
 use App\Tests\Support\SampleExchange;
 use App\Tests\Support\SampleFiles;
 use App\Tests\Support\SampleRigs;
@@ -59,6 +61,11 @@ final class SiteTest extends AppTestCase
             SampleExchange::venue(['name' => '', 'spaces' => [], 'latitude' => 91]),
         ]), new \DateTimeImmutable());
         $this->em()->persist($import);
+        $this->em()->flush();
+        $soon = new \DateTimeImmutable('+2 weeks')->format('Ymd\THis');
+        $source = $this->sharedCalendar($user, 'sever', FakeCalendars::put('gostovanja', "UID:a\nSUMMARY:Izmišljena predstava\nLOCATION:Škofja Loka\nDTSTART:$soon", "UID:b\nSUMMARY:Sestanek\nDTSTART:$soon"));
+        $incoming = $this->em()->getRepository(IncomingEvent::class)->findOneBy(['title' => 'Sestanek']);
+        self::assertNotNull($incoming);
         $release = static::getContainer()->get(AppReleases::class)->add('0.1.0-beta.2', SampleFiles::upload('unbound512.apk', SampleFiles::apk()), 'Novo okno.');
         $this->em()->flush();
         $this->connect($user);
@@ -75,11 +82,12 @@ final class SiteTest extends AppTestCase
             $this->client->getCookieJar()->set(new Cookie('language', $locale));
             foreach ([
                 '/', '/venues', '/venues?archived=1', '/venues/new', '/account', '/contacts', '/contacts/new', '/search?q=a', '/search', '/no-such-page',
-                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/sheet', '/equipment/import', '/sheet?chosen=1&parts[]=patches&parts[]=photos', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
+                ...array_map(static fn (string $page): string => '/venues/'.$venue->getId().$page, ['', '/send', '/sheet', '/equipment/import', '/sheet?chosen=1&parts[]=patches&parts[]=photos', '/edit', '/archived', '/spaces/new', '/something-changed', '/contacts/new', '/contacts/add', '/equipment/new', '/files/new', '/files/new?kind=photo', '/performances/new']),
                 '/shows', '/shows?archived=1', '/shows/new', '/search?q=predstava',
-                ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x', '/performances/bulk']),
+                ...array_map(static fn (string $page): string => '/shows/'.$show->getId().$page, ['', '/send', '/edit', '/archived', '/contacts/new', '/contacts/add', '/files/new', '/files/new?kind=photo', '/performances/new', '/performances/new?venue=x', '/performances/bulk']),
                 ...array_map(static fn (string $page): string => '/performances/'.$performance->getId().$page, ['', '/edit', '/files/new', '/people']),
                 '/calendar', '/calendar?mine=1', '/calendar/new', '/calendar/links', '/shows/new?calendar=1',
+                '/calendar/incoming', '/calendar/incoming/'.$incoming->getId(), '/calendar/sources', '/calendar/sources/new/'.$crew->getId(), '/calendar/sources/'.$source->getId().'/edit',
                 '/seating/'.$seating->getId(), '/seating/'.$seating->getId().'/edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/new', '/records/seating/'.$seating->getId().'/delete',
                 '/venues/'.$venue->getId().'/patches/new', '/patches/'.$patch->getId(), '/patches/'.$patch->getId().'/revisions/1', '/patches/'.$patch->getId().'/edit', '/patches/'.$patch->getId().'/heads', '/records/patch/'.$patch->getId().'/delete',
                 '/records/show/'.$show->getId().'/delete', '/records/performance/'.$performance->getId().'/delete',
@@ -96,7 +104,7 @@ final class SiteTest extends AppTestCase
                 self::assertResponseStatusCodeSame($status[$path] ?? 200, $path);
                 self::assertSame($locale, $page->filter('html')->attr('lang'), $path);
                 self::assertCount(1, $page->filter('h1'), $path);
-                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|invitation|library|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|record|rig|role|scope|search|show|space|unbound|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
+                self::assertDoesNotMatchRegularExpression('/\b(account|activity|admin|admin_view|api|attachment|calendar|claim|contact|crew|cue|equipment|export|idea|import|incoming|invitation|letter|library|map|feedback|flash|form|link|login|nav|oauth|origin|patch|performance|push|record|rig|role|scope|search|show|source|space|test_site|unbound|venue)\.[a-z_]{3,}/', $page->filter('body')->text(), $path);
                 self::assertCount(\in_array($path, ['/no-such-page', $consent], true) ? 0 : 1, $page->filter('form[role="search"], .site-search'), 'The search is on every page: '.$path);
                 $titles[$path][] = $page->filter('title')->text();
             }

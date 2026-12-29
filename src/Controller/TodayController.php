@@ -9,6 +9,7 @@ namespace App\Controller;
 use App\Calendar\SiteTime;
 use App\Repository\AssignmentRepository;
 use App\Repository\ContactRepository;
+use App\Repository\IncomingEventRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\VenueFeedbackRepository;
 use App\Repository\VenueRepository;
@@ -28,6 +29,7 @@ final class TodayController extends AppController
         ContactRepository $contacts,
         VenueFeedbackRepository $feedback,
         VenueRepository $venues,
+        IncomingEventRepository $incoming,
         SiteTime $time,
         ClockInterface $clock,
     ): Response {
@@ -45,6 +47,7 @@ final class TodayController extends AppController
             'has_people' => $hasPeople,
             'people' => null !== $next && $hasPeople ? $assignments->findAt([$next])[$next->getId()->toRfc4122()] ?? [] : [],
             'contacts' => null === $venue ? [] : $contacts->findAt($venue, $user),
+            'incoming' => $incoming->countWaiting($user->getLedCalendarCrews(), $time->today()),
             'reports' => $feedback->findOpenFor($user),
             'places' => $venues->findPlaces($user, $clock->now()),
         ]);

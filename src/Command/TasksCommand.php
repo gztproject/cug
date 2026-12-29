@@ -1,0 +1,62 @@
+<?php
+
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+declare(strict_types=1);
+
+namespace App\Command;
+
+use App\Incoming\CalendarSync;
+use App\Push\IncomingNews;
+use App\Push\WorkNews;
+use App\Service\DatabaseUpdate;
+use Doctrine\DBAL\Connection;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+
+/** What has to happen without anybody opening a page. docker/entrypoint.sh runs it every minute. */
+#[AsCommand('app:tasks', 'Sends the notifications that are due and reads the shared calendars. The container does this every minute')]
+final readonly class TasksCommand
+{
+    /** Any number, but not that of App\Service\DatabaseUpdate. */
+    private const int LOCK = 512_002;
+
+    public function __construct(
+        private Connection $connection,
+        private DatabaseUpdate $update,
+        private WorkNews $workNews,
+        private CalendarSync $calendars,
+        private IncomingNews $incomingNews,
+        private LoggerInterface $logger,
+    ) {
+    }
+
+    public function __invoke(): int
+    {
+        // The site says so already, and it is put right by hand.
+        if ($this->update->isPending()) {
+            return Command::SUCCESS;
+        }
+        // The one before may take longer than a minute, and there may be two containers.
+        if (true !== $this->connection->fetchOne('SELECT pg_try_advisory_lock(?)', [self::LOCK])) {
+            return Command::SUCCESS;
+        }
+        try {
+            $worked = true;
+            // Reading may take a while, so whoever is waiting for a notification comes first.
+            foreach ([$this->workNews->send(...), $this->calendars->readDue(...), $this->incomingNews->send(...)] as $task) {
+                try {
+                    $task();
+                } catch (\Throwable $error) {
+                    $this->logger->error('A regular task failed: {message}', ['message' => $error->getMessage(), 'exception' => $error]);
+                    $worked = false;
+                }
+            }
+
+            return $worked ? Command::SUCCESS : Command::FAILURE;
+        } finally {
+            $this->connection->executeStatement('SELECT pg_advisory_unlock(?)', [self::LOCK]);
+        }
+    }
+}

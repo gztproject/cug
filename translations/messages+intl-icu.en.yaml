@@ -14,6 +14,10 @@ nav:
     theme_light: Light theme
     source_code: Source code
     source_code_missing: SOURCE_CODE_URL is not set, so there is no link to the source code here.
+test_site:
+    title: This is a testing version
+    text: It is for trying things out. Everything you put in here can be discarded at any time, so keep nothing here that you need.
+    real: "To the real version: {host}"
 today:
     title: Today
     in_days: "{days, plural, =0 {Today} =1 {Tomorrow} other {In # days}}"
@@ -266,6 +270,106 @@ calendar:
     name_own: "CUG: my work"
     name_crew: "CUG: {crew}"
     your_task: "Your task: {task}"
+incoming:
+    title: To review
+    help: This came in from shared calendars. It appears in the crew's calendar only once you confirm it.
+    waiting: "{count, plural, one {# event waits for your review} other {# events wait for your review}}"
+    nothing: Nothing is waiting. When something new turns up in a shared calendar, you find it here.
+    no_calendar: There is no shared calendar yet. Add one and its events come here for review.
+    not_read: "The calendar {name} can't be read at the moment, so something may be missing here."
+    why: Why?
+    from: "From the calendar {name}"
+    untitled: No title
+    show: Show
+    venue: Venue
+    is_new: new
+    is_guess: the only one in this town
+    unknown: Not clear
+    which_venue: Which venue?
+    choose_in: "{town}: {count, plural, one {# venue} other {# venues}}"
+    another: "Another one: {name}"
+    entered_already: This performance is already entered. Confirming connects the two and doesn't add another.
+    is_changed: Something changed in the shared calendar
+    is_gone: This is no longer in the shared calendar.
+    is_gone_help: The performance is still in the crew's calendar.
+    nothing_said: nothing
+    fact_startsOn: Day
+    fact_endsOn: Last day
+    fact_startTime: From
+    fact_endTime: Until
+    fact_location: Place
+    confirm: Confirm
+    apply: Take over the change
+    edit: Edit and confirm
+    reject: Reject
+    reject_alike: "{count, plural, one {Reject # like this} other {Reject all # like this}}"
+    keep: Leave it as it is
+    archive: Archive the performance
+    restore: Review it after all
+    confirm_clear: "{count, plural, one {Confirm # clear event} other {Confirm # clear events}}"
+    confirm_clear_help: Clear are those whose show and venue are both known already.
+    rejected_title: "Rejected ({count})"
+    review: Review and confirm
+    show_new: A new show
+    new_show: Title of the new show
+    new_show_help: Only if it isn't in the list.
+    new_venue: Name of the new venue
+    new_venue_help: Only if it isn't in the list.
+    new_venue_city: Town of the new venue
+    confirmed: Confirmed. The performance is in the crew's calendar.
+    confirmed_many: "{count, plural, =0 {Nothing was confirmed, because something has changed in the meantime. Check again.} one {# event is confirmed.} other {# events are confirmed.}}"
+    rejected: Rejected. You find it below, among the rejected ones.
+    rejected_many: "{count, plural, one {# event is rejected.} other {# events are rejected.}}"
+    kept: The performance stays as it is.
+    restored: It waits for review again.
+    moved_on: Something has changed in the meantime. Check how it is now and decide again.
+    decided_already: This has been decided already.
+source:
+    plural: Shared calendars
+    help: Calendars that somebody else keeps and shares with you. CUG reads them every 15 minutes and never writes anything into them.
+    none: There is no shared calendar yet.
+    add: Add a shared calendar
+    add_for: "Add a shared calendar, {crew}"
+    edit: Edit a shared calendar
+    address: Address of the calendar
+    address_help: The address of its iCal file, which usually ends in .ics.
+    address_keep: Leave it empty to keep the same one. CUG doesn't show the address it has, because it is secret.
+    where: Where do I find the address?
+    where_google: "Google: on a computer, open the calendar's settings, \"Integrate calendar\", and copy the \"Secret address in iCal format\". If you don't see one there, ask the owner of the calendar to send it to you."
+    where_nextcloud: "Nextcloud: create a public link to the calendar and paste it here."
+    where_apple: "iCloud: turn on \"Public Calendar\" for the calendar and copy the link."
+    where_secret: Whoever has this address can read the calendar. CUG stores it encrypted.
+    kind: What is in it
+    kind_show: One show. Every event is a performance of it.
+    kind_crew: The work of a crew. The show is in the title of each event.
+    is_show: calendar of a show
+    is_crew: calendar of a crew
+    show: Which show
+    show_help: Only for the calendar of one show.
+    show_new: A new one, called like the calendar
+    begins_with: At the time of an event
+    begins_with_show: the show starts
+    begins_with_call: the crew has to be there
+    name: Name
+    name_help: If you leave it empty, it gets the name of the show or of the calendar.
+    last_read: "read {date}"
+    read: Read now
+    read_now: The calendar is read.
+    added: The calendar is added. Review what is in it.
+    remove_title: Removing it
+    remove_help: CUG stops reading it and forgets what still waits for review. Confirmed performances stay.
+    remove: Remove the calendar
+    removed: The calendar is removed.
+    twice: "This calendar is here already: {name}."
+    problem_not_an_address: This isn't a web address. It has to begin with https:// or webcal://.
+    problem_own: This is one of CUG's own calendars.
+    problem_not_shared: "Google doesn't show this calendar, because it isn't public. You need the \"Secret address in iCal format\" from its owner, see below."
+    problem_not_found: There is no calendar at this address any more. Its owner may have deleted it or changed the address.
+    problem_refused: The server doesn't show this calendar without signing in. You need an address that works without that.
+    problem_unreachable: The calendar's server doesn't answer, or it isn't on the internet. Try again later.
+    problem_not_a_calendar: There is no calendar at this address, but something else, such as a web page.
+    problem_too_big: The calendar is too big. The most is 5 MB.
+    problem_address_lost: The stored address can't be read any more, because APP_SECRET has changed. Enter the address again.
 contact:
     name: Name
     organisation: Organisation
@@ -1010,6 +1114,8 @@ phone:
     title: CUG on your phone
     help: You can put CUG on the home screen. It opens like an app and says where you go next and what is near.
     install: Install CUG
+    offer: "Do you want to install CUG on this device? You then open it from the home screen, and pages you have read are there without a connection too."
+    decline: "No, thanks"
     android: "Android: choose “Install app” or “Add to Home screen” in the browser's menu."
     iphone: "iPhone: press Share and choose “Add to Home Screen”."
     offline_title: No connection
@@ -1028,6 +1134,30 @@ phone:
     keep_progress: "Keeping {done} of {all}"
     keep_done: Done. You can now read this venue without a connection too.
     keep_failed: Some of it wasn't kept. Try again.
+push:
+    title: Notifications
+    switch: Notifications on this device
+    help: You get one when somebody assigns you to a performance. Whoever leads a crew also gets one when something new comes in from a shared calendar.
+    help_no_calendar: Notifications come from a crew's calendar, and none of your crews uses one yet.
+    elsewhere: "This browser can't show notifications. On an iPhone they work once CUG is on the home screen and you open it from there."
+    blocked: Notifications are blocked for this site. You can allow them in the settings of the browser or the phone.
+    failed: That didn't work. Check the connection and try again.
+    is_on: Notifications are on.
+    test: Send a test notification
+    sent: Sent. It should arrive within seconds.
+    none: There was nowhere to send it. Turn notifications off and on again.
+    test_title: Notifications work
+    test_text: This is how you find out when and where you work.
+    offer: "Should CUG tell you when somebody assigns you to a performance?"
+    accept: Turn on notifications
+    decline: Not now
+    work_title: "You work: {show}"
+    work_title_many: "{count, plural, one {You work at # new performance} other {You work at # new performances}}"
+    work_more: "{count, plural, one {and # more} other {and # more}}"
+    incoming_title: "{crew}: {count, plural, one {# event to review} other {# events to review}}"
+    incoming_new: "New: {title}, {date}"
+    incoming_changed: "Changed: {title}, {date}"
+    incoming_gone: "No longer in the calendar: {title}, {date}"
 waiting:
     title: Waiting to be uploaded
     help: "These photos and files are only on this device. Upload them once there is a connection."
@@ -1113,6 +1243,7 @@ activity:
         VenueClaim: 'Claim to a venue'
         VenueLink: 'Link'
         VenueOrigin: 'Source of details'
+        ExternalCalendar: 'Shared calendar'
     created: created
     changed: changed
     published: published
@@ -1120,6 +1251,7 @@ activity:
     archived: archived
     restored: brought back
     deleted: deleted
+    sent: sent
 admin:
     back: Back to CUG
     user: user
@@ -1311,6 +1443,48 @@ admin_view:
     on: Turn on administrator view
     off: Turn off administrator view
     hint: Turn on the administrator view for this first.
+letter:
+    link: Send by email
+    to_venue: Send details to the venue
+    title: Send by email
+    help_show: "For somebody without a CUG account, for example the venue that the show goes to. The letter holds only what you choose here."
+    help_venue: "For somebody without a CUG account, for example a colleague from outside. The letter holds the venue's name, address and general contact, and what you choose here."
+    without_mail: This server can't send mail yet. The site administrator can set it up.
+    to: The recipient's email
+    language: Language of the letter
+    language_help: This is for the greeting and headings. What you wrote yourselves stays as it is.
+    note: Message
+    note_help: "It goes into the letter under your name. Leave web addresses out, because letters with them easily end up in spam."
+    parts: What goes into the letter
+    part_description: Description
+    part_performances: Coming performances, only when and where
+    part_remarks: Remarks
+    part_access: Access and unloading
+    part_stage: Stage and technical details
+    part_equipment: Equipment
+    files: Files
+    files_help: "No more than {limit} MB together. Photos are sent smaller and without the place where they were taken, other files as they are."
+    contacts: Contacts
+    file_too_big: too large for a letter
+    contacts_help: "Their name, role, organisation, phone and email are sent."
+    copy: Send me a copy too
+    warning: Before you send
+    warning_gone: What you send leaves CUG. It can't be taken back or deleted.
+    warning_people: "Only add contacts that the recipient really needs, and only if those people agree."
+    warning_texts: "Check whether there is anything personal or confidential in the descriptions, remarks and files."
+    warning_never: "Notes about people, who works when, and problems at performances are never sent from here."
+    agreed: "I may share this, and I am responsible for it."
+    send: Send
+    sent: "Sent to {email}."
+    not_sent: The letter wasn't sent. Try again with fewer files, or a little later.
+    mail_subject: "{what}, sent by {name}"
+    mail_hello: Hello,
+    mail_show: "{name} is sending you details of the show {title}."
+    mail_venue: "{name} is sending you details of the venue {venue}."
+    mail_files: Attached files
+    mail_checked: "These details were last checked on {date}."
+    mail_reply: "Sent from the CUG app. The sender chose what is in this letter and is responsible for it: {name}, {email}. Your reply goes there too."
+    mail_people: "Use the contacts only for this work and don't pass them on."
 idea:
     link: I have an idea
     title: Your idea

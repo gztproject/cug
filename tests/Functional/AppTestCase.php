@@ -12,6 +12,7 @@ use App\Entity\ContactLink;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
 use App\Entity\EquipmentItem;
+use App\Entity\ExternalCalendar;
 use App\Entity\Patch;
 use App\Entity\Performance;
 use App\Entity\Scope;
@@ -21,12 +22,17 @@ use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\AttachmentKind;
+use App\Enum\CalendarKind;
 use App\Enum\CrewRole;
 use App\Enum\EquipmentKind;
+use App\Incoming\CalendarAddress;
+use App\Incoming\CalendarSync;
 use App\Patch\PatchManager;
 use App\Seating\Section;
 use App\Service\AttachmentManager;
+use App\Tests\Support\FakeCalendars;
 use App\Tests\Support\FakeIdentityProvider;
+use App\Tests\Support\FakePushService;
 use App\Tests\Support\SampleFiles;
 use App\Tests\Support\SampleVenueFile;
 use Doctrine\DBAL\Connection;
@@ -51,6 +57,8 @@ abstract class AppTestCase extends WebTestCase
         $this->originalEnv = array_filter($_ENV, is_string(...), \ARRAY_FILTER_USE_KEY);
         self::setBrowserKitAssertionsAsVerbose(false);
         FakeIdentityProvider::reset();
+        FakeCalendars::reset();
+        FakePushService::reset();
         $this->client = static::createClient();
         static::getContainer()->get('cache.rate_limiter')->clear();
     }
@@ -290,6 +298,21 @@ abstract class AppTestCase extends WebTestCase
         return array_values(array_filter($this->db()->fetchFirstColumn($sql), is_string(...)));
     }
 
+    /** One of a crew, with what is in it now. */
+    protected function sharedCalendar(User $lead, string $crew, string $url, CalendarKind $kind = CalendarKind::Crew, ?Show $show = null, string $name = 'Gostovanja'): ExternalCalendar
+    {
+        $this->crew($crew)->setCalendarEnabled(true);
+        $calendar = new ExternalCalendar($this->crew($crew), new \DateTimeImmutable())->setName($name)->setKind($kind)->setShow($show);
+        static::getContainer()->get(CalendarAddress::class)->put($calendar, $url, new \DateTimeImmutable());
+        $this->em()->persist($calendar);
+        $this->em()->flush();
+        $calendar->stampCreated($calendar->getCreatedAt(), $lead);
+        $this->em()->flush();
+        static::getContainer()->get(CalendarSync::class)->read($calendar);
+
+        return $calendar;
+    }
+
     /** @param list<array<string, string>> $sections */
     protected function plan(Venue $venue, array $sections = [], string $name = 'Običajna'): SeatingPlan
     {
@@ -306,7 +329,7 @@ abstract class AppTestCase extends WebTestCase
     {
         return implode(',', array_map(
             fn (string $table): string => $table.':'.$this->rows($table),
-            ['activity_entry', 'venue', 'space', 'seating_plan', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'venue_link', 'venue_origin', 'venue_import', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership'],
+            ['activity_entry', 'venue', 'space', 'seating_plan', 'contact', 'venue_contact', 'equipment_item', 'attachment', 'attachment_revision', 'patch', 'patch_revision', 'venue_feedback', 'show', 'performance', 'show_contact', 'invitation', 'venue_claim', 'venue_link', 'venue_origin', 'venue_import', 'idea', 'connected_device', 'app_user', 'crew', 'crew_membership', 'external_calendar', 'incoming_event', 'push_device'],
         ));
     }
 }
