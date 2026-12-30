@@ -1,0 +1,9 @@
+{# The heads of a patch on the plan of their space. Needs: marks (list of App\Patch\PlotMark). #}
+{% for mark in marks %}
+    <a class="plot-mark is-{{ mark.sheet }}{{ mark.unpatched ? ' is-unpatched' }}" href="#plot-head-{{ mark.heads[0].position }}">
+        <title>{{ mark.heads|map(head => [head.number, head.name, head.patched ? head.universe ~ '.' ~ head.address : 'patch.head_unpatched'|trans]|filter(v => v is not null)|join(' '))|join('; ') }}</title>
+        <circle cx="{{ mark.x }}" cy="{{ mark.y }}" r="6"/>
+        <text class="plot-number" x="{{ mark.x }}" y="{{ mark.y - 10 }}" text-anchor="middle">{{ mark.label }}</text>
+        {% if mark.address %}<text class="plot-address" x="{{ mark.x }}" y="{{ mark.y + 18 }}" text-anchor="middle">{{ mark.address }}</text>{% endif %}
+    </a>
+{% endfor %}

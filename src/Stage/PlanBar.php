@@ -20,6 +20,8 @@ final readonly class PlanBar
         public bool $isNamed,
         /** The name is written to the left of it, as for a boom at the left side of the stage. */
         public bool $isNamedLeft = false,
+        /** Where the name begins, or ends when it is written to the left. */
+        public float $nameX = 0.0,
     ) {
     }
 

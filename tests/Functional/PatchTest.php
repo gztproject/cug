@@ -12,9 +12,12 @@ use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
+use App\Patch\PatchManager;
+use App\Stage\Bar;
 use App\Storage\FileStorage;
 use App\Tests\Support\SampleFiles;
 use App\Tests\Support\SampleVenueFile;
+use Symfony\Component\DomCrawler\Crawler;
 
 final class PatchTest extends AppTestCase
 {
@@ -208,7 +211,7 @@ final class PatchTest extends AppTestCase
         self::assertResponseStatusCodeSame(303);
         $page = $this->client->followRedirect();
 
-        $rows = $page->filter('.heads tbody tr');
+        $rows = $page->filter('.heads:not(.hang-table) tbody tr');
         self::assertCount(4, $rows);
         self::assertStringContainsString('Spot <b>1</b>', $rows->last()->text());
         self::assertStringContainsString('še brez naslova', $rows->last()->text());
@@ -217,6 +220,63 @@ final class PatchTest extends AppTestCase
         self::assertSelectorTextContains('main', '4 naprave');
         $this->client->click($page->filter('a.button-primary')->link());
         self::assertSame($contents, $this->client->getInternalResponse()->getContent(), 'The file comes back as it was.');
+    }
+
+    public function testAPatchWithPlacesHasAPlot(): void
+    {
+        $plain = $this->patch($this->venue, $this->editor, 'sever', true, 'Brez načrta');
+        $space = $this->venue->getActiveSpaces()[0];
+        $space->setStageWidth('10')->setStageDepth('8')->setBars([
+            Bar::fromArray(['name' => 'Cug 2', 'kind' => 'fly_bar', 'distance' => 4000, 'height' => 6200]),
+            Bar::fromArray(['name' => 'Stolp', 'kind' => 'boom', 'distance' => 2000, 'offset' => -5500]),
+        ]);
+        $this->em()->flush();
+        // One head on a fly bar, one on a boom, one on the floor without a bar, and one that only names its bar.
+        $heads = [
+            ['id' => 1, 'name' => 'Žarek levo', 'number' => 21, 'type' => 2, 'x' => -2500, 'y' => 4000, 'bar' => 'cug 2'],
+            ['id' => 2, 'name' => 'Par 2', 'address' => 5, 'universe' => 1, 'type' => 0, 'x' => -5500, 'y' => 2000, 'z' => 1500, 'bar' => 'Stolp'],
+            ['id' => 3, 'name' => 'Par 1', 'address' => 1, 'universe' => 1, 'number' => 7, 'type' => 0, 'x' => 0, 'y' => 6000, 'z' => 0],
+            ['id' => 4, 'name' => 'Spot <b>1</b>', 'address' => 33, 'universe' => 1, 'number' => 11, 'type' => 1, 'bar' => 'Cug 2'],
+        ];
+        $this->get('/venues/'.$this->venue->getId().'/patches/new');
+        $this->submit('patch', ['name' => 'Z načrtom'], ['file' => SampleVenueFile::upload(SampleVenueFile::json(changes: ['version' => 2], patch: ['heads' => $heads, 'groups' => []]))]);
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+
+        self::assertSelectorTextContains('#plot h2', 'Načrt luči');
+        // In the order of the list of heads: by address, and the one without an address last.
+        self::assertSame(['plot-mark is-floor', 'plot-mark is-floor', 'plot-mark is-flown is-unpatched'], $page->filter('#plot svg .plot-mark')->each(static fn (Crawler $mark): ?string => $mark->attr('class')));
+        self::assertSame('21 Žarek levo še brez naslova', $page->filter('#plot svg .plot-mark title')->last()->text());
+        self::assertCount(2, $page->filter('#plot svg .plan-bar'));
+        self::assertCount(3, $page->filter('#plot .plot-sheets input[type=radio]'));
+        self::assertSelectorTextContains('#plot', '1 naprava ima vpisano cev, ne pa mesta na njej');
+        // Bar by bar as the space has them, from the audience to the back wall. A mark leads to its row.
+        $groups = $page->filter('#plot .hang-group');
+        self::assertSame(['Stolp stolp, od roba 2 m', 'Cug 2 cug, od roba 4 m, višina 6,2 m', 'Brez cevi'], $groups->filter('h3')->each(static fn (Crawler $title): string => $title->text()));
+        $row = $page->filter((string) $page->filter('#plot svg .plot-mark')->last()->attr('href'));
+        self::assertSame('21 Žarek levo Izmislek Žarek, Mode 1 še brez naslova 2,5 m levo 6,2 m', $row->text());
+        // The one that only names its bar is on the list of that bar, after the one with a place.
+        self::assertStringContainsString('Spot <b>1</b>', $groups->eq(1)->filter('tbody tr')->last()->text());
+        // Without a bar the list says how far from the edge the head is.
+        self::assertSame('7 Par 1 RGBW 1.1 na sredini 6 m 0 m', $groups->last()->filter('tbody tr')->text());
+
+        // A patch without places is as it was.
+        self::assertCount(0, $this->get('/patches/'.$plain->getId())->filter('#plot'));
+    }
+
+    public function testAHeadThatMovedIsAChangeBetweenVersions(): void
+    {
+        $patch = $this->patch($this->venue, $this->editor, 'sever', true, contents: SampleVenueFile::json(changes: ['version' => 2], lastHead: ['x' => -2500, 'y' => 4000, 'z' => 6200, 'bar' => 'Cug 2']));
+        $manager = static::getContainer()->get(PatchManager::class);
+        $file = SampleVenueFile::upload(SampleVenueFile::json(changes: ['version' => 2], lastHead: ['x' => 1250, 'y' => 4000, 'bar' => 'Cug 3']));
+        $manager->publish($patch, $file, $manager->inspect($file), 1);
+
+        $page = $this->get('/patches/'.$patch->getId().'/changes');
+        self::assertSelectorTextContains('main h2', '1 sprememba');
+        self::assertSame(
+            ['Cev' => 'Cug 2Cug 3', 'Od sredine' => '−2,5 m1,25 m', 'Višina' => '6,2 m'],
+            array_combine($page->filter('.cue-changes dt')->each(static fn (Crawler $label): string => $label->text()), $page->filter('.cue-changes dd')->each(static fn (Crawler $fact): string => $fact->text())),
+        );
     }
 
     public function testAFileOfANewerVersionIsKeptWithoutAPreview(): void

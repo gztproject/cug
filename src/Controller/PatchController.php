@@ -21,6 +21,7 @@ use App\Patch\OutdatedRevision;
 use App\Patch\PatchComparer;
 use App\Patch\PatchHead;
 use App\Patch\PatchManager;
+use App\Patch\Plot;
 use App\Patch\SimpleHead;
 use App\Patch\VenueFileReader;
 use App\Repository\PerformanceRepository;
@@ -245,10 +246,13 @@ final class PatchController extends AppController
     /** @param ?FormInterface<*> $form */
     private function page(Patch $patch, PatchRevision $revision, ?FormInterface $form = null, ?int $status = null): Response
     {
+        $content = $this->manager->read($revision);
+
         return $this->render('patch/show.html.twig', [
             'patch' => $patch,
             'revision' => $revision,
-            'content' => $this->manager->read($revision),
+            'content' => $content,
+            'plot' => Plot::of($content, $patch->getSpace()),
             'performances' => $this->performances->findUsing($patch, $this->currentUser()),
             'form' => $form,
         ], null === $status ? null : new Response(status: $status));

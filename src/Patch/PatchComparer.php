@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace App\Patch;
 
+use App\Stage\Length;
+
 /**
  * Says what differs between the heads of two versions of a patch.
  *
@@ -98,6 +100,10 @@ final readonly class PatchComparer
             'patch.head_type' => implode(', ', array_filter([$head->type, $head->mode], static fn (?string $part): bool => null !== $part && '' !== $part)),
             'patch.head_place' => $head->isPatched() ? $head->universe.'.'.$head->address : '',
             'patch.head_channels' => (string) $head->channels,
+            'plot.bar' => $head->bar ?? '',
+            'plot.from_centre' => null === $head->x ? '' : Length::metres($head->x),
+            'plot.from_edge' => null === $head->y ? '' : Length::metres($head->y),
+            'plot.height' => null === $head->z ? '' : Length::metres($head->z),
         ];
     }
 }

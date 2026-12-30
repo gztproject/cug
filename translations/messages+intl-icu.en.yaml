@@ -197,6 +197,23 @@ bar:
     several_add: Add to the list
     plan_label: Bars from above
     plan_bars: "{count, plural, one {# bar} other {# bars}}"
+plot:
+    title: Lighting plot
+    drawing: The drawing of the plot
+    help: A circle is a fixture, with its number above it. A click on it shows the fixture in the list below. Full circles are flown, empty ones stand on the floor.
+    sheets: What is drawn
+    sheet_all: Everything
+    sheet_flown: What is flown
+    sheet_floor: What is on the floor
+    no_bar: On no bar
+    bar_unknown: the space has no bar of this name
+    bar: Bar
+    from_centre: From the centre
+    from_edge: From the edge
+    height: Height
+    in_the_middle: in the middle
+    not_drawn: "{count, plural, one {# fixture names a bar and not where on it, so it is only in the list.} other {# fixtures name a bar and not where on it, so they are only in the list.}}"
+    plan_heads: "{count, plural, one {# spot with fixtures} other {# spots with fixtures}}"
 show:
     next: "Next {when}, {where}"
     title: Title

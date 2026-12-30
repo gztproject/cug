@@ -519,6 +519,35 @@ h2 + .facts, .flash + .facts { margin-top: .75rem; }
 .bars-table .figure { text-align: right; white-space: nowrap; }
 .bars-table :is(th, td):last-child { padding-right: 0; }
 
+/* The plot of a patch */
+.plot > * + * { margin-top: 1rem; }
+.plot-sheets { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-inline: 0; padding: 0; border: 0; }
+.plot-sheets label { display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; }
+.plot-scroll { overflow-x: auto; }
+.ground-plan.is-plot svg { width: 100%; min-width: 40rem; max-width: 52rem; }
+.plot-mark circle { fill: var(--text); stroke: var(--ground); stroke-width: 1.5; }
+.plot-mark.is-floor circle { fill: var(--ground); stroke: var(--text); stroke-width: 2; }
+.plot-mark.is-unknown circle { fill: var(--ground); stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 2 2; }
+.plot-mark.is-unpatched circle { stroke: var(--quiet); }
+.plot-mark.is-flown.is-unpatched circle { fill: var(--quiet); stroke: var(--ground); }
+.ground-plan .plot-mark text { fill: var(--text); font: 650 11px var(--font); font-variant-numeric: tabular-nums; }
+.ground-plan .plot-mark .plot-address { fill: var(--quiet); font-weight: 400; font-size: 10px; }
+.plot-mark:is(:hover, :focus-visible) circle { stroke: var(--cue); stroke-width: 3; }
+.plot:has(.plot-sheets [value=flown]:checked) :is(.plan-bar, .plot-mark, .hang-group).is-floor,
+.plot:has(.plot-sheets [value=floor]:checked) :is(.plan-bar, .plot-mark, .hang-group).is-flown { display: none; }
+.hang-list { display: grid; gap: 1.5rem 3rem; align-items: start; }
+@media (min-width: 70rem) { .hang-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hang-group > h3 { margin: 0; }
+.hang-group > h3 .row-detail { display: block; font-weight: 400; font-size: .9375rem; }
+.hang-table tr:target > * { background: var(--raised); }
+.hang-table tr:target > :first-child { box-shadow: inset 3px 0 var(--cue); }
+@media print {
+    .plot-scroll { overflow: visible; }
+    .ground-plan.is-plot svg { min-width: 0; }
+    .plot-sheets { display: none; }
+    .hang-group { break-inside: avoid; }
+}
+
 /* The bars of a space, as a form */
 .hint-list { margin: .5rem 0 0; padding-left: 1.25rem; color: var(--quiet); }
 .bar-rows { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--line); }

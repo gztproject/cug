@@ -1,0 +1,62 @@
+{# Where the heads of a patch are: on the plan of their space, and bar by bar. Needs: plot (App\Patch\Plot), patch. #}
+{% import '_macros.html.twig' as ui %}
+<section class="plot" id="plot">
+    <h2>{{ 'plot.title'|trans }}</h2>
+    {% if plot.plan %}
+        {% if plot.hasFlown and plot.hasFloor %}
+            <fieldset class="plot-sheets">
+                <legend class="visually-hidden">{{ 'plot.sheets'|trans }}</legend>
+                {% for sheet in ['all', 'flown', 'floor'] %}
+                    <label><input type="radio" name="plot-sheet" value="{{ sheet }}"{{ loop.first ? ' checked' }}> {{ ('plot.sheet_' ~ sheet)|trans }}</label>
+                {% endfor %}
+            </fieldset>
+        {% endif %}
+        {# Wider than a phone, so that its numbers can be read: it is moved about with a finger, and starts in the middle. #}
+        <div class="plot-scroll" {{ stimulus_controller('pan') }} tabindex="0" role="group" aria-label="{{ 'plot.drawing'|trans }}">{{ include('venue/_ground_plan.html.twig', {space: patch.space, plan: plot.plan, marks: plot.marks}) }}</div>
+        <p class="hint">{{ 'plot.help'|trans }}</p>
+    {% endif %}
+    {% if plot.unplaced %}<p class="hint">{{ 'plot.not_drawn'|trans({count: plot.unplaced}) }}</p>{% endif %}
+    <div class="hang-list">
+        {% for group in plot.groups %}
+            {% set bar = group.bar %}
+            {# Where it is from the edge says the bar itself, unless nobody measured it. #}
+            {% set with_depth = bar is null or bar.distance is null %}
+            <div class="hang-group is-{{ group.sheet }}">
+                <h3>
+                    {{- group.name ?? 'plot.no_bar'|trans -}}
+                    {% set facts = [
+                        bar ? bar.kind.label|trans|lower : (group.name is not null ? 'plot.bar_unknown'|trans : null),
+                        bar and bar.distance is not null ? 'bar.from_edge'|trans|lower ~ ' ' ~ ui.metres(bar.distance / 1000) : null,
+                        bar and bar.height is not null ? 'bar.height_short'|trans|lower ~ ' ' ~ ui.metres(bar.height / 1000) : null,
+                    ]|filter(v => v) %}
+                    {% if facts is not empty %}<span class="row-detail">{{ facts|join(', ') }}</span>{% endif %}
+                </h3>
+                <table class="heads hang-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="figure">{{ 'patch.head_number'|trans }}</th>
+                            <th scope="col">{{ 'patch.head_name'|trans }}</th>
+                            <th scope="col" class="figure">{{ 'patch.head_address'|trans }}</th>
+                            <th scope="col" class="figure">{{ 'plot.from_centre'|trans }}</th>
+                            {% if with_depth %}<th scope="col" class="figure">{{ 'plot.from_edge'|trans }}</th>{% endif %}
+                            <th scope="col" class="figure">{{ 'plot.height'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for head in group.heads %}
+                            <tr id="plot-head-{{ head.position }}">
+                                <td class="figure">{{ head.number }}</td>
+                                <th scope="row"><span class="row-title">{{ head.name }}</span> <span class="row-detail">{{ [head.type, head.mode]|filter(v => v)|join(', ') }}</span></th>
+                                <td class="figure{{ head.patched ? ' address' : ' row-detail' }}">{{ head.patched ? head.universe ~ '.' ~ head.address : 'patch.head_unpatched'|trans }}</td>
+                                <td class="figure">{% if head.x is not null %}{{ head.x == 0 ? 'plot.in_the_middle'|trans : ui.metres((head.x / 1000)|abs) ~ ' ' ~ (head.x < 0 ? 'bar.left' : 'bar.right')|trans }}{% endif %}</td>
+                                {% if with_depth %}<td class="figure">{{ head.y is not null ? ui.metres(head.y / 1000) }}</td>{% endif %}
+                                {% set height = head.z ?? (bar ? bar.height : null) %}
+                                <td class="figure">{{ height is not null ? ui.metres(height / 1000) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    </div>
+</section>

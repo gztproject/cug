@@ -17,7 +17,7 @@
         marks is defined ? 'plot.plan_heads'|trans({count: marks|length}) : null,
     ]|filter(v => v)|join(', ') %}
     <figure class="ground-plan{{ marks is defined ? ' is-plot' }}">
-        <svg viewBox="{{ -left }} -8 {{ full }} {{ plan.height + below + 8 }}" width="{{ full }}" role="img" aria-label="{{ says }}">
+        <svg viewBox="{{ -left }} -8 {{ full }} {{ plan.height + below + 8 }}" width="{{ full }}" role="{{ marks is defined ? 'group' : 'img' }}" aria-label="{{ says }}">
             {% if stage %}
                 <defs>
                     <pattern id="{{ grid }}" x="{{ plan.centre }}" y="{{ plan.edge }}" width="{{ k }}" height="{{ k }}" patternUnits="userSpaceOnUse">
@@ -38,7 +38,7 @@
                     {% else %}
                         <line x1="{{ line.x1 }}" y1="{{ line.y }}" x2="{{ line.x2 }}" y2="{{ line.y }}"/>
                     {% endif %}
-                    {% if line.isNamed %}<text x="{{ line.isNamedLeft ? line.x1 - 8 : line.x2 + 8 }}" y="{{ line.y + 4 }}"{% if line.isNamedLeft %} text-anchor="end"{% endif %}>{{ line.bar.name }}</text>{% endif %}
+                    {% if line.isNamed %}<text x="{{ line.nameX }}" y="{{ line.y + 4 }}"{% if line.isNamedLeft %} text-anchor="end"{% endif %}>{{ line.bar.name }}</text>{% endif %}
                 </g>
             {% endfor %}
             {% if marks is defined %}{{ include('patch/_plot_marks.html.twig') }}{% endif %}

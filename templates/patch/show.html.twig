@@ -44,6 +44,8 @@
     </div>
     <p class="hint">{{ 'patch.open_in_app'|trans }} <a href="{{ path('app_unbound') }}">{{ 'unbound.what'|trans }}</a></p>
 
+    {% if plot %}{{ include('patch/_plot.html.twig') }}{% endif %}
+
     <section class="half">
         <div class="title-row">
             <h2>{{ 'patch.heads_title'|trans }}</h2>

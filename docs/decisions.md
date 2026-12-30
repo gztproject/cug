@@ -309,6 +309,17 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - A plan's count of seats doesn't overwrite the number in the stage details. The page says when they differ, because both can be right: a space can have several plans.
 - **In an exchange file a plan stays the text that was typed,** and belongs to its space. Another crew's rows replace ours only as a whole, because half of one numbering and half of another would be no auditorium. The reader counts the seats of the whole file: a line of 20 characters can stand for 10,000 of them, so the size of a file doesn't say how much work it is.
 
+## The plot of a patch
+
+- **A plot is a patch seen from above:** the heads of a venue file on the plan of the space the patch belongs to. So there is nothing to keep beside the file, and a version of the patch is a version of the plot.
+- **The stage is the one in the file,** as it was when that version was made, and the one of the space where the file has none. The bars are always those of the space, as they are now: a file names a bar and doesn't measure it.
+- **Flown or on the floor says the kind of the bar a head names.** Only where the space has no bar of that name does the height say it, above the stage floor or not, and a head without either is on both views, drawn with a broken outline. The file has no word for it, by agreement with the app's side.
+- **The views are chosen without JavaScript,** so the one that is chosen is the one that prints.
+- **Heads at the same spot share a mark,** as on a boom, with their numbers side by side and the rest counted. An address is written only for a single head with room around it; the rest is in the list.
+- **Bar by bar under the drawing,** in the order of the space's bars and from the left to the right as the audience sees it: the list a crew hangs from. A head that only names its bar is there and not on the drawing. A mark leads to its row.
+- **On a phone the drawing keeps a size at which its numbers can be read** and is moved sideways with a finger, like a seating plan.
+- Not there: beams, focus, colours, symbols for kinds of fixtures. Full CAD stays out, as decided for rigs.
+
 ## Bars
 
 - **A bar is anything lights hang or stand on:** a fly bar, a truss, a bridge, a boom, a stand, a place on the floor. The kind says whether what is on it is flown, which a name or a height can't: a boom has a name and stands on the floor.

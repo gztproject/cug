@@ -197,6 +197,23 @@ bar:
     several_add: Dodaj na seznam
     plan_label: Cugi in cevi od zgoraj
     plan_bars: "{count, plural, one {# cev} two {# cevi} few {# cevi} other {# cevi}}"
+plot:
+    title: Načrt luči
+    drawing: Risba načrta
+    help: Krog je naprava, nad njim njena številka. Klik nanj pokaže napravo na seznamu spodaj. Polni krogi visijo, prazni stojijo na tleh.
+    sheets: Kaj je narisano
+    sheet_all: Vse
+    sheet_flown: Kar visi
+    sheet_floor: Kar je na tleh
+    no_bar: Brez cevi
+    bar_unknown: te cevi prostor nima vpisane
+    bar: Cev
+    from_centre: Od sredine
+    from_edge: Od roba
+    height: Višina
+    in_the_middle: na sredini
+    not_drawn: "{count, plural, one {# naprava ima vpisano cev, ne pa mesta na njej, zato je samo na seznamu.} two {# napravi imata vpisano cev, ne pa mesta na njej, zato sta samo na seznamu.} few {# naprave imajo vpisano cev, ne pa mesta na njej, zato so samo na seznamu.} other {# naprav ima vpisano cev, ne pa mesta na njej, zato so samo na seznamu.}}"
+    plan_heads: "{count, plural, one {# mesto z napravami} two {# mesti z napravami} few {# mesta z napravami} other {# mest z napravami}}"
 show:
     next: "Naslednjič {when}, {where}"
     title: Naslov

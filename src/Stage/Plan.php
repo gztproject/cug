@@ -108,7 +108,12 @@ final readonly class Plan
         foreach ($lines as [$bar, $from, $to, $distance, $isKnown]) {
             // A spot at the left has its name at its left, so that it isn't written over the stage.
             $side = $from === $to && $from < 0 ? 'left' : 'right';
-            $at = 'left' === $side ? $x($from) : $x($to);
+            // The names of bars stand in one column beside everything, where nothing else is drawn. A spot has its own beside it.
+            $at = match (true) {
+                'left' === $side => $x($from),
+                $from === $to => $x($to),
+                default => $all,
+            };
             $isNamed = !isset($last[$side]) || abs($y($distance) - $last[$side][1]) >= self::LINE || abs($at - $last[$side][0]) > 90;
             if ($isNamed) {
                 $last[$side] = [$at, $y($distance)];
@@ -116,7 +121,7 @@ final readonly class Plan
                 $letters = 8 + 7.2 * mb_strlen($bar->name);
                 $room[$side] = max($room[$side], 'left' === $side ? $letters - $at : $at + $letters - $all);
             }
-            $drawn[] = new PlanBar($bar, $x($from), $x($to), $y($distance), $isKnown, $isNamed, 'left' === $side);
+            $drawn[] = new PlanBar($bar, $x($from), $x($to), $y($distance), $isKnown, $isNamed, 'left' === $side, 'left' === $side ? $at - 8 : $at + 8);
         }
 
         return new self(
