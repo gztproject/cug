@@ -42,12 +42,12 @@ A venue can go from one CUG to another as a file. This page describes that file,
 
 ## Bars
 
-A space has what lights hang or stand on in `bars`, up to 150 of them, each with a `name` and a `kind`: `fly_bar`, `truss`, `bridge`, `boom`, `stand` or `floor`. Where it is comes in metres from the middle of the front edge of the stage, the same way as the places of heads in a [patch](decisions.md#patches): `distance` behind the edge (negative in front of it), `offset` of its middle to the right as the audience sees it, `length` and `height` above the stage floor. `load` is in kilograms.
+A space has what lights hang or stand on in `bars`, up to 150 of them, each with a `name` and a `kind`: `fly_bar`, `truss`, `bridge`, `boom`, `stand` or `floor`. Where it is comes in metres from the middle of the front edge of the stage, the same way as the places of heads in a [patch](decisions.md#patches): `distance` behind the edge (negative in front of it), `offset` of its middle to the right as the audience sees it, `length` and `height` above the stage floor. `load` is in kilograms. `angle` says how the bar is turned, in whole degrees from -90 to 90: without it the bar runs across the stage, with 90 along it, and a positive angle takes the end at the audience's right towards the back wall. `distance` and `offset` then say where its middle is.
 
 - Everything but the name may be missing. A reader takes a `kind` that it doesn't know as `fly_bar`.
 - A head of a patch names its bar, so a name is there once in a space. Of two with the same name a reader keeps the first.
 - The bars of a space are compared as a whole: whoever imports takes all of them or none.
-- Readers from before 0.1.0-beta.12 leave them out.
+- Readers from before 0.1.0-beta.12 leave them out. Readers from before 1.1.0 leave out the `angle`, so there a turned bar runs across the stage.
 
 ## Seating plans
 

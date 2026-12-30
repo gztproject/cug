@@ -489,13 +489,14 @@ components:
       type: object
       description: >-
         Lengths are in metres and measured from the middle of the front edge of the stage, as the places of heads in a venue file are.
-      required: [name, kind, distance, offset, length, height, load]
+      required: [name, kind, distance, offset, length, angle, height, load]
       properties:
         name: { type: string }
         kind: { type: string, description: "`fly_bar`, `truss`, `bridge`, `boom`, `stand` or `floor`. The list can grow." }
         distance: { type: number, nullable: true, description: "Behind the front edge of the stage. Negative in front of it." }
         offset: { type: number, nullable: true, description: "Where its middle is, to the right of the middle of the stage as the audience sees it. Null means in the middle." }
         length: { type: number, nullable: true }
+        angle: { type: integer, nullable: true, description: "How it is turned, in degrees from -89 to 90. Null means across the stage, 90 along it, like a truss by a side wall. A positive angle takes the end at the audience's right towards the back wall. `distance` and `offset` say where its middle is either way." }
         height: { type: number, nullable: true, description: "Above the stage floor." }
         load: { type: integer, nullable: true, description: "Kilograms." }
     Contact:

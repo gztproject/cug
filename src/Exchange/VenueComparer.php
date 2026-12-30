@@ -154,6 +154,7 @@ final readonly class VenueComparer
             null === $bar->distance ? null : mb_strtolower($this->translator->trans('bar.from_edge')).' '.$metres($bar->distance),
             null === $bar->offset || 0 === $bar->offset ? null : mb_strtolower($this->translator->trans('bar.from_centre')).' '.$metres(abs($bar->offset)).' '.$this->translator->trans($bar->offset < 0 ? 'bar.left' : 'bar.right'),
             null === $bar->length ? null : mb_strtolower($this->translator->trans('bar.length_short')).' '.$metres($bar->length),
+            null === $bar->turn() ? null : mb_strtolower($this->translator->trans('bar.angle_short')).' '.$bar->turn().'°',
             null === $bar->height ? null : mb_strtolower($this->translator->trans('bar.height_short')).' '.$metres($bar->height),
             null === $bar->load ? null : $bar->load.' kg',
         ])), $bars));

@@ -5,8 +5,9 @@
  * the page, so it can be checked without a browser.
  *
  * A place is {x, y} in millimetres from the middle of the front edge of the stage: x to the right as the
- * audience sees it, y away from the audience. A bar is {name, spot, flown, distance, offset, length, height},
- * as the space has it; one that nobody measured has no distance.
+ * audience sees it, y away from the audience. A bar is {name, spot, flown, distance, offset, length, angle,
+ * height}, as the space has it; one that nobody measured has no distance. Its angle is in degrees: 0 for a
+ * bar across the stage, 90 for one along it, and its distance and offset say where its middle is.
  */
 
 /** Places that nobody measured better are kept to five centimetres. */
@@ -17,6 +18,50 @@ export const barKey = (name) => (name ?? '').trim().replace(/\s+/g, ' ').toLocal
 
 // Just left of the middle rounds to minus zero, which is no other place and would look like one. Adding zero makes it zero.
 const round = (millimetres) => Math.round(millimetres / STEP) * STEP + 0;
+
+/**
+ * Which way a bar runs: how far to the right and how far to the back one step along it goes.
+ * As App\Stage\Bar::direction does it.
+ *
+ * @returns {[number, number]}
+ */
+export function direction(bar) {
+    const angle = bar.angle ?? 0;
+    if (angle === 0) {
+        return [1, 0];
+    }
+    if (Math.abs(angle) === 90) {
+        return [0, 1];
+    }
+
+    return [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
+}
+
+/** How far along a bar a place is from its middle, and how far beside it. */
+function against(bar, place) {
+    const [right, back] = direction(bar);
+    const x = place.x - (bar.offset ?? 0);
+    const y = place.y - bar.distance;
+
+    return { along: x * right + y * back, beside: Math.abs(y * right - x * back) };
+}
+
+/**
+ * The place on a bar that is nearest to another place. Across or along the stage it keeps to the steps of
+ * the stage, so that the numbers stay round. At an angle the steps are counted along the bar from its middle.
+ */
+function onto(bar, place) {
+    const [right, back] = direction(bar);
+    if (back === 0) {
+        return { x: round(place.x), y: bar.distance };
+    }
+    if (right === 0) {
+        return { x: bar.offset ?? 0, y: round(place.y) };
+    }
+    const along = round(against(bar, place).along);
+
+    return { x: Math.round((bar.offset ?? 0) + along * right) + 0, y: Math.round(bar.distance + along * back) + 0 };
+}
 
 /**
  * Flown or on the floor: the kind of its bar says it, because a boom has a name and stands on the floor.
@@ -50,12 +95,63 @@ export function snap(place, bars, reach) {
     if (spot) {
         return { x: spot.offset ?? 0, y: spot.distance, bar: spot };
     }
-    // A bar of a known length ends somewhere. One without a length runs across the whole stage.
-    const reaches = (bar) => bar.length === null || Math.abs(place.x - (bar.offset ?? 0)) <= bar.length / 2 + reach;
-    const line = measured.filter((bar) => !bar.spot && reaches(bar) && Math.abs(place.y - bar.distance) <= reach)
-        .sort((a, b) => Math.abs(place.y - a.distance) - Math.abs(place.y - b.distance))[0];
+    // A bar of a known length ends somewhere. One without a length runs on.
+    const reaches = (bar) => bar.length === null || Math.abs(against(bar, place).along) <= bar.length / 2 + reach;
+    const line = measured.filter((bar) => !bar.spot && reaches(bar) && against(bar, place).beside <= reach)
+        .sort((a, b) => against(a, place).beside - against(b, place).beside)[0];
 
-    return line ? { x: round(place.x), y: line.distance, bar: line } : { x: round(place.x), y: round(place.y), bar: null };
+    return line ? { ...onto(line, place), bar: line } : { x: round(place.x), y: round(place.y), bar: null };
+}
+
+/**
+ * Keeps a head on its bar when a length was typed for it: the other length follows. A bar across the stage
+ * says how far back, one along the stage how far to the side, and that is only filled in when the bar is
+ * chosen or nothing is there yet, and never when it was itself typed or cleared. At an angle the two belong
+ * together, so the one that wasn't typed follows.
+ *
+ * @param {'bar'|'x'|'y'} field what was typed
+ * @returns {?{x: number, y: number}} null where there is nothing to go by
+ */
+export function held(bar, head, field) {
+    const [right, back] = direction(bar);
+    const middle = { x: bar.offset ?? 0, y: bar.distance };
+    const [hasX, hasY] = [Number.isInteger(head.x), Number.isInteger(head.y)];
+    if (back === 0) {
+        return field !== 'y' && hasX && (field === 'bar' || !hasY) ? { x: head.x, y: middle.y } : null;
+    }
+    if (right === 0) {
+        return field !== 'x' && hasY && (field === 'bar' || !hasX) ? { x: middle.x, y: head.y } : null;
+    }
+    if (hasX && (field !== 'y' || !hasY)) {
+        return { x: head.x, y: Math.round(middle.y + ((head.x - middle.x) * back) / right) + 0 };
+    }
+
+    return hasY ? { x: Math.round(middle.x + ((head.y - middle.y) * right) / back) + 0, y: head.y } : null;
+}
+
+/**
+ * Moves a head a step with the arrow keys. Along its bar it stays on it: left and right on a bar across the
+ * stage, up and down on one along it, and at an angle whichever of the two the bar runs more. Any other way
+ * takes it off the bar, as dragging it away does.
+ *
+ * @param {Map<string, object>} bars by barKey
+ * @param {number} right millimetres to the right, or 0
+ * @param {number} back millimetres to the back, or 0
+ */
+export function step(head, bars, right, back) {
+    const bar = bars.get(barKey(head.bar));
+    const line = bar && !bar.spot && bar.distance !== null ? bar : null;
+    const [runsRight, runsBack] = line ? direction(line) : [1, 0];
+    const isAlong = right !== 0 ? Math.abs(runsRight) >= Math.abs(runsBack) : Math.abs(runsBack) > Math.abs(runsRight);
+    if (!isAlong) {
+        carry(head, { x: head.x + right, y: head.y + back, bar: null }, bars);
+    } else if (runsBack === 0 || runsRight === 0) {
+        Object.assign(head, { x: head.x + right, y: head.y + back });
+    } else {
+        // The way the key points, as far as the bar goes that way.
+        const way = Math.sign(right * runsRight + back * runsBack) * Math.hypot(right, back);
+        Object.assign(head, { x: Math.round(head.x + way * runsRight) + 0, y: Math.round(head.y + way * runsBack) + 0 });
+    }
 }
 
 /**

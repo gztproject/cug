@@ -26,7 +26,9 @@ final class BarType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', TextType::class, ['label' => 'bar.name', 'empty_data' => '', 'attr' => ['autocomplete' => 'off']])
+            // Not required for the browser: the page ends with empty rows, and those are left out when it is saved.
+            // A row with anything else in it still needs a name, and the server says so.
+            ->add('name', TextType::class, ['label' => 'bar.name', 'required' => false, 'empty_data' => '', 'attr' => ['autocomplete' => 'off']])
             ->add('kind', EnumType::class, ['label' => 'bar.kind', 'class' => BarKind::class, 'choice_label' => static fn (BarKind $kind): string => $kind->label()]);
         // People measure in metres, and a venue file counts in millimetres.
         $metres = new CallbackTransformer(
@@ -41,6 +43,7 @@ final class BarType extends AbstractType
             $builder->add($field, NumberType::class, ['label' => 'bar.'.$field, 'required' => false, 'scale' => 2, 'html5' => true, 'attr' => ['step' => '0.01']]);
             $builder->get($field)->addModelTransformer($metres);
         }
+        $builder->add('angle', IntegerType::class, ['label' => 'bar.angle', 'required' => false, 'attr' => ['min' => -90, 'max' => 90, 'step' => 1]]);
         $builder->add('load', IntegerType::class, ['label' => 'bar.load', 'required' => false, 'attr' => ['min' => 0, 'max' => Bar::MAX_LOAD]]);
     }
 

@@ -253,6 +253,9 @@ final readonly class ExchangeReader
                 $metres = $part->number($field, 'bar.'.$field, $from, $to);
                 $bar->{$field} = null === $metres ? null : (int) round($metres * 1000);
             }
+            // Whole degrees. A file from elsewhere may say 90.0.
+            $angle = $part->number('angle', 'bar.angle', -90, 90);
+            $bar->angle = null === $angle ? null : (int) round($angle);
             $bar->load = $part->whole('load', 'bar.load', Bar::MAX_LOAD);
             $space->adopt($part);
             // A head of a patch names its bar, so a name is there once. The first one stays.

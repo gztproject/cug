@@ -37,11 +37,15 @@
                 <g class="plan-bar{{ line.bar.kind.flown ? ' is-flown' : ' is-floor' }}{{ line.isMeasured ? '' : ' is-unmeasured' }}">
                     <title>{{ line.bar.name }}, {{ line.bar.kind.label|trans|lower }}</title>
                     {% if line.spot %}
-                        <rect x="{{ line.x1 - 4 }}" y="{{ line.y - 4 }}" width="8" height="8"/>
+                        <rect x="{{ line.x1 - 4 }}" y="{{ line.y1 - 4 }}" width="8" height="8"/>
                     {% else %}
-                        <line x1="{{ line.x1 }}" y1="{{ line.y }}" x2="{{ line.x2 }}" y2="{{ line.y }}"/>
+                        <line x1="{{ line.x1 }}" y1="{{ line.y1 }}" x2="{{ line.x2 }}" y2="{{ line.y2 }}"/>
                     {% endif %}
-                    {% if line.isNamed %}<text x="{{ line.nameX }}" y="{{ line.y + 4 }}"{% if line.isNamedLeft %} text-anchor="end"{% endif %}>{{ line.bar.name }}</text>{% endif %}
+                    {% if line.isNamed %}
+                        <text x="{{ line.nameX }}" y="{{ line.nameY }}"
+                            {%- if line.nameTurn is not null %} text-anchor="middle" transform="rotate({{ line.nameTurn }} {{ line.middleX }} {{ line.middleY }})"
+                            {%- elseif line.isNamedLeft %} text-anchor="end"{% endif %}>{{ line.bar.name }}</text>
+                    {% endif %}
                 </g>
             {% endfor %}
             {% if marks is defined %}{{ include('patch/_plot_marks.html.twig') }}{% endif %}

@@ -34,6 +34,7 @@ bar.twice: "Ime »{{ name }}« je vpisano dvakrat. Naprava v patchu pove cev po 
 bar.too_many: Največ je lahko {{ limit }} vrstic.
 bar.too_far: Ta razdalja je prevelika.
 bar.bad_length: Dolžina mora biti večja od nič.
+bar.bad_angle: Zasuk je lahko od -90 do 90 stopinj.
 bar.too_high: Ta višina je prevelika.
 bar.bad_load: Nosilnost je med 0 in 100 000 kg.
 seating.no_colon: "V {{ line }}. vrstici nekaj manjka. Napiši jo na primer tako: 1-10: 1-24"

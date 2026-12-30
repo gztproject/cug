@@ -11,6 +11,7 @@
         {{ form_row(bar.distance) }}
         {{ form_row(bar.offset) }}
         {{ form_row(bar.length) }}
+        {{ form_row(bar.angle) }}
         {{ form_row(bar.height) }}
         {{ form_row(bar.load) }}
         <button type="button" class="head-remove" data-bars-target="remove" data-action="bars#remove" hidden><span class="visually-hidden">{{ 'bar.remove'|trans }}</span>{{ ui.icon('remove') }}</button>
@@ -26,6 +27,7 @@
     <ul class="hint-list">
         <li>{{ 'bar.distance_help'|trans }}</li>
         <li>{{ 'bar.offset_help'|trans }}</li>
+        <li>{{ 'bar.angle_help'|trans }}</li>
     </ul>
     {{ form_start(form, {attr: {'data-controller': 'bars', 'data-bars-most-value': constant('App\\Entity\\Space::MOST_BARS')}}) }}
         {{ form_errors(form) }}

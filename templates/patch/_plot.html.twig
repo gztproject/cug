@@ -20,13 +20,15 @@
         {% for group in plot.groups %}
             {% set bar = group.bar %}
             {# Where it is from the edge says the bar itself, unless nobody measured it. #}
-            {% set with_depth = bar is null or bar.distance is null %}
+            {% set with_depth = bar is null or bar.distance is null or bar.turned %}
             <div class="hang-group is-{{ group.sheet }}">
                 <h3>
                     {{- group.name ?? 'plot.no_bar'|trans -}}
                     {% set facts = [
                         bar ? bar.kind.label|trans|lower : (group.name is not null ? 'plot.bar_unknown'|trans : null),
-                        bar and bar.distance is not null ? 'bar.from_edge'|trans|lower ~ ' ' ~ ui.metres(bar.distance / 1000) : null,
+                        bar and bar.turned ? (bar.isAlong ? 'bar.runs_along'|trans : 'bar.turned_by'|trans({angle: bar.turn})) : null,
+                        bar and bar.distance is not null and not bar.turned ? 'bar.from_edge'|trans|lower ~ ' ' ~ ui.metres(bar.distance / 1000) : null,
+                        bar and bar.isAlong and bar.distance is not null ? (bar.offset ? ui.metres((bar.offset / 1000)|abs) ~ ' ' ~ (bar.offset < 0 ? 'bar.left' : 'bar.right')|trans : 'plot.in_the_middle'|trans) : null,
                         bar and bar.height is not null ? 'bar.height_short'|trans|lower ~ ' ' ~ ui.metres(bar.height / 1000) : null,
                     ]|filter(v => v) %}
                     {% if facts is not empty %}<span class="row-detail">{{ facts|join(', ') }}</span>{% endif %}

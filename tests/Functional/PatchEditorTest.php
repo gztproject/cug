@@ -146,7 +146,7 @@ final class PatchEditorTest extends AppTestCase
         $page = $this->get('/patches/'.$this->patch->getId().'/heads');
         $editor = $page->filter('[data-controller~="heads"]');
         self::assertSame('true', $editor->attr('data-heads-plot-value'));
-        self::assertSame([['name' => 'Cug 2', 'spot' => false, 'flown' => true, 'distance' => 4000, 'offset' => null, 'length' => null, 'height' => 6200]], self::decode((string) $editor->attr('data-heads-bars-value')));
+        self::assertSame([['name' => 'Cug 2', 'spot' => false, 'flown' => true, 'distance' => 4000, 'offset' => null, 'length' => null, 'angle' => 0, 'height' => 6200]], self::decode((string) $editor->attr('data-heads-bars-value')));
         self::assertSelectorExists('[data-heads-target="places"]');
         self::assertSelectorExists('[data-heads-target="newUnpatched"]');
         self::assertSame(['Cug 2'], $page->filter('#bar-names option')->each(static fn ($option): ?string => $option->attr('value')));

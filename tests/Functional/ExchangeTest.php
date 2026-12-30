@@ -630,6 +630,25 @@ final class ExchangeTest extends AppTestCase
         self::assertStringContainsString('Dolžina (m)', $page->filter('main')->text());
     }
 
+    public function testABarKeepsItsTurnThroughAFile(): void
+    {
+        $this->editor();
+        $ids = [SampleExchange::id(), SampleExchange::id()];
+        $file = static fn (array $bars): string => SampleExchange::json([SampleExchange::venue(['id' => $ids[0], 'spaces' => [SampleExchange::space(['id' => $ids[1], 'bars' => $bars])]])]);
+        $truss = ['name' => 'Truss levo', 'kind' => 'truss', 'distance' => 4, 'offset' => -5, 'length' => 6, 'angle' => 90.0];
+        // Degrees as another program may write them, and a file from before bars could be turned.
+        $this->import($file([$truss, ['name' => 'Cug 1', 'distance' => 1.5]]));
+        self::assertSame([['Cug 1', null], ['Truss levo', 90]], array_map(static fn (Bar $bar): array => [$bar->name, $bar->angle], $this->only()->getActiveSpaces()[0]->getBars()));
+        $out = $this->export([$this->only()]);
+        self::assertSame([1, 1], [preg_match_all('/"angle":\s*90\b/', $out), preg_match_all('/"angle":\s*null\b/', $out)]);
+
+        // Turned back is a change, and it says how the bar was.
+        $page = $this->upload($file([[...$truss, 'angle' => 45], ['name' => 'Cug 1', 'distance' => 1.5]]));
+        self::assertStringContainsString('Truss levo: truss, od roba 4 m, od sredine 5 m levo, dolžina 6 m, zasuk 45°', $page->filter('.import-candidate')->text());
+        $page = $this->upload($file([[...$truss, 'angle' => 120]]));
+        self::assertStringContainsString('Zasuk (°)', $page->filter('main')->text());
+    }
+
     /** From A to B to C: C still knows that it is A's venue, also when it later hears from A itself. */
     public function testAThirdInstallationKnowsWhereItBegan(): void
     {

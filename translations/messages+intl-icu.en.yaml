@@ -177,6 +177,11 @@ bar:
     distance_help: From the edge means from the front edge of the stage towards the back wall. In front of the edge, above the audience, the number is negative.
     offset: From the centre (m)
     offset_help: From the centre says where the middle of the bar is. To the right as the audience sees it is positive, to the left negative. Empty means in the middle of the stage.
+    angle: Rotation (°)
+    angle_short: Rotation
+    angle_help: Rotation says how the bar is turned. Empty or 0 means across the stage, and 90 along it, like a truss by a side wall. From the edge and from the centre then say where its middle is. With a positive rotation the right end goes towards the back wall.
+    runs_along: along the stage
+    turned_by: "turned {angle}°"
     length: Length (m)
     height: Height (m)
     load: Load (kg)

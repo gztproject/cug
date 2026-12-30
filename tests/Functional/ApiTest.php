@@ -107,7 +107,7 @@ final class ApiTest extends AppTestCase
         self::assertSame(46, $this->value('latitude'));
         self::assertSame('Ključ ima **hišnik**.', $this->value('remarks'));
         // In metres, like every other length.
-        self::assertSame([['name' => 'Cug 1', 'kind' => 'fly_bar', 'distance' => 1.5, 'offset' => null, 'length' => 12, 'height' => 6.25, 'load' => 200]], $this->value('spaces.0.bars'));
+        self::assertSame([['name' => 'Cug 1', 'kind' => 'fly_bar', 'distance' => 1.5, 'offset' => null, 'length' => 12, 'angle' => null, 'height' => 6.25, 'load' => 200]], $this->value('spaces.0.bars'));
         self::assertSame([$contact->getName()], $this->value('contacts.*.name'));
         self::assertSame([$patch->getId()->toRfc4122()], $this->value('patches.*.id'));
         self::assertSame([1, 2], $this->value('patches.0.newest_revision.universes'));

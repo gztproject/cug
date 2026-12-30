@@ -30,6 +30,26 @@ test('every script can be read', () => {
     }
 });
 
+/**
+ * Reading a script finds no name that hides one it imports: that is allowed, and then calling it fails only
+ * when somebody gets there. It happened with the arrow keys of the patch editor.
+ */
+test('no script gives a name it imports to something else', () => {
+    const hidden = (source) => {
+        const imported = [...source.matchAll(/^import\s+(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s/gm)]
+            .flatMap(([, whole, named]) => [whole, ...(named ?? '').split(',').map((one) => one.trim().split(/\s+as\s+/).pop())])
+            .filter(Boolean);
+
+        return imported.filter((name) => new RegExp(`\\b(?:const|let|var)\\s+(?:[\\[{][^=;]*)?\\b${name}\\b(?![^=;]*:)`).test(source));
+    };
+    assert.deepEqual(hidden("import { a, step as go } from './x.js';\nfunction f() { const go = 1; }"), ['go'], 'This way of looking finds nothing.');
+    assert.deepEqual(hidden("import { a } from './x.js';\nconst [b, a] = [1, 2];"), ['a']);
+    assert.deepEqual(hidden("import one, { a } from './x.js';\nconst b = a + one;"), []);
+    for (const path of [...scripts('assets/'), ...scripts('assets/controllers/')]) {
+        assert.deepEqual(hidden(read(path)), [], path);
+    }
+});
+
 test('the service worker can be read', () => {
     // Made from a template with a few values in it, and each is JSON, so "null" stands for them here.
     const template = read('templates/phone/service_worker.js.twig');
@@ -162,7 +182,7 @@ test('description.xml is found among other parts', async () => {
 const plot = new vm.SourceTextModule(read('assets/plot.js'), { identifier: 'assets/plot.js' });
 await plot.link(() => { throw new Error('assets/plot.js stands by itself.'); });
 await plot.evaluate();
-const { barKey, carry, piles, sheetOf, snap } = plot.namespace;
+const { barKey, carry, direction, held, piles, sheetOf, snap, step } = plot.namespace;
 
 const bar = (name, values = {}) => ({ name, spot: false, flown: true, distance: null, offset: null, length: null, height: null, ...values });
 const house = [
@@ -205,6 +225,84 @@ test('a boom is one spot, and a bar of a known length ends', () => {
     assert.equal(snap({ x: 2100, y: 250 }, house, near).bar.name, 'Rampa', 'A little past its end still counts.');
     assert.equal(snap({ x: 3000, y: 250 }, house, near).bar, null);
     assert.equal(snap({ x: 0, y: 0 }, [bar('Galerija')], near).bar, null, 'A bar that nobody measured is nowhere.');
+});
+
+// A truss by the left wall, a fly bar that crosses it, and a truss that hangs at an angle.
+const turned = [
+    bar('Truss levo', { distance: 4000, offset: -5000, length: 6000, angle: 90, height: 5500 }),
+    bar('Cug 3', { distance: 4000, height: 6200 }),
+    bar('Poševni', { distance: 3000, offset: 3000, length: 5000, angle: 45, height: 5000 }),
+];
+const turnedByKey = new Map(turned.map((one) => [barKey(one.name), one]));
+
+test('a bar along the stage takes hold of what is let go beside it', () => {
+    assert.deepEqual(direction(turned[0]), [0, 1]);
+    assert.deepEqual(direction(turned[1]), [1, 0]);
+    const on = snap({ x: -4900, y: 2233 }, turned, near);
+    // At the wall, and in steps of five centimetres from the edge of the stage.
+    assert.deepEqual([on.x, on.y, on.bar.name], [-5000, 2250, 'Truss levo']);
+    assert.equal(snap({ x: -5000, y: 700 }, turned, near).bar, null, 'It ends three metres from its middle.');
+    assert.equal(snap({ x: -5000, y: 900 }, turned, near).bar.name, 'Truss levo', 'A little past its end still counts.');
+    assert.equal(snap({ x: -4700, y: 2233 }, turned, near).bar, null, 'Too far beside it.');
+    assert.equal(snap({ x: -4900, y: 4010 }, turned, near).bar.name, 'Cug 3', 'Where two cross, the nearer one.');
+    assert.equal(snap({ x: -4990, y: 4100 }, turned, near).bar.name, 'Truss levo');
+});
+
+test('at an angle the steps are counted along the bar from its middle', () => {
+    const on = snap({ x: 4000, y: 4100 }, [turned[2]], near);
+    // 1485 mm along it, kept to 1500: that is 1061 to the right and 1061 to the back.
+    assert.deepEqual([on.x, on.y, on.bar.name], [4061, 4061, 'Poševni']);
+    assert.equal(snap({ x: 4000, y: 4400 }, [turned[2]], near).bar, null, 'Too far beside it.');
+    assert.equal(snap({ x: 5000, y: 5000 }, [turned[2]], near).bar, null, 'Past its end.');
+    assert.deepEqual(snap({ x: 3000.3, y: 2999.6 }, [turned[2]], near), { x: 3000, y: 3000, bar: turned[2] });
+});
+
+test('a typed length keeps a head on its bar', () => {
+    const [truss, cug, slanted] = turned;
+    assert.deepEqual(held(cug, { x: 1000, y: null }, 'x'), { x: 1000, y: 4000 });
+    assert.equal(held(cug, { x: 1000, y: 3000 }, 'x'), null, 'What somebody typed stays.');
+    assert.deepEqual(held(cug, { x: 1000, y: 3000 }, 'bar'), { x: 1000, y: 4000 });
+    assert.equal(held(cug, { x: 1000, y: null }, 'y'), null, 'What was cleared stays empty.');
+    assert.equal(held(cug, { x: null, y: null }, 'bar'), null);
+    // Along the stage it is the side that the bar knows.
+    assert.deepEqual(held(truss, { x: null, y: 2500 }, 'y'), { x: -5000, y: 2500 });
+    assert.deepEqual(held(truss, { x: 123, y: 2500 }, 'bar'), { x: -5000, y: 2500 });
+    assert.equal(held(truss, { x: 123, y: 2500 }, 'y'), null);
+    assert.equal(held(truss, { x: null, y: 2500 }, 'x'), null);
+    // At 45 degrees a metre to the right is a metre to the back.
+    assert.deepEqual(held(slanted, { x: 4000, y: null }, 'x'), { x: 4000, y: 4000 });
+    assert.deepEqual(held(slanted, { x: 4000, y: 4000 }, 'x'), { x: 4000, y: 4000 });
+    assert.deepEqual(held(slanted, { x: 4000, y: 2000 }, 'y'), { x: 2000, y: 2000 });
+    assert.deepEqual(held(slanted, { x: 4000, y: 2000 }, 'bar'), { x: 4000, y: 4000 });
+    assert.deepEqual(held(slanted, { x: null, y: 2000 }, 'bar'), { x: 2000, y: 2000 });
+    assert.equal(held(slanted, { x: null, y: null }, 'bar'), null);
+});
+
+test('the arrow keys move a head along its bar, whichever way that runs', () => {
+    const onTruss = { x: -5000, y: 2500, z: 5500, bar: 'truss levo' };
+    step(onTruss, turnedByKey, 0, 50);
+    assert.deepEqual(onTruss, { x: -5000, y: 2550, z: 5500, bar: 'truss levo' });
+    step(onTruss, turnedByKey, -50, 0);
+    assert.deepEqual(onTruss, { x: -5050, y: 2550, z: null, bar: null }, 'Sideways it leaves the bar, and the height that was the bar\'s.');
+
+    const onCug = { x: 0, y: 4000, z: 6200, bar: 'Cug 3' };
+    step(onCug, turnedByKey, 500, 0);
+    assert.deepEqual(onCug, { x: 500, y: 4000, z: 6200, bar: 'Cug 3' });
+    step(onCug, turnedByKey, 0, -50);
+    assert.deepEqual(onCug, { x: 500, y: 3950, z: null, bar: null });
+
+    const onSlanted = { x: 3000, y: 3000, z: 5000, bar: 'Poševni' };
+    step(onSlanted, turnedByKey, 50, 0);
+    assert.deepEqual(onSlanted, { x: 3035, y: 3035, z: 5000, bar: 'Poševni' }, 'Five centimetres along it, not to the right.');
+    step(onSlanted, turnedByKey, -50, 0);
+    assert.deepEqual([onSlanted.x, onSlanted.y], [3000, 3000]);
+    step(onSlanted, turnedByKey, 0, 50);
+    assert.equal(onSlanted.bar, null, 'At 45 degrees left and right are along it, and up and down take it off.');
+
+    const free = { x: 100, y: 100, z: null, bar: null };
+    step(free, turnedByKey, 50, 0);
+    step(free, turnedByKey, 0, 50);
+    assert.deepEqual(free, { x: 150, y: 150, z: null, bar: null });
 });
 
 test('on a bar a head takes its name and height, and off it loses them again', () => {

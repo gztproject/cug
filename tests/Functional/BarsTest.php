@@ -25,8 +25,9 @@ final class BarsTest extends AppTestCase
         $page = $this->get('/venues/'.$venue->getId());
         self::assertCount(0, $page->filter('.bars'));
         $page = $this->client->click($page->filter('#stage a[href$="/bars"]')->link());
-        // Rows to type into, also without JavaScript.
+        // Rows to type into, also without JavaScript. Left empty they are no obstacle: the browser asks for nothing in them.
         self::assertCount(3, $page->filter('.bar-rows > .bar-row'));
+        self::assertCount(0, $page->filter('form[name="bars"] [required]'));
 
         $page = $this->submitBars([
             ['name' => 'Stolp levo', 'kind' => 'boom', 'distance' => '2', 'offset' => '-5.6', 'length' => '', 'height' => '3', 'load' => ''],
@@ -59,6 +60,52 @@ final class BarsTest extends AppTestCase
         self::assertInputValueSame('bars[bars][0][distance]', '-3.00');
         self::assertInputValueSame('bars[bars][1][height]', '6.25');
         self::assertSame(['Space'], $this->column("SELECT DISTINCT subject_type FROM activity_entry WHERE action = 'changed'"));
+    }
+
+    /** A truss by a side wall runs along the stage. The distance and the offset say where its middle is. */
+    public function testABarCanBeTurnedToRunAlongAWall(): void
+    {
+        $venue = $this->venueOfNina();
+        $this->space($venue)->setStageWidth('10')->setStageDepth('8');
+        $this->em()->flush();
+        $page = $this->get('/spaces/'.$this->space($venue)->getId().'/bars');
+        self::assertSelectorTextContains('.hint-list', '90 pa vzdolž odra, kot truss ob stranski steni');
+        self::assertCount(3, $page->filter('.bar-rows > .bar-row input[name$="[angle]"]'));
+
+        $truss = ['name' => 'Truss levo', 'kind' => 'truss', 'distance' => '4', 'offset' => '-5', 'length' => '6', 'angle' => '90', 'height' => '5.5', 'load' => ''];
+        $page = $this->submitBars([
+            self::CUG,
+            $truss,
+            [...$truss, 'name' => 'Truss desno', 'offset' => '5', 'angle' => '-90'],
+            // A boom is one spot, so its turn says nothing, and 0 is the same as nothing.
+            ['name' => 'Stolp', 'kind' => 'boom', 'distance' => '2', 'offset' => '-5.6', 'length' => '', 'angle' => '45', 'height' => '', 'load' => ''],
+            [...self::CUG, 'name' => 'Cug 2', 'distance' => '3', 'angle' => '0'],
+            self::EMPTY,
+        ]);
+
+        self::assertSame(
+            [['Cug 1', null], ['Stolp', null], ['Cug 2', null], ['Truss levo', 90], ['Truss desno', 90]],
+            array_map(static fn (Bar $bar): array => [$bar->name, $bar->angle], $this->space($venue)->getBars()),
+        );
+        self::assertStringContainsString('Zasuk', $page->filter('.bars-table thead')->text());
+        $rows = $page->filter('.bars-table tbody tr')->each(static fn (Crawler $row): string => (string) preg_replace('/\s+/u', ' ', trim($row->text())));
+        self::assertSame('Truss levo Truss 4 m 5 m levo 6 m 90° 5,5 m', $rows[3]);
+        self::assertSame('Cug 2 Cug 3 m 12 m 6,25 m 200 kg', $rows[2]);
+        // On the plan it runs from the audience to the back wall, and its name along it.
+        $drawn = $page->filter('.ground-plan .plan-bar')->reduce(static fn (Crawler $bar): bool => str_starts_with($bar->filter('title')->text(), 'Truss levo'));
+        $line = $drawn->filter('line');
+        self::assertSame($line->attr('x1'), $line->attr('x2'));
+        self::assertGreaterThan((float) $line->attr('y2'), (float) $line->attr('y1'));
+        self::assertStringStartsWith('rotate(-90 ', (string) $drawn->filter('text')->attr('transform'));
+        self::assertCount(2, $page->filter('.ground-plan .plan-bar text[transform]'));
+
+        // It comes back for another look as it was saved.
+        $this->get('/spaces/'.$this->space($venue)->getId().'/bars');
+        self::assertInputValueSame('bars[bars][3][angle]', '90');
+        self::assertInputValueSame('bars[bars][0][angle]', '');
+        $page = $this->submitBars([[...$truss, 'angle' => '120']], 422);
+        self::assertStringContainsString('Zasuk je lahko od -90 do 90 stopinj.', (string) $page->filter('#bars_bars_0_angle')->closest('.field-invalid')?->text());
+        self::assertSame(90, $this->space($venue)->findBar('truss levo')?->angle);
     }
 
     public function testBarsWithoutAMeasuredStageAreDrawnAroundTheEdge(): void

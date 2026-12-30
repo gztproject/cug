@@ -18,6 +18,10 @@ final readonly class Plan
     private const float NOMINAL = 6.0;
     /** Pixels between two names, so that they can be read. */
     private const float LINE = 13.0;
+    /** Pixels that a name beside a bar takes, with the gap between the two. */
+    private const float BESIDE = 18.0;
+    /** Degrees from which a bar runs more along the stage than across it, for where its name goes. */
+    private const int STEEP = 60;
 
     /**
      * @param ?array{x: float, y: float, width: float, height: float} $stage null where nobody measured it
@@ -66,17 +70,21 @@ final readonly class Plan
             if (null === $bar->distance) {
                 continue;
             }
-            $middle = ($bar->offset ?? 0) / 1000;
+            $middle = [($bar->offset ?? 0) / 1000, $bar->distance / 1000];
             $isSpot = $bar->kind->isSpot() || (null === $bar->length && !$bar->kind->isFlown());
             $reach = match (true) {
                 $isSpot => 0.0,
                 null !== $bar->length => $bar->length / 2000,
-                $isMeasured => $half,
+                // Nobody said how long it is: as wide as the stage, or as deep for one that is turned.
+                $isMeasured => $bar->isTurned() ? $depth / 2 : $half,
                 default => self::NOMINAL / 2,
             };
-            $lines[] = [$bar, $middle - $reach, $middle + $reach, $bar->distance / 1000, $isSpot || null !== $bar->length];
-            $grow($middle - $reach, $bar->distance / 1000);
-            $grow($middle + $reach, $bar->distance / 1000);
+            [$across, $away] = $bar->direction();
+            $from = [$middle[0] - $reach * $across, $middle[1] - $reach * $away];
+            $to = [$middle[0] + $reach * $across, $middle[1] + $reach * $away];
+            $lines[] = [$bar, $from, $to, $middle, $isSpot || null !== $bar->length, !$isSpot && $bar->isTurned()];
+            $grow(...$from);
+            $grow(...$to);
         }
         foreach ($points as [$x, $y]) {
             $grow($x / 1000, $y / 1000);
@@ -99,29 +107,59 @@ final readonly class Plan
         $x = static fn (float $metres): float => round(($metres - $left) * $scale, 1);
         $y = static fn (float $metres): float => round(($back - $metres) * $scale, 1);
 
-        usort($lines, static fn (array $a, array $b): int => [$b[3], $a[2]] <=> [$a[3], $b[2]]);
+        // From the back wall to the audience, so that of two names at one height the one further back is kept.
+        usort($lines, static fn (array $a, array $b): int => [$b[3][1], $a[2][0]] <=> [$a[3][1], $b[2][0]]);
         $drawn = [];
         $all = round(($right - $left) * $scale, 1);
         $room = ['left' => 0.0, 'right' => 0.0];
+        // The name of a bar that runs along the stage is written along it, at its outer side. At the right
+        // that is where the names of the bars across the stage are, so those move out of its way.
+        $column = $all;
+        // Beside the bar, or beside the edge of the stage when that is so near that the letters would stand on it:
+        // a truss by a side wall is a hand's width inside of the edge.
+        $beside = static function (float $metres) use ($x, $half, $isMeasured): float {
+            $edge = $x($metres < 0 ? -$half : $half);
+            $gap = $metres < 0 ? $x($metres) - $edge : $edge - $x($metres);
+
+            return $isMeasured && $gap > 0 && $gap < self::BESIDE ? $edge : $x($metres);
+        };
+        foreach ($lines as [$bar, , , $middle, , $isTurned]) {
+            if ($isTurned && abs((int) $bar->turn()) >= self::STEEP) {
+                $room['left'] = max($room['left'], $middle[0] < 0 ? self::BESIDE - $beside($middle[0]) : 0.0);
+                $column = max($column, $middle[0] < 0 ? 0.0 : $beside($middle[0]) + self::BESIDE);
+            }
+        }
+        $room['right'] = $column - $all;
         /** @var array<string, array{float, float}> $last where the last name of each side is */
         $last = [];
-        foreach ($lines as [$bar, $from, $to, $distance, $isKnown]) {
+        foreach ($lines as [$bar, $from, $to, $middle, $isKnown, $isTurned]) {
+            if ($isTurned) {
+                $turn = (int) $bar->turn();
+                // Above it for one that only leans. Beside a steep one, away from the middle of the stage.
+                $isAbove = abs($turn) < self::STEEP || ($middle[0] < 0) === ($turn > 0);
+                $out = abs($turn) < self::STEEP ? 0.0 : abs($beside($middle[0]) - $x($middle[0]));
+                $drawn[] = new PlanBar($bar, $x($from[0]), $y($from[1]), $x($to[0]), $y($to[1]), $isKnown, true, false, $x($middle[0]), round($y($middle[1]) + ($isAbove ? -5 - $out : 13 + $out), 1), -$turn);
+
+                continue;
+            }
+            $isSpot = $from === $to;
             // A spot at the left has its name at its left, so that it isn't written over the stage.
-            $side = $from === $to && $from < 0 ? 'left' : 'right';
+            $side = $isSpot && $from[0] < 0 ? 'left' : 'right';
             // The names of bars stand in one column beside everything, where nothing else is drawn. A spot has its own beside it.
             $at = match (true) {
-                'left' === $side => $x($from),
-                $from === $to => $x($to),
-                default => $all,
+                'left' === $side => $x($from[0]),
+                $isSpot => $x($to[0]),
+                default => $column,
             };
-            $isNamed = !isset($last[$side]) || abs($y($distance) - $last[$side][1]) >= self::LINE || abs($at - $last[$side][0]) > 90;
+            $height = $y($middle[1]);
+            $isNamed = !isset($last[$side]) || abs($height - $last[$side][1]) >= self::LINE || abs($at - $last[$side][0]) > 90;
             if ($isNamed) {
-                $last[$side] = [$at, $y($distance)];
+                $last[$side] = [$at, $height];
                 // As wide as the letters of the plan are, more or less.
                 $letters = 8 + 7.2 * mb_strlen($bar->name);
                 $room[$side] = max($room[$side], 'left' === $side ? $letters - $at : $at + $letters - $all);
             }
-            $drawn[] = new PlanBar($bar, $x($from), $x($to), $y($distance), $isKnown, $isNamed, 'left' === $side, 'left' === $side ? $at - 8 : $at + 8);
+            $drawn[] = new PlanBar($bar, $x($from[0]), $height, $x($to[0]), $height, $isKnown, $isNamed, 'left' === $side, 'left' === $side ? $at - 8 : $at + 8, $height + 4);
         }
 
         return new self(

@@ -177,6 +177,11 @@ bar:
     distance_help: Od roba pomeni od sprednjega roba odra proti zadnji steni. Pred robom, nad občinstvom, je številka negativna.
     offset: Od sredine (m)
     offset_help: Od sredine pove, kje je sredina cevi. Desno, kot gleda občinstvo, je pozitivno, levo negativno. Prazno pomeni na sredini odra.
+    angle: Zasuk (°)
+    angle_short: Zasuk
+    angle_help: Zasuk pove, kako je cev obrnjena. Prazno ali 0 pomeni počez čez oder, 90 pa vzdolž odra, kot truss ob stranski steni. Od roba in od sredine takrat povesta, kje je njena sredina. Pri pozitivnem zasuku gre desni konec proti zadnji steni.
+    runs_along: vzdolž odra
+    turned_by: "zasuk {angle}°"
     length: Dolžina (m)
     height: Višina (m)
     load: Nosilnost (kg)

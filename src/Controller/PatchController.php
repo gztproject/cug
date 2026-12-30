@@ -200,7 +200,7 @@ final class PatchController extends AppController
             'plot_enabled' => $this->manager->canEditPlot,
             // What a head can be on, for choosing it by name and for knowing how far back and how high that is.
             'bars' => array_map(static fn (Bar $bar): array => [
-                'name' => $bar->name, 'spot' => $bar->kind->isSpot(), 'flown' => $bar->kind->isFlown(), 'distance' => $bar->distance, 'offset' => $bar->offset, 'length' => $bar->length, 'height' => $bar->height,
+                'name' => $bar->name, 'spot' => $bar->kind->isSpot(), 'flown' => $bar->kind->isFlown(), 'distance' => $bar->distance, 'offset' => $bar->offset, 'length' => $bar->length, 'angle' => $bar->turn() ?? 0, 'height' => $bar->height,
             ], $patch->getSpace()->getBars()),
             // The drawing on which heads are moved about.
             'plan' => $this->manager->canEditPlot ? Plot::plan($content, $patch->getSpace(), true) : null,

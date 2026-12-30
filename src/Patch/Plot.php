@@ -174,8 +174,14 @@ final readonly class Plot
         foreach ([...array_keys($known), ...array_keys($others), ...(isset($on['']) ? [''] : [])] as $key) {
             $key = (string) $key;
             $here = $on[$key];
-            usort($here, static fn (PatchHead $a, PatchHead $b): int => [null === $a->x, $a->x, null === $a->number, $a->number, $a->position] <=> [null === $b->x, $b->x, null === $b->number, $b->number, $b->position]);
             $bar = $bars[$key] ?? null;
+            // Along the bar: from the left for one across the stage, from the audience for one along it.
+            $at = static fn (PatchHead $head): int|float|null => match (true) {
+                null === $head->x || null === $head->y => null,
+                null !== $bar && $bar->isTurned() => $bar->along($head->x, $head->y),
+                default => $head->x,
+            };
+            usort($here, static fn (PatchHead $a, PatchHead $b): int => [null === $at($a), $at($a), null === $a->number, $a->number, $a->position] <=> [null === $at($b), $at($b), null === $b->number, $b->number, $b->position]);
             $groups[] = new PlotGroup('' === $key ? null : $bar->name ?? $here[0]->bar, $bar, $here, self::theOne(array_map($sheetOf, $here)));
         }
 

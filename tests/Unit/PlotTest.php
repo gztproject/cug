@@ -16,6 +16,7 @@ use App\Patch\PlotGroup;
 use App\Patch\PlotMark;
 use App\Patch\VenueFile;
 use App\Stage\Bar;
+use App\Stage\PlanBar;
 use PHPUnit\Framework\TestCase;
 
 final class PlotTest extends TestCase
@@ -129,6 +130,33 @@ final class PlotTest extends TestCase
         self::assertNotNull($plot);
         self::assertNull($plot->plan, 'Nothing to draw, and still a list.');
         self::assertCount(1, $plot->groups);
+    }
+
+    public function testTheHeadsOfABarAlongTheStageAreListedFromTheAudienceToTheBack(): void
+    {
+        $space = self::space();
+        $space->setBars([...$space->getBars(), Bar::fromArray(['name' => 'Truss levo', 'kind' => 'truss', 'distance' => 4000, 'offset' => -5000, 'length' => 6000, 'angle' => 90, 'height' => 5500])]);
+        $plot = Plot::of(new VenueFile(2, heads: [
+            self::head(1, 'Zadaj', x: -5000, y: 6000, bar: 'Truss levo'),
+            self::head(2, 'Spredaj', x: -5000, y: 1500, bar: 'truss  levo'),
+            self::head(3, 'Na sredi', x: -5000, y: 4000, bar: 'Truss levo'),
+            self::head(4, 'Brez mesta', bar: 'Truss levo'),
+            self::head(5, 'Na cugu', x: 1000, y: 1500, bar: 'Cug 1'),
+        ]), $space);
+
+        self::assertNotNull($plot);
+        $group = $plot->groups[1];
+        self::assertSame('Truss levo', $group->name);
+        self::assertTrue($group->bar?->isAlong());
+        // All of them are five metres to the left, so that says nothing about their order.
+        self::assertSame(['Spredaj', 'Na sredi', 'Zadaj', 'Brez mesta'], array_map(static fn (PatchHead $head): string => $head->name, $group->heads));
+        self::assertSame(Plot::FLOWN, $group->sheet);
+        // The truss is on the plan with its two ends, and the heads are on it.
+        self::assertNotNull($plot->plan);
+        $line = array_find($plot->plan->bars, static fn (PlanBar $bar): bool => 'Truss levo' === $bar->bar->name);
+        self::assertNotNull($line);
+        self::assertSame([$plot->plan->x(-5000), $plot->plan->y(1000), $plot->plan->y(7000)], [$line->x1, $line->y1, $line->y2]);
+        self::assertSame($line->x1, $plot->marks[0]->x);
     }
 
     private static function space(): Space

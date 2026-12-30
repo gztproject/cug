@@ -34,6 +34,7 @@ bar.twice: "The name “{{ name }}” is there twice. A fixture in a patch names
 bar.too_many: No more than {{ limit }} rows.
 bar.too_far: This distance is too large.
 bar.bad_length: The length has to be more than nothing.
+bar.bad_angle: The rotation can be from -90 to 90 degrees.
 bar.too_high: This height is too large.
 bar.bad_load: The load is between 0 and 100,000 kg.
 seating.no_colon: "Something is missing in line {{ line }}. Write it for example like this: 1-10: 1-24"

@@ -4,6 +4,7 @@
 {% if bars is not empty %}
     {% set off_centre = bars|filter(bar => bar.offset)|length > 0 %}
     {% set with_load = bars|filter(bar => bar.load is not null)|length > 0 %}
+    {% set with_turn = bars|filter(bar => bar.turned)|length > 0 %}
     <details class="bars"{{ bars|length <= 12 ? ' open' }}>
         <summary>{{ 'bar.title'|trans }} ({{ bars|length }})</summary>
         <table class="bars-table">
@@ -14,6 +15,7 @@
                     <th scope="col" class="figure">{{ 'bar.from_edge'|trans }}</th>
                     {% if off_centre %}<th scope="col" class="figure">{{ 'bar.from_centre'|trans }}</th>{% endif %}
                     <th scope="col" class="figure">{{ 'bar.length_short'|trans }}</th>
+                    {% if with_turn %}<th scope="col" class="figure">{{ 'bar.angle_short'|trans }}</th>{% endif %}
                     <th scope="col" class="figure">{{ 'bar.height_short'|trans }}</th>
                     {% if with_load %}<th scope="col" class="figure">{{ 'bar.load_short'|trans }}</th>{% endif %}
                 </tr>
@@ -26,6 +28,7 @@
                         <td class="figure">{{ bar.distance is not null ? ui.metres(bar.distance / 1000) }}</td>
                         {% if off_centre %}<td class="figure">{{ bar.offset ? ui.metres((bar.offset / 1000)|abs) ~ ' ' ~ (bar.offset < 0 ? 'bar.left' : 'bar.right')|trans }}</td>{% endif %}
                         <td class="figure">{{ bar.length is not null ? ui.metres(bar.length / 1000) }}</td>
+                        {% if with_turn %}<td class="figure">{{ bar.turned ? bar.turn ~ '°' }}</td>{% endif %}
                         <td class="figure">{{ bar.height is not null ? ui.metres(bar.height / 1000) }}</td>
                         {% if with_load %}<td class="figure">{{ bar.load is not null ? bar.load|format_number ~ ' kg' }}</td>{% endif %}
                     </tr>

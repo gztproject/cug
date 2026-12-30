@@ -3,7 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 import * as Turbo from '@hotwired/turbo';
 import * as drafts from '../drafts.js';
 import { GdtfProblem, readGdtf } from '../gdtf.js';
-import { barKey, carry, piles, sheetOf, snap } from '../plot.js';
+import { barKey, carry, held, piles, sheetOf, snap, step } from '../plot.js';
 import { isReachable } from '../waiting.js';
 
 /* stimulusFetch: 'lazy' */
@@ -132,7 +132,7 @@ export default class extends Controller {
     settled(event) {
         clearTimeout(this.waiting);
         const field = event?.target?.dataset?.field;
-        if (field === 'bar' || field === 'x') {
+        if (field === 'bar' || field === 'x' || field === 'y') {
             const row = event.target.closest('.head-row');
             this.hang(row, this.rowOf.get(row), field);
         }
@@ -143,7 +143,8 @@ export default class extends Controller {
 
     /**
      * A measured bar knows how far back and how high it is, so nobody has to type that for every head on it.
-     * A boom or a stand is one spot, and its heads are all there.
+     * One that runs along the stage knows how far to the side instead. A boom or a stand is one spot, and its
+     * heads are all there.
      */
     hang(row, head, field) {
         const bar = this.bars.get(barKey(head.bar));
@@ -154,8 +155,8 @@ export default class extends Controller {
             if (field === 'bar') {
                 Object.assign(head, { x: bar.offset ?? 0, y: bar.distance });
             }
-        } else if (Number.isInteger(head.x) && (field === 'bar' || (head.y ?? null) === null)) {
-            head.y = bar.distance;
+        } else {
+            Object.assign(head, held(bar, head, field) ?? {});
         }
         if (!bar.spot && field === 'bar' && bar.height !== null) {
             head.z = bar.height;
@@ -321,8 +322,9 @@ export default class extends Controller {
     /** With the keyboard: the arrows move it, Delete takes it off the plot, Enter goes to its row. */
     nudge(event) {
         const head = this.headOf.get(event.target.closest('.plot-mark'));
-        const step = (event.shiftKey ? 10 : 1) * NUDGE;
-        const [right, back] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key] ?? [0, 0];
+        // Not "step": that is the function from plot.js that moves it.
+        const far = (event.shiftKey ? 10 : 1) * NUDGE;
+        const [right, back] = { ArrowLeft: [-far, 0], ArrowRight: [far, 0], ArrowUp: [0, far], ArrowDown: [0, -far] }[event.key] ?? [0, 0];
         if (!head || (right === 0 && back === 0 && !['Delete', 'Backspace', 'Enter'].includes(event.key))) {
             return;
         }
@@ -333,11 +335,10 @@ export default class extends Controller {
             row.querySelector('[data-field=name]').focus();
             return;
         }
-        if (right !== 0) {
-            // Along its bar it stays on it.
-            head.x = Math.max(-REACH.x, Math.min(REACH.x, head.x + right));
-        } else if (back !== 0) {
-            carry(head, { x: head.x, y: Math.max(-REACH.y, Math.min(REACH.y, head.y + back)), bar: null }, this.bars);
+        if (right !== 0 || back !== 0) {
+            // Along its bar it stays on it, whichever way the bar runs.
+            step(head, this.bars, right, back);
+            Object.assign(head, { x: Math.max(-REACH.x, Math.min(REACH.x, head.x)), y: Math.max(-REACH.y, Math.min(REACH.y, head.y)) });
         } else {
             Object.assign(head, { x: null, y: null });
         }
