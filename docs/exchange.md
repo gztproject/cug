@@ -40,6 +40,15 @@ A venue can go from one CUG to another as a file. This page describes that file,
 - `kind` may be missing, and files from before it existed don't have it. The list can grow: a reader takes a value that it doesn't know as missing, and doesn't refuse the venue.
 - `category` is always there, because older readers insist on it. When nobody wrote anything, it repeats the value of `kind`, and a reader that knows `kind` leaves it out.
 
+## Bars
+
+A space has what lights hang or stand on in `bars`, up to 150 of them, each with a `name` and a `kind`: `fly_bar`, `truss`, `bridge`, `boom`, `stand` or `floor`. Where it is comes in metres from the middle of the front edge of the stage, the same way as the places of heads in a [patch](decisions.md#patches): `distance` behind the edge (negative in front of it), `offset` of its middle to the right as the audience sees it, `length` and `height` above the stage floor. `load` is in kilograms.
+
+- Everything but the name may be missing. A reader takes a `kind` that it doesn't know as `fly_bar`.
+- A head of a patch names its bar, so a name is there once in a space. Of two with the same name a reader keeps the first.
+- The bars of a space are compared as a whole: whoever imports takes all of them or none.
+- Readers from before 0.1.0-beta.12 leave them out.
+
 ## Seating plans
 
 A space has them in `seating`, each with a `name`, `remarks` and up to 60 `sections`. A section has a `name`, a `side` (`centre`, `left` or `right`, for somebody who looks at the stage) and `rows`, the text that [seating plans](seating.md) are written in. `accessible` and `restricted` name places for wheelchairs and seats with a restricted view in the same way.

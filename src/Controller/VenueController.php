@@ -10,6 +10,7 @@ use App\Calendar\SiteTime;
 use App\Entity\Space;
 use App\Entity\Venue;
 use App\Equipment\EquipmentTree;
+use App\Form\BarsType;
 use App\Form\SpaceType;
 use App\Form\VenueType;
 use App\Map\Place;
@@ -182,5 +183,20 @@ final class VenueController extends AppController
         }
 
         return $this->render('venue/space_form.html.twig', ['form' => $form, 'venue' => $venue, 'space' => $space]);
+    }
+
+    #[Route('/spaces/{id:space}/bars', name: 'app_space_bars', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::EDIT, subject: 'space')]
+    public function bars(Request $request, Space $space): Response
+    {
+        $form = $this->createForm(BarsType::class, $space)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->flush();
+            $this->addFlash('success', 'flash.saved');
+
+            return $this->redirectToRoute('app_venue_show', ['id' => $space->getVenue()->getId(), '_fragment' => 'stage'], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('venue/bars_form.html.twig', ['form' => $form, 'venue' => $space->getVenue(), 'space' => $space]);
     }
 }

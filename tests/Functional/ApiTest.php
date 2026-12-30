@@ -10,6 +10,7 @@ use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
+use App\Stage\Bar;
 use App\Tests\Support\SampleFiles;
 use App\Tests\Support\SampleVenueFile;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -91,6 +92,7 @@ final class ApiTest extends AppTestCase
     public function testAVenueWithEverythingThere(): void
     {
         $this->venue->setRemarks('Ključ ima **hišnik**.')->setLatitude(46.0)->setLongitude(14.5);
+        $this->venue->getActiveSpaces()[0]->setBars([Bar::fromArray(['name' => 'Cug 1', 'kind' => 'fly_bar', 'distance' => 1500, 'length' => 12000, 'height' => 6250, 'load' => 200])]);
         $contact = $this->contact($this->editor, 'sever', true, $this->venue);
         $patch = $this->patch($this->venue, $this->editor, 'sever', true);
         $show = $this->show($this->editor, 'sever', true);
@@ -104,6 +106,8 @@ final class ApiTest extends AppTestCase
         self::assertSame('Gledališče Primer', $this->value('name'));
         self::assertSame(46, $this->value('latitude'));
         self::assertSame('Ključ ima **hišnik**.', $this->value('remarks'));
+        // In metres, like every other length.
+        self::assertSame([['name' => 'Cug 1', 'kind' => 'fly_bar', 'distance' => 1.5, 'offset' => null, 'length' => 12, 'height' => 6.25, 'load' => 200]], $this->value('spaces.0.bars'));
         self::assertSame([$contact->getName()], $this->value('contacts.*.name'));
         self::assertSame([$patch->getId()->toRfc4122()], $this->value('patches.*.id'));
         self::assertSame([1, 2], $this->value('patches.0.newest_revision.universes'));

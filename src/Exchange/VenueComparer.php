@@ -14,6 +14,7 @@ use App\Entity\VenueLink;
 use App\Enum\EquipmentCondition;
 use App\Enum\SeatingSide;
 use App\Seating\Section;
+use App\Stage\Bar;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -103,13 +104,13 @@ final readonly class VenueComparer
                 if (!$space->isArchived()) {
                     $context = \count($record->spaces) > 1 || $venue->hasSeveralSpaces() ? $space->getName() : null;
                     $comparison->add(self::text('space:'.$theirs->id.':name', 'space.name', $space->getName(), $theirs->name, static fn (string $value) => $space->setName($value), $context));
-                    array_map($comparison->add(...), self::spaceFacts($theirs, $space, $context));
+                    array_map($comparison->add(...), $this->spaceFacts($theirs, $space, $context));
                     $this->compareSeating($comparison, $theirs->seating, $space, $seating, $known);
                 }
                 continue;
             }
             $space = new Space($venue, $theirs->name ?? $this->translator->trans('import.space_number', ['number' => $index + 1]));
-            $facts = [...self::spaceFacts($theirs, $space), ...array_map(fn (SeatingRecord $plan): Change => $this->newSeating($comparison, $plan, $space), $theirs->seating)];
+            $facts = [...$this->spaceFacts($theirs, $space), ...array_map(fn (SeatingRecord $plan): Change => $this->newSeating($comparison, $plan, $space), $theirs->seating)];
             $comparison->add(new Change('space:'.$theirs->id, 'import.new_space', null, $space->getName(), static function () use ($comparison, $venue, $theirs, $space, $facts): void {
                 self::applyAll($facts);
                 $venue->addSpace($space);
@@ -119,7 +120,7 @@ final readonly class VenueComparer
     }
 
     /** @return list<Change> */
-    private static function spaceFacts(SpaceRecord $theirs, Space $space, ?string $context = null): array
+    private function spaceFacts(SpaceRecord $theirs, Space $space, ?string $context = null): array
     {
         $key = 'space:'.$theirs->id.':';
 
@@ -132,7 +133,30 @@ final readonly class VenueComparer
             self::text($key.'dmx_points', 'space.dmx_points', $space->getDmxPoints(), $theirs->dmxPoints, static fn (string $value) => $space->setDmxPoints($value), $context),
             self::text($key.'rigging', 'space.rigging', $space->getRigging(), $theirs->rigging, static fn (string $value) => $space->setRigging($value), $context),
             self::text($key.'remarks', 'space.remarks', $space->getRemarks(), $theirs->remarks, static fn (string $value) => $space->setRemarks($value), $context),
+            // As a whole, like a seating plan: the bars of a house are measured together.
+            self::text($key.'bars', 'bar.title', $this->bars($space->getBars()), $this->bars($theirs->bars), static fn () => $space->setBars($theirs->bars), $context),
         ]));
+    }
+
+    /**
+     * One line for each bar, as the page of a venue says it.
+     *
+     * @param list<Bar> $bars
+     */
+    private function bars(array $bars): string
+    {
+        // In the order in which a space keeps them, so that the same bars always read the same.
+        usort($bars, static fn (Bar $a, Bar $b): int => [null === $a->distance, $a->distance] <=> [null === $b->distance, $b->distance]);
+        $metres = static fn (int $millimetres): string => (string) self::metres((string) ($millimetres / 1000)).' m';
+
+        return implode("\n", array_map(fn (Bar $bar): string => implode(', ', array_filter([
+            $bar->name.': '.mb_strtolower($this->translator->trans($bar->kind->label())),
+            null === $bar->distance ? null : mb_strtolower($this->translator->trans('bar.from_edge')).' '.$metres($bar->distance),
+            null === $bar->offset || 0 === $bar->offset ? null : mb_strtolower($this->translator->trans('bar.from_centre')).' '.$metres(abs($bar->offset)).' '.$this->translator->trans($bar->offset < 0 ? 'bar.left' : 'bar.right'),
+            null === $bar->length ? null : mb_strtolower($this->translator->trans('bar.length_short')).' '.$metres($bar->length),
+            null === $bar->height ? null : mb_strtolower($this->translator->trans('bar.height_short')).' '.$metres($bar->height),
+            null === $bar->load ? null : $bar->load.' kg',
+        ])), $bars));
     }
 
     /**

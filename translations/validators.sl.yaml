@@ -30,6 +30,12 @@ seating.no_rows: Vpiši vsaj eno vrsto.
 seating.no_sections: Vpiši vsaj en del dvorane.
 seating.too_many_sections: Naenkrat gre največ {{ limit }} delov dvorane.
 seating.section_twice: "Del dvorane »{{ name }}« je vpisan dvakrat."
+bar.twice: "Ime »{{ name }}« je vpisano dvakrat. Naprava v patchu pove cev po imenu, zato je lahko vsako ime samo eno."
+bar.too_many: Največ je lahko {{ limit }} vrstic.
+bar.too_far: Ta razdalja je prevelika.
+bar.bad_length: Dolžina mora biti večja od nič.
+bar.too_high: Ta višina je prevelika.
+bar.bad_load: Nosilnost je med 0 in 100 000 kg.
 seating.no_colon: "V {{ line }}. vrstici nekaj manjka. Napiši jo na primer tako: 1-10: 1-24"
 seating.no_seats: "V {{ line }}. vrstici ni sedežev."
 seating.not_understood: "V {{ line }}. vrstici ni jasno, kaj pomeni »{{ text }}«."

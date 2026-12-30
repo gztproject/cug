@@ -7,15 +7,19 @@ declare(strict_types=1);
 namespace App\Exchange;
 
 use App\Entity\SeatingPlan;
+use App\Entity\Space;
+use App\Enum\BarKind;
 use App\Enum\Confidence;
 use App\Enum\EquipmentCondition;
 use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
 use App\Enum\SeatingSide;
+use App\Patch\VenueFileReader;
 use App\Seating\InvalidRows;
 use App\Seating\Row;
 use App\Seating\RowReader;
 use App\Seating\Section;
+use App\Stage\Bar;
 
 /**
  * Reads an exchange file. It comes from somebody else, so everything in it is checked, and nothing is opened
@@ -188,6 +192,7 @@ final readonly class ExchangeReader
                 $space->text('rigging', 'space.rigging'),
                 $space->text('remarks', 'space.remarks'),
                 $this->seating($space, $seenPlans, $seats),
+                self::bars($space),
             );
             $venue->adopt($space);
         }
@@ -231,6 +236,32 @@ final readonly class ExchangeReader
         }
 
         return $plans;
+    }
+
+    /** @return list<Bar> */
+    private static function bars(Fields $space): array
+    {
+        $bars = [];
+        foreach ($space->objects('bars', 'bar.title', Space::MOST_BARS) as $part) {
+            $bar = new Bar();
+            $bar->name = $part->text('name', 'bar.name', VenueFileReader::MAX_BAR, needed: true) ?? '';
+            // A newer CUG may know more kinds. Where the bar is stays right all the same.
+            $bar->kind = BarKind::tryFrom($part->text('kind', 'bar.kind', 20) ?? '') ?? BarKind::FlyBar;
+            $far = VenueFileReader::MAX_REACH / 1000;
+            $high = VenueFileReader::MAX_HEIGHT / 1000;
+            foreach (['distance' => [-$far, $far], 'offset' => [-$far, $far], 'length' => [0.001, $far], 'height' => [-$high, $high]] as $field => [$from, $to]) {
+                $metres = $part->number($field, 'bar.'.$field, $from, $to);
+                $bar->{$field} = null === $metres ? null : (int) round($metres * 1000);
+            }
+            $bar->load = $part->whole('load', 'bar.load', Bar::MAX_LOAD);
+            $space->adopt($part);
+            // A head of a patch names its bar, so a name is there once. The first one stays.
+            if ('' !== $bar->name && !isset($bars[Bar::key($bar->name)])) {
+                $bars[Bar::key($bar->name)] = $bar;
+            }
+        }
+
+        return array_values($bars);
     }
 
     private static function seatsIn(Section $section): int

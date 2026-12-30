@@ -505,6 +505,39 @@ h2 + .facts, .flash + .facts { margin-top: .75rem; }
 .plan-walls { fill: none; stroke: var(--quiet); stroke-width: 1.5; }
 .plan-edge { stroke: var(--cue); stroke-width: 4; stroke-linecap: round; }
 .plan-measure { fill: none; stroke: var(--quiet); stroke-width: 1; }
+.plan-bar line { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.plan-bar rect { fill: var(--text); }
+.plan-bar.is-floor line { stroke: var(--quiet); stroke-dasharray: 5 4; }
+.plan-bar.is-floor rect { fill: var(--quiet); }
+.plan-bar.is-unmeasured line { stroke-dasharray: 2 4; }
+.ground-plan .plan-bar text { fill: var(--quiet); font-weight: 400; font-size: 12px; }
+.space > .bars { grid-column: 1 / -1; }
+.bars > summary { min-height: 2.75rem; padding-block: .5rem; font-weight: 650; cursor: pointer; }
+.bars-table { width: 100%; max-width: 46rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bars-table th, .bars-table td { padding: .375rem .75rem .375rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.bars-table thead th { color: var(--quiet); font-size: .9375rem; font-weight: 400; }
+.bars-table .figure { text-align: right; white-space: nowrap; }
+.bars-table :is(th, td):last-child { padding-right: 0; }
+
+/* The bars of a space, as a form */
+.hint-list { margin: .5rem 0 0; padding-left: 1.25rem; color: var(--quiet); }
+.bar-rows { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.bar-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; align-items: end; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.bar-row > .field { margin: 0; min-width: 0; }
+.bar-row > .field:first-child, .bar-row > ul { grid-column: 1 / -1; }
+.bar-row :is(input, select) { width: 100%; min-width: 0; }
+.bar-row input[type=number] { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-row > .head-remove { grid-column: 2; justify-self: end; }
+.bar-several { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .5rem .75rem; align-items: end; margin-block: .5rem 1rem; }
+.bar-several > .field { margin: 0; }
+.bar-several :is(input, select) { width: 100%; min-width: 0; }
+@media (min-width: 64rem) {
+    .bar-row { grid-template-columns: minmax(9rem, 2fr) minmax(7.5rem, 1.2fr) repeat(5, minmax(5.5rem, 1fr)) 2.75rem; padding-block: .375rem; }
+    .bar-row > .field:first-child { grid-column: auto; }
+    .bar-row > .head-remove { grid-column: 8; }
+    /* The first row's labels stand above the whole column. */
+    .bar-row:not(:first-child) > .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 .prose { max-width: var(--reading); }
 .prose > * + * { margin-top: .625rem; }

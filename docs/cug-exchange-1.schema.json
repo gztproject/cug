@@ -69,7 +69,21 @@
         "dmx_points": { "$ref": "#/$defs/text" },
         "rigging": { "$ref": "#/$defs/text" },
         "remarks": { "$ref": "#/$defs/text" },
-        "seating": { "type": ["array", "null"], "items": { "$ref": "#/$defs/seating" } }
+        "seating": { "type": ["array", "null"], "items": { "$ref": "#/$defs/seating" } },
+        "bars": { "type": ["array", "null"], "maxItems": 150, "items": { "$ref": "#/$defs/bar" } }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": ["string", "null"], "maxLength": 20 },
+        "distance": { "type": ["number", "null"], "minimum": -1000, "maximum": 1000 },
+        "offset": { "type": ["number", "null"], "minimum": -1000, "maximum": 1000 },
+        "length": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1000 },
+        "height": { "type": ["number", "null"], "minimum": -100, "maximum": 100 },
+        "load": { "type": ["integer", "null"], "minimum": 0, "maximum": 100000 }
       }
     },
     "seating": {

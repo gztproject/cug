@@ -162,6 +162,41 @@ space:
     plan_label: "Stage from above, {width} wide and {depth} deep"
     plan_audience: Audience
     last_one: A venue always has at least one space.
+bar:
+    title: Bars
+    intro: What the lights hang or stand on. A fixture in a patch names its bar, so write each name the way the house says it.
+    name: Name
+    kind: Kind
+    kind_fly_bar: Fly bar
+    kind_truss: Truss
+    kind_bridge: Bridge
+    kind_boom: Boom
+    kind_stand: Stand
+    kind_floor: Floor
+    distance: From the edge (m)
+    distance_help: From the edge means from the front edge of the stage towards the back wall. In front of the edge, above the audience, the number is negative.
+    offset: From the centre (m)
+    offset_help: From the centre says where the middle of the bar is. To the right as the audience sees it is positive, to the left negative. Empty means in the middle of the stage.
+    length: Length (m)
+    height: Height (m)
+    load: Load (kg)
+    from_edge: From the edge
+    from_centre: From the centre
+    length_short: Length
+    height_short: Height
+    load_short: Load
+    left: left
+    right: right
+    add_row: Add a row
+    remove: Remove the row
+    several: Add several of a kind
+    several_help: For example 30 fly bars, one every 20 cm. The names get running numbers, which you can change.
+    several_count: How many
+    several_first: The first, from the edge (m)
+    several_step: Apart (m)
+    several_add: Add to the list
+    plan_label: Bars from above
+    plan_bars: "{count, plural, one {# bar} other {# bars}}"
 show:
     next: "Next {when}, {where}"
     title: Title

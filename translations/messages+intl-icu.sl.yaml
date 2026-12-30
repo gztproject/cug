@@ -162,6 +162,41 @@ space:
     plan_label: "Oder od zgoraj, širina {width}, globina {depth}"
     plan_audience: Občinstvo
     last_one: Prizorišče ima vedno vsaj en prostor.
+bar:
+    title: Cugi in cevi
+    intro: Na čem visijo ali stojijo luči. Naprava v patchu pove cev po imenu, zato ime zapiši tako, kot mu pravite v hiši.
+    name: Ime
+    kind: Vrsta
+    kind_fly_bar: Cug
+    kind_truss: Truss
+    kind_bridge: Most
+    kind_boom: Stolp
+    kind_stand: Stojalo
+    kind_floor: Tla
+    distance: Od roba (m)
+    distance_help: Od roba pomeni od sprednjega roba odra proti zadnji steni. Pred robom, nad občinstvom, je številka negativna.
+    offset: Od sredine (m)
+    offset_help: Od sredine pove, kje je sredina cevi. Desno, kot gleda občinstvo, je pozitivno, levo negativno. Prazno pomeni na sredini odra.
+    length: Dolžina (m)
+    height: Višina (m)
+    load: Nosilnost (kg)
+    from_edge: Od roba
+    from_centre: Od sredine
+    length_short: Dolžina
+    height_short: Višina
+    load_short: Nosilnost
+    left: levo
+    right: desno
+    add_row: Dodaj vrstico
+    remove: Odstrani vrstico
+    several: Dodaj več enakih
+    several_help: Na primer 30 cugov na vsakih 20 cm. Imena dobijo zaporedne številke, ki jih lahko popraviš.
+    several_count: Koliko
+    several_first: Prvi od roba (m)
+    several_step: Razmik (m)
+    several_add: Dodaj na seznam
+    plan_label: Cugi in cevi od zgoraj
+    plan_bars: "{count, plural, one {# cev} two {# cevi} few {# cevi} other {# cevi}}"
 show:
     next: "Naslednjič {when}, {where}"
     title: Naslov

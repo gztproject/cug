@@ -469,7 +469,7 @@ components:
     Space:
       type: object
       description: Lengths are in metres. A venue has at least one space.
-      required: [id, name, stage_width, stage_depth, stage_height, capacity, power, dmx_points, rigging, remarks]
+      required: [id, name, stage_width, stage_depth, stage_height, capacity, power, dmx_points, rigging, remarks, bars]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -481,6 +481,23 @@ components:
         dmx_points: { type: string, nullable: true }
         rigging: { type: string, nullable: true }
         remarks: { type: string, nullable: true }
+        bars:
+          type: array
+          description: What lights hang or stand on, from the front of the house to the back wall. A head of a patch names its bar in `bar`.
+          items: { $ref: '#/components/schemas/Bar' }
+    Bar:
+      type: object
+      description: >-
+        Lengths are in metres and measured from the middle of the front edge of the stage, as the places of heads in a venue file are.
+      required: [name, kind, distance, offset, length, height, load]
+      properties:
+        name: { type: string }
+        kind: { type: string, description: "`fly_bar`, `truss`, `bridge`, `boom`, `stand` or `floor`. The list can grow." }
+        distance: { type: number, nullable: true, description: "Behind the front edge of the stage. Negative in front of it." }
+        offset: { type: number, nullable: true, description: "Where its middle is, to the right of the middle of the stage as the audience sees it. Null means in the middle." }
+        length: { type: number, nullable: true }
+        height: { type: number, nullable: true, description: "Above the stage floor." }
+        load: { type: integer, nullable: true, description: "Kilograms." }
     Contact:
       type: object
       description: Personal data. An app that keeps a copy has to delete it when it is signed out.

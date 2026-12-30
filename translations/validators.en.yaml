@@ -30,6 +30,12 @@ seating.no_rows: Enter at least one row.
 seating.no_sections: Enter at least one section.
 seating.too_many_sections: No more than {{ limit }} sections at once.
 seating.section_twice: "The section “{{ name }}” is there twice."
+bar.twice: "The name “{{ name }}” is there twice. A fixture in a patch names its bar, so each name can be there only once."
+bar.too_many: No more than {{ limit }} rows.
+bar.too_far: This distance is too large.
+bar.bad_length: The length has to be more than nothing.
+bar.too_high: This height is too large.
+bar.bad_load: The load is between 0 and 100,000 kg.
 seating.no_colon: "Something is missing in line {{ line }}. Write it for example like this: 1-10: 1-24"
 seating.no_seats: "There are no seats in line {{ line }}."
 seating.not_understood: "In line {{ line }} it isn't clear what “{{ text }}” means."

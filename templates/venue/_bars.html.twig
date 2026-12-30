@@ -1,0 +1,36 @@
+{# What lights hang or stand on in a space. Needs: space. #}
+{% import '_macros.html.twig' as ui %}
+{% set bars = space.bars %}
+{% if bars is not empty %}
+    {% set off_centre = bars|filter(bar => bar.offset)|length > 0 %}
+    {% set with_load = bars|filter(bar => bar.load is not null)|length > 0 %}
+    <details class="bars"{{ bars|length <= 12 ? ' open' }}>
+        <summary>{{ 'bar.title'|trans }} ({{ bars|length }})</summary>
+        <table class="bars-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'bar.name'|trans }}</th>
+                    <th scope="col">{{ 'bar.kind'|trans }}</th>
+                    <th scope="col" class="figure">{{ 'bar.from_edge'|trans }}</th>
+                    {% if off_centre %}<th scope="col" class="figure">{{ 'bar.from_centre'|trans }}</th>{% endif %}
+                    <th scope="col" class="figure">{{ 'bar.length_short'|trans }}</th>
+                    <th scope="col" class="figure">{{ 'bar.height_short'|trans }}</th>
+                    {% if with_load %}<th scope="col" class="figure">{{ 'bar.load_short'|trans }}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for bar in bars %}
+                    <tr>
+                        <th scope="row">{{ bar.name }}</th>
+                        <td>{{ bar.kind.label|trans }}</td>
+                        <td class="figure">{{ bar.distance is not null ? ui.metres(bar.distance / 1000) }}</td>
+                        {% if off_centre %}<td class="figure">{{ bar.offset ? ui.metres((bar.offset / 1000)|abs) ~ ' ' ~ (bar.offset < 0 ? 'bar.left' : 'bar.right')|trans }}</td>{% endif %}
+                        <td class="figure">{{ bar.length is not null ? ui.metres(bar.length / 1000) }}</td>
+                        <td class="figure">{{ bar.height is not null ? ui.metres(bar.height / 1000) }}</td>
+                        {% if with_load %}<td class="figure">{{ bar.load is not null ? bar.load|format_number ~ ' kg' }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </details>
+{% endif %}

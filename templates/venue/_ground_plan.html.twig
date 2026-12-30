@@ -1,30 +1,55 @@
-{# The stage to scale, seen from above, with a grid of one metre. Audience at the bottom, as on a plan. #}
+{#
+   A stage to scale, seen from above, with a grid of one metre from its middle and its front edge, and its bars.
+   Audience at the bottom, as on a plan. Needs: space. May get: plan (App\Stage\Plan), marks (what a patch puts on it).
+#}
 {% import '_macros.html.twig' as ui %}
-{% set w = space.stageWidth * 1 %}
-{% set d = space.stageDepth * 1 %}
-{% if w > 0 and d > 0 %}
-    {% set k = min(320 / w, 260 / d) %}
-    {% set W = (w * k)|round(1) %}
-    {% set D = (d * k)|round(1) %}
-    {% set grid = 'grid-' ~ space.id %}
-    <figure class="ground-plan">
-        <svg viewBox="0 0 {{ W + 84 }} {{ D + 62 }}" width="{{ W + 84 }}" role="img" aria-label="{{ 'space.plan_label'|trans({width: ui.metres(w), depth: ui.metres(d)}) }}">
-            <defs>
-                <pattern id="{{ grid }}" width="{{ k|round(3) }}" height="{{ k|round(3) }}" patternUnits="userSpaceOnUse">
-                    <path class="plan-grid" d="M {{ k|round(3) }} 0 L 0 0 0 {{ k|round(3) }}"/>
-                </pattern>
-            </defs>
-            <g transform="translate(76 4)">
-                <rect class="plan-floor" width="{{ W }}" height="{{ D }}"/>
-                <rect fill="url(#{{ grid }})" width="{{ W }}" height="{{ D }}"/>
-                <rect class="plan-walls" width="{{ W }}" height="{{ D }}"/>
-                <line class="plan-edge" x1="0" y1="{{ D }}" x2="{{ W }}" y2="{{ D }}"/>
-                <path class="plan-measure" d="M 0 {{ D + 14 }} H {{ W }} M 0 {{ D + 9 }} v 10 M {{ W }} {{ D + 9 }} v 10"/>
-                <text x="{{ W / 2 }}" y="{{ D + 34 }}" text-anchor="middle">{{ ui.metres(w) }}</text>
-                <path class="plan-measure" d="M -14 0 V {{ D }} M -19 0 h 10 M -19 {{ D }} h 10"/>
-                <text x="-22" y="{{ D / 2 + 5 }}" text-anchor="end">{{ ui.metres(d) }}</text>
-                <text class="plan-note" x="{{ W / 2 }}" y="{{ D + 54 }}" text-anchor="middle">{{ 'space.plan_audience'|trans }}</text>
-            </g>
+{% set plan = plan ?? stage_plan(space) %}
+{% if plan %}
+    {% set stage = plan.stage %}
+    {% set left = (stage ? 76 : 8) + plan.namesLeft %}
+    {% set below = stage ? 62 : 30 %}
+    {% set full = plan.width + left + 8 + plan.names %}
+    {% set k = plan.scale|round(3) %}
+    {% set grid = 'grid-' ~ space.id ~ (marks is defined ? '-plot') %}
+    {% set says = [
+        stage ? 'space.plan_label'|trans({width: ui.metres(plan.metresWide), depth: ui.metres(plan.metresDeep)}) : 'bar.plan_label'|trans,
+        plan.bars is not empty ? 'bar.plan_bars'|trans({count: plan.bars|length}) : null,
+        marks is defined ? 'plot.plan_heads'|trans({count: marks|length}) : null,
+    ]|filter(v => v)|join(', ') %}
+    <figure class="ground-plan{{ marks is defined ? ' is-plot' }}">
+        <svg viewBox="{{ -left }} -8 {{ full }} {{ plan.height + below + 8 }}" width="{{ full }}" role="img" aria-label="{{ says }}">
+            {% if stage %}
+                <defs>
+                    <pattern id="{{ grid }}" x="{{ plan.centre }}" y="{{ plan.edge }}" width="{{ k }}" height="{{ k }}" patternUnits="userSpaceOnUse">
+                        <path class="plan-grid" d="M {{ k }} 0 L 0 0 0 {{ k }}"/>
+                    </pattern>
+                </defs>
+                <rect class="plan-floor" x="{{ stage.x }}" y="{{ stage.y }}" width="{{ stage.width }}" height="{{ stage.height }}"/>
+                <rect fill="url(#{{ grid }})" x="{{ stage.x }}" y="{{ stage.y }}" width="{{ stage.width }}" height="{{ stage.height }}"/>
+                <rect class="plan-walls" x="{{ stage.x }}" y="{{ stage.y }}" width="{{ stage.width }}" height="{{ stage.height }}"/>
+            {% endif %}
+            <line class="plan-edge" x1="{{ stage ? stage.x : 0 }}" y1="{{ plan.edge }}" x2="{{ stage ? stage.x + stage.width : plan.width }}" y2="{{ plan.edge }}"/>
+            {% if not stage %}<path class="plan-measure" d="M {{ plan.centre }} {{ plan.edge - 6 }} v 12"/>{% endif %}
+            {% for line in plan.bars %}
+                <g class="plan-bar{{ line.bar.kind.flown ? ' is-flown' : ' is-floor' }}{{ line.isMeasured ? '' : ' is-unmeasured' }}">
+                    <title>{{ line.bar.name }}, {{ line.bar.kind.label|trans|lower }}</title>
+                    {% if line.spot %}
+                        <rect x="{{ line.x1 - 4 }}" y="{{ line.y - 4 }}" width="8" height="8"/>
+                    {% else %}
+                        <line x1="{{ line.x1 }}" y1="{{ line.y }}" x2="{{ line.x2 }}" y2="{{ line.y }}"/>
+                    {% endif %}
+                    {% if line.isNamed %}<text x="{{ line.isNamedLeft ? line.x1 - 8 : line.x2 + 8 }}" y="{{ line.y + 4 }}"{% if line.isNamedLeft %} text-anchor="end"{% endif %}>{{ line.bar.name }}</text>{% endif %}
+                </g>
+            {% endfor %}
+            {% if marks is defined %}{{ include('patch/_plot_marks.html.twig') }}{% endif %}
+            {% if stage %}
+                <path class="plan-measure" d="M {{ stage.x }} {{ plan.height + 14 }} H {{ stage.x + stage.width }} M {{ stage.x }} {{ plan.height + 9 }} v 10 M {{ stage.x + stage.width }} {{ plan.height + 9 }} v 10"/>
+                <text x="{{ stage.x + stage.width / 2 }}" y="{{ plan.height + 34 }}" text-anchor="middle">{{ ui.metres(plan.metresWide) }}</text>
+                {% set side = -plan.namesLeft %}
+                <path class="plan-measure" d="M {{ side - 14 }} {{ stage.y }} V {{ stage.y + stage.height }} M {{ side - 19 }} {{ stage.y }} h 10 M {{ side - 19 }} {{ stage.y + stage.height }} h 10"/>
+                <text x="{{ side - 22 }}" y="{{ stage.y + stage.height / 2 + 5 }}" text-anchor="end">{{ ui.metres(plan.metresDeep) }}</text>
+            {% endif %}
+            <text class="plan-note" x="{{ stage ? stage.x + stage.width / 2 : plan.centre }}" y="{{ plan.height + below - 8 }}" text-anchor="middle">{{ 'space.plan_audience'|trans }}</text>
         </svg>
     </figure>
 {% endif %}

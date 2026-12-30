@@ -6,10 +6,15 @@ declare(strict_types=1);
 
 namespace App\Exchange;
 
+use App\Stage\Bar;
+
 /** A space as the file has it. Lengths are written the way the database gives them back. */
 final readonly class SpaceRecord
 {
-    /** @param list<SeatingRecord> $seating */
+    /**
+     * @param list<SeatingRecord> $seating
+     * @param list<Bar>           $bars    none also when the file is from before there were bars
+     */
     public function __construct(
         public string $id,
         public ?string $name,
@@ -22,6 +27,7 @@ final readonly class SpaceRecord
         public ?string $rigging,
         public ?string $remarks,
         public array $seating = [],
+        public array $bars = [],
     ) {
     }
 }

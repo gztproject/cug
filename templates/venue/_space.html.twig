@@ -6,12 +6,14 @@
     [space.capacity is not null ? 'space.capacity' : null, space.capacity is not null ? space.capacity|format_number : null],
 ]|filter(fact => fact[0]) %}
 {% set texts = {'space.power': space.power, 'space.dmx_points': space.dmxPoints, 'space.rigging': space.rigging, 'space.remarks': space.remarks}|filter(text => text) %}
-{% set has_plan = space.stageWidth and space.stageDepth %}
+{% set plan = stage_plan(space) %}
+{% set has_plan = plan is not null %}
 <div class="space{{ has_plan ? ' has-plan' }}">
     {{ include('venue/_ground_plan.html.twig') }}
     <dl class="facts">
         {% for fact in facts %}<div class="fact-short"><dt>{{ fact[0]|trans }}</dt><dd>{{ fact[1] }}</dd></div>{% endfor %}
         {% for label, text in texts %}<div><dt>{{ label|trans }}</dt><dd class="prose">{{ text|remarks }}</dd></div>{% endfor %}
     </dl>
-    {% if not has_plan and facts is empty and texts is empty %}<p class="empty">{{ 'space.empty'|trans }}</p>{% endif %}
+    {{ include('venue/_bars.html.twig') }}
+    {% if not has_plan and facts is empty and texts is empty and space.bars is empty %}<p class="empty">{{ 'space.empty'|trans }}</p>{% endif %}
 </div>

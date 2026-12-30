@@ -17,6 +17,7 @@ use App\Repository\EquipmentItemRepository;
 use App\Repository\SeatingPlanRepository;
 use App\Repository\VenueRepository;
 use App\Seating\Section;
+use App\Stage\Bar;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -130,6 +131,7 @@ final readonly class VenueExporter
             'rigging' => self::clean($space->getRigging()),
             'remarks' => self::clean($space->getRemarks()),
             'seating' => array_map(self::seating(...), $seating),
+            'bars' => array_map(static fn (Bar $bar): array => [...$bar->toMetres(), 'name' => self::clean($bar->name)], $space->getBars()),
         ];
     }
 

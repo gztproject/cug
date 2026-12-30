@@ -11,16 +11,19 @@ use App\Entity\Contract\Scoped;
 use App\Entity\Contract\Tracked;
 use App\Entity\Trait\ArchivableTrait;
 use App\Entity\Trait\TrackedTrait;
+use App\Stage\Bar;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity]
 class Space implements Tracked, Archivable
 {
     use ArchivableTrait;
     use TrackedTrait;
+    public const int MOST_BARS = 150;
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -67,6 +70,14 @@ class Space implements Tracked, Archivable
     #[ORM\Column(type: 'text', nullable: true)]
     #[Assert\Length(max: 20000)]
     private ?string $remarks = null;
+
+    /**
+     * What lights hang or stand on, see App\Stage\Bar.
+     *
+     * @var list<array<string, mixed>>
+     */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    private array $bars = [];
 
     public function __construct(Venue $venue, string $name = '')
     {
@@ -198,6 +209,39 @@ class Space implements Tracked, Archivable
         return $this;
     }
 
+    /** @return list<Bar> from the front of the house to the back wall, and the ones that nobody measured last */
+    public function getBars(): array
+    {
+        return array_map(Bar::fromArray(...), $this->bars);
+    }
+
+    /** @param array<Bar> $bars */
+    public function setBars(array $bars): static
+    {
+        $bars = array_values($bars);
+        // In the order of a walk from the audience to the back wall. What was typed first stays first among equals.
+        usort($bars, static fn (Bar $a, Bar $b): int => [null === $a->distance, $a->distance] <=> [null === $b->distance, $b->distance]);
+        $this->bars = array_map(static fn (Bar $bar): array => $bar->toArray(), $bars);
+
+        return $this;
+    }
+
+    public function findBar(?string $name): ?Bar
+    {
+        return null === $name ? null : array_find($this->getBars(), static fn (Bar $bar): bool => Bar::key($bar->name) === Bar::key($name));
+    }
+
+    /** A head of a patch says which bar it is on by its name. */
+    #[Assert\Callback]
+    public function validateBars(ExecutionContextInterface $context): void
+    {
+        $names = array_map(static fn (Bar $bar): string => Bar::key($bar->name), $this->getBars());
+        $twice = array_diff_key($names, array_unique($names));
+        if ([] !== $twice) {
+            $context->buildViolation('bar.twice', ['{{ name }}' => $this->getBars()[array_key_first($twice)]->name])->atPath('bars')->addViolation();
+        }
+    }
+
     public function getActivityLabel(): string
     {
         return \sprintf('%s, %s', $this->venue->getName(), $this->name);
@@ -214,6 +258,6 @@ class Space implements Tracked, Archivable
         return array_any(
             [$this->stageWidth, $this->stageDepth, $this->stageHeight, $this->power, $this->dmxPoints, $this->rigging, $this->capacity, $this->remarks],
             static fn (mixed $fact): bool => null !== $fact && '' !== $fact,
-        );
+        ) || [] !== $this->bars;
     }
 }

@@ -81,6 +81,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - *List za izvedbo* (Sheet for the day) on a performance: the show, the day and the times in large type, who works with their tasks, the notes, what went wrong there the last time, and then the venue with its contacts and stage, on A4. Who works is on it only for the crew itself.
 - On a phone the calendar lists the next dates after the month it shows, so that it doesn't end with the last day that has something.
 - People who work with a crew without an account: a contact of the crew is marked as such, and can then be put on performances like a member. Whoever leads the crew enters their answer. Once they have an account, by invitation from that contact or by saying *To sem jaz* (That's me) on the first page, what was entered for them is theirs.
+- The bars of a space: fly bars, trusses, bridges, booms, stands and places on the floor, each with its distance from the front edge of the stage, length, height and load. They are drawn on the stage plan, listed on the venue's page and on the sheet to print, and go along in the exchange of venues and in the API. Many fly bars of a kind are added at once.
 
 ### Changed
 

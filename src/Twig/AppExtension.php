@@ -6,10 +6,13 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use App\Entity\Space;
+use App\Stage\Plan;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigFunction;
 
 final readonly class AppExtension
 {
@@ -26,6 +29,13 @@ final readonly class AppExtension
             // People type remarks line by line and expect to see them that way.
             'renderer' => ['soft_break' => "<br>\n"],
         ]);
+    }
+
+    /** The stage of a space from above with its bars, or nothing where nobody measured anything. */
+    #[AsTwigFunction('stage_plan')]
+    public function stagePlan(Space $space): ?Plan
+    {
+        return Plan::of(null === $space->getStageWidth() ? null : (float) $space->getStageWidth(), null === $space->getStageDepth() ? null : (float) $space->getStageDepth(), $space->getBars());
     }
 
     #[AsTwigFilter('remarks', isSafe: ['html'])]

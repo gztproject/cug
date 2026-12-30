@@ -309,6 +309,19 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - A plan's count of seats doesn't overwrite the number in the stage details. The page says when they differ, because both can be right: a space can have several plans.
 - **In an exchange file a plan stays the text that was typed,** and belongs to its space. Another crew's rows replace ours only as a whole, because half of one numbering and half of another would be no auditorium. The reader counts the seats of the whole file: a line of 20 characters can stand for 10,000 of them, so the size of a file doesn't say how much work it is.
 
+## Bars
+
+- **A bar is anything lights hang or stand on:** a fly bar, a truss, a bridge, a boom, a stand, a place on the floor. The kind says whether what is on it is flown, which a name or a height can't: a boom has a name and stands on the floor.
+- **Measured like the places in a venue file,** from the middle of the front edge of the stage, to the right as the audience sees it and away from the audience, in whole millimetres. So a bar and a head on it need no conversion, and a bar in front of the edge, above the audience, simply has a negative distance. People type metres.
+- **Everything but the name may be missing.** A house often knows the names of its bars long before anybody measures them, and a head of a patch only needs the name.
+- **A name is there once in a space,** whatever its capitals and spaces, because a head of a patch says which bar it is on by the name.
+- The bars are one JSON column of their space, like the sections of a seating plan: always read and saved together. They are kept in the order of a walk from the audience to the back wall.
+- **The stage plan is drawn from the middle of the front edge,** and so is its grid of metres. It also draws where nobody measured the stage: bars around the edge they are measured from.
+- **A bar runs across the stage.** One along its side, as in a truss box, can't be drawn yet. Booms and stands are one spot.
+- **Many of a kind at once,** because a fly system is thirty bars that differ by a number and 20 cm. That needs JavaScript; without it the page has three empty rows, and saving brings three more.
+- **In an exchange file the bars of a space are taken as a whole,** like the rows of a seating plan: half of one house's measuring and half of another's would be no rig.
+- The free text about rigging stays, for what no table says: how the bars move, who may move them.
+
 ## The sheet to print
 
 - **It is a web page with print styles, not a PDF made on the server.** Every browser can save it as a PDF, and a PDF library would be one more dependency to keep safe.

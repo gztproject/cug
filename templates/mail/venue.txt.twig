@@ -23,6 +23,19 @@
 {% for label, text in {'space.power': space.power, 'space.dmx_points': space.dmxPoints, 'space.rigging': space.rigging, 'space.remarks': space.remarks}|filter(text => text) %}
 {{ label|trans }}: {{ text }}
 {% endfor %}
+{% if space.bars is not empty %}
+{{ 'bar.title'|trans }}:
+{% for bar in space.bars %}
+- {{ [
+    bar.name ~ ' (' ~ bar.kind.label|trans|lower ~ ')',
+    bar.distance is not null ? ('bar.from_edge'|trans|lower) ~ ' ' ~ (bar.distance / 1000)|format_number({max_fraction_digit: 2}) ~ ' m' : null,
+    bar.offset ? ('bar.from_centre'|trans|lower) ~ ' ' ~ ((bar.offset / 1000)|abs)|format_number({max_fraction_digit: 2}) ~ ' m ' ~ (bar.offset < 0 ? 'bar.left' : 'bar.right')|trans : null,
+    bar.length is not null ? ('bar.length_short'|trans|lower) ~ ' ' ~ (bar.length / 1000)|format_number({max_fraction_digit: 2}) ~ ' m' : null,
+    bar.height is not null ? ('bar.height_short'|trans|lower) ~ ' ' ~ (bar.height / 1000)|format_number({max_fraction_digit: 2}) ~ ' m' : null,
+    bar.load is not null ? bar.load|format_number ~ ' kg' : null,
+]|filter(v => v)|join(', ') }}
+{% endfor %}
+{% endif %}
 {% endfor %}
 {% endif %}
 {% if not equipment.empty %}

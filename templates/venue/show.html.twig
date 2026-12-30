@@ -86,7 +86,12 @@
                 {% for space in spaces %}
                     <div class="title-row">
                         <h2>{{ venue.hasSeveralSpaces ? space.name : 'space.title'|trans }}</h2>
-                        {% if can_edit %}{{ ui.quiet(path('app_space_edit', {id: space.id}), 'record.edit'|trans, 'edit') }}{% endif %}
+                        {% if can_edit %}
+                            <div class="actions">
+                                {{ ui.quiet(path('app_space_bars', {id: space.id}), 'bar.title'|trans, space.bars is empty ? 'plus' : 'edit') }}
+                                {{ ui.quiet(path('app_space_edit', {id: space.id}), 'record.edit'|trans, 'edit') }}
+                            </div>
+                        {% endif %}
                     </div>
                     {{ include('venue/_space.html.twig') }}
                 {% endfor %}

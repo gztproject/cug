@@ -17,6 +17,7 @@ use App\Enum\EquipmentKind;
 use App\Enum\LinkKind;
 use App\Exchange\ExchangeReader;
 use App\Exchange\Problem;
+use App\Stage\Bar;
 use App\Tests\Support\SampleExchange;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -595,6 +596,38 @@ final class ExchangeTest extends AppTestCase
         self::assertStringContainsString('Po načrtu.', $second);
         self::assertSame([98, 2, 1], [($layout = $this->seating()->getLayout())->count(), $layout->countAccessible(), $layout->countRestricted()]);
         self::assertSame(1, $this->rows('equipment_item', "model = 'SM58' AND kind = 'sound_microphone' AND category IS NULL"));
+        self::assertSame(
+            [['Most', 'bridge', -3000, null, null], ['Cug 1', 'fly_bar', 1500, null, 6250], ['Stolp levo', 'boom', 2000, -6500, 3000]],
+            array_map(static fn (Bar $bar): array => [$bar->name, $bar->kind->value, $bar->distance, $bar->offset, $bar->height], $this->only()->getActiveSpaces()[0]->getBars()),
+        );
+    }
+
+    public function testTheBarsOfASpaceAreTakenAsAWhole(): void
+    {
+        $this->editor();
+        $ids = [SampleExchange::id(), SampleExchange::id()];
+        $file = static fn (array $bars): string => SampleExchange::json([SampleExchange::venue(['id' => $ids[0], 'spaces' => [SampleExchange::space(['id' => $ids[1], 'bars' => $bars])]])]);
+        $cug = ['name' => 'Cug 1', 'kind' => 'fly_bar', 'distance' => 1.5, 'length' => 12, 'height' => 6.25, 'load' => 200];
+        // A kind from a newer CUG, the same name twice, and a number that is no length.
+        $this->import($file([$cug, ['name' => 'Lestev', 'kind' => 'ladder', 'distance' => 4, 'offset' => -5.5], ['name' => 'cug  1', 'distance' => 9]]));
+        self::assertSame(
+            [['Cug 1', 'fly_bar', 1500, null, 12000, 6250, 200], ['Lestev', 'fly_bar', 4000, -5500, null, null, null]],
+            array_map(static fn (Bar $bar): array => [$bar->name, $bar->kind->value, $bar->distance, $bar->offset, $bar->length, $bar->height, $bar->load], $this->only()->getActiveSpaces()[0]->getBars()),
+        );
+
+        // Again, and nothing is new. A file from before there were bars takes none away.
+        $this->upload($file([$cug, ['name' => 'Lestev', 'kind' => 'ladder', 'distance' => 4, 'offset' => -5.5]]));
+        self::assertSelectorTextContains('.import-candidate', 'ničesar novega');
+        $this->upload(SampleExchange::json([SampleExchange::venue(['id' => $ids[0], 'spaces' => [SampleExchange::space(['id' => $ids[1]])]])]));
+        self::assertSelectorTextContains('.import-candidate', 'ničesar novega');
+
+        // Another height is one change, with all the bars in it.
+        $page = $this->upload($file([[...$cug, 'height' => 7]]));
+        self::assertCount(1, $page->filter('.import-candidate input[name*="keys"]'));
+        self::assertStringContainsString('Cug 1: cug, od roba 1,5 m, dolžina 12 m, višina 7 m, 200 kg', $page->filter('.import-candidate')->text());
+
+        $page = $this->upload($file([['name' => 'Cug 1', 'length' => 0], ['kind' => 'truss']]));
+        self::assertStringContainsString('Dolžina (m)', $page->filter('main')->text());
     }
 
     /** From A to B to C: C still knows that it is A's venue, also when it later hears from A itself. */
@@ -775,7 +808,11 @@ final class ExchangeTest extends AppTestCase
     {
         $venue = $this->venue($user, $crew, $everyone);
         $venue->setAddress('Izmišljena 1')->setLatitude(46.05)->setLongitude(14.5)->setWebsite('https://example.org/')->setPhone('01 000')->setEmail('info@example.org')->setAccess("Vrata\r\nzadaj")->setRemarks('**Pozor**');
-        $venue->getActiveSpaces()[0]->setStageWidth('12.5')->setStageDepth('8')->setStageHeight('6.25')->setCapacity(300)->setPower('63 A')->setDmxPoints('4')->setRigging('12 cugov')->setRemarks('Črn pod');
+        $venue->getActiveSpaces()[0]->setStageWidth('12.5')->setStageDepth('8')->setStageHeight('6.25')->setCapacity(300)->setPower('63 A')->setDmxPoints('4')->setRigging('12 cugov')->setRemarks('Črn pod')->setBars([
+            Bar::fromArray(['name' => 'Cug 1', 'kind' => 'fly_bar', 'distance' => 1500, 'length' => 12000, 'height' => 6250, 'load' => 200]),
+            Bar::fromArray(['name' => 'Most', 'kind' => 'bridge', 'distance' => -3000]),
+            Bar::fromArray(['name' => 'Stolp levo', 'kind' => 'boom', 'distance' => 2000, 'offset' => -6500, 'height' => 3000]),
+        ]);
         $this->equipment($venue)->setSpace($venue->getActiveSpaces()[0])->setLocation('Cug 2')->setRemarks('Dva brez filtrov');
         $this->equipment($venue, 'SM58')->setKind(EquipmentKind::SoundMicrophone)->setCategory(null);
         $venue->addLink(new VenueLink($venue)->setTitle('Tloris')->setUrl('https://example.org/tloris.pdf')->setKind(LinkKind::Plan)->setFormat('pdf'));

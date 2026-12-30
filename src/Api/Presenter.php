@@ -16,6 +16,7 @@ use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Security\Permission;
+use App\Stage\Bar;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /** What each record looks like to an app. config/openapi.yaml describes the same, and the tests compare the two. */
@@ -176,6 +177,7 @@ final readonly class Presenter
             'dmx_points' => $space->getDmxPoints(),
             'rigging' => $space->getRigging(),
             'remarks' => $space->getRemarks(),
+            'bars' => array_map(static fn (Bar $bar): array => $bar->toMetres(), $space->getBars()),
         ];
     }
 

@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}{{ 'bar.title'|trans }}, {{ venue.name }}{% endblock %}
+
+{% macro row(bar) %}
+    {% import '_macros.html.twig' as ui %}
+    <li class="bar-row" data-bars-target="row">
+        {{ form_row(bar.name) }}
+        {{ form_row(bar.kind) }}
+        {{ form_row(bar.distance) }}
+        {{ form_row(bar.offset) }}
+        {{ form_row(bar.length) }}
+        {{ form_row(bar.height) }}
+        {{ form_row(bar.load) }}
+        <button type="button" class="head-remove" data-bars-target="remove" data-action="bars#remove" hidden><span class="visually-hidden">{{ 'bar.remove'|trans }}</span>{{ ui.icon('remove') }}</button>
+        {{ form_errors(bar) }}
+    </li>
+{% endmacro %}
+
+{% block body %}
+    <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'stage'}) }}">{{ venue.name }}</a></p>
+    <h1>{{ 'bar.title'|trans }}</h1>
+    {% if venue.hasSeveralSpaces %}<p class="lead">{{ space.name }}</p>{% endif %}
+    <p>{{ 'bar.intro'|trans }}</p>
+    <ul class="hint-list">
+        <li>{{ 'bar.distance_help'|trans }}</li>
+        <li>{{ 'bar.offset_help'|trans }}</li>
+    </ul>
+    {{ form_start(form, {attr: {'data-controller': 'bars', 'data-bars-most-value': constant('App\\Entity\\Space::MOST_BARS')}}) }}
+        {{ form_errors(form) }}
+        {{ form_errors(form.bars) }}
+        {% set blank %}{{ _self.row(form.bars.vars.prototype) }}{% endset %}
+        <ol class="bar-rows" data-bars-target="rows">
+            {% for bar in form.bars %}{{ _self.row(bar) }}{% endfor %}
+            {% for extra in 0..2 %}{{ blank|replace({'__name__': form.bars|length + extra})|raw }}{% endfor %}
+        </ol>
+        {% do form.bars.setRendered %}
+        <template data-bars-target="template">{{ blank|raw }}</template>
+        <div class="actions" data-bars-target="tools" hidden>
+            <button type="button" class="button button-secondary" data-bars-target="add" data-action="bars#add">{{ 'bar.add_row'|trans }}</button>
+        </div>
+        <details class="more-fields" data-bars-target="several" hidden>
+            <summary>{{ 'bar.several'|trans }}</summary>
+            <p class="hint">{{ 'bar.several_help'|trans }}</p>
+            <div class="bar-several" data-action="keydown.enter->bars#addSeveral:prevent">
+                <p class="field"><label for="several-kind">{{ 'bar.kind'|trans }}</label>
+                    <select id="several-kind" data-bars-target="kind">
+                        {% for kind in enum_cases('App\\Enum\\BarKind') %}<option value="{{ kind.value }}">{{ kind.label|trans }}</option>{% endfor %}
+                    </select></p>
+                <p class="field"><label for="several-count">{{ 'bar.several_count'|trans }}</label><input id="several-count" type="number" min="1" max="{{ constant('App\\Entity\\Space::MOST_BARS') }}" step="1" value="10" data-bars-target="count"></p>
+                <p class="field"><label for="several-first">{{ 'bar.several_first'|trans }}</label><input id="several-first" type="number" step="0.01" data-bars-target="first"></p>
+                <p class="field"><label for="several-step">{{ 'bar.several_step'|trans }}</label><input id="several-step" type="number" step="0.01" min="0" data-bars-target="step"></p>
+                <p class="field"><label for="several-length">{{ 'bar.length'|trans }}</label><input id="several-length" type="number" step="0.01" min="0" data-bars-target="length"></p>
+                <p class="field"><label for="several-height">{{ 'bar.height'|trans }}</label><input id="several-height" type="number" step="0.01" data-bars-target="height"></p>
+            </div>
+            <button type="button" class="button button-secondary" data-action="bars#addSeveral">{{ 'bar.several_add'|trans }}</button>
+        </details>
+        <p class="form-error" role="alert" data-bars-target="full" hidden>{{ 'bar.too_many'|trans({'{{ limit }}': constant('App\\Entity\\Space::MOST_BARS')}, 'validators') }}</p>
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">{{ 'form.save'|trans }}</button>
+            <a class="button-plain" href="{{ path('app_venue_show', {id: venue.id, _fragment: 'stage'}) }}">{{ 'form.cancel'|trans }}</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}
