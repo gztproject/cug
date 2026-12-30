@@ -41,12 +41,17 @@ final class StaySignedInTest extends AppTestCase
     /** The provider has to be set up for it, so nothing is asked of it that it wasn't asked before. */
     public function testOnlyWhereTheSettingsNameTheScope(): void
     {
-        self::assertCount(1, $this->get('/login')->filter('form[action="/login/oidc"] input[name="stay"]'));
+        $page = $this->get('/login');
+        self::assertCount(1, $page->filter('.stay input[type="checkbox"]'));
+        self::assertCount(1, $page->filter('.stay a.stay-no[href="/login/oidc"][data-turbo="false"]'));
+        self::assertCount(1, $page->filter('.stay a.stay-yes[href="/login/oidc?stay=1"][data-turbo="false"]'));
+        // The site lets a form lead only back to itself, and Chrome also checks where the answer to a form leads.
+        self::assertCount(0, $page->filter('form[action^="/login/oidc"]'), 'As a form the button does nothing in Chrome.');
         self::assertSame('openid profile email', $this->startAtProvider()['scope'], 'Without the tick it is a sign-in like before.');
         self::assertSame(self::ASKED_FOR, $this->startAtProvider('/login/oidc?stay=1')['scope']);
 
         $this->restartWith([...self::PROVIDER, 'OIDC_SCOPES' => 'openid profile email']);
-        self::assertCount(0, $this->get('/login')->filter('input[name="stay"]'));
+        self::assertCount(0, $this->get('/login')->filter('.stay'));
         self::assertCount(1, $this->client->getCrawler()->filter('a[href="/login/oidc"]'));
         self::assertSame('openid profile email', $this->startAtProvider('/login/oidc?stay=1')['scope']);
         // Also if the provider hands out a refresh token unasked.

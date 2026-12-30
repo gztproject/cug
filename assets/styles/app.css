@@ -240,7 +240,14 @@ button.button-quiet:disabled { color: var(--quiet); cursor: default; }
 .actions, .reach, .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1rem; }
 .reach { gap: 0 .5rem; }
 .missing .actions { gap: 0 1.5rem; max-width: none; }
-.form-actions, form > .button-wide { margin-top: 1.75rem; }
+.form-actions, form > .button-wide, .stay > .button-wide { margin-top: 1.75rem; }
+/*
+ * Signing in through the identity provider with the tick for staying signed in: two links, and the tick shows
+ * the one that says so. It can't be a form, see templates/security/login.html.twig. A browser that doesn't know
+ * :has() gets neither rule and would show both links, so it gets the plain one and no tick.
+ */
+.stay:not(:has(.choice input:checked)) .stay-yes, .stay:has(.choice input:checked) .stay-no { display: none; }
+@supports not selector(:has(*)) { .stay .field, .stay-yes { display: none; } }
 
 /* Lists */
 

@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - The empty rows at the end of the page for the bars of a space no longer keep it from being saved. The browser asked for a name in each of them, although empty rows are left out anyway.
 
+- Signing in through the identity provider works in Chrome, Edge and other browsers of that family where the server lets people stay signed in (`offline_access` in `OIDC_SCOPES`). The button did nothing there: with the tick for staying signed in it was a form, and those browsers don't let a form's answer lead to another site. Firefox was not affected, and neither was a server without that setting.
+
 - Opening the address `/logout`, typed by hand or from a link, no longer ends on an error page and an error in the log. It leads to your profile, where the button for signing out is, or to the sign-in page if you are signed out already. A visit alone still signs nobody out.
 
 ## [1.0.0] - 2026-12-30

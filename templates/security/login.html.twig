@@ -21,14 +21,20 @@
     {% endif %}
 
     {% if oidc.enabled and oidc.remembers %}
-        {# A form, so that the tick goes along. It leaves the site, so it is never sent in the background. #}
-        <form method="get" action="{{ path('app_oidc_start') }}" data-turbo="false" data-unguarded>
+        {#
+            Two links and no form. The site lets a form lead only back to itself, and Chrome and its relatives also
+            check where the answer to a form leads: as a form, the button did nothing there. The tick chooses the
+            link, see .stay in app.css. They leave the site, so they are never followed in the background.
+        #}
+        {% set with_provider = 'login.with_provider'|trans({provider: oidc.label ?: 'login.single_sign_on'|trans}) %}
+        <div class="stay">
             <div class="field">
-                <label class="choice"><input type="checkbox" name="stay" value="1" aria-describedby="stay-help" {{ stimulus_controller('remember') }}> {{ 'login.remember'|trans }}</label>
+                <label class="choice"><input type="checkbox" aria-describedby="stay-help" {{ stimulus_controller('remember') }}> {{ 'login.remember'|trans }}</label>
                 <p id="stay-help" class="hint">{{ 'login.stay_help'|trans }}</p>
             </div>
-            <button type="submit" class="button button-primary button-wide">{{ 'login.with_provider'|trans({provider: oidc.label ?: 'login.single_sign_on'|trans}) }}</button>
-        </form>
+            <a class="button button-primary button-wide stay-no" href="{{ path('app_oidc_start') }}" data-turbo="false">{{ with_provider }}</a>
+            <a class="button button-primary button-wide stay-yes" href="{{ path('app_oidc_start', {stay: 1}) }}" data-turbo="false">{{ with_provider }}</a>
+        </div>
     {% elseif oidc.enabled %}
         <p><a class="button button-primary button-wide" href="{{ path('app_oidc_start') }}" data-turbo="false">{{ 'login.with_provider'|trans({provider: oidc.label ?: 'login.single_sign_on'|trans}) }}</a></p>
     {% endif %}
