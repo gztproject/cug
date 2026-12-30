@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+The code of 1.1.0-beta.3. Nothing changes in the compose file, the settings or the tables since 1.0.0.
+
 ### Added
 
 - A bar of a space can be turned. With a rotation of 90 it runs along the stage, like a truss by a side wall, and any angle between works too. The stage plan and the plot of a patch draw it from end to end with its name along it. In the patch editor a fixture that is let go beside it lands on it, a typed place stays on it, and the arrow keys move a fixture along it. The API and the exchange of venues carry the rotation as `angle`.
