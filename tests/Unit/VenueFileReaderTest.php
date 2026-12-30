@@ -64,6 +64,36 @@ final class VenueFileReaderTest extends TestCase
         self::assertFalse($heads[0]->hasPlace());
     }
 
+    /** If the two sides drift apart in how they read version 2, this is where it shows. */
+    public function testItReadsTheExampleThatTheAppTestsAgainst(): void
+    {
+        $file = new VenueFileReader()->read(SampleVenueFile::ofTheApp());
+        $heads = [];
+        foreach ($file->heads ?? [] as $head) {
+            $heads[$head->name] = [$head->universe, $head->address, $head->x, $head->y, $head->z, $head->bar];
+        }
+
+        self::assertSame(2, $file->version);
+        self::assertSame('Example, version 2', $file->name);
+        self::assertSame(['width' => 10000, 'depth' => 8000], $file->stage);
+        self::assertSame([1, 2], $file->universes());
+        // By address, and the two that are only planned at the end: they share a number, so by name.
+        self::assertSame([
+            'Front left' => [1, 1, -3000, -6500, 5200, 'FOH'],
+            'Front right' => [1, 5, 3000, -6500, 5200, 'FOH'],
+            // Two at one place, one above the other.
+            'Boom low' => [1, 21, -5200, 2000, 600, 'Boom L'],
+            'Boom high' => [1, 24, -5200, 2000, 2400, 'Boom L'],
+            // Below the stage floor, and on nothing.
+            'Pit' => [1, 40, 0, -1200, -1500, null],
+            'Height not measured' => [1, 44, 1500, 4000, null, 'LX 2'],
+            'Plain, not on the plot' => [1, 60, null, null, null, null],
+            'Moving head' => [2, 100, 0, 4000, 6000, 'LX 2'],
+            'Planned, no place' => [null, null, null, null, null, null],
+            'Planned, on the plot' => [null, null, 2500, 4000, 6000, 'LX 2'],
+        ], $heads);
+    }
+
     /** Without its place a head is still on the patch. A refused file would be no patch at all at the venue. */
     public function testAPlaceThatCannotBeReadIsLeftOutAndTheHeadStays(): void
     {

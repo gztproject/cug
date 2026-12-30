@@ -53,6 +53,16 @@ final class SampleVenueFile
         ], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION);
     }
 
+    /**
+     * The example that the Unbound 512 app tests against, copied from the app's repository as it is (MIT,
+     * made up by hand): every kind of head that version 2 has, and fields that neither side knows. Both
+     * sides have to read it alike, so don't change it here. Take a new copy when the app changes its own.
+     */
+    public static function ofTheApp(): string
+    {
+        return (string) file_get_contents(__DIR__.'/files/version-2.u512venue');
+    }
+
     public static function upload(string $contents, string $name = 'Hišni rig.u512venue'): UploadedFile
     {
         return SampleFiles::upload($name, $contents);

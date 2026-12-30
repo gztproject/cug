@@ -226,6 +226,8 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
   - **Both sides keep what they don't know on a head and directly in `patch`,** and nowhere else, so later additions go there. Numbers are written without a decimal point, because the app reads `5000.0` as something else than 5000.
   - **Flown and floor are not in the file.** A boom has a name and stands on the floor, and a lamp on a low riser isn't flown. The file holds the height and the bar, and each side chooses its views.
   - **The app comes first.** Its release of the time knows version 1 only and refuses a newer file, so CUG writes a place only once an app that reads version 2 is out. Until then CUG reads version 2 and writes none of it.
+  - **Both sides test against one example,** a made-up file with every kind of head that version 2 has and with fields that neither side knows. It is the app's, under MIT, and lies in the tests here as an unchanged copy (`tests/Support/files/version-2.u512venue`). The tests read it, edit it and upload it. When the app changes its example, take a new copy.
+  - **The app refuses a field it doesn't know when it is nested more than 100 deep,** because it has to write it again. CUG has no such rule of its own: it reads what PHP reads, 512 deep, and stores a file as it came. Nothing writes such a file, so the two can differ here.
 - **A new patch starts with the crew,** also when it comes from the app. It can be shared like everything else.
 - **A new version has to be made from the newest one.** If somebody was faster, nothing is stored, on the site as in the app. Nothing is merged.
 - **A file with another `id` is refused as a new version,** because it is nearly always the wrong file. It can become a patch of its own.

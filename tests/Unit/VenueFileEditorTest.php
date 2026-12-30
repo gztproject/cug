@@ -243,6 +243,37 @@ final class VenueFileEditorTest extends TestCase
         self::assertSame(1, self::plot($this->edit(SampleVenueFile::json(lastHead: ['snop' => 30]), ['changed' => [1 => ['name' => 'Par desno']]]))['version']);
     }
 
+    /**
+     * The example that the app tests against carries what neither side knows: a field on a head and one in
+     * the patch. An edit here changes what it was asked to and nothing else, as the app's own does.
+     */
+    public function testTheExampleOfTheAppComesBackWithAllItCarries(): void
+    {
+        $before = self::decode(SampleVenueFile::ofTheApp());
+        $after = self::decode($edited = $this->edit(SampleVenueFile::ofTheApp(), ['changed' => ['7' => ['name' => 'Plain, renamed']]]));
+
+        $before['patch']['heads'][7]['name'] = 'Plain, renamed';
+        $before['saved'] = '2026-12-28T10:15:00.000Z';
+        self::assertSame($before, $after);
+        self::assertSame(['y' => 180], $after['patch']['heads'][4]['rotation'] ?? null);
+        self::assertSame([['name' => 'LX 2', 'from' => [-5000, 4000], 'to' => [5000, 4000]]], self::plot($edited)['patch']['bars'] ?? null);
+    }
+
+    /** An app from before version 2 would drop what it doesn't know, so the file may not go back to it. */
+    public function testTheExampleOfTheAppStaysVersionTwoWithoutItsPlaces(): void
+    {
+        $off = ['x' => null, 'y' => null, 'z' => null, 'bar' => null];
+        $after = self::plot($this->edit(SampleVenueFile::ofTheApp(), ['changed' => array_fill(0, 7, $off), 'removed' => [8, 9]]));
+
+        self::assertCount(8, $after['heads']);
+        foreach ($after['heads'] as $head) {
+            self::assertSame([], array_intersect_key($head, $off), (string) json_encode($head));
+            self::assertArrayHasKey('address', $head);
+        }
+        self::assertArrayNotHasKey('stage', $after['patch']);
+        self::assertSame(2, $after['version']);
+    }
+
     public function testAHeadCanLoseItsAddressAndGetOneAgain(): void
     {
         $without = self::plot($edited = $this->edit(SampleVenueFile::json(), ['changed' => [1 => ['address' => null]]]));

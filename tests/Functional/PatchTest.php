@@ -264,6 +264,24 @@ final class PatchTest extends AppTestCase
         self::assertCount(0, $this->get('/patches/'.$plain->getId())->filter('#plot'));
     }
 
+    /** The file that the Unbound 512 app tests against, taken as a phone would send it. */
+    public function testTheExampleOfTheAppIsTakenAndDrawn(): void
+    {
+        $this->get('/venues/'.$this->venue->getId().'/patches/new');
+        $this->submit('patch', [], ['file' => SampleVenueFile::upload(SampleVenueFile::ofTheApp(), 'Example, version 2.u512venue')]);
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+
+        self::assertSelectorTextContains('h1', 'Example, version 2');
+        // Nobody measured this space, so the stage is the one in the file. Two heads share a place on the boom.
+        self::assertCount(7, $page->filter('#plot svg .plot-mark'));
+        // Of the two heads without an address, one has a place.
+        self::assertCount(1, $page->filter('#plot svg .plot-mark.is-unpatched'));
+        // The bars are only names here, so they come by name, and the heads on nothing after them.
+        self::assertSame(['Boom L te cevi prostor nima vpisane', 'FOH te cevi prostor nima vpisane', 'LX 2 te cevi prostor nima vpisane', 'Brez cevi'], $page->filter('#plot .hang-group h3')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame(10, $this->db()->fetchOne('SELECT head_count FROM patch_revision ORDER BY id DESC LIMIT 1'));
+    }
+
     public function testAHeadThatMovedIsAChangeBetweenVersions(): void
     {
         $patch = $this->patch($this->venue, $this->editor, 'sever', true, contents: SampleVenueFile::json(changes: ['version' => 2], lastHead: ['x' => -2500, 'y' => 4000, 'z' => 6200, 'bar' => 'Cug 2']));
