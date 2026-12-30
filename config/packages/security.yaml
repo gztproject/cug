@@ -74,6 +74,9 @@ security:
         - { path: ^/api/, methods: [GET, HEAD], roles: ROLE_OAUTH2_LIBRARY.READ }
         - { path: ^/api/, roles: ROLE_OAUTH2_LIBRARY.PUBLISH }
         - { path: ^/login, roles: PUBLIC_ACCESS }
+        # A plain visit signs nobody out and leads on, see SecurityController::logoutAsked. Open, so that whoever is
+        # out already isn't brought back to it after they sign in.
+        - { path: ^/logout$, methods: [GET, HEAD], roles: PUBLIC_ACCESS }
         - { path: ^/healthz(/tasks)?$, roles: PUBLIC_ACCESS }
         # Phones ask for these on their own. They say nothing about whoever is signed in.
         - { path: ^/(manifest\.webmanifest|service-worker\.js|offline)$, roles: PUBLIC_ACCESS }

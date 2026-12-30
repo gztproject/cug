@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - The empty rows at the end of the page for the bars of a space no longer keep it from being saved. The browser asked for a name in each of them, although empty rows are left out anyway.
 
+- Opening the address `/logout`, typed by hand or from a link, no longer ends on an error page and an error in the log. It leads to your profile, where the button for signing out is, or to the sign-in page if you are signed out already. A visit alone still signs nobody out.
+
 ## [1.0.0] - 2026-12-30
 
 The first release. It is the code of 0.1.0-beta.13, the last of the betas before it, which were all numbered 0.1.0.

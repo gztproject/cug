@@ -414,6 +414,7 @@ Anyone who sees a venue can say "Yes, still current" or describe what is differe
 - The way in when the provider is down is a one-time link from the console, not a permanent emergency account.
 - **A new email address takes the password.** Whoever finds a phone unlocked could otherwise have a sign-in link sent to an address of their own.
 - **Signing out takes a token,** although the cookies already keep other sites from doing it: a page on a neighbouring address under the same domain could, and signing out also empties what the phone keeps. A button with an old token leads back to the profile and not to an error, so nobody walks away thinking they are out.
+- **The address for signing out, opened as a page, leads to that button too.** People write `/logout` by hand, and the owner's log showed it on 30 December 2026 as a refused request with an error page. It still signs nobody out, for the reason above: a link is enough to send somebody on a visit. Whoever is signed out already gets the sign-in page.
 
 ## Rigs
 

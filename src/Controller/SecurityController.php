@@ -82,4 +82,15 @@ final class SecurityController extends AbstractController
     {
         throw new \LogicException('The firewall answers this.');
     }
+
+    /**
+     * For whoever writes the address by hand or comes by a link. A plain visit signs nobody out, because any page
+     * could send somebody on one. So the profile comes, where the button is, or the sign-in page for whoever is out
+     * already. Its name is another one, so the firewall doesn't take it for signing out.
+     */
+    #[Route('/logout', name: 'app_logout_asked', methods: ['GET'])]
+    public function logoutAsked(): Response
+    {
+        return $this->redirectToRoute(null === $this->getUser() ? 'app_login' : 'app_account');
+    }
 }

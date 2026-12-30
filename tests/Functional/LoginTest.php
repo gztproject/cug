@@ -45,6 +45,23 @@ final class LoginTest extends AppTestCase
         self::assertResponseIsSuccessful('Still signed in.');
     }
 
+    /** Somebody writes the address by hand, or a link leads there. */
+    public function testAPlainVisitToTheAddressForSigningOutLeadsToTheButton(): void
+    {
+        $this->get('/logout');
+        self::assertResponseRedirects('/login', 302, 'Whoever is out already signs in.');
+        $this->signIn($this->user('nina', ['sever' => CrewRole::Editor]));
+        $this->get('/');
+        self::assertResponseIsSuccessful('And is not brought back to that address afterwards.');
+
+        $this->get('/logout');
+        self::assertResponseRedirects('/account', 302, 'To the button that signs out.');
+        self::assertFalse($this->client->getResponse()->headers->has('Clear-Site-Data'), 'Or the phone would forget what it keeps.');
+        $page = $this->client->followRedirect();
+        self::assertResponseIsSuccessful('Still signed in.');
+        self::assertCount(1, $page->filter('form[action="/logout"] button'));
+    }
+
     public function testAWrongPasswordAndAnUnknownAddressLookTheSame(): void
     {
         $this->user('nina');
