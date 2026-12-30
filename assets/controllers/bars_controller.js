@@ -1,20 +1,72 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Controller } from '@hotwired/stimulus';
+import { barKey } from '../plot.js';
 
 /* stimulusFetch: 'lazy' */
 /*
  * Adds and removes rows of the bars of a space, also many of the same kind at once, as fly bars are.
  * Without JavaScript the page has a few empty rows at its end, and saving it brings more.
+ *
+ * It also keeps the drawing of the stage in step with what is typed. The server draws it, as it draws every
+ * other stage plan, so there is one way of drawing a bar and not two that have to agree.
  */
 export default class extends Controller {
-    static targets = ['rows', 'row', 'template', 'remove', 'tools', 'add', 'several', 'kind', 'count', 'first', 'step', 'length', 'height', 'full'];
-    static values = { most: Number };
+    static targets = ['rows', 'row', 'template', 'remove', 'tools', 'add', 'several', 'kind', 'count', 'first', 'step', 'length', 'height', 'full', 'preview'];
+    static values = { most: Number, url: String };
 
     connect() {
         this.next = this.rowTargets.length;
         this.toolsTarget.hidden = false;
         this.severalTarget.hidden = false;
         this.check();
+    }
+
+    disconnect() {
+        clearTimeout(this.waiting);
+        this.request?.abort();
+    }
+
+    /** Something of a bar was typed. The fields for adding many at once have no name and are no bar yet. */
+    changed(event) {
+        if (event && !event.target.name) {
+            return;
+        }
+        this.mark();
+        clearTimeout(this.waiting);
+        this.waiting = setTimeout(() => this.draw(), 300);
+    }
+
+    /** The bar of the row somebody is in stands out on the drawing. */
+    chosen(event) {
+        const row = event.target.closest('.bar-row');
+        if (row && row !== this.current) {
+            this.current = row;
+            this.mark();
+        }
+    }
+
+    async draw() {
+        this.request?.abort();
+        this.request = new AbortController();
+        try {
+            const response = await fetch(this.urlValue, { method: 'POST', body: new FormData(this.element), signal: this.request.signal });
+            // Signed out meanwhile, or no connection: the last drawing stays, and saving says so.
+            if (response.ok && !response.redirected) {
+                this.previewTarget.innerHTML = await response.text();
+                this.mark();
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError' && !(error instanceof TypeError)) {
+                throw error;
+            }
+        }
+    }
+
+    mark() {
+        const name = this.current?.isConnected ? barKey(this.field(this.current, 'name').value) : null;
+        for (const bar of this.previewTarget.querySelectorAll('.plan-bar')) {
+            bar.classList.toggle('is-current', name !== null && barKey(bar.dataset.bar) === name);
+        }
     }
 
     removeTargetConnected(button) {
@@ -58,6 +110,7 @@ export default class extends Controller {
         }
         after?.scrollIntoView({ block: 'nearest' });
         this.check();
+        this.changed();
     }
 
     remove(event) {
@@ -66,6 +119,7 @@ export default class extends Controller {
         row.remove();
         (neighbour?.querySelector('input') ?? this.addTarget).focus();
         this.check();
+        this.changed();
     }
 
     build(values) {

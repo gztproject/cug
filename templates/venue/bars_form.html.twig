@@ -29,9 +29,17 @@
         <li>{{ 'bar.offset_help'|trans }}</li>
         <li>{{ 'bar.angle_help'|trans }}</li>
     </ul>
-    {{ form_start(form, {attr: {'data-controller': 'bars', 'data-bars-most-value': constant('App\\Entity\\Space::MOST_BARS')}}) }}
+    {{ form_start(form, {attr: {
+        'class': 'bars-form',
+        'data-controller': 'bars',
+        'data-bars-most-value': constant('App\\Entity\\Space::MOST_BARS'),
+        'data-bars-url-value': path('app_space_bars_preview', {id: space.id}),
+        'data-action': 'input->bars#changed change->bars#changed focusin->bars#chosen',
+    }}) }}
         {{ form_errors(form) }}
         {{ form_errors(form.bars) }}
+        {# Drawn again while somebody types, and the bar of the row they are in stands out. #}
+        <section class="bars-preview" data-bars-target="preview" aria-live="off" aria-label="{{ 'bar.preview'|trans }}">{{ include('venue/_bars_preview.html.twig', {space: drawn}) }}</section>
         {% set blank %}{{ _self.row(form.bars.vars.prototype) }}{% endset %}
         <ol class="bar-rows" data-bars-target="rows">
             {% for bar in form.bars %}{{ _self.row(bar) }}{% endfor %}

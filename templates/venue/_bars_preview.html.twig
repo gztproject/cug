@@ -1,0 +1,7 @@
+{# What the page for the bars of a space draws while somebody types. Needs: space, with the bars that can be drawn. #}
+{% set plan = stage_plan(space) %}
+{% if plan %}
+    {{ include('venue/_ground_plan.html.twig', {plan: plan}) }}
+{% else %}
+    <p class="hint">{{ 'bar.preview_empty'|trans }}</p>
+{% endif %}

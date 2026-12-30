@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - A bar of a space can be turned. With a rotation of 90 it runs along the stage, like a truss by a side wall, and any angle between works too. The stage plan and the plot of a patch draw it from end to end with its name along it. In the patch editor a fixture that is let go beside it lands on it, a typed place stays on it, and the arrow keys move a fixture along it. The API and the exchange of venues carry the rotation as `angle`.
 
+- The page for the bars of a space shows the stage with its bars and draws it again while you type, so that a number can be seen before it is saved. The bar of the row you are in stands out. The drawing stays in sight while the rows scroll, and stands beside them on a wide screen.
+
 ### Fixed
 
 - The empty rows at the end of the page for the bars of a space no longer keep it from being saved. The browser asked for a name in each of them, although empty rows are left out anyway.

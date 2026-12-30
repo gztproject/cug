@@ -26,6 +26,7 @@ use App\Repository\VenueOriginRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
 use App\Service\ScopeGuard;
+use App\Stage\Bar;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormError;
@@ -35,6 +36,8 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\ConstraintViolationInterface;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class VenueController extends AppController
@@ -187,7 +190,7 @@ final class VenueController extends AppController
 
     #[Route('/spaces/{id:space}/bars', name: 'app_space_bars', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::EDIT, subject: 'space')]
-    public function bars(Request $request, Space $space): Response
+    public function bars(Request $request, Space $space, ValidatorInterface $validator): Response
     {
         $form = $this->createForm(BarsType::class, $space)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -197,6 +200,36 @@ final class VenueController extends AppController
             return $this->redirectToRoute('app_venue_show', ['id' => $space->getVenue()->getId(), '_fragment' => 'stage'], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('venue/bars_form.html.twig', ['form' => $form, 'venue' => $space->getVenue(), 'space' => $space]);
+        return $this->render('venue/bars_form.html.twig', ['form' => $form, 'venue' => $space->getVenue(), 'space' => $space, 'drawn' => $this->drawable($space, $validator)]);
+    }
+
+    /** Draws the bars that are typed so far. Saves nothing. */
+    #[Route('/spaces/{id:space}/bars/preview', name: 'app_space_bars_preview', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[IsGranted(Permission::EDIT, subject: 'space')]
+    public function barsPreview(Request $request, Space $space, ValidatorInterface $validator): Response
+    {
+        // A copy, so that what is typed never gets to the space itself.
+        $typed = clone $space;
+        $form = $this->createForm(BarsType::class, $typed)->handleRequest($request);
+        if (!$form->isSubmitted()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('venue/_bars_preview.html.twig', ['space' => $this->drawable($typed, $validator)]);
+    }
+
+    /**
+     * A space with the bars of this one that can be drawn. Half of a row is typed most of the time: a bar
+     * without a name yet is drawn all the same, and one with a number that can't be is left out.
+     */
+    private function drawable(Space $space, ValidatorInterface $validator): Space
+    {
+        $drawn = clone $space;
+        $drawn->setBars(array_filter($space->getBars(), static fn (Bar $bar): bool => !array_any(
+            iterator_to_array($validator->validate($bar)),
+            static fn (ConstraintViolationInterface $problem): bool => 'name' !== $problem->getPropertyPath(),
+        )));
+
+        return $drawn;
     }
 }

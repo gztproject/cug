@@ -326,6 +326,7 @@ final class PermissionTest extends AppTestCase
             ['app_space_new', '/venues/'.$venue->getId().'/spaces/new'],
             ['app_space_edit', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/edit'],
             ['app_space_bars', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/bars'],
+            ['app_space_bars_preview', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/bars/preview'],
             ['app_seating_new', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/new'],
             ['app_seating_preview', '/spaces/'.$venue->getActiveSpaces()[0]->getId().'/seating/preview'],
             ['app_seating_edit', '/seating/'.$seating->getId().'/edit'],

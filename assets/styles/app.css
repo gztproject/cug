@@ -596,6 +596,25 @@ h2 + .facts, .flash + .facts { margin-top: .75rem; }
     /* The first row's labels stand above the whole column. */
     .bar-row:not(:first-child) > .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* The drawing of what is typed. It stays in sight while the rows go by, where the window has room for both. */
+.bars-preview { --tall: min(22rem, 45dvh); margin-top: 1.25rem; }
+.bars-preview .ground-plan svg { width: auto; max-height: var(--tall); }
+.plan-bar.is-current line { stroke: var(--lamp-line); stroke-width: 3.5; }
+.plan-bar.is-current rect { fill: var(--lamp-line); }
+.ground-plan .plan-bar.is-current text { fill: var(--lamp-line); font-weight: 650; }
+@media (min-width: 48rem) and (min-height: 40rem) {
+    .bars-preview { position: sticky; top: var(--connection, 0px); z-index: 2; padding-block: .75rem; background: var(--ground); box-shadow: 0 1px var(--line); }
+    /* A row that gets the cursor is not left under the drawing. */
+    .bar-row { scroll-margin-top: calc(var(--tall, 22rem) + 4rem); }
+    .bars-form { --tall: min(22rem, 45dvh); }
+}
+/* Beside the rows on a screen that is wide enough for the whole table and the drawing: a full HD one, not a laptop. */
+@media (min-width: 118rem) and (min-height: 40rem) {
+    .bars-form { display: grid; grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 3rem; align-items: start; }
+    .bars-form > * { grid-column: 1; }
+    .bars-form > .bars-preview { --tall: calc(100dvh - 4rem - var(--connection, 0px)); grid-column: 2; grid-row: 1 / span 12; top: calc(1rem + var(--connection, 0px)); margin-top: 0; padding-block: 0; box-shadow: none; }
+    .bars-form .bar-row { scroll-margin-top: 1rem; }
+}
 
 .prose { max-width: var(--reading); }
 .prose > * + * { margin-top: .625rem; }

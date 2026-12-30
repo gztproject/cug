@@ -34,7 +34,7 @@
             <line class="plan-edge" x1="{{ stage ? stage.x : 0 }}" y1="{{ plan.edge }}" x2="{{ stage ? stage.x + stage.width : plan.width }}" y2="{{ plan.edge }}"/>
             {% if not stage %}<path class="plan-measure" d="M {{ plan.centre }} {{ plan.edge - 6 }} v 12"/>{% endif %}
             {% for line in plan.bars %}
-                <g class="plan-bar{{ line.bar.kind.flown ? ' is-flown' : ' is-floor' }}{{ line.isMeasured ? '' : ' is-unmeasured' }}">
+                <g class="plan-bar{{ line.bar.kind.flown ? ' is-flown' : ' is-floor' }}{{ line.isMeasured ? '' : ' is-unmeasured' }}" data-bar="{{ line.bar.name }}">
                     <title>{{ line.bar.name }}, {{ line.bar.kind.label|trans|lower }}</title>
                     {% if line.spot %}
                         <rect x="{{ line.x1 - 4 }}" y="{{ line.y1 - 4 }}" width="8" height="8"/>

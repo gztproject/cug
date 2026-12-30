@@ -108,6 +108,54 @@ final class BarsTest extends AppTestCase
         self::assertSame(90, $this->space($venue)->findBar('truss levo')?->angle);
     }
 
+    /** The page shows the stage with what is typed so far. The server draws it, and that saves nothing. */
+    public function testThePageDrawsWhatIsTypedWithoutSavingIt(): void
+    {
+        $venue = $this->venueOfNina();
+        $space = $this->space($venue)->getId();
+        // Nothing measured yet: nothing to draw, and the page says what it waits for.
+        $page = $this->get('/spaces/'.$space.'/bars');
+        self::assertSelectorTextContains('.bars-preview', 'Ko vpišeš, kako daleč od roba je katera cev');
+        self::assertSame('/spaces/'.$space.'/bars/preview', $page->filter('form[name="bars"]')->attr('data-bars-url-value'));
+        $token = $page->filter('[name="bars[_token]"]')->attr('value');
+        $typed = [
+            [...self::CUG, 'name' => '<b>Cug</b> 1'],
+            ['name' => 'Truss levo', 'kind' => 'truss', 'distance' => '4', 'offset' => '-5', 'length' => '6', 'angle' => '90', 'height' => '', 'load' => ''],
+            // Half of a row: no name yet, and it is drawn all the same.
+            [...self::EMPTY, 'distance' => '3'],
+            // A number that can't be is left out, and so is a row with nothing in it.
+            [...self::CUG, 'name' => 'Cug 9', 'distance' => '5000000'],
+            [...self::CUG, 'name' => 'Cug 8', 'angle' => '120'],
+            self::EMPTY,
+        ];
+
+        $page = $this->client->request('POST', '/spaces/'.$space.'/bars/preview', ['bars' => ['_token' => $token, 'bars' => $typed]]);
+        self::assertResponseIsSuccessful();
+        // From the back wall to the audience, as the plan draws them.
+        self::assertSame(['Truss levo', '', '<b>Cug</b> 1'], $page->filter('.ground-plan .plan-bar')->each(static fn (Crawler $bar): string => (string) $bar->attr('data-bar')));
+        self::assertStringContainsString('&lt;b&gt;Cug&lt;/b&gt; 1', (string) $this->client->getResponse()->getContent());
+        self::assertStringStartsWith('rotate(-90 ', (string) $page->filter('.plan-bar[data-bar="Truss levo"] text')->attr('transform'));
+        // A piece of a page, and nothing of it was kept.
+        self::assertCount(0, $page->filter('form, h1, nav'));
+        $this->em()->clear();
+        self::assertSame([], $this->space($venue)->getBars());
+
+        // Without a form it is no address, and nothing typed is nothing to draw.
+        $this->client->request('POST', '/spaces/'.$space.'/bars/preview');
+        self::assertResponseStatusCodeSame(404);
+        $page = $this->client->request('POST', '/spaces/'.$space.'/bars/preview', ['bars' => ['_token' => $token, 'bars' => [self::EMPTY]]]);
+        self::assertCount(0, $page->filter('svg'));
+        self::assertStringContainsString('Ko vpišeš', $page->text());
+
+        // What is saved is drawn when the page opens, and a mistake leaves the drawing with what can be drawn.
+        $this->space($venue)->setStageWidth('10')->setStageDepth('8')->setBars([Bar::fromArray(['name' => 'Cug 1', 'distance' => 1500])]);
+        $this->em()->flush();
+        $page = $this->get('/spaces/'.$space.'/bars');
+        self::assertSame(['Cug 1'], $page->filter('.bars-preview .plan-bar')->each(static fn (Crawler $bar): string => (string) $bar->attr('data-bar')));
+        $page = $this->submitBars([self::CUG, [...self::CUG, 'name' => 'Cug 2', 'distance' => '5000000'], [...self::CUG, 'name' => 'Cug 3', 'distance' => '3']], 422);
+        self::assertSame(['Cug 3', 'Cug 1'], $page->filter('.bars-preview .plan-bar')->each(static fn (Crawler $bar): string => (string) $bar->attr('data-bar')));
+    }
+
     public function testBarsWithoutAMeasuredStageAreDrawnAroundTheEdge(): void
     {
         $venue = $this->venueOfNina();

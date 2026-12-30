@@ -165,6 +165,8 @@ space:
 bar:
     title: Cugi in cevi
     intro: Na čem visijo ali stojijo luči. Naprava v patchu pove cev po imenu, zato ime zapiši tako, kot mu pravite v hiši.
+    preview: Predogled odra s cevmi
+    preview_empty: Ko vpišeš, kako daleč od roba je katera cev, se tu nariše.
     name: Ime
     kind: Vrsta
     kind_fly_bar: Cug

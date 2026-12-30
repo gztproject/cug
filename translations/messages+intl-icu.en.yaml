@@ -165,6 +165,8 @@ space:
 bar:
     title: Bars
     intro: What the lights hang or stand on. A fixture in a patch names its bar, so write each name the way the house says it.
+    preview: Preview of the stage with its bars
+    preview_empty: Once you type how far from the edge a bar is, it is drawn here.
     name: Name
     kind: Kind
     kind_fly_bar: Fly bar
