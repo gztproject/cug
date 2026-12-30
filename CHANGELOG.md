@@ -88,6 +88,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- The page about Unbound 512 no longer says that the app is only for Android. It says how to get it on an iPhone or iPad: through TestFlight, by invitation, step by step, with what doesn't work there yet and how to say how it went.
 - A performance over several days is told once in the calendar, on its first day. The days that follow have one line that says which day of how many it is.
 - *Pot do tja* (Directions) opens the phone's own navigation app. On a computer it opens OpenStreetMap, as before.
 - The badge with the initials or picture leads to one's own page, which is now called *Moj profil* (My profile) instead of *Račun*.

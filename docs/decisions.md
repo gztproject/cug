@@ -262,6 +262,7 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 - **A phone signs in again after 90 days,** because rights from groups are only read then. Shorter is safer, longer is more comfortable; `DEVICE_LIFETIME_DAYS` sets it.
 - **The Unbound 512 app is handed out here until it is in a store,** only to people who are signed in. An administrator uploads the APK, because the app has releases of its own. CUG looks at the names inside the file to see that it is an Android app, without unpacking it, and doesn't check the signature: Android refuses an update that is signed differently.
 - The page has no logo of the app, because the terms for using it aren't settled.
+- **For an iPhone the page only says how.** The app comes through TestFlight by invitation, and nothing of that is CUG's to hand out. The page has no link of Apple's and nobody's address: an invitation is asked for with the form for ideas, which goes to whoever looks after this CUG, and that person sends it or passes the request on. The names of buttons are in English, as the iPhone shows them. It says plainly that nobody has run the app on an iPhone yet, and it asks testers to say whether signing in to CUG, taking a patch and publishing work there.
 - The key that signs access tokens is made at the first start and isn't in the backup. After a restore, phones renew their tokens and go on.
 
 ## Exchanging venues

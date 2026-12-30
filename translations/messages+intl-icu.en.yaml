@@ -1002,17 +1002,35 @@ unbound:
     does_simulate: With the built-in simulator you can try it without any lights.
     beta_title: This is a beta
     beta: Some things may not work as they should yet. Use it for testing, not during a show.
-    get: Download
-    only_android: It is only for Android for now. iPhone support is coming soon.
+    get: Android
+    platforms: For Android you download it here. On an iPhone or iPad it comes through TestFlight, by invitation.
+    to_iphone: How to get it on an iPhone
     download: "Download for Android ({size})"
     release: "Version {version}, {date}"
     none: There is no file to download here yet.
     note: What's new
-    install: Installing
+    install: Installing on Android
     install_download: Open this page on the phone and download the file.
     install_allow: Open the downloaded file. When Android asks whether the browser may install apps, allow it.
     install_connect: "In the app open Venues and then CUG, enter the address {address} and sign in."
     install_update: Install a new version over the old one. Saved patches stay.
+    iphone: iPhone and iPad
+    iphone_lead: The app isn't in the App Store. You get it through TestFlight, Apple's app for test versions, with an invitation by email. You need an iPhone or iPad with iOS 16 or later and the Apple account that is already on it. You need no computer and no cable.
+    iphone_untried_title: Nobody has tried it on an iPhone yet
+    iphone_untried: Whoever installs it now is among the first to see it run. It is not for a show.
+    iphone_ask: Ask for an invitation and add the email address of your Apple account, because the invitation goes there.
+    iphone_ask_link: Ask for an invitation
+    iphone_testflight: On the iPhone, install TestFlight from the App Store. Apple publishes it.
+    iphone_open: On the iPhone, open the email with the invitation and press “View in TestFlight”.
+    iphone_accept: In TestFlight, press “Accept” and then “Install”.
+    iphone_allow: Open Unbound 512. When it asks for Bluetooth and for Local Network, allow both. It needs Bluetooth to find the Node, and the local network for Art-Net and sACN.
+    iphone_know: Good to know
+    iphone_days: A test version runs for up to 90 days from the day it was uploaded. TestFlight shows the days that are left under the name of the app. Newer versions come through TestFlight, and what is in the app stays.
+    iphone_nodes: On an iPhone the search for Art-Net and sACN receivers will probably find nothing, and sACN to everyone on the network (multicast) will probably not work. Apple gives that permission only on request, and the app doesn't have it yet. Add a receiver by its IP address, under Devices and then “+ Node”. Bluetooth and the built-in simulator are not affected.
+    iphone_stop: When you no longer want to test, choose the app in TestFlight and press “Stop Testing”. You delete the app like any other.
+    iphone_tell: Tell us how it went
+    iphone_tell_cug: Nobody has tried signing in to CUG from the app on an iPhone yet. With the form at the foot of this page, tell us whether signing in, taking a patch and publishing work.
+    iphone_tell_app: About the app itself you write from TestFlight, where you choose the app and press “Send Beta Feedback”. You can also take a screenshot, press its thumbnail, then “Done” and “Share Beta Feedback”. If the app crashes and the phone offers to report it, press “Share”. In the app there is also Settings and then “Send feedback”, and the version is under Settings and “About Unbound 512”.
     check: Check the file
     check_help: "The SHA-256 of the downloaded file has to be:"
     tell: Tell us what doesn't work or what is missing

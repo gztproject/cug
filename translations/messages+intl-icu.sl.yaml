@@ -1002,17 +1002,35 @@ unbound:
     does_simulate: Z vgrajenim simulatorjem jo preizkusiš tudi brez luči.
     beta_title: To je beta
     beta: Kaj lahko še ne dela, kot bi moralo. Uporabljaj jo za preizkušanje, ne med predstavo.
-    get: Prenos
-    only_android: Za zdaj je samo za Android. Podpora za iPhone prihaja kmalu.
+    get: Android
+    platforms: Za Android jo preneseš tu. Na iPhone in iPad pride prek TestFlighta, s povabilom.
+    to_iphone: Navodila za iPhone
     download: "Prenesi za Android ({size})"
     release: "Različica {version}, {date}"
     none: Datoteke za prenos tu še ni.
     note: Kaj je novega
-    install: Namestitev
+    install: Namestitev na Android
     install_download: To stran odpri na telefonu in prenesi datoteko.
     install_allow: Odpri preneseno datoteko. Ko Android vpraša, ali sme brskalnik nameščati aplikacije, dovoli.
     install_connect: "V aplikaciji odpri Venues in nato CUG, vpiši naslov {address} in se prijavi."
     install_update: Novo različico namestiš čez staro. Shranjeni patchi ostanejo.
+    iphone: iPhone in iPad
+    iphone_lead: Aplikacije ni v App Store. Dobiš jo prek TestFlighta, Applove aplikacije za poskusne različice, s povabilom po e-pošti. Potrebuješ iPhone ali iPad z iOS 16 ali novejšim in Apple račun, ki ga že imaš v njem. Računalnika in kabla ne potrebuješ.
+    iphone_untried_title: Na iPhonu je še nihče ni preizkusil
+    iphone_untried: Kdor jo namesti zdaj, jo bo med prvimi videl delovati. Ni za predstavo.
+    iphone_ask: Prosi za povabilo in pripiši e-naslov svojega Apple računa, ker povabilo pride nanj.
+    iphone_ask_link: Prosi za povabilo
+    iphone_testflight: Na iPhonu namesti TestFlight iz App Store. Izdal ga je Apple.
+    iphone_open: Na iPhonu odpri e-sporočilo s povabilom in pritisni »View in TestFlight«.
+    iphone_accept: V TestFlightu pritisni »Accept« in nato »Install«.
+    iphone_allow: Odpri Unbound 512. Ko vpraša za Bluetooth in za lokalno omrežje (Local Network), dovoli oboje. Bluetooth potrebuje, da najde Node, lokalno omrežje pa za Art-Net in sACN.
+    iphone_know: Dobro je vedeti
+    iphone_days: Poskusna različica deluje do 90 dni od dneva, ko je bila naložena. TestFlight pod imenom aplikacije kaže, koliko dni je še ostalo. Novejše različice pridejo prek TestFlighta, in kar je v aplikaciji, ostane.
+    iphone_nodes: Iskanje sprejemnikov Art-Net in sACN na iPhonu verjetno ne bo našlo ničesar, in sACN vsem v omrežju (multicast) verjetno ne bo deloval. Apple to dovoljenje da samo na prošnjo, aplikacija pa ga še nima. Sprejemnik dodaj z njegovim naslovom IP, pod Devices in nato »+ Node«. Na Bluetooth in na vgrajeni simulator to ne vpliva.
+    iphone_stop: Ko ne želiš več preizkušati, v TestFlightu izberi aplikacijo in pritisni »Stop Testing«. Aplikacijo izbrišeš kot vsako drugo.
+    iphone_tell: Povej, kako je šlo
+    iphone_tell_cug: Prijave v CUG iz aplikacije na iPhonu še ni nihče preizkusil. Z obrazcem na dnu te strani sporoči, ali delujejo prijava, prevzem patcha in objava.
+    iphone_tell_app: O aplikaciji sami pišeš iz TestFlighta, kjer izbereš aplikacijo in pritisneš »Send Beta Feedback«. Lahko tudi narediš posnetek zaslona, pritisneš njegovo sličico, nato »Done« in »Share Beta Feedback«. Če se aplikacija sesuje in telefon ponudi, da to sporoči, pritisni »Share«. V aplikaciji je še Settings in nato »Send feedback«, različica pa je pod Settings in »About Unbound 512«.
     check: Preveri datoteko
     check_help: "SHA-256 prenesene datoteke mora biti:"
     tell: Sporoči, kaj ne dela ali kaj manjka

@@ -35,7 +35,8 @@ final class UnboundTest extends AppTestCase
         $this->signIn($viewer);
         $page = $this->get('/unbound512');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('main', 'Za zdaj je samo za Android. Podpora za iPhone prihaja kmalu.');
+        self::assertSelectorTextContains('#android', 'Za Android jo preneseš tu. Na iPhone in iPad pride prek TestFlighta, s povabilom.');
+        self::assertSelectorExists('#android a[href="#iphone"]');
         self::assertSelectorTextContains('.notice', 'To je beta');
         self::assertSelectorTextContains('#android', 'Različica 0.1.0-beta.2');
         self::assertSelectorTextContains('#android', 'Novo <b>okno</b>.');
@@ -76,9 +77,42 @@ final class UnboundTest extends AppTestCase
         $page = $this->get('/unbound512');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#android', 'Datoteke za prenos tu še ni.');
-        self::assertCount(0, $page->filter('#install, #android a'));
+        self::assertCount(0, $page->filter('#install, #android a.button'));
         $this->get('/unbound512/android');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testItSaysHowToGetTheAppOnAnIphone(): void
+    {
+        $viewer = $this->user('vida', ['sever' => CrewRole::Viewer]);
+        $this->signIn($viewer);
+        $page = $this->get('/unbound512');
+        $section = $page->filter('#iphone');
+
+        // Also where there is no file for Android: the two have nothing to do with each other.
+        self::assertSelectorNotExists('#install');
+        self::assertSame('iPhone in iPad', $section->filter('h2')->text());
+        self::assertStringContainsString('prek TestFlighta', $section->text());
+        self::assertSelectorTextContains('#iphone .notice', 'Na iPhonu je še nihče ni preizkusil');
+        $steps = $section->filter('ol > li');
+        self::assertCount(6, $steps);
+        self::assertStringContainsString('pritisni »View in TestFlight«', $steps->eq(2)->text());
+        // The last step is the one that belongs to this site: its own address.
+        self::assertStringContainsString('vpiši naslov http://localhost in se prijavi', $steps->last()->text());
+        // An invitation is asked for here. Nobody's address and no link of Apple's is on the page.
+        self::assertSame('/ideas/new?page=/unbound512', urldecode((string) $steps->first()->filter('a')->attr('href')));
+        self::assertCount(1, $section->filter('a'));
+        self::assertStringNotContainsString('@', $section->text());
+        self::assertStringNotContainsString('testflight.apple.com', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('unbound.', $section->text(), 'Every text is there in Slovenian.');
+
+        // And in English, with the words of the iPhone as they are there.
+        $viewer->setLocale('en');
+        $this->em()->flush();
+        $section = $this->get('/unbound512')->filter('#iphone');
+        self::assertSame('iPhone and iPad', $section->filter('h2')->text());
+        self::assertStringContainsString('press “Accept” and then “Install”', $section->filter('ol > li')->eq(3)->text());
+        self::assertStringNotContainsString('unbound.', $section->text());
     }
 
     public function testNobodyGetsItWithoutSigningIn(): void

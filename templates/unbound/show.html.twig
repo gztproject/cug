@@ -20,7 +20,7 @@
 
     <section id="android">
         <h2>{{ 'unbound.get'|trans }}</h2>
-        <p>{{ 'unbound.only_android'|trans }}</p>
+        <p>{{ 'unbound.platforms'|trans }} <a href="#iphone">{{ 'unbound.to_iphone'|trans }}</a></p>
         {% if release %}
             <div class="actions">
                 <a class="button button-primary" href="{{ path('app_unbound_download') }}" data-turbo="false">{{ 'unbound.download'|trans({size: release.size|file_size}) }}</a>
@@ -51,6 +51,33 @@
             </details>
         </section>
     {% endif %}
+
+    {# Through Apple's app for test versions, by invitation. No address and no link here: whoever sends the invitations gives them out. #}
+    <section id="iphone">
+        <h2>{{ 'unbound.iphone'|trans }}</h2>
+        <p>{{ 'unbound.iphone_lead'|trans }}</p>
+        <div class="notice notice-stacked">
+            <h3>{{ 'unbound.iphone_untried_title'|trans }}</h3>
+            <p>{{ 'unbound.iphone_untried'|trans }}</p>
+        </div>
+        <ol>
+            <li>{{ 'unbound.iphone_ask'|trans }} <a href="{{ path('app_idea_new', {page: app.request.pathInfo}) }}">{{ 'unbound.iphone_ask_link'|trans }}</a></li>
+            <li>{{ 'unbound.iphone_testflight'|trans }}</li>
+            <li>{{ 'unbound.iphone_open'|trans }}</li>
+            <li>{{ 'unbound.iphone_accept'|trans }}</li>
+            <li>{{ 'unbound.iphone_allow'|trans }}</li>
+            <li>{{ 'unbound.install_connect'|trans({address: app.request.schemeAndHttpHost}) }}</li>
+        </ol>
+        <h3>{{ 'unbound.iphone_know'|trans }}</h3>
+        <ul>
+            <li>{{ 'unbound.iphone_days'|trans }}</li>
+            <li>{{ 'unbound.iphone_nodes'|trans }}</li>
+            <li>{{ 'unbound.iphone_stop'|trans }}</li>
+        </ul>
+        <h3>{{ 'unbound.iphone_tell'|trans }}</h3>
+        <p>{{ 'unbound.iphone_tell_cug'|trans }}</p>
+        <p>{{ 'unbound.iphone_tell_app'|trans }}</p>
+    </section>
 
     <p><a href="{{ path('app_idea_new', {page: app.request.pathInfo}) }}">{{ 'unbound.tell'|trans }}</a></p>
 {% endblock %}

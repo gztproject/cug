@@ -415,7 +415,9 @@ The container checks for work every minute by itself; you don't need cron. If th
 
 ### The Unbound 512 app
 
-The page `/unbound512`, linked at the bottom of every page and beside the patches, says what the app is and offers it for download. It is only for Android so far, and the page says so, and that it is a beta.
+The page `/unbound512`, linked at the bottom of every page and beside the patches, says what the app is and that it is a beta, and offers it for download for Android.
+
+For an iPhone or iPad the page only says how to get it: through TestFlight, by invitation. CUG hands out nothing for that. Whoever wants an invitation asks with the form for ideas, which goes to the address in `IDEAS_TO` and is kept in Administration, so pass such a request on to whoever sends the invitations for the app.
 
 CUG comes without the app, so a site administrator adds it: switch on the administrator view, then *Upravljanje* (Administration), *Aplikacija Unbound 512*, and choose the APK. The version is taken from a file name like `unbound512-0.1.0-beta.2.apk`, or typed in. Everybody who is signed in then gets the version that was added last. The page shows the SHA-256 of the file; compare it with the one published with the app. Earlier versions stay until somebody deletes them.
 
