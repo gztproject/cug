@@ -25,6 +25,10 @@ final readonly class Plot
 
     /** Pixels around a mark in which another one leaves no room for an address. */
     private const float ROOM = 34.0;
+    /** Millimetres around a stage on the drawing somebody puts heads on. */
+    private const int ROOM_BESIDE = 2000;
+    private const int ROOM_IN_FRONT = 4000;
+    private const int ROOM_BEHIND = 1000;
 
     /**
      * @param list<PlotMark>  $marks
@@ -63,10 +67,7 @@ final readonly class Plot
             };
         };
         $placed = array_values(array_filter($heads, static fn (PatchHead $head): bool => $head->hasPlace()));
-        // The stage as it was when this version was made, and otherwise as the space has it now.
-        $width = null !== $content->stage ? $content->stage['width'] / 1000 : (null === $space->getStageWidth() ? null : (float) $space->getStageWidth());
-        $depth = null !== $content->stage ? $content->stage['depth'] / 1000 : (null === $space->getStageDepth() ? null : (float) $space->getStageDepth());
-        $plan = [] === $placed ? null : Plan::of($width, $depth, array_values($bars), array_map(static fn (PatchHead $head): array => [(int) $head->x, (int) $head->y], $placed), 760, 620);
+        $plan = [] === $placed ? null : self::plan($content, $space);
 
         $sheets = array_map($sheetOf, $heads);
 
@@ -78,6 +79,35 @@ final readonly class Plot
             \in_array(self::FLOWN, $sheets, true),
             \in_array(self::FLOOR, $sheets, true),
         );
+    }
+
+    /**
+     * The plan of a space with room for the heads of a patch.
+     *
+     * A version of a patch is drawn on the stage as it was when that version was made, and on the one the
+     * space has now where the file has none. Somebody who changes the patch draws on the stage as it is
+     * now, which is what the next version gets, with room around it for what is put beside it.
+     *
+     * @return ?Plan null where there is neither a stage nor a bar nor a head with a place
+     */
+    public static function plan(VenueFile $content, Space $space, bool $isForEditing = false): ?Plan
+    {
+        $ofSpace = (float) $space->getStageWidth() > 0 && (float) $space->getStageDepth() > 0 ? [(float) $space->getStageWidth(), (float) $space->getStageDepth()] : null;
+        $ofFile = null === $content->stage ? null : [$content->stage['width'] / 1000, $content->stage['depth'] / 1000];
+        [$width, $depth] = ($isForEditing ? $ofSpace ?? $ofFile : $ofFile ?? $ofSpace) ?? [null, null];
+        $points = [];
+        foreach ($content->heads ?? [] as $head) {
+            if ($head->hasPlace()) {
+                $points[] = [(int) $head->x, (int) $head->y];
+            }
+        }
+        if ($isForEditing && null !== $width) {
+            // Booms beside the stage and a bridge above the audience, before anybody has entered them.
+            $points[] = [(int) (-500 * $width) - self::ROOM_BESIDE, -self::ROOM_IN_FRONT];
+            $points[] = [(int) (500 * $width) + self::ROOM_BESIDE, (int) (1000 * $depth) + self::ROOM_BEHIND];
+        }
+
+        return $isForEditing ? Plan::of($width, $depth, $space->getBars(), $points, 900, 700) : Plan::of($width, $depth, $space->getBars(), $points, 760, 620);
     }
 
     /**

@@ -146,10 +146,19 @@ final class PatchEditorTest extends AppTestCase
         $page = $this->get('/patches/'.$this->patch->getId().'/heads');
         $editor = $page->filter('[data-controller~="heads"]');
         self::assertSame('true', $editor->attr('data-heads-plot-value'));
-        self::assertSame([['name' => 'Cug 2', 'spot' => false, 'flown' => true, 'distance' => 4000, 'offset' => null, 'height' => 6200]], self::decode((string) $editor->attr('data-heads-bars-value')));
+        self::assertSame([['name' => 'Cug 2', 'spot' => false, 'flown' => true, 'distance' => 4000, 'offset' => null, 'length' => null, 'height' => 6200]], self::decode((string) $editor->attr('data-heads-bars-value')));
         self::assertSelectorExists('[data-heads-target="places"]');
         self::assertSelectorExists('[data-heads-target="newUnpatched"]');
         self::assertSame(['Cug 2'], $page->filter('#bar-names option')->each(static fn ($option): ?string => $option->attr('value')));
+        // The drawing they are moved about on: the stage of the space with its bar, and where a millimetre is on it.
+        $drawing = $page->filter('.plot-editor svg[data-heads-target="plan"]');
+        self::assertCount(1, $drawing);
+        self::assertCount(1, $drawing->filter('.plan-bar'));
+        self::assertCount(1, $drawing->filter('g[data-heads-target="marks"]'));
+        // 8.5 m of stage with 4 m in front of it, 1 m behind and 0.3 m around all of it are 14.1 m on 700 units.
+        // The middle is 7.3 m from the left, and the front edge 9.8 m from the top.
+        self::assertSame([round(700 / 14.1, 4), round(7.3 * 700 / 14.1, 1), round(9.8 * 700 / 14.1, 1)], [round((float) $drawing->attr('data-scale'), 4), (float) $drawing->attr('data-centre'), (float) $drawing->attr('data-edge')]);
+        self::assertSelectorExists('[data-heads-target="readout"]');
 
         $this->publish([...$placed, 'added' => [['type' => 'dimmer', 'name' => 'Kontra', 'universe' => null, 'address' => null, 'x' => 0, 'y' => 4000]]]);
         self::assertResponseStatusCodeSame(201);
@@ -167,6 +176,19 @@ final class PatchEditorTest extends AppTestCase
         $last = $heads[4] ?? null;
         self::assertIsArray($last);
         self::assertSame(['Kontra', null, null, 0, 4000], [$last['name'] ?? null, $last['universe'] ?? null, $last['address'] ?? null, $last['x'] ?? null, $last['y'] ?? null], 'The one without an address is the last.');
+    }
+
+    public function testASpaceThatNobodyMeasuredHasNoDrawingToPutHeadsOn(): void
+    {
+        $this->restartWith(['PLOT_EDIT_ENABLED' => 'true']);
+        $this->signIn($this->editor);
+        $this->get('/patches/'.$this->patch->getId().'/heads');
+
+        self::assertSelectorNotExists('.plot-editor svg');
+        self::assertSelectorTextContains('.plot-editor', 'Za risbo so potrebne mere odra ali vsaj ena izmerjena cev tega prostora.');
+        self::assertSelectorExists('.plot-editor a[href$="/bars"]');
+        // The fields of each head are there all the same.
+        self::assertStringContainsString('data-field="bar"', (string) $this->client->getResponse()->getContent());
     }
 
     public function testWhatCannotBeIsExplainedAndNothingIsKept(): void

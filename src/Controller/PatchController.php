@@ -200,8 +200,10 @@ final class PatchController extends AppController
             'plot_enabled' => $this->manager->canEditPlot,
             // What a head can be on, for choosing it by name and for knowing how far back and how high that is.
             'bars' => array_map(static fn (Bar $bar): array => [
-                'name' => $bar->name, 'spot' => $bar->kind->isSpot(), 'flown' => $bar->kind->isFlown(), 'distance' => $bar->distance, 'offset' => $bar->offset, 'height' => $bar->height,
+                'name' => $bar->name, 'spot' => $bar->kind->isSpot(), 'flown' => $bar->kind->isFlown(), 'distance' => $bar->distance, 'offset' => $bar->offset, 'length' => $bar->length, 'height' => $bar->height,
             ], $patch->getSpace()->getBars()),
+            // The drawing on which heads are moved about.
+            'plan' => $this->manager->canEditPlot ? Plot::plan($content, $patch->getSpace(), true) : null,
             // Of the file by their index, and then the simple ones by their name. An object, because Stimulus takes no list for it.
             'types' => (object) array_filter(array_map(static fn (?HeadType $type): ?array => null === $type ? null : ['label' => $type->label(), 'channels' => $type->channels], $content->types)),
             'library_enabled' => $library->enabled,

@@ -963,6 +963,12 @@ patch:
         unpatched_new: Še brez naslova
         unpatched_help: Za naprave, ki so na načrtu, patchane pa še ne.
         newer_form: Patch z mesti naprav ali z napravami brez naslova je v novejši obliki datoteke. Starejša aplikacija Unbound 512 ga ne odpre in pove, da jo je treba posodobiti.
+        plot_help: Povleci napravo na njeno mesto. Ob cevi se prime nanjo in dobi njeno ime in višino. S smernimi tipkami jo premikaš po 5 cm, z Delete jo vzameš z načrta.
+        unplaced: Še niso na načrtu
+        unplaced_help: Izberi napravo in klikni na načrt, kamor spada. Potem je na vrsti naslednja.
+        place_here: "Klikni na načrt, kamor spada {name}."
+        off_plot: "{name} ni več na načrtu."
+        no_plan: Za risbo so potrebne mere odra ali vsaj ena izmerjena cev tega prostora.
 library:
     title: GDTF Share
     close: Zapri

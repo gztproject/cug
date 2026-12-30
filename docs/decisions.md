@@ -324,6 +324,13 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - **The size of the stage goes into the file with the first place and leaves with the last,** taken from the space at that moment. A space nobody measured leaves what the file has.
 - **A place is typed in metres and kept in millimetres,** as whole numbers, because the file has no other. Both numbers of a place come together; one alone is refused and not guessed.
 - **A measured bar gives what it knows:** its distance from the edge once a head on it has a distance from the centre, and its height when the bar is chosen. A boom or a stand is one spot and gives both numbers. All of it can be typed over.
+- **The drawing in the editor is the stage as the space has it now,** which is what the next version gets, with two metres of room at each side and four in front of it: where booms and a bridge are before anybody has entered them. The page of a patch draws the stage of the file.
+- **A head that is let go near a bar is on it:** it gets the bar's distance from the edge, its name and its height, and loses name and height again when it is dragged off, unless somebody typed another height. A boom or a stand takes hold as one spot and says nothing about the height, because its heads are one above the other. Only the bars of the view that is shown take hold. Anywhere else a place is kept to 5 cm.
+- **The drawing and the fields are two views of the same rows.** Dragging fills the fields in and typing moves the mark, so everything the drawing does can also be done with the keyboard, and a draft on the device needs nothing new.
+- **Heads without a place wait in a list under the drawing.** Choosing one and clicking on the drawing puts it there and chooses the next, so a bar is filled with one click for each head. That is also how a plot is drawn before anything is patched: add heads without an address, then place them.
+- **Heads at one spot are drawn side by side** in the editor, so that each can be taken hold of; on the page of the patch they share a mark.
+- `assets/plot.js` holds where a head belongs and touches no page, so `tests/js/check.mjs` checks it: what it gives goes into the file as it is and has to be whole millimetres.
+- Not there: turning a head, zooming, undoing a drag other than with *Razveljavi* in its row. A place that is typed beyond the drawing isn't shown until the patch is published and the page drawn anew.
 - **A head without an address has no universe either,** in the editor as in the file. When it gets an address it gets the universe new heads get, which can be changed.
 
 ## Bars

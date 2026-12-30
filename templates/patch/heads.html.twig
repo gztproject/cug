@@ -12,6 +12,7 @@
     file_not_gdtf: 'patch.editor.file_not_gdtf', file_no_modes: 'patch.editor.file_no_modes', file_too_large: 'patch.editor.file_too_large',
     bar: 'plot.bar', x: 'plot.from_centre', y: 'plot.from_edge', z: 'plot.height', unpatched: 'patch.head_unpatched',
     bad_place: 'patch.editor.place_both', bad_length: 'patch.editor.length', bad_bar: 'patch.editor.bar',
+    plot_help: 'patch.editor.plot_help', place_here: 'patch.editor.place_here', off_plot: 'patch.editor.off_plot',
 } %}
 {% block title %}{{ 'patch.editor.title'|trans }}, {{ patch.name }}{% endblock %}
 
@@ -88,6 +89,27 @@
                 <p id="places-help" class="hint">{{ 'patch.editor.places_help'|trans }}</p>
             </div>
             <datalist id="bar-names">{% for bar in bars %}<option value="{{ bar.name }}">{% endfor %}</datalist>
+
+            <section class="plot plot-editor">
+                <h2>{{ 'plot.title'|trans }}</h2>
+                {% if plan %}
+                    <fieldset class="plot-sheets">
+                        <legend class="visually-hidden">{{ 'plot.sheets'|trans }}</legend>
+                        {% for sheet in ['all', 'flown', 'floor'] %}
+                            <label><input type="radio" name="plot-sheet" value="{{ sheet }}"{{ loop.first ? ' checked' }}> {{ ('plot.sheet_' ~ sheet)|trans }}</label>
+                        {% endfor %}
+                    </fieldset>
+                    <div class="plot-scroll" {{ stimulus_controller('pan') }}>{{ include('venue/_ground_plan.html.twig', {space: patch.space, plan: plan, layer: 'heads'}) }}</div>
+                    <p class="plot-readout" role="status" data-heads-target="readout">{{ 'patch.editor.plot_help'|trans }}</p>
+                    <div class="plot-unplaced" data-heads-target="unplaced" hidden>
+                        <h3>{{ 'patch.editor.unplaced'|trans }}</h3>
+                        <p class="hint">{{ 'patch.editor.unplaced_help'|trans }}</p>
+                        <ul class="plot-chips" data-heads-target="chips" data-action="click->heads#arm"></ul>
+                    </div>
+                {% else %}
+                    <p class="hint">{{ 'patch.editor.no_plan'|trans }} <a href="{{ path('app_space_bars', {id: patch.space.id}) }}">{{ 'bar.title'|trans }}</a></p>
+                {% endif %}
+            </section>
         {% endif %}
 
         <div class="head-columns" aria-hidden="true">

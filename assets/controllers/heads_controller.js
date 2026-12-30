@@ -3,6 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 import * as Turbo from '@hotwired/turbo';
 import * as drafts from '../drafts.js';
 import { GdtfProblem, readGdtf } from '../gdtf.js';
+import { barKey, carry, piles, sheetOf, snap } from '../plot.js';
 import { isReachable } from '../waiting.js';
 
 /* stimulusFetch: 'lazy' */
@@ -26,12 +27,17 @@ const LIMITS = { number: 999999, universe: 63999, address: 512 };
 /** How far a place may be, in millimetres. */
 const REACH = { x: 1000000, y: 1000000, z: 100000 };
 const BAR_NAME = 80;
-const barKey = (name) => (name ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+const SVG = 'http://www.w3.org/2000/svg';
+/** How near a bar takes hold of a head that is let go, and how far apart heads at one spot are drawn, in the units of the drawing. */
+const GRIP = 12;
+const PILE = 13;
+/** One step of an arrow key, in millimetres. */
+const NUDGE = 50;
 const SLOTS = 512;
 const MANY = 12;
 
 export default class extends Controller {
-    static targets = ['conflict', 'conflictText', 'adding', 'newType', 'newCount', 'newUniverse', 'newAddress', 'newUnpatched', 'newProblem', 'filterField', 'filter', 'places', 'rows', 'row', 'bar', 'count', 'review', 'list', 'newer', 'note', 'problem', 'publish'];
+    static targets = ['conflict', 'conflictText', 'adding', 'newType', 'newCount', 'newUniverse', 'newAddress', 'newUnpatched', 'newProblem', 'filterField', 'filter', 'places', 'plan', 'marks', 'readout', 'unplaced', 'chips', 'rows', 'row', 'bar', 'count', 'review', 'list', 'newer', 'note', 'problem', 'publish'];
     static values = { patch: String, title: String, base: Number, token: String, heads: Array, types: Object, simple: Object, texts: Object, plot: Boolean, bars: Array };
 
     connect() {
@@ -57,7 +63,13 @@ export default class extends Controller {
         this.fillTypes();
         this.suggest();
         this.check();
+        this.plot();
         this.element.hidden = false;
+        if (this.hasPlanTarget) {
+            // On a phone the drawing is wider than the screen. It starts in the middle, where the stage is, which it couldn't while it was hidden.
+            const frame = this.planTarget.closest('.plot-scroll');
+            frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+        }
         if (this.draft && this.base < this.baseValue) {
             this.showConflict(this.text('newer', { number: this.baseValue }));
             // Our own, if only the answer got lost the last time.
@@ -99,7 +111,8 @@ export default class extends Controller {
         const value = event.target.value.trim();
         if (field in REACH) {
             // The browser gives nothing for what is no number, and says so.
-            head[field] = value === '' ? (event.target.validity.badInput ? NaN : null) : Math.round(Number(value) * 1000);
+            // Adding zero makes the minus zero of "-0" a plain one.
+            head[field] = value === '' ? (event.target.validity.badInput ? NaN : null) : Math.round(Number(value) * 1000) + 0;
         } else if (field === 'bar') {
             head.bar = value === '' ? null : value;
         } else {
@@ -125,6 +138,7 @@ export default class extends Controller {
         }
         this.check();
         this.keep();
+        this.plot();
     }
 
     /**
@@ -152,6 +166,211 @@ export default class extends Controller {
 
     showPlaces() {
         this.rowsTarget.classList.toggle('shows-places', this.placesTarget.checked);
+    }
+
+    // The drawing
+
+    /** Draws every head that has a place, and lists those that have none yet. */
+    plot() {
+        if (!this.hasMarksTarget || this.dragging) {
+            return;
+        }
+        const focused = this.headOf?.get(document.activeElement) ?? this.chipOf?.get(document.activeElement);
+        const placed = this.heads.filter((head) => !head.gone && Number.isInteger(head.x) && Number.isInteger(head.y));
+        const waiting = this.heads.filter((head) => !head.gone && (head.x ?? null) === null && (head.y ?? null) === null);
+        const before = piles(placed);
+        this.armed = waiting.includes(this.armed) ? this.armed : null;
+        this.headOf = new WeakMap();
+        this.chipOf = new WeakMap();
+        this.shown = new Map();
+        this.marksTarget.replaceChildren(...placed.map((head) => this.mark(head, before.get(head))));
+        this.unplacedTarget.hidden = waiting.length === 0;
+        this.chipsTarget.replaceChildren(...waiting.map((head) => this.chip(head)));
+        // The one the keyboard was on is still the same head, drawn anew.
+        this.shown.get(focused)?.focus({ preventScroll: true });
+    }
+
+    mark(head, pile) {
+        const { x, y } = this.toPoint(head);
+        const mark = document.createElementNS(SVG, 'g');
+        mark.setAttribute('class', `plot-mark is-${sheetOf(head, this.bars)}${(head.address ?? null) === null ? ' is-unpatched' : ''}`);
+        mark.setAttribute('transform', `translate(${x + pile * PILE} ${y})`);
+        mark.setAttribute('tabindex', '0');
+        mark.setAttribute('role', 'button');
+        mark.setAttribute('aria-label', this.says(head));
+        // Something a finger can take hold of, the head itself, and its number.
+        const [hold, dot] = [16, 7].map((radius) => {
+            const circle = document.createElementNS(SVG, 'circle');
+            circle.setAttribute('r', radius);
+
+            return circle;
+        });
+        hold.setAttribute('class', 'plot-hold');
+        const number = document.createElementNS(SVG, 'text');
+        number.setAttribute('class', 'plot-number');
+        number.setAttribute('y', '-11');
+        number.setAttribute('text-anchor', 'middle');
+        number.textContent = head.number ?? '·';
+        mark.append(hold, dot, number);
+        this.headOf.set(mark, head);
+        this.shown.set(head, mark);
+
+        return mark;
+    }
+
+    chip(head) {
+        const item = document.createElement('li');
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'plot-chip';
+        chip.setAttribute('aria-pressed', String(head === this.armed));
+        chip.textContent = `${head.number ?? ''} ${head.name}`.trim();
+        item.append(chip);
+        this.chipOf.set(chip, head);
+        this.shown.set(head, chip);
+
+        return item;
+    }
+
+    /** A head and where it is, in words. */
+    says(head) {
+        const where = [head.bar, ...['x', 'y', 'z'].filter((field) => (head[field] ?? null) !== null).map((field) => `${this.text(field).toLocaleLowerCase()} ${this.show(field, head[field])}`)].filter(Boolean);
+
+        return `${head.number ?? ''} ${head.name}${where.length > 0 ? `: ${where.join(', ')}` : ''}`.trim();
+    }
+
+    /** Where on the stage a click or a finger is, in millimetres. */
+    toPlace(event) {
+        const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(this.planTarget.getScreenCTM().inverse());
+        const { scale, centre, edge } = this.planTarget.dataset;
+
+        return { x: ((at.x - centre) / scale) * 1000, y: ((edge - at.y) / scale) * 1000 };
+    }
+
+    toPoint(place) {
+        const { scale, centre, edge } = this.planTarget.dataset;
+
+        return { x: Math.round((Number(centre) + (place.x / 1000) * scale) * 10) / 10, y: Math.round((edge - (place.y / 1000) * scale) * 10) / 10 };
+    }
+
+    /** Where it would be if it were let go here. Only the bars that are drawn take hold of it. */
+    letGo(event) {
+        const sheet = this.element.querySelector('.plot-sheets input:checked')?.value ?? 'all';
+        const bars = [...this.bars.values()].filter((bar) => sheet === 'all' || (sheet === 'flown') === bar.flown);
+        const to = snap(this.toPlace(event), bars, (GRIP / this.planTarget.dataset.scale) * 1000);
+
+        return { ...to, x: Math.max(-REACH.x, Math.min(REACH.x, to.x)), y: Math.max(-REACH.y, Math.min(REACH.y, to.y)) };
+    }
+
+    grab(event) {
+        const mark = event.target.closest('.plot-mark');
+        const head = mark && this.headOf.get(mark);
+        if (!head || event.button > 0) {
+            return;
+        }
+        mark.setPointerCapture(event.pointerId);
+        this.dragging = { mark, head, pointer: event.pointerId, from: [event.clientX, event.clientY], to: null };
+        this.readoutTarget.textContent = this.says(head);
+    }
+
+    drag(event) {
+        const dragging = this.dragging;
+        if (!dragging || event.pointerId !== dragging.pointer) {
+            return;
+        }
+        // A finger that only touched it has moved nothing.
+        if (!dragging.to && Math.hypot(event.clientX - dragging.from[0], event.clientY - dragging.from[1]) < 4) {
+            return;
+        }
+        dragging.to = this.letGo(event);
+        const { x, y } = this.toPoint(dragging.to);
+        dragging.mark.setAttribute('transform', `translate(${x} ${y})`);
+        dragging.mark.classList.toggle('is-held', Boolean(dragging.to.bar));
+        const there = { ...dragging.head };
+        carry(there, dragging.to, this.bars);
+        this.readoutTarget.textContent = this.says(there);
+    }
+
+    drop(event) {
+        const dragging = this.dragging;
+        if (!dragging || event.pointerId !== dragging.pointer) {
+            return;
+        }
+        this.dragging = null;
+        // The click that follows is the end of this, and puts nothing else there.
+        this.dropped = true;
+        setTimeout(() => { this.dropped = false; }, 0);
+        if (dragging.to && event.type === 'pointerup') {
+            carry(dragging.head, dragging.to, this.bars);
+            this.put(dragging.head);
+        } else {
+            this.plot();
+        }
+        this.shown.get(dragging.head)?.focus({ preventScroll: true });
+    }
+
+    /** A head is somewhere else: in its row, on the drawing and in what is kept on this device. */
+    put(head) {
+        const row = [...this.rowOf].find(([, other]) => other === head)[0];
+        this.fill(row, head, PLACE);
+        this.draw(row, head);
+        this.settled();
+        this.readoutTarget.textContent = this.says(head);
+    }
+
+    /** With the keyboard: the arrows move it, Delete takes it off the plot, Enter goes to its row. */
+    nudge(event) {
+        const head = this.headOf.get(event.target.closest('.plot-mark'));
+        const step = (event.shiftKey ? 10 : 1) * NUDGE;
+        const [right, back] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key] ?? [0, 0];
+        if (!head || (right === 0 && back === 0 && !['Delete', 'Backspace', 'Enter'].includes(event.key))) {
+            return;
+        }
+        event.preventDefault();
+        if (event.key === 'Enter') {
+            const row = [...this.rowOf].find(([, other]) => other === head)[0];
+            row.hidden = false;
+            row.querySelector('[data-field=name]').focus();
+            return;
+        }
+        if (right !== 0) {
+            // Along its bar it stays on it.
+            head.x = Math.max(-REACH.x, Math.min(REACH.x, head.x + right));
+        } else if (back !== 0) {
+            carry(head, { x: head.x, y: Math.max(-REACH.y, Math.min(REACH.y, head.y + back)), bar: null }, this.bars);
+        } else {
+            Object.assign(head, { x: null, y: null });
+        }
+        this.put(head);
+        if (head.x === null) {
+            this.readoutTarget.textContent = this.text('off_plot', { name: head.name });
+        }
+    }
+
+    /** Chooses which of the heads without a place the next click on the drawing is for. */
+    arm(event) {
+        const head = this.chipOf.get(event.target.closest('button'));
+        if (!head) {
+            return;
+        }
+        this.armed = this.armed === head ? null : head;
+        this.plot();
+        this.readoutTarget.textContent = this.armed ? this.text('place_here', { name: head.name }) : this.text('plot_help');
+    }
+
+    place(event) {
+        const head = this.armed;
+        if (!head || this.dropped || event.target.closest('.plot-mark')) {
+            return;
+        }
+        // Then it is the turn of the next one, so that a bar is filled with one click for each head.
+        const waiting = this.heads.filter((other) => !other.gone && (other.x ?? null) === null && (other.y ?? null) === null);
+        this.armed = waiting[waiting.indexOf(head) + 1] ?? null;
+        carry(head, this.letGo(event), this.bars);
+        this.put(head);
+        if (this.armed) {
+            this.readoutTarget.textContent = `${this.says(head)}. ${this.text('place_here', { name: this.armed.name })}`;
+        }
     }
 
     remove(event) {

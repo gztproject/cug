@@ -963,6 +963,12 @@ patch:
         unpatched_new: No address yet
         unpatched_help: For fixtures that are on the plot and not patched yet.
         newer_form: A patch with places of fixtures or with fixtures without an address is in the newer form of the file. An older Unbound 512 app doesn't open it and says that it has to be updated.
+        plot_help: Drag a fixture to where it is. Near a bar it takes hold of it and gets its name and height. The arrow keys move it by 5 cm, and Delete takes it off the plot.
+        unplaced: Not on the plot yet
+        unplaced_help: Choose a fixture and click on the plot where it belongs. Then it is the turn of the next one.
+        place_here: "Click on the plot where {name} belongs."
+        off_plot: "{name} is off the plot."
+        no_plan: The drawing needs the size of the stage or at least one measured bar of this space.
 library:
     title: GDTF Share
     close: Close

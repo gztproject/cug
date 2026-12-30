@@ -1,6 +1,7 @@
 {#
    A stage to scale, seen from above, with a grid of one metre from its middle and its front edge, and its bars.
-   Audience at the bottom, as on a plan. Needs: space. May get: plan (App\Stage\Plan), marks (what a patch puts on it).
+   Audience at the bottom, as on a plan. Needs: space. May get: plan (App\Stage\Plan), marks (what a patch puts on it),
+   layer (the name of a Stimulus controller that draws on it and needs to know where a millimetre is).
 #}
 {% import '_macros.html.twig' as ui %}
 {% set plan = plan ?? stage_plan(space) %}
@@ -10,14 +11,16 @@
     {% set below = stage ? 62 : 30 %}
     {% set full = plan.width + left + 8 + plan.names %}
     {% set k = plan.scale|round(3) %}
-    {% set grid = 'grid-' ~ space.id ~ (marks is defined ? '-plot') %}
+    {% set is_plot = marks is defined or layer is defined %}
+    {% set grid = 'grid-' ~ space.id ~ (is_plot ? '-plot') %}
     {% set says = [
         stage ? 'space.plan_label'|trans({width: ui.metres(plan.metresWide), depth: ui.metres(plan.metresDeep)}) : 'bar.plan_label'|trans,
         plan.bars is not empty ? 'bar.plan_bars'|trans({count: plan.bars|length}) : null,
         marks is defined ? 'plot.plan_heads'|trans({count: marks|length}) : null,
     ]|filter(v => v)|join(', ') %}
-    <figure class="ground-plan{{ marks is defined ? ' is-plot' }}">
-        <svg viewBox="{{ -left }} -8 {{ full }} {{ plan.height + below + 8 }}" width="{{ full }}" role="{{ marks is defined ? 'group' : 'img' }}" aria-label="{{ says }}">
+    <figure class="ground-plan{{ is_plot ? ' is-plot' }}">
+        <svg viewBox="{{ -left }} -8 {{ full }} {{ plan.height + below + 8 }}" width="{{ full }}" role="{{ is_plot ? 'group' : 'img' }}" aria-label="{{ says }}"
+            {%- if layer is defined %} data-{{ layer }}-target="plan" data-action="click->{{ layer }}#place" data-scale="{{ plan.scale }}" data-centre="{{ plan.centre }}" data-edge="{{ plan.edge }}"{% endif %}>
             {% if stage %}
                 <defs>
                     <pattern id="{{ grid }}" x="{{ plan.centre }}" y="{{ plan.edge }}" width="{{ k }}" height="{{ k }}" patternUnits="userSpaceOnUse">
@@ -42,6 +45,7 @@
                 </g>
             {% endfor %}
             {% if marks is defined %}{{ include('patch/_plot_marks.html.twig') }}{% endif %}
+            {% if layer is defined %}<g class="plot-layer" data-{{ layer }}-target="marks" data-action="pointerdown->{{ layer }}#grab pointermove->{{ layer }}#drag pointerup->{{ layer }}#drop pointercancel->{{ layer }}#drop keydown->{{ layer }}#nudge"></g>{% endif %}
             {% if stage %}
                 <path class="plan-measure" d="M {{ stage.x }} {{ plan.height + 14 }} H {{ stage.x + stage.width }} M {{ stage.x }} {{ plan.height + 9 }} v 10 M {{ stage.x + stage.width }} {{ plan.height + 9 }} v 10"/>
                 <text x="{{ stage.x + stage.width / 2 }}" y="{{ plan.height + 34 }}" text-anchor="middle">{{ ui.metres(plan.metresWide) }}</text>

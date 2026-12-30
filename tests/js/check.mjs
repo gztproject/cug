@@ -7,7 +7,8 @@
  *
  * First, every script of ours is read as the browser would read it, so a slip of the keyboard is found here
  * and not on somebody's phone. Then assets/gdtf.js, which has to count the channels of a fixture as the
- * Unbound 512 app does: a patch with a wrong count puts every head after it on a wrong address.
+ * Unbound 512 app does: a patch with a wrong count puts every head after it on a wrong address. Then
+ * assets/plot.js, which decides where a head that is let go on the drawing of a plot belongs.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -150,4 +151,97 @@ test('what is no fixture file is refused', async () => {
 test('description.xml is found among other parts', async () => {
     const file = zip({ 'thumbnail.svg': '<svg/>', 'description.xml': fixture([mode('A', 'Base', [channel('1')])]), 'models/base.3ds': 'x'.repeat(300) }, true);
     assert.equal((await readGdtf(file)).modes[0].channels, 1);
+});
+
+// --- The plot ---
+
+/*
+ * assets/plot.js decides where a head that is let go on the drawing belongs. What it writes goes into the
+ * venue file as it is, so it has to be whole millimetres, and a head has to be on the bar it was put on.
+ */
+const plot = new vm.SourceTextModule(read('assets/plot.js'), { identifier: 'assets/plot.js' });
+await plot.link(() => { throw new Error('assets/plot.js stands by itself.'); });
+await plot.evaluate();
+const { barKey, carry, piles, sheetOf, snap } = plot.namespace;
+
+const bar = (name, values = {}) => ({ name, spot: false, flown: true, distance: null, offset: null, length: null, height: null, ...values });
+const house = [
+    bar('Cug 1', { distance: 1500, height: 6000 }),
+    bar('Cug 2', { distance: 1700, height: 6500 }),
+    bar('Rampa', { flown: false, distance: 200, length: 4000, height: 0 }),
+    bar('Stolp levo', { spot: true, flown: false, distance: 2000, offset: -5600, height: 3000 }),
+    bar('Most', { distance: -3000, height: 7000 }),
+    bar('Galerija'),
+];
+const byKey = new Map(house.map((one) => [barKey(one.name), one]));
+// 12 units of a drawing with 67 of them to a metre.
+const near = 180;
+
+test('a name of a bar is the same whatever its capitals and spaces', () => {
+    assert.equal(barKey('  CUG \t 2 '), 'cug 2');
+    assert.equal(barKey(null), '');
+    assert.equal(byKey.get(barKey('stolp  LEVO')).name, 'Stolp levo');
+});
+
+test('a head that is let go near a bar is on it, and otherwise where it is', () => {
+    const on = snap({ x: 1234.4, y: 1640.2 }, house, near);
+    assert.deepEqual([on.x, on.y, on.bar.name], [1250, 1700, 'Cug 2'], 'The nearer of two bars, and five centimetres along it.');
+    assert.equal(snap({ x: 0, y: 1590 }, house, near).bar.name, 'Cug 1');
+    assert.deepEqual(snap({ x: 1234.4, y: 3333.3 }, house, near), { x: 1250, y: 3350, bar: null });
+    assert.equal(snap({ x: 0, y: -2900 }, house, near).bar.name, 'Most', 'In front of the edge too.');
+    // What comes out goes into the file as it is.
+    for (const place of [{ x: -0.4, y: 0.4 }, { x: 999999.9, y: -1234.5 }, { x: 12.3, y: 1699.9 }]) {
+        const to = snap(place, house, near);
+        assert.ok(Number.isInteger(to.x) && Number.isInteger(to.y), JSON.stringify(to));
+    }
+    assert.equal(Object.is(snap({ x: -0.4, y: 3000 }, house, near).x, -0), false, 'No minus zero either: the editor would take it for a change.');
+    assert.equal(Object.is(snap({ x: 0, y: -0.4 }, house, near).y, -0), false);
+});
+
+test('a boom is one spot, and a bar of a known length ends', () => {
+    assert.deepEqual(snap({ x: -5500, y: 2100 }, house, near), { x: -5600, y: 2000, bar: byKey.get('stolp levo') });
+    assert.equal(snap({ x: -5300, y: 2100 }, house, near).bar, null, 'Too far from it.');
+    assert.equal(snap({ x: 1900, y: 250 }, house, near).bar.name, 'Rampa');
+    assert.equal(snap({ x: 2100, y: 250 }, house, near).bar.name, 'Rampa', 'A little past its end still counts.');
+    assert.equal(snap({ x: 3000, y: 250 }, house, near).bar, null);
+    assert.equal(snap({ x: 0, y: 0 }, [bar('Galerija')], near).bar, null, 'A bar that nobody measured is nowhere.');
+});
+
+test('on a bar a head takes its name and height, and off it loses them again', () => {
+    const head = { name: 'Par 1', x: null, y: null, z: null, bar: null };
+    carry(head, snap({ x: 1000, y: 1700 }, house, near), byKey);
+    assert.deepEqual(head, { name: 'Par 1', x: 1000, y: 1700, z: 6500, bar: 'Cug 2' });
+    carry(head, snap({ x: 1000, y: 3300 }, house, near), byKey);
+    assert.deepEqual(head, { name: 'Par 1', x: 1000, y: 3300, z: null, bar: null });
+
+    // A height that somebody typed is theirs, and so is a bar the space doesn't have.
+    const typed = { x: 0, y: 1700, z: 5000, bar: 'Cug 2' };
+    carry(typed, snap({ x: 0, y: 4000 }, house, near), byKey);
+    assert.deepEqual(typed, { x: 0, y: 4000, z: 5000, bar: null });
+    const elsewhere = { x: 0, y: 0, z: null, bar: 'Galerija desno' };
+    carry(elsewhere, snap({ x: 500, y: 4000 }, house, near), byKey);
+    assert.equal(elsewhere.bar, 'Galerija desno');
+});
+
+test('the heads of a boom are one above the other', () => {
+    const head = { x: null, y: null, z: 1500, bar: null };
+    carry(head, snap({ x: -5600, y: 2000 }, house, near), byKey);
+    assert.deepEqual(head, { x: -5600, y: 2000, z: 1500, bar: 'Stolp levo' }, 'The boom is 3 m high and says nothing about this head.');
+    carry(head, snap({ x: 0, y: 5000 }, house, near), byKey);
+    assert.deepEqual(head, { x: 0, y: 5000, z: 1500, bar: null });
+});
+
+test('the kind of the bar says what is flown, and only then the height', () => {
+    assert.equal(sheetOf({ bar: 'cug 2', z: 0 }, byKey), 'flown');
+    assert.equal(sheetOf({ bar: 'Stolp levo', z: 3000 }, byKey), 'floor', 'A boom has a height and stands on the floor.');
+    assert.equal(sheetOf({ bar: 'Nekaj', z: 4000 }, byKey), 'flown');
+    assert.equal(sheetOf({ bar: null, z: 0 }, byKey), 'floor');
+    assert.equal(sheetOf({ bar: null, z: -1500 }, byKey), 'floor', 'In a pit.');
+    assert.equal(sheetOf({ bar: null, z: null }, byKey), 'unknown');
+    assert.equal(sheetOf({}, byKey), 'unknown');
+});
+
+test('heads at one spot are counted, so that each can be drawn beside the last', () => {
+    const heads = [{ x: 0, y: 0 }, { x: -5600, y: 2000 }, { x: -5600, y: 2000 }, { x: 0, y: 2000 }, { x: -5600, y: 2000 }];
+    assert.deepEqual([...piles(heads).values()], [0, 0, 1, 0, 2]);
 });
