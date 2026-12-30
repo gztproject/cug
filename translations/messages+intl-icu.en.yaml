@@ -952,6 +952,17 @@ patch:
         outdated: "Revision {number} was published meanwhile ({name}). Your changes were made from an older one, so they can't follow it. They are still here."
         see_newest: Look at the newest
         separate: Save mine as a separate patch
+        place: "The place of a fixture is two numbers, from the centre and from the edge, each at most {limit} m."
+        place_both: "Enter both: from the centre and from the edge."
+        length: "At most {limit} m."
+        height: "A height is at most {limit} m."
+        bar: "The name of a bar has at most {limit} characters."
+        plot_off: This server doesn't write places of fixtures or fixtures without an address yet.
+        places_show: Show where the fixtures are
+        places_help: A place is in metres from the middle of the front edge of the stage. To the right, as the audience sees it, is positive, to the left negative, and in front of the edge negative too. With a measured bar the distance from the edge and the height are filled in.
+        unpatched_new: No address yet
+        unpatched_help: For fixtures that are on the plot and not patched yet.
+        newer_form: A patch with places of fixtures or with fixtures without an address is in the newer form of the file. An older Unbound 512 app doesn't open it and says that it has to be updated.
 library:
     title: GDTF Share
     close: Close

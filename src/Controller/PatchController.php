@@ -26,6 +26,7 @@ use App\Patch\SimpleHead;
 use App\Patch\VenueFileReader;
 use App\Repository\PerformanceRepository;
 use App\Security\Permission;
+use App\Stage\Bar;
 use App\Storage\FileStorage;
 use App\Storage\StoredFileResponse;
 use Doctrine\ORM\EntityManagerInterface;
@@ -194,7 +195,13 @@ final class PatchController extends AppController
             'revision' => $revision,
             'heads' => array_map(static fn (PatchHead $head): array => [
                 'at' => $head->position, 'type' => $head->typeIndex, 'name' => $head->name, 'universe' => $head->universe, 'address' => $head->address, 'number' => $head->number,
+                'x' => $head->x, 'y' => $head->y, 'z' => $head->z, 'bar' => $head->bar,
             ], $content->heads),
+            'plot_enabled' => $this->manager->canEditPlot,
+            // What a head can be on, for choosing it by name and for knowing how far back and how high that is.
+            'bars' => array_map(static fn (Bar $bar): array => [
+                'name' => $bar->name, 'spot' => $bar->kind->isSpot(), 'flown' => $bar->kind->isFlown(), 'distance' => $bar->distance, 'offset' => $bar->offset, 'height' => $bar->height,
+            ], $patch->getSpace()->getBars()),
             // Of the file by their index, and then the simple ones by their name. An object, because Stimulus takes no list for it.
             'types' => (object) array_filter(array_map(static fn (?HeadType $type): ?array => null === $type ? null : ['label' => $type->label(), 'channels' => $type->channels], $content->types)),
             'library_enabled' => $library->enabled,

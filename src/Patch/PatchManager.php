@@ -13,6 +13,7 @@ use App\Storage\StoredFile;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\File;
 
 /** Publishes venue files: the only way a patch gets a revision, from the site and from the app. */
@@ -24,6 +25,12 @@ final readonly class PatchManager
         private VenueFileReader $reader,
         private VenueFileEditor $editor,
         private ClockInterface $clock,
+        /**
+         * Whether the site may put places, bars and heads without an address into a file. That makes it
+         * version 2 of the format, which an app from before it refuses to open.
+         */
+        #[Autowire('%env(bool:PLOT_EDIT_ENABLED)%')]
+        public bool $canEditPlot = false,
     ) {
     }
 
@@ -58,7 +65,14 @@ final readonly class PatchManager
         if ($changes->isEmpty()) {
             throw new InvalidVenueFile('patch.editor.nothing');
         }
-        $bytes = $this->editor->edit((string) file_get_contents($this->storage->path($base->getStorageKey())), $changes, $this->clock->now(), $separate?->getName());
+        if (!$this->canEditPlot && $changes->makesAPlot()) {
+            throw new InvalidVenueFile('patch.editor.plot_off');
+        }
+        $space = ($separate ?? $base->getPatch())->getSpace();
+        $width = (int) round(1000 * (float) $space->getStageWidth());
+        $depth = (int) round(1000 * (float) $space->getStageDepth());
+        $stage = min($width, $depth) >= 1 && max($width, $depth) <= VenueFileReader::MAX_REACH ? ['width' => $width, 'depth' => $depth] : null;
+        $bytes = $this->editor->edit((string) file_get_contents($this->storage->path($base->getStorageKey())), $changes, $this->clock->now(), $separate?->getName(), $stage);
         $path = (string) tempnam(sys_get_temp_dir(), 'patch');
         try {
             file_put_contents($path, $bytes);

@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\Patch;
+use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
+use App\Stage\Bar;
 use App\Storage\FileStorage;
 use App\Tests\Support\SampleVenueFile;
 
@@ -40,7 +42,11 @@ final class PatchEditorTest extends AppTestCase
         $editor = $page->filter('[data-controller~="heads"]');
 
         self::assertSame('1', $editor->attr('data-heads-base-value'));
-        self::assertSame(['at' => 2, 'type' => 0, 'name' => 'Par 1', 'universe' => 1, 'address' => 1, 'number' => 7], self::decode((string) $editor->attr('data-heads-heads-value'))[0] ?? null);
+        self::assertSame(['at' => 2, 'type' => 0, 'name' => 'Par 1', 'universe' => 1, 'address' => 1, 'number' => 7, 'x' => null, 'y' => null, 'z' => null, 'bar' => null], self::decode((string) $editor->attr('data-heads-heads-value'))[0] ?? null);
+        // Places are for a server that says so, and this one doesn't.
+        self::assertSame('false', $editor->attr('data-heads-plot-value'));
+        self::assertSelectorNotExists('[data-heads-target="places"], [data-heads-target="newUnpatched"]');
+        self::assertStringNotContainsString('data-field="bar"', (string) $this->client->getResponse()->getContent());
         self::assertSame(['label' => 'Izmislek Žarek, Mode 1', 'channels' => 24], self::decode((string) $editor->attr('data-heads-types-value'))[2] ?? null);
         self::assertSame(['label' => 'Dimmer', 'channels' => 1], self::decode((string) $editor->attr('data-heads-simple-value'))['dimmer'] ?? null);
         self::assertStringNotContainsString('patch.', implode('', array_filter(self::decode((string) $editor->attr('data-heads-texts-value')), is_string(...))));
@@ -118,6 +124,49 @@ final class PatchEditorTest extends AppTestCase
         $this->publish(['removed' => [0]], key: 'enkrat');
         self::assertResponseStatusCodeSame(422);
         self::assertSame(2, $this->rows('patch_revision'));
+    }
+
+    public function testPlacesAreWrittenOnlyWhereTheServerSaysSo(): void
+    {
+        $placed = ['changed' => [1 => ['x' => -2500, 'y' => 4000, 'z' => 6200, 'bar' => 'Cug 2']]];
+        self::assertSame(['message' => 'Ta strežnik mest naprav in naprav brez naslova še ne zapisuje.'], $this->publish($placed));
+        self::assertResponseStatusCodeSame(422);
+        $this->publish(['added' => [['type' => 'dimmer', 'name' => 'Kontra']]]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(1, $this->rows('patch_revision'));
+
+        $this->restartWith(['PLOT_EDIT_ENABLED' => 'true']);
+        $this->signIn($this->editor);
+        $this->token = '';
+        $space = $this->em()->find(Space::class, $this->venue->getActiveSpaces()[0]->getId());
+        self::assertNotNull($space);
+        $space->setStageWidth('10')->setStageDepth('8.5')->setBars([Bar::fromArray(['name' => 'Cug 2', 'kind' => 'fly_bar', 'distance' => 4000, 'height' => 6200])]);
+        $this->em()->flush();
+
+        $page = $this->get('/patches/'.$this->patch->getId().'/heads');
+        $editor = $page->filter('[data-controller~="heads"]');
+        self::assertSame('true', $editor->attr('data-heads-plot-value'));
+        self::assertSame([['name' => 'Cug 2', 'spot' => false, 'flown' => true, 'distance' => 4000, 'offset' => null, 'height' => 6200]], self::decode((string) $editor->attr('data-heads-bars-value')));
+        self::assertSelectorExists('[data-heads-target="places"]');
+        self::assertSelectorExists('[data-heads-target="newUnpatched"]');
+        self::assertSame(['Cug 2'], $page->filter('#bar-names option')->each(static fn ($option): ?string => $option->attr('value')));
+
+        $this->publish([...$placed, 'added' => [['type' => 'dimmer', 'name' => 'Kontra', 'universe' => null, 'address' => null, 'x' => 0, 'y' => 4000]]]);
+        self::assertResponseStatusCodeSame(201);
+        $this->get('/patches/'.$this->patch->getId().'/revisions/2/file');
+        $file = (string) $this->client->getInternalResponse()->getContent();
+        self::assertStringContainsString('"version":2,', $file);
+        self::assertStringContainsString('"stage":{"width":10000,"depth":8500}', $file);
+        self::assertStringContainsString('"x":-2500,"y":4000,"z":6200,"bar":"Cug 2"', $file);
+        // And the plot of the new version is on the page of the patch.
+        $page = $this->get('/patches/'.$this->patch->getId());
+        self::assertCount(2, $page->filter('#plot svg .plot-mark'));
+        self::assertSelectorTextContains('#plot .hang-group h3', 'Cug 2');
+        $heads = self::decode((string) $this->get('/patches/'.$this->patch->getId().'/heads')->filter('[data-controller~="heads"]')->attr('data-heads-heads-value'));
+        self::assertSame(['at' => 1, 'type' => 0, 'name' => 'Par 2', 'universe' => 1, 'address' => 5, 'number' => null, 'x' => -2500, 'y' => 4000, 'z' => 6200, 'bar' => 'Cug 2'], $heads[1] ?? null);
+        $last = $heads[4] ?? null;
+        self::assertIsArray($last);
+        self::assertSame(['Kontra', null, null, 0, 4000], [$last['name'] ?? null, $last['universe'] ?? null, $last['address'] ?? null, $last['x'] ?? null, $last['y'] ?? null], 'The one without an address is the last.');
     }
 
     public function testWhatCannotBeIsExplainedAndNothingIsKept(): void

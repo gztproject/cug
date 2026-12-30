@@ -53,6 +53,7 @@ services:
       MAP_ATTRIBUTION: ${MAP_ATTRIBUTION:-}
       GEOCODER_URL: ${GEOCODER_URL:-}
       GDTF_SHARE_ENABLED: ${GDTF_SHARE_ENABLED:-true}
+      PLOT_EDIT_ENABLED: ${PLOT_EDIT_ENABLED:-false}
       CALENDARS_ON_LOCAL_NETWORK: ${CALENDARS_ON_LOCAL_NETWORK:-false}
     volumes:
       - files:/var/lib/cug

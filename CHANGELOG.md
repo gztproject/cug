@@ -83,6 +83,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - People who work with a crew without an account: a contact of the crew is marked as such, and can then be put on performances like a member. Whoever leads the crew enters their answer. Once they have an account, by invitation from that contact or by saying *To sem jaz* (That's me) on the first page, what was entered for them is theirs.
 - The bars of a space: fly bars, trusses, bridges, booms, stands and places on the floor, each with its distance from the front edge of the stage, length, height and load. They are drawn on the stage plan, listed on the venue's page and on the sheet to print, and go along in the exchange of venues and in the API. Many fly bars of a kind are added at once.
 - The lighting plot of a patch: where a venue file says where its heads are, they are drawn on the plan of their space, all together or only what is flown or what is on the floor, and listed bar by bar as they hang, from the left to the right. A head that moved shows in the comparison of two versions.
+- Where a server allows it with `PLOT_EDIT_ENABLED`, the patch editor takes where a fixture is, how high and on which bar, and fixtures that have no address yet. A measured bar fills in its distance from the edge and its height. Such a patch is version 2 of the venue file, which an app from before it doesn't open, so the setting is off at first.
 
 ### Changed
 

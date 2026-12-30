@@ -299,6 +299,12 @@ Only the manufacturer, model, mode and number of channels go into the patch. Unb
 
 Your server has to reach `gdtf-share.com` over HTTPS. `GDTF_SHARE_ENABLED=false` turns the library off; files still work.
 
+## Lighting plot
+
+A patch whose file says where its fixtures are is drawn on the stage plan of its space, with the bars you entered for that space, and listed bar by bar. This needs no setting.
+
+`PLOT_EDIT_ENABLED=true` also lets people enter those places in the patch editor, name the bar a fixture is on, and add fixtures that have no address yet. It is off at first for a reason: such a patch is version 2 of the venue file, and an Unbound 512 app from before that version refuses to open it and asks to be updated. Turn it on once the people who use your patches have an app that reads version 2. A patch without places, heights, bars and fixtures without an address stays version 1 either way.
+
 ## Single sign-on with Authentik
 
 Tested with Authentik 2026.11. Other OpenID Connect providers work the same way if they sign tokens with RS256 and send a list of groups.

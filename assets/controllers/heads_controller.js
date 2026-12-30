@@ -12,18 +12,27 @@ import { isReachable } from '../waiting.js';
  * time. Publishing is always done by hand. The server puts the changes into the original file, so
  * only what was changed is sent.
  *
- * A row is {at, type, name, universe, address, number, was, gone}. "at" is its place in the file and
- * "was" what is there; a new row has neither. "type" is an index in the file, the name of a simple type,
- * or the key of a type out of a GDTF file, which has its names in "lib".
+ * A row is {at, type, name, universe, address, number, bar, x, y, z, was, gone}. "at" is its place in
+ * the file and "was" what is there; a new row has neither. "type" is an index in the file, the name of
+ * a simple type, or the key of a type out of a GDTF file, which has its names in "lib".
+ *
+ * Where a head is, is kept as in the file: whole millimetres from the middle of the front edge of the
+ * stage, x to the right as the audience sees it and y away from the audience, z above the stage floor.
+ * It is typed in metres. A head may be without an address, and is then on no universe.
  */
 const FIELDS = ['number', 'name', 'universe', 'address'];
+const PLACE = ['bar', 'x', 'y', 'z'];
 const LIMITS = { number: 999999, universe: 63999, address: 512 };
+/** How far a place may be, in millimetres. */
+const REACH = { x: 1000000, y: 1000000, z: 100000 };
+const BAR_NAME = 80;
+const barKey = (name) => (name ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 const SLOTS = 512;
 const MANY = 12;
 
 export default class extends Controller {
-    static targets = ['conflict', 'conflictText', 'adding', 'newType', 'newCount', 'newUniverse', 'newAddress', 'newProblem', 'filterField', 'filter', 'rows', 'row', 'bar', 'count', 'review', 'list', 'note', 'problem', 'publish'];
-    static values = { patch: String, title: String, base: Number, token: String, heads: Array, types: Object, simple: Object, texts: Object };
+    static targets = ['conflict', 'conflictText', 'adding', 'newType', 'newCount', 'newUniverse', 'newAddress', 'newUnpatched', 'newProblem', 'filterField', 'filter', 'places', 'rows', 'row', 'bar', 'count', 'review', 'list', 'newer', 'note', 'problem', 'publish'];
+    static values = { patch: String, title: String, base: Number, token: String, heads: Array, types: Object, simple: Object, texts: Object, plot: Boolean, bars: Array };
 
     connect() {
         // Turbo may show a page again that it kept with the rows in it.
@@ -33,11 +42,18 @@ export default class extends Controller {
         this.base = this.draft?.base ?? this.baseValue;
         // The rows of a draft may be of an older revision, and so are its types.
         Object.entries(this.draft?.types ?? {}).forEach(([key, type]) => this.types.set(type.lib ? key : Number(key), type));
-        this.heads = this.draft?.heads ?? this.headsValue.map((head) => ({ ...head, was: Object.fromEntries(FIELDS.map((field) => [field, head[field]])) }));
+        // Where the server doesn't write places yet, they are neither shown nor sent.
+        this.fields = this.plotValue ? [...FIELDS, ...PLACE] : FIELDS;
+        this.bars = new Map(this.barsValue.map((bar) => [barKey(bar.name), bar]));
+        this.heads = this.draft?.heads ?? this.headsValue.map((head) => ({ ...head, was: Object.fromEntries(this.fields.map((field) => [field, head[field]])) }));
         this.noteTarget.value = this.draft?.note ?? '';
         this.rowOf = new Map();
         this.rowsTarget.append(...this.heads.map((head) => this.build(head)));
         this.filterFieldTarget.hidden = this.heads.length <= MANY;
+        if (this.hasPlacesTarget) {
+            this.placesTarget.checked = this.heads.some((head) => PLACE.some((field) => (head[field] ?? null) !== null));
+            this.showPlaces();
+        }
         this.fillTypes();
         this.suggest();
         this.check();
@@ -60,9 +76,7 @@ export default class extends Controller {
 
     build(head) {
         const row = this.rowTarget.content.cloneNode(true).firstElementChild;
-        for (const field of FIELDS) {
-            row.querySelector(`[data-field=${field}]`).value = head[field] ?? '';
-        }
+        this.fill(row, head);
         row.querySelector('.head-type').textContent = this.types.get(head.type)?.label ?? '';
         this.rowOf.set(row, head);
         this.draw(row, head);
@@ -70,22 +84,74 @@ export default class extends Controller {
         return row;
     }
 
+    /** Writes what a head has into the fields of its row. A length is typed in metres. */
+    fill(row, head, fields = this.fields) {
+        for (const field of fields) {
+            const value = head[field] ?? null;
+            row.querySelector(`[data-field=${field}]`).value = value === null ? '' : field in REACH ? value / 1000 : value;
+        }
+    }
+
     typed(event) {
         const row = event.target.closest('.head-row');
         const head = this.rowOf.get(row);
         const field = event.target.dataset.field;
         const value = event.target.value.trim();
-        head[field] = field === 'name' ? value : value === '' ? null : /^\d+$/.test(value) ? Number(value) : value;
+        if (field in REACH) {
+            // The browser gives nothing for what is no number, and says so.
+            head[field] = value === '' ? (event.target.validity.badInput ? NaN : null) : Math.round(Number(value) * 1000);
+        } else if (field === 'bar') {
+            head.bar = value === '' ? null : value;
+        } else {
+            head[field] = field === 'name' ? value : value === '' ? null : /^\d+$/.test(value) ? Number(value) : value;
+        }
+        // An address needs a universe, and a head that had neither gets the one new heads get.
+        if (field === 'address' && head.address !== null && (head.universe ?? null) === null) {
+            head.universe = Number(this.newUniverseTarget.value) || 1;
+            this.fill(row, head, ['universe']);
+        }
         this.draw(row, head);
         clearTimeout(this.waiting);
         this.waiting = setTimeout(() => this.settled(), 250);
     }
 
     /** What was typed is complete, so it is worth keeping and comparing. */
-    settled() {
+    settled(event) {
         clearTimeout(this.waiting);
+        const field = event?.target?.dataset?.field;
+        if (field === 'bar' || field === 'x') {
+            const row = event.target.closest('.head-row');
+            this.hang(row, this.rowOf.get(row), field);
+        }
         this.check();
         this.keep();
+    }
+
+    /**
+     * A measured bar knows how far back and how high it is, so nobody has to type that for every head on it.
+     * A boom or a stand is one spot, and its heads are all there.
+     */
+    hang(row, head, field) {
+        const bar = this.bars.get(barKey(head.bar));
+        if (!bar || bar.distance === null) {
+            return;
+        }
+        if (bar.spot) {
+            if (field === 'bar') {
+                Object.assign(head, { x: bar.offset ?? 0, y: bar.distance });
+            }
+        } else if (Number.isInteger(head.x) && (field === 'bar' || (head.y ?? null) === null)) {
+            head.y = bar.distance;
+        }
+        if (!bar.spot && field === 'bar' && bar.height !== null) {
+            head.z = bar.height;
+        }
+        this.fill(row, head, PLACE);
+        this.draw(row, head);
+    }
+
+    showPlaces() {
+        this.rowsTarget.classList.toggle('shows-places', this.placesTarget.checked);
     }
 
     remove(event) {
@@ -109,9 +175,7 @@ export default class extends Controller {
         const row = event.target.closest('.head-row');
         const head = this.rowOf.get(row);
         Object.assign(head, head.was, { gone: undefined });
-        for (const field of FIELDS) {
-            row.querySelector(`[data-field=${field}]`).value = head[field] ?? '';
-        }
+        this.fill(row, head);
         this.draw(row, head);
         row.querySelector('[data-field=name]').focus();
         this.settled();
@@ -137,12 +201,31 @@ export default class extends Controller {
         if (!head.name) {
             return ['name', this.text('bad_name')];
         }
-        for (const field of ['number', 'universe', 'address']) {
+        // Without an address it is on the plot and not patched yet: as it came, or where this server writes such heads.
+        const isUnpatched = (head.address ?? null) === null && (this.plotValue || (head.was && (head.was.address ?? null) === null));
+        for (const field of isUnpatched ? ['number'] : ['number', 'universe', 'address']) {
             const value = head[field];
             const least = field === 'number' ? 0 : 1;
             if (!(field === 'number' && value === null) && !(Number.isInteger(value) && value >= least && value <= LIMITS[field])) {
                 return [field, this.text(`bad_${field}`, { limit: LIMITS[field] })];
             }
+        }
+        if (this.plotValue) {
+            if ((head.bar ?? '').length > BAR_NAME) {
+                return ['bar', this.text('bad_bar', { limit: BAR_NAME })];
+            }
+            for (const field of ['x', 'y', 'z']) {
+                const value = head[field] ?? null;
+                if (value !== null && !(Number.isInteger(value) && Math.abs(value) <= REACH[field])) {
+                    return [field, this.text('bad_length', { limit: REACH[field] / 1000 })];
+                }
+            }
+            if (((head.x ?? null) === null) !== ((head.y ?? null) === null)) {
+                return [(head.x ?? null) === null ? 'x' : 'y', this.text('bad_place')];
+            }
+        }
+        if (isUnpatched) {
+            return null;
         }
         // One that ran too far before is left alone, as long as nobody moves it.
         const last = this.last(head);
@@ -156,7 +239,7 @@ export default class extends Controller {
         problem.hidden = !fault;
         problem.textContent = fault?.[1] ?? '';
         row.classList.toggle('has-fault', Boolean(fault));
-        for (const field of FIELDS) {
+        for (const field of this.fields) {
             const input = row.querySelector(`[data-field=${field}]`);
             input.toggleAttribute('aria-invalid', fault?.[0] === field);
         }
@@ -166,13 +249,22 @@ export default class extends Controller {
         return head.address + (this.types.get(head.type)?.channels ?? 1) - 1;
     }
 
-    /** The fields that aren't as in the file. */
+    /** The fields that aren't as in the file. A universe says nothing while there is no address. */
     changes(head) {
-        return head.was ? FIELDS.filter((field) => head[field] !== head.was[field]) : [];
+        return head.was ? this.fields.filter((field) => !Object.is(head[field] ?? null, head.was[field] ?? null) && !(field === 'universe' && (head.address ?? null) === null)) : [];
     }
 
     before(head) {
-        return this.changes(head).map((field) => `${this.text(field).toLocaleLowerCase()} ${head.was[field] ?? this.text('none')}`).join(', ');
+        return this.changes(head).map((field) => `${this.text(field).toLocaleLowerCase()} ${this.show(field, head.was[field])}`).join(', ');
+    }
+
+    /** A value as it is read: a length in metres, and a word for nothing. */
+    show(field, value) {
+        if ((value ?? null) === null) {
+            return this.text('none');
+        }
+
+        return field in REACH ? `${new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 3 }).format(value / 1000)} m` : value;
     }
 
     /** Counts the changes, and shows whether anything can be published. */
@@ -187,7 +279,7 @@ export default class extends Controller {
     narrow() {
         const words = this.filterTarget.value.trim().toLocaleLowerCase();
         for (const [row, head] of this.rowOf) {
-            const text = `${head.number ?? ''} ${head.name} ${this.types.get(head.type)?.label ?? ''} ${head.universe}/${head.address}`.toLocaleLowerCase();
+            const text = `${head.number ?? ''} ${head.name} ${this.types.get(head.type)?.label ?? ''} ${head.universe ?? ''}/${head.address ?? ''} ${head.bar ?? ''}`.toLocaleLowerCase();
             row.hidden = words !== '' && !text.includes(words);
         }
     }
@@ -250,6 +342,12 @@ export default class extends Controller {
         this.newTypeTarget.focus();
     }
 
+    /** Heads without an address need neither of the two fields. */
+    unpatched() {
+        this.newUniverseTarget.disabled = this.newUnpatchedTarget.checked;
+        this.newAddressTarget.disabled = this.newUnpatchedTarget.checked;
+    }
+
     newType() {
         const key = this.newTypeTarget.value;
 
@@ -268,10 +366,12 @@ export default class extends Controller {
         const type = this.newType();
         const { label, channels } = this.types.get(type);
         const count = Number(this.newCountTarget.value);
+        // On the plot first, and patched later.
+        const isUnpatched = this.hasNewUnpatchedTarget && this.newUnpatchedTarget.checked;
         const universe = Number(this.newUniverseTarget.value);
         const address = Number(this.newAddressTarget.value);
         const last = address + count * channels - 1;
-        this.newProblemTarget.hidden = last <= SLOTS && universe <= LIMITS.universe;
+        this.newProblemTarget.hidden = isUnpatched || (last <= SLOTS && universe <= LIMITS.universe);
         if (!this.newProblemTarget.hidden) {
             this.newProblemTarget.textContent = universe > LIMITS.universe ? this.text('bad_universe', { limit: LIMITS.universe }) : this.text('no_room', { last, limit: SLOTS });
             return;
@@ -279,7 +379,7 @@ export default class extends Controller {
         const start = 1 + this.heads.filter((head) => head.type === type || this.types.get(head.type)?.label === label).length;
         const name = [...label.split(',')[0]].slice(0, 70).join('');
         const rows = Array.from({ length: count }, (_, index) => {
-            const head = { type, name: `${name} ${start + index}`, universe, address: address + index * channels, number: null };
+            const head = { type, name: `${name} ${start + index}`, universe: isUnpatched ? null : universe, address: isUnpatched ? null : address + index * channels, number: null };
             this.heads.push(head);
 
             return this.build(head);
@@ -314,12 +414,21 @@ export default class extends Controller {
         this.settled();
         const wrong = [...this.rowOf].find(([, head]) => this.fault(head));
         if (wrong) {
+            const field = this.fault(wrong[1])[0];
             this.filterTarget.value = '';
             this.narrow();
-            wrong[0].querySelector(`[data-field=${this.fault(wrong[1])[0]}]`).focus();
+            if (PLACE.includes(field) && !this.placesTarget.checked) {
+                this.placesTarget.checked = true;
+                this.showPlaces();
+            }
+            wrong[0].querySelector(`[data-field=${field}]`).focus();
             return;
         }
         this.listTarget.replaceChildren(...this.check().map((head) => this.line(head)));
+        if (this.hasNewerTarget) {
+            // Such a patch is of the newer form of the file, which an older app doesn't open.
+            this.newerTarget.hidden = !this.heads.some((head) => !head.gone && ((head.address ?? null) === null || PLACE.some((field) => (head[field] ?? null) !== null)));
+        }
         this.sayWhetherReachable();
         this.reviewTarget.showModal();
     }
@@ -330,8 +439,8 @@ export default class extends Controller {
         const what = document.createElement('span');
         name.textContent = head.gone ? head.was.name : head.name;
         what.textContent = head.gone ? this.text('removed') : head.was
-            ? this.changes(head).map((field) => `${this.text(field)}: ${head[field] ?? this.text('none')} (${this.text('was', { value: head.was[field] ?? this.text('none') })})`).join(', ')
-            : `${this.text('added')}: ${this.types.get(head.type).label}, ${this.text('universe').toLocaleLowerCase()} ${head.universe}, ${this.text('address').toLocaleLowerCase()} ${head.address}`;
+            ? this.changes(head).map((field) => `${this.text(field)}: ${this.show(field, head[field])} (${this.text('was', { value: this.show(field, head.was[field]) })})`).join(', ')
+            : `${this.text('added')}: ${this.types.get(head.type).label}, ${(head.address ?? null) === null ? this.text('unpatched') : `${this.text('universe').toLocaleLowerCase()} ${head.universe}, ${this.text('address').toLocaleLowerCase()} ${head.address}`}`;
         line.append(name, what);
         const others = head.gone ? [] : this.sharing(head);
         if (others.length > 0) {
@@ -346,7 +455,9 @@ export default class extends Controller {
 
     /** Often on purpose, so it is only said. */
     sharing(head) {
-        return this.heads.filter((other) => other !== head && !other.gone && other.universe === head.universe && other.address <= this.last(head) && this.last(other) >= head.address);
+        const isPatched = (one) => Number.isInteger(one.address);
+
+        return isPatched(head) ? this.heads.filter((other) => other !== head && !other.gone && isPatched(other) && other.universe === head.universe && other.address <= this.last(head) && this.last(other) >= head.address) : [];
     }
 
     sayWhetherReachable() {
@@ -424,15 +535,17 @@ export default class extends Controller {
     }
 
     collect() {
-        const pick = (head, fields) => Object.fromEntries(fields.map((field) => [field, head[field]]));
+        const pick = (head, fields) => Object.fromEntries(fields.map((field) => [field, head[field] ?? null]));
+        // Where a head is, is two numbers that only mean something together.
+        const whole = (fields) => (fields.some((field) => field === 'x' || field === 'y') ? [...new Set([...fields, 'x', 'y'])] : fields);
 
         return {
-            changed: Object.fromEntries(this.heads.filter((head) => !head.gone && this.changes(head).length > 0).map((head) => [head.at, pick(head, this.changes(head))])),
+            changed: Object.fromEntries(this.heads.filter((head) => !head.gone && this.changes(head).length > 0).map((head) => [head.at, pick(head, whole(this.changes(head)))])),
             removed: this.heads.filter((head) => head.gone).map((head) => head.at),
             added: this.heads.filter((head) => !head.was).map((head) => {
                 const { lib, channels } = this.types.get(head.type);
 
-                return { ...pick(head, FIELDS), type: lib ? { ...lib, channels } : head.type };
+                return { ...pick(head, this.fields), type: lib ? { ...lib, channels } : head.type };
             }),
         };
     }

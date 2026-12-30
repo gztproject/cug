@@ -952,6 +952,17 @@ patch:
         outdated: "Medtem je bila objavljena različica {number} ({name}). Tvoje spremembe so narejene iz starejše, zato jih ni mogoče objaviti za njo. Še vedno so tu."
         see_newest: Poglej najnovejšo
         separate: Shrani moje kot ločen patch
+        place: "Mesto naprave sta dve številki, od sredine in od roba, vsaka največ {limit} m."
+        place_both: "Vpiši oboje: od sredine in od roba."
+        length: "Največ {limit} m."
+        height: "Višina je največ {limit} m."
+        bar: "Ime cevi ima največ {limit} znakov."
+        plot_off: Ta strežnik mest naprav in naprav brez naslova še ne zapisuje.
+        places_show: Pokaži mesta naprav
+        places_help: Mesto je v metrih od sredine sprednjega roba odra. Desno, kot gleda občinstvo, je pozitivno, levo negativno, pred robom tudi negativno. Pri izmerjeni cevi se oddaljenost od roba in višina vpišeta sami.
+        unpatched_new: Še brez naslova
+        unpatched_help: Za naprave, ki so na načrtu, patchane pa še ne.
+        newer_form: Patch z mesti naprav ali z napravami brez naslova je v novejši obliki datoteke. Starejša aplikacija Unbound 512 ga ne odpre in pove, da jo je treba posodobiti.
 library:
     title: GDTF Share
     close: Zapri

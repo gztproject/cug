@@ -35,6 +35,8 @@ services:
       IDEAS_TO: ${IDEAS_TO:-}
       GEOCODER_URL: ${GEOCODER_URL:-}
       CALENDARS_ON_LOCAL_NETWORK: ${CALENDARS_ON_LOCAL_NETWORK:-true}
+      # On here so that the plot can be worked on; a real site turns it on when its people have an app that reads version 2.
+      PLOT_EDIT_ENABLED: ${PLOT_EDIT_ENABLED:-true}
     volumes:
       - .:/app
       - files:/var/lib/cug

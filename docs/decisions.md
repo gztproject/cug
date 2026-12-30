@@ -319,6 +319,12 @@ Known limits: an existing venue can be chosen only when CUG finds it similar, an
 - **Bar by bar under the drawing,** in the order of the space's bars and from the left to the right as the audience sees it: the list a crew hangs from. A head that only names its bar is there and not on the drawing. A mark leads to its row.
 - **On a phone the drawing keeps a size at which its numbers can be read** and is moved sideways with a finger, like a seating plan.
 - Not there: beams, focus, colours, symbols for kinds of fixtures. Full CAD stays out, as decided for rigs.
+- **Writing places is behind `PLOT_EDIT_ENABLED`, off at first.** A file with a place is version 2, and the released app refuses anything newer than version 1. The agreed order is the app first. So until then a site only reads version 2, and its owner turns writing on when the people who use the patches have an app for it. Giving an address to a head that has none, and taking a place away, need no setting: neither makes a file newer.
+- **The version of a file is settled after every change,** by the rule agreed with the app's side: version 2 for a place, a height, a bar, a head without an address or a stage, and for a file that was version 2 and carries what this server doesn't know; version 1 for everything else. So a patch whose last place is taken away opens in every app again.
+- **The size of the stage goes into the file with the first place and leaves with the last,** taken from the space at that moment. A space nobody measured leaves what the file has.
+- **A place is typed in metres and kept in millimetres,** as whole numbers, because the file has no other. Both numbers of a place come together; one alone is refused and not guessed.
+- **A measured bar gives what it knows:** its distance from the edge once a head on it has a distance from the centre, and its height when the bar is chosen. A boom or a stand is one spot and gives both numbers. All of it can be typed over.
+- **A head without an address has no universe either,** in the editor as in the file. When it gets an address it gets the universe new heads get, which can be changed.
 
 ## Bars
 

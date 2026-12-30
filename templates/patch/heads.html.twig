@@ -10,6 +10,8 @@
     no_connection: 'patch.editor.no_connection', failed: 'patch.editor.failed', signed_out: 'patch.editor.signed_out', newer: 'patch.editor.newer', full: 'patch.editor.full',
     discard: 'patch.editor.discard_sure', no_room: 'patch.editor.no_room',
     file_not_gdtf: 'patch.editor.file_not_gdtf', file_no_modes: 'patch.editor.file_no_modes', file_too_large: 'patch.editor.file_too_large',
+    bar: 'plot.bar', x: 'plot.from_centre', y: 'plot.from_edge', z: 'plot.height', unpatched: 'patch.head_unpatched',
+    bad_place: 'patch.editor.place_both', bad_length: 'patch.editor.length', bad_bar: 'patch.editor.bar',
 } %}
 {% block title %}{{ 'patch.editor.title'|trans }}, {{ patch.name }}{% endblock %}
 
@@ -27,6 +29,8 @@
         heads: heads,
         types: types,
         simple: simple,
+        plot: plot_enabled,
+        bars: bars,
         texts: texts|map(text => text|trans({number: '#number', name: '#name', limit: '#limit', last: '#last', value: '#value'})),
     })|stimulus_controller('library', {
         url: path('app_library'),
@@ -62,6 +66,12 @@
                     <p class="field"><label for="new-universe">{{ 'patch.editor.universe_label'|trans }}</label><input id="new-universe" inputmode="numeric" pattern="[1-9][0-9]{0,4}" maxlength="5" value="1" required data-heads-target="newUniverse" data-action="heads#suggest"></p>
                     <p class="field"><label for="new-address">{{ 'patch.head_address'|trans }}</label><input id="new-address" inputmode="numeric" pattern="[1-9][0-9]{0,2}" maxlength="3" required data-heads-target="newAddress"></p>
                 </div>
+                {% if plot_enabled %}
+                    <div class="field">
+                        <label class="choice"><input type="checkbox" aria-describedby="new-unpatched-help" data-heads-target="newUnpatched" data-action="heads#unpatched"> {{ 'patch.editor.unpatched_new'|trans }}</label>
+                        <p id="new-unpatched-help" class="hint">{{ 'patch.editor.unpatched_help'|trans }}</p>
+                    </div>
+                {% endif %}
                 <p class="form-error" role="alert" data-heads-target="newProblem" hidden></p>
                 <button type="submit" class="button button-secondary">{{ 'patch.editor.add_button'|trans }}</button>
             </form>
@@ -71,6 +81,14 @@
             <label for="head-filter">{{ 'patch.editor.filter'|trans }}</label>
             <input id="head-filter" type="search" autocomplete="off" data-heads-target="filter" data-action="input->heads#narrow">
         </p>
+
+        {% if plot_enabled %}
+            <div class="field head-places">
+                <label class="choice"><input type="checkbox" aria-describedby="places-help" data-heads-target="places" data-action="heads#showPlaces"> {{ 'patch.editor.places_show'|trans }}</label>
+                <p id="places-help" class="hint">{{ 'patch.editor.places_help'|trans }}</p>
+            </div>
+            <datalist id="bar-names">{% for bar in bars %}<option value="{{ bar.name }}">{% endfor %}</datalist>
+        {% endif %}
 
         <div class="head-columns" aria-hidden="true">
             <span>{{ 'patch.head_number'|trans }}</span><span>{{ 'patch.head_name'|trans }}</span><span>{{ 'patch.head_universe'|trans }}</span><span>{{ 'patch.head_address'|trans }}</span>
@@ -84,6 +102,14 @@
                 <label class="head-universe"><span aria-hidden="true">{{ 'patch.head_universe'|trans }}</span><input inputmode="numeric" maxlength="5" autocomplete="off" data-field="universe" aria-label="{{ 'patch.editor.universe_label'|trans }}"></label>
                 <label class="head-address"><span aria-hidden="true">{{ 'patch.head_address'|trans }}</span><input inputmode="numeric" maxlength="3" autocomplete="off" data-field="address" aria-label="{{ 'patch.head_address'|trans }}"></label>
                 <button type="button" class="head-remove" data-action="heads#remove"><span class="visually-hidden">{{ 'patch.editor.remove'|trans }}</span>{{ ui.icon('remove') }}</button>
+                {% if plot_enabled %}
+                    <div class="head-place">
+                        <label class="place-bar"><span>{{ 'plot.bar'|trans }}</span><input maxlength="80" autocomplete="off" list="bar-names" data-field="bar"></label>
+                        <label><span>{{ 'bar.offset'|trans }}</span><input type="number" step="any" autocomplete="off" data-field="x"></label>
+                        <label><span>{{ 'bar.distance'|trans }}</span><input type="number" step="any" autocomplete="off" data-field="y"></label>
+                        <label><span>{{ 'bar.height'|trans }}</span><input type="number" step="any" autocomplete="off" data-field="z"></label>
+                    </div>
+                {% endif %}
                 <p class="head-note" hidden><span></span> <button type="button" class="button-plain" data-action="heads#undo">{{ 'patch.editor.undo'|trans }}</button></p>
                 <p class="head-problem form-error" hidden></p>
             </li>
@@ -97,6 +123,7 @@
         <dialog class="review" aria-labelledby="review-title" data-heads-target="review">
             <h2 id="review-title">{{ 'patch.editor.review_title'|trans }}</h2>
             <ul class="review-list" data-heads-target="list"></ul>
+            {% if plot_enabled %}<p class="notice" data-heads-target="newer" hidden>{{ 'patch.editor.newer_form'|trans }}</p>{% endif %}
             <p class="field">
                 <label for="review-note">{{ 'attachment.note'|trans }}</label>
                 <input id="review-note" maxlength="2000" autocomplete="off" data-heads-target="note" data-action="input->heads#settled">

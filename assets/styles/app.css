@@ -388,6 +388,15 @@ main > .last-time { margin-top: 1.5rem; }
 .head-remove { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--quiet); cursor: pointer; }
 .head-remove:hover { color: var(--text); }
 .head-note, .head-problem { grid-column: 2 / -1; margin: 0; }
+/* Where a head is: a line of its own under the row, shown for all rows or for none. */
+.head-rows:not(.shows-places) .head-place { display: none; }
+.head-place { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .375rem 1rem; }
+.head-rows .head-place label { display: flex; gap: .5rem; align-items: center; color: var(--quiet); font-size: .9375rem; font-weight: 400; }
+.head-rows .head-place label > span { display: inline; white-space: nowrap; }
+.head-rows .head-row .head-place input { width: 5.5rem; padding-inline: .5rem; }
+.head-rows .head-row .head-place .place-bar input { width: 11rem; }
+.head-row [type=number] { text-align: right; font-variant-numeric: tabular-nums; }
+.head-places { margin-top: 1.5rem; }
 .head-note { color: var(--quiet); }
 .head-row.is-changed::before, .head-row.is-gone::before { content: ''; position: absolute; inset: .5rem auto .5rem -.75rem; width: 3px; border-radius: 2px; background: var(--cue); }
 .head-row.is-gone > :is(input, label, .head-type) { opacity: .5; }
@@ -404,7 +413,11 @@ main > .last-time { margin-top: 1.5rem; }
     .head-row label { order: 2; display: flex; gap: .375rem; align-items: center; color: var(--quiet); font-size: .9375rem; font-weight: 400; }
     .head-row label > span { display: inline; }
     .head-rows .head-row label input { width: 4rem; padding-inline: .5rem; }
-    .head-note, .head-problem { order: 3; flex: 1 0 100%; }
+    .head-place { order: 3; flex: 1 0 100%; }
+    .head-rows .head-place label { flex: 1 1 8rem; justify-content: space-between; }
+    .head-rows .head-place .place-bar { flex-basis: 100%; }
+    .head-rows .head-row .head-place .place-bar input { flex: 1; width: auto; }
+    .head-note, .head-problem { order: 4; flex: 1 0 100%; }
 }
 .head-new { max-width: var(--reading); }
 .head-new > * + * { margin-top: 1rem; }
