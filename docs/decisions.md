@@ -217,6 +217,15 @@ A performance is one show in one space, on a day or a run of days. It is the lin
 A patch belongs to a space, and is a venue file of Unbound 512 with all its versions.
 
 - **A stored file is never changed.** The server reads it to check it and to show the heads, and gives back the same bytes, unknown fields included. A file of a newer format is stored, and the page says that it can't show it.
+- **Version 2 of the file gives a head a place, and lets it be without an address.** The owner wanted the plot in the venue file, so that the app can choose heads on it. Agreed with the app's side on 30 December 2026:
+  - On a head, all optional: `x` and `y` in whole millimetres from the middle of the stage's front edge, to the right as the audience sees it and away from the audience, both or neither, each within a kilometre. `z` in whole millimetres above the stage floor, to a hundred metres, negative in a pit. `bar`, one line of up to 80 characters: what it hangs or stands on.
+  - `address` may be left out. The universe goes with it: a head without an address is on none, and one in the file says nothing.
+  - Directly in `patch`: `stage` with `width` and `depth` in millimetres, so that the app can draw the outline. Only written when a head has a place, and only into a new version that the editor makes: an uploaded file stays as it is.
+  - **A bad place costs the place, not the file,** because at a venue the patch matters more than the plot. A bad address still makes the file damaged, and so does a missing one in version 1.
+  - **A file is version 2 only when it needs to be:** a head with a place, a height or a bar, a head without an address, or a stage. Plain patches stay version 1 and open in every app. A version 2 file with fields its writer doesn't know stays version 2.
+  - **Both sides keep what they don't know on a head and directly in `patch`,** and nowhere else, so later additions go there. Numbers are written without a decimal point, because the app reads `5000.0` as something else than 5000.
+  - **Flown and floor are not in the file.** A boom has a name and stands on the floor, and a lamp on a low riser isn't flown. The file holds the height and the bar, and each side chooses its views.
+  - **The app comes first.** Its release of the time knows version 1 only and refuses a newer file, so CUG writes a place only once an app that reads version 2 is out. Until then CUG reads version 2 and writes none of it.
 - **A new patch starts with the crew,** also when it comes from the app. It can be shared like everything else.
 - **A new version has to be made from the newest one.** If somebody was faster, nothing is stored, on the site as in the app. Nothing is merged.
 - **A file with another `id` is refused as a new version,** because it is nearly always the wrong file. It can become a patch of its own.

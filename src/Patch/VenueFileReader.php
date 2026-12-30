@@ -21,9 +21,19 @@ final class VenueFileReader
     public const MAX_NOTES = 4000;
 
     private const FORMAT = 'unbound512-venue';
-    private const VERSION = 1;
+    /**
+     * Version 2 adds a place for a head, heads without an address, and the size of the stage, as agreed
+     * with the app. A file is version 2 only when it needs to be, so that an older app keeps opening
+     * plain patches. docs/decisions.md has the rules.
+     */
+    public const VERSION = 2;
+    public const WITH_PLOT = 2;
     public const MAX_UNIVERSE = 63999;
     public const SLOTS = 512;
+    /** A kilometre to each side, and a hundred metres up or down, where a pit is: millimetres. */
+    public const MAX_REACH = 1_000_000;
+    public const MAX_HEIGHT = 100_000;
+    public const MAX_BAR = 80;
     /** Far above any real patch. Millions of tiny lists would fit in 8 MiB, but not in memory once read. */
     private const MAX_NESTED = 500_000;
 
@@ -66,11 +76,11 @@ final class VenueFileReader
             throw new InvalidVenueFile('patch.refused.notes_too_long', ['limit' => self::MAX_NOTES]);
         }
 
-        return new VenueFile($version, $id, '' === $name ? null : $name, '' === trim($notes) ? null : trim($notes), ...$this->heads($patch));
+        return new VenueFile($version, $id, '' === $name ? null : $name, '' === trim($notes) ? null : trim($notes), ...$this->heads($patch, $version), stage: $version >= self::WITH_PLOT ? self::stage($patch->stage ?? null) : null);
     }
 
     /** @return array{heads: list<PatchHead>, types: list<?HeadType>} */
-    private function heads(\stdClass $patch): array
+    private function heads(\stdClass $patch, int $version): array
     {
         $items = $patch->heads ?? null;
         $types = $patch->types ?? null;
@@ -84,15 +94,19 @@ final class VenueFileReader
         $heads = [];
         foreach (array_values($items) as $index => $item) {
             // Not left out: somebody at the venue would miss it.
-            $heads[] = $this->head($item, $index, $types) ?? throw new InvalidVenueFile('patch.refused.damaged_head', ['position' => $index + 1]);
+            $heads[] = $this->head($item, $index, $types, $version) ?? throw new InvalidVenueFile('patch.refused.damaged_head', ['position' => $index + 1]);
         }
-        usort($heads, static fn (PatchHead $a, PatchHead $b): int => [$a->universe, $a->address, $a->number] <=> [$b->universe, $b->address, $b->number]);
+        // Those without an address come last, by their number and name.
+        $order = static fn (PatchHead $head): array => $head->isPatched()
+            ? [0, $head->universe, $head->address, $head->number, '']
+            : [1, 0, 0, $head->number ?? \PHP_INT_MAX, mb_strtolower($head->name)];
+        usort($heads, static fn (PatchHead $a, PatchHead $b): int => $order($a) <=> $order($b));
 
         return ['heads' => $heads, 'types' => $types];
     }
 
     /** @param list<?HeadType> $types */
-    private function head(mixed $item, int $position, array $types): ?PatchHead
+    private function head(mixed $item, int $position, array $types, int $version): ?PatchHead
     {
         if (!$item instanceof \stdClass) {
             return null;
@@ -104,11 +118,67 @@ final class VenueFileReader
         $number = $item->number ?? null;
         $universe = $item->universe ?? null;
         $universe = \is_int($universe) && $universe > 0 ? $universe : 1;
-        if (null === $type || !\is_int($item->id ?? null) || !\is_string($name) || !\is_int($address) || $address < 1 || $address > self::SLOTS || $universe > self::MAX_UNIVERSE) {
+        if (null === $type || !\is_int($item->id ?? null) || !\is_string($name)) {
             return null;
         }
+        if (null === $address) {
+            // Before version 2 every head had an address, and the app of that time calls a file damaged without one.
+            if ($version < self::WITH_PLOT) {
+                return null;
+            }
+            // The universe goes with the address. One that is there all the same says nothing.
+            $universe = null;
+        } elseif (!\is_int($address) || $address < 1 || $address > self::SLOTS || $universe > self::MAX_UNIVERSE) {
+            return null;
+        }
+        $place = $version >= self::WITH_PLOT ? self::place($item) : [];
 
-        return new PatchHead(\is_int($number) ? $number : null, mb_substr(self::oneLine($name), 0, 80), $type->name, $type->mode, $universe, $address, $type->channels, $position, $index);
+        return new PatchHead(\is_int($number) ? $number : null, mb_substr(self::oneLine($name), 0, 80), $type->name, $type->mode, $universe, $address, $type->channels, $position, $index, ...$place);
+    }
+
+    /**
+     * Where a head is. What can't be read of it is left out and the head stays: without its place a head
+     * is still on the patch, and a refused file would be no patch at all at the venue.
+     *
+     * @return array{x?: int, y?: int, z?: int, bar?: string}
+     */
+    private static function place(\stdClass $head): array
+    {
+        $place = [];
+        $x = self::within($head->x ?? null, -self::MAX_REACH, self::MAX_REACH);
+        $y = self::within($head->y ?? null, -self::MAX_REACH, self::MAX_REACH);
+        if (null !== $x && null !== $y) {
+            $place['x'] = $x;
+            $place['y'] = $y;
+        }
+        $z = self::within($head->z ?? null, -self::MAX_HEIGHT, self::MAX_HEIGHT);
+        if (null !== $z) {
+            $place['z'] = $z;
+        }
+        $bar = \is_string($head->bar ?? null) ? mb_substr(self::oneLine($head->bar), 0, self::MAX_BAR) : '';
+        if ('' !== $bar) {
+            $place['bar'] = $bar;
+        }
+
+        return $place;
+    }
+
+    /** @return ?array{width: int, depth: int} */
+    private static function stage(mixed $stage): ?array
+    {
+        if (!$stage instanceof \stdClass) {
+            return null;
+        }
+        $width = self::within($stage->width ?? null, 1, self::MAX_REACH);
+        $depth = self::within($stage->depth ?? null, 1, self::MAX_REACH);
+
+        return null !== $width && null !== $depth ? ['width' => $width, 'depth' => $depth] : null;
+    }
+
+    /** The value, if it is a whole number from $from to $to. */
+    private static function within(mixed $value, int $from, int $to): ?int
+    {
+        return \is_int($value) && $value >= $from && $value <= $to ? $value : null;
     }
 
     private function type(mixed $type): ?HeadType

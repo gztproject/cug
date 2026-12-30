@@ -817,6 +817,7 @@ patch:
     head_type: Type
     head_place: Address
     head_at: "at {place}, {channels, plural, one {# channel} other {# channels}}"
+    head_unpatched: no address yet
     changes_title: What changed
     changes_count: "{count, plural, one {# change} other {# changes}}"
     changes_help: A fixture is the same one if it has the same number, or else the same name, or else the same address. An address is written as universe.address.

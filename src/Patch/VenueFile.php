@@ -19,6 +19,8 @@ final readonly class VenueFile
         public ?array $heads = null,
         /** @var list<?HeadType> in the order of the file; null for one that can't be read, which no head has */
         public array $types = [],
+        /** @var ?array{width: int, depth: int} in millimetres, when the file says how large the stage is */
+        public ?array $stage = null,
     ) {
     }
 
@@ -28,9 +30,21 @@ final readonly class VenueFile
         if (null === $this->heads) {
             return null;
         }
-        $universes = array_values(array_unique(array_map(static fn (PatchHead $head): int => $head->universe, $this->heads)));
+        $universes = [];
+        foreach ($this->heads as $head) {
+            if (null !== $head->universe) {
+                $universes[$head->universe] = $head->universe;
+            }
+        }
+        $universes = array_values($universes);
         sort($universes);
 
         return $universes;
+    }
+
+    /** Whether any head has a place, so that there is a plot to draw. */
+    public function hasPlot(): bool
+    {
+        return array_any($this->heads ?? [], static fn (PatchHead $head): bool => $head->hasPlace());
     }
 }

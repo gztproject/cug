@@ -42,7 +42,7 @@
                                     <tr>
                                         <th scope="row"><span class="row-title">{{ fixture ? [fixture.id, fixture.name]|filter(v => v)|join(' ') : [head.number, head.name]|filter(v => v is not null and v != '')|join(' ') }}</span> <span class="row-detail">{{ fixture ? fixture.typeName : head.type }}</span></th>
                                         {% if fixture %}<td class="figure">{% if what == 'number' %}{{ fixture.id }}{% else %}{% for address in fixture.addresses %}{{ address[0] }}.{{ address[1] }}{% if not loop.last %}<br>{% endif %}{% else %}{{ 'rig.no_address'|trans }}{% endfor %}{% endif %}</td>{% endif %}
-                                        {% if head %}<td class="figure">{% if what == 'number' %}{{ head.number }}{% else %}{{ head.universe }}.{{ head.address }}{% endif %}</td>{% endif %}
+                                        {% if head %}<td class="figure">{% if what == 'number' %}{{ head.number }}{% elseif head.patched %}{{ head.universe }}.{{ head.address }}{% else %}{{ 'patch.head_unpatched'|trans }}{% endif %}</td>{% endif %}
                                     </tr>
                                 {% endfor %}
                             </tbody>

@@ -160,7 +160,7 @@ final class PatchEditorTest extends AppTestCase
 
     public function testAnArchivedPatchAndOneFromANewerAppCannotBeChanged(): void
     {
-        $newer = $this->patch($this->venue, $this->editor, 'sever', true, 'Iz prihodnosti', SampleVenueFile::json(changes: ['version' => 2, 'patch' => 'drugače']));
+        $newer = $this->patch($this->venue, $this->editor, 'sever', true, 'Iz prihodnosti', SampleVenueFile::json(changes: ['version' => 3, 'patch' => 'drugače']));
         $token = $this->token();
         $this->get('/patches/'.$newer->getId());
         self::assertSelectorNotExists('a[href$="/heads"]');

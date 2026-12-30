@@ -30,7 +30,7 @@ final readonly class PatchComparer
         $ways = [
             static fn (PatchHead $head): ?string => null === $head->number ? null : (string) $head->number,
             static fn (PatchHead $head): string => mb_strtolower($head->name),
-            static fn (PatchHead $head): string => $head->universe.'.'.$head->address,
+            static fn (PatchHead $head): ?string => $head->isPatched() ? $head->universe.'.'.$head->address : null,
         ];
         foreach ($ways as $way) {
             $before = self::once($waiting, $way);
@@ -96,7 +96,7 @@ final readonly class PatchComparer
             'patch.head_number' => (string) $head->number,
             'patch.head_name' => $head->name,
             'patch.head_type' => implode(', ', array_filter([$head->type, $head->mode], static fn (?string $part): bool => null !== $part && '' !== $part)),
-            'patch.head_place' => $head->universe.'.'.$head->address,
+            'patch.head_place' => $head->isPatched() ? $head->universe.'.'.$head->address : '',
             'patch.head_channels' => (string) $head->channels,
         ];
     }

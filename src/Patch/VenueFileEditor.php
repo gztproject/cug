@@ -85,7 +85,7 @@ final readonly class VenueFileEditor
         $result = $this->reader->read($edited);
         // One whose channels no longer fit is refused only if it was touched. A file may have had such a head before.
         foreach ($result->heads ?? [] as $head) {
-            if ($head->position >= $kept) {
+            if ($head->position >= $kept && null !== $head->address) {
                 $this->mustFit($head->name, $head->address, $head->channels);
             }
         }

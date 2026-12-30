@@ -14,8 +14,12 @@
             <tr>
                 <td class="figure">{{ head.number }}</td>
                 <th scope="row"><span class="row-title">{{ head.name }}</span> <span class="row-detail">{{ [head.type, head.mode]|filter(v => v)|join(', ') }}</span></th>
-                <td class="figure">{{ head.universe }}</td>
-                <td class="figure address">{{ head.address }}</td>
+                {% if head.patched %}
+                    <td class="figure">{{ head.universe }}</td>
+                    <td class="figure address">{{ head.address }}</td>
+                {% else %}
+                    <td class="figure row-detail" colspan="2">{{ 'patch.head_unpatched'|trans }}</td>
+                {% endif %}
                 <td class="figure">{{ head.channels }}</td>
             </tr>
         {% endfor %}

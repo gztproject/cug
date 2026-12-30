@@ -200,15 +200,34 @@ final class PatchTest extends AppTestCase
         self::assertSame($files, iterator_count(static::getContainer()->get(FileStorage::class)->keys()));
     }
 
+    public function testAHeadWithoutAnAddressIsListedLastAndSaysSo(): void
+    {
+        $contents = SampleVenueFile::json(changes: ['version' => 2], lastHead: ['address' => null, 'x' => -2500, 'y' => 4000, 'bar' => 'LX 2']);
+        $this->get('/venues/'.$this->venue->getId().'/patches/new');
+        $this->submit('patch', ['name' => 'Z načrtom'], ['file' => SampleVenueFile::upload($contents)]);
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+
+        $rows = $page->filter('.heads tbody tr');
+        self::assertCount(4, $rows);
+        self::assertStringContainsString('Spot <b>1</b>', $rows->last()->text());
+        self::assertStringContainsString('še brez naslova', $rows->last()->text());
+        self::assertStringNotContainsString('še brez naslova', $rows->first()->text());
+        // It counts in no universe: the other three are on two.
+        self::assertSelectorTextContains('main', '4 naprave');
+        $this->client->click($page->filter('a.button-primary')->link());
+        self::assertSame($contents, $this->client->getInternalResponse()->getContent(), 'The file comes back as it was.');
+    }
+
     public function testAFileOfANewerVersionIsKeptWithoutAPreview(): void
     {
-        $contents = SampleVenueFile::json(changes: ['version' => 2, 'patch' => 'drugače']);
+        $contents = SampleVenueFile::json(changes: ['version' => 3, 'patch' => 'drugače']);
         $this->get('/venues/'.$this->venue->getId().'/patches/new');
         $this->submit('patch', ['name' => 'Iz prihodnosti'], ['file' => SampleVenueFile::upload($contents)]);
         self::assertResponseStatusCodeSame(303);
         $page = $this->client->followRedirect();
 
-        self::assertSelectorTextContains('main', 'Datoteka je iz novejše aplikacije (oblika 2)');
+        self::assertSelectorTextContains('main', 'Datoteka je iz novejše aplikacije (oblika 3)');
         self::assertCount(0, $page->filter('.heads'));
         $this->get('/venues/'.$this->venue->getId());
         self::assertSelectorTextContains('#patches', 'Iz prihodnosti');

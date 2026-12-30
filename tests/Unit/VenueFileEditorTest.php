@@ -160,7 +160,19 @@ final class VenueFileEditorTest extends TestCase
     public function testAFileOfANewerVersionIsLeftAlone(): void
     {
         $this->expectExceptionMessage('patch.no_preview');
-        $this->edit(SampleVenueFile::json(changes: ['version' => 2]), ['removed' => [0]]);
+        $this->edit(SampleVenueFile::json(changes: ['version' => 3]), ['removed' => [0]]);
+    }
+
+    public function testWhatAFileSaysAboutPlacesStaysWhenAHeadIsRenamed(): void
+    {
+        $file = SampleVenueFile::json(changes: ['version' => 2], patch: ['stage' => ['width' => 10000, 'depth' => 8000]], lastHead: ['address' => null, 'x' => -2500, 'y' => 4000, 'z' => 6200, 'bar' => 'LX 2']);
+        $edited = json_decode($this->edit($file, ['changed' => [3 => ['name' => 'Spot levo']]]), true, flags: \JSON_THROW_ON_ERROR);
+        \assert(\is_array($edited) && \is_array($edited['patch']) && \is_array($edited['patch']['heads']) && \is_array($edited['patch']['heads'][3]));
+        $head = $edited['patch']['heads'][3];
+
+        self::assertSame(2, $edited['version']);
+        self::assertSame(['width' => 10000, 'depth' => 8000], $edited['patch']['stage']);
+        self::assertSame(['Spot levo', null, -2500, 4000, 6200, 'LX 2'], [$head['name'], $head['address'], $head['x'], $head['y'], $head['z'], $head['bar']]);
     }
 
     /** @param array<string, mixed> $changes */

@@ -75,6 +75,7 @@ The owner added these after writing it:
 - The brief says `/.well-known/venuebook`; it is `/.well-known/cug`.
 - The app is MIT and this is AGPL, so none of this code may go there. That includes `scripts/api-client.py`.
 - `VenueFileReader` was written from the app's source, version 1 of the format. If the format changes, change it here too. A newer version is stored but not shown.
+- **Version 2 of the format is agreed with the app's side and only read here so far:** a place and a bar for a head, heads without an address, the size of the stage. [The rules](docs/decisions.md#patches). Nothing writes a place yet: no drawing of the plot, no editing of places, no head without an address from the editor. The app's side isn't built either, and has to be released first. Its session offered an example file of version 2 for both sides to test against.
 
 **For everything new:**
 

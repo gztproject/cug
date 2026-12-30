@@ -35,7 +35,7 @@
                                     {% endfor %}
                                 </dl>
                             {% else %}
-                                <p class="row-detail">{{ [[difference.head.type, difference.head.mode]|filter(v => v)|join(', '), 'patch.head_at'|trans({place: difference.head.universe ~ '.' ~ difference.head.address, channels: difference.head.channels})]|filter(v => v)|join(' · ') }}</p>
+                                <p class="row-detail">{{ [[difference.head.type, difference.head.mode]|filter(v => v)|join(', '), difference.head.patched ? 'patch.head_at'|trans({place: difference.head.universe ~ '.' ~ difference.head.address, channels: difference.head.channels}) : 'patch.head_unpatched'|trans]|filter(v => v)|join(' · ') }}</p>
                             {% endif %}
                         </div>
                     </li>

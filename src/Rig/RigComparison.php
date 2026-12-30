@@ -28,7 +28,9 @@ final readonly class RigComparison
         $byAddress = [];
         $byNumber = [];
         foreach ($heads as $index => $head) {
-            $byAddress[$head->universe.'.'.$head->address][] = $index;
+            if ($head->isPatched()) {
+                $byAddress[$head->universe.'.'.$head->address][] = $index;
+            }
             if (null !== $head->number) {
                 $byNumber[(string) $head->number][] = $index;
             }

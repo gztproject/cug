@@ -33,12 +33,70 @@ final class VenueFileReaderTest extends TestCase
 
     public function testANewerVersionIsKeptUnread(): void
     {
-        $file = new VenueFileReader()->read((string) json_encode(['format' => 'unbound512-venue', 'version' => 2, 'id' => SampleVenueFile::ID, 'patch' => 'povsem drugače']));
+        $file = new VenueFileReader()->read((string) json_encode(['format' => 'unbound512-venue', 'version' => 3, 'id' => SampleVenueFile::ID, 'patch' => 'povsem drugače']));
 
-        self::assertSame(2, $file->version);
+        self::assertSame(3, $file->version);
         self::assertSame(SampleVenueFile::ID, $file->externalId);
         self::assertNull($file->heads);
         self::assertNull($file->universes());
+    }
+
+    public function testVersionTwoMayPlaceHeadsAndLeaveAnAddressOut(): void
+    {
+        $file = new VenueFileReader()->read(SampleVenueFile::json(
+            changes: ['version' => 2],
+            patch: ['stage' => ['width' => 10000, 'depth' => 8000]],
+            lastHead: ['address' => null, 'universe' => 64000, 'x' => -2500, 'y' => 4000, 'z' => 6200, 'bar' => " LX 2\n"],
+        ));
+        $heads = $file->heads ?? [];
+
+        self::assertSame(2, $file->version);
+        self::assertSame(['width' => 10000, 'depth' => 8000], $file->stage);
+        self::assertTrue($file->hasPlot());
+        self::assertCount(4, $heads);
+        // Without an address it comes last, and counts in no universe.
+        self::assertSame('Spot <b>1</b>', $heads[3]->name);
+        self::assertFalse($heads[3]->isPatched());
+        self::assertNull($heads[3]->universe, 'The universe goes with the address, so the one in the file says nothing.');
+        self::assertSame([-2500, 4000, 6200, 'LX 2'], [$heads[3]->x, $heads[3]->y, $heads[3]->z, $heads[3]->bar]);
+        self::assertSame([1, 2], $file->universes());
+        self::assertTrue($heads[0]->isPatched());
+        self::assertFalse($heads[0]->hasPlace());
+    }
+
+    /** Without its place a head is still on the patch. A refused file would be no patch at all at the venue. */
+    public function testAPlaceThatCannotBeReadIsLeftOutAndTheHeadStays(): void
+    {
+        $read = self::lastHeadOfVersionTwo(...);
+
+        self::assertFalse($read(['x' => 100])->hasPlace());
+        self::assertFalse($read(['x' => 1.5, 'y' => 2])->hasPlace());
+        self::assertFalse($read(['x' => 1_000_001, 'y' => 0])->hasPlace());
+        self::assertTrue($read(['x' => -1_000_000, 'y' => 1_000_000])->hasPlace());
+        // As Dart reads it: 5000.0 is not a whole number.
+        self::assertFalse(self::lastHeadOfVersionTwo(['x' => 5000.0, 'y' => 0])->hasPlace());
+        self::assertTrue($read(['x' => 0, 'y' => 0, 'z' => 100_001])->hasPlace());
+        self::assertNull($read(['x' => 0, 'y' => 0, 'z' => 100_001])->z);
+        self::assertNull($read(['z' => -100_001])->z);
+        self::assertSame(-1500, $read(['z' => -1500])->z, 'An orchestra pit is below the stage floor.');
+        self::assertNull($read(['bar' => " \n "])->bar);
+        self::assertSame(80, mb_strlen((string) $read(['bar' => str_repeat('š', 200)])->bar));
+    }
+
+    /** @param array<string, mixed> $head what the file says about it, on top of the sample */
+    private static function lastHeadOfVersionTwo(array $head): PatchHead
+    {
+        return (new VenueFileReader()->read(SampleVenueFile::json(changes: ['version' => 2], lastHead: $head))->heads ?? [])[2];
+    }
+
+    /** As the app of that time: it knows no place, and calls a file without an address damaged. */
+    public function testVersionOneKnowsNoPlace(): void
+    {
+        $file = new VenueFileReader()->read(SampleVenueFile::json(patch: ['stage' => ['width' => 10000, 'depth' => 8000]], lastHead: ['x' => 1, 'y' => 2, 'z' => 3, 'bar' => 'LX 1']));
+
+        self::assertNull($file->stage);
+        self::assertFalse($file->hasPlot());
+        self::assertNull(($file->heads ?? [])[2]->bar);
     }
 
     /** The same leniency as in the app: a missing or senseless universe is 1. */
@@ -93,6 +151,8 @@ final class VenueFileReaderTest extends TestCase
         yield 'an address of 0' => ['damaged_head', $file(lastHead: ['address' => 0])];
         yield 'an address of 513' => ['damaged_head', $file(lastHead: ['address' => 513])];
         yield 'an address as text' => ['damaged_head', $file(lastHead: ['address' => '33'])];
+        yield 'no address in version 1' => ['damaged_head', $file(lastHead: ['address' => null])];
+        yield 'an address of 0 in version 2' => ['damaged_head', $file(changes: ['version' => 2], lastHead: ['address' => 0])];
         yield 'a universe out of range' => ['damaged_head', $file(lastHead: ['universe' => 64000])];
         yield 'a type that is not there' => ['damaged_head', $file(lastHead: ['type' => 3])];
         yield 'a negative type' => ['damaged_head', $file(lastHead: ['type' => -1])];

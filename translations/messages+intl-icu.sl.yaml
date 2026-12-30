@@ -817,6 +817,7 @@ patch:
     head_type: Tip
     head_place: Naslov
     head_at: "na {place}, {channels, plural, one {# kanal} two {# kanala} few {# kanali} other {# kanalov}}"
+    head_unpatched: še brez naslova
     changes_title: Kaj se je spremenilo
     changes_count: "{count, plural, one {# sprememba} two {# spremembi} few {# spremembe} other {# sprememb}}"
     changes_help: Ista naprava je tista z isto številko, sicer z istim imenom, sicer na istem naslovu. Naslov je zapisan kot univerza.naslov.
