@@ -80,6 +80,8 @@ Every page, also the one for signing in, then begins with a big banner: this is 
 
 To give it the content of the real one, see [A second installation with the same content](#a-second-installation-with-the-same-content).
 
+It is also the place to try a new version before the real installation gets it: let it follow the `beta` channel and the real one `latest`, see [docs/releasing.md](docs/releasing.md#try-a-version-on-a-testing-version-first).
+
 ## Behind your HTTPS proxy
 
 CUG doesn't do HTTPS itself. The proxy has to pass on the address and the protocol, or links and cookies come out wrong. It also needs a body limit at least 16 MB above `MAX_UPLOAD_MB`, because the form around the file takes some room.

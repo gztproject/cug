@@ -36,6 +36,24 @@ scripts/image-tags.sh v1.2.3-rc.1 ghcr.io/gztproject/cug
 
 **Channels follow the last tag you push, not the highest version.** A fix for an older version (`v1.0.1` after `v1.1.0`), or a candidate for 1.0 after a beta of 1.1, moves its channels back to the older version. A server on that channel would then run an older version on newer tables. In that case, change the servers to a fixed version first.
 
+## Try a version on a testing version first
+
+With two installations, a [testing version](../README.md#a-testing-version) and the real one, let each follow its own channel:
+
+| Installation | `CUG_IMAGE` | Gets |
+|---|---|---|
+| Testing | `ghcr.io/gztproject/cug:beta` | every beta, candidate and release |
+| Real | `ghcr.io/gztproject/cug:latest` | releases only |
+
+A change then goes out in two steps:
+
+1. Tag a beta, such as `v1.3.0-beta.1`, and update the testing version. That shows that the image is published, that it starts and that it updates the tables. Use a bigger change there for a while.
+2. When it holds, tag the release, `v1.3.0`, on the commit that was tried or on one that only adds to the changelog. Update the testing version once more, because a release moves `beta` too, and the real installation after it.
+
+The release is built again from the source. It is the same code as the beta, but not the same image, which is why the testing version goes first again.
+
+No installation gets a new version by itself, so the channel only decides what the next `docker compose pull` brings. The testing version is then always as new as the real one or newer, which is what [copying the content](../README.md#a-second-installation-with-the-same-content) of the real one into it needs.
+
 ## Run a published image
 
 Set the channel or a fixed version in `.env`:

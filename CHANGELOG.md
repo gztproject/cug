@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
+The first release. It is the code of 0.1.0-beta.13, the last of the betas before it, which were all numbered 0.1.0.
+
 ### Added
 
 - Venues with spaces, contacts, equipment and files; every upload of a file keeps the earlier versions.

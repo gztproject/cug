@@ -462,6 +462,8 @@ The database is saved first and the files second. Files never change, so one tha
 A version tag builds the image and moves `latest`, `rc`, `beta` or `dev`. Two rules go with it:
 
 - The checks run before the image is published.
+- **A beta is tried on a testing version before it is released.** Until the first release everything was changing, and the owner's real installation followed `beta` like the testing one. On 30 December 2026 the owner asked for the real one to follow releases and for betas to go to the testing version first: to see that a version is published, starts and updates the tables, and to use a bigger change there for a while. [How it goes](releasing.md#try-a-version-on-a-testing-version-first).
+- **The first release is 1.0.0, though its betas were numbered 0.1.0.** The owner chose the number on 30 December 2026, content with the shape the app had taken. The changelog says that the versions follow Semantic Versioning, so from here on a change that breaks the [API](api.md), the [exchange of venues](exchange.md) or the settings of an installation would need a new first number.
 - **The container updates the tables when it starts.** The brief wanted a separate command. The owner changed this on 27 December 2026, after a server ran a new version on old tables and every page failed.
 
 How that update behaves:
