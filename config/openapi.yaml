@@ -586,10 +586,11 @@ components:
         address: { type: string, nullable: true, description: "In one line, as somebody typed it." }
     ShowTitle:
       type: object
-      required: [id, title]
+      required: [id, title, one_off]
       properties:
         id: { type: string, format: uuid }
         title: { type: string }
+        one_off: { type: boolean, description: "True for an event that happens once, mostly of others. It has a title and this one date, and isn't in the list of shows." }
     ShowInList:
       type: object
       required: [id, title, company, status, visibility, updated_at, archived_at]
@@ -603,7 +604,7 @@ components:
         archived_at: { type: string, format: date-time, nullable: true }
     Show:
       type: object
-      required: [id, title, company, status, visibility, updated_at, archived_at, description, remarks, contacts, performances, attachments]
+      required: [id, title, company, status, visibility, updated_at, archived_at, one_off, description, remarks, contacts, performances, attachments]
       properties:
         id: { type: string, format: uuid }
         title: { type: string }
@@ -612,6 +613,7 @@ components:
         visibility: { $ref: '#/components/schemas/Visibility' }
         updated_at: { type: string, format: date-time }
         archived_at: { type: string, format: date-time, nullable: true }
+        one_off: { type: boolean, description: "True for an event that happens once, mostly of others. It isn't in the list of shows." }
         description: { type: string, nullable: true, description: "Markdown." }
         remarks: { type: string, nullable: true, description: "Markdown." }
         contacts: { type: array, items: { $ref: '#/components/schemas/Contact' } }

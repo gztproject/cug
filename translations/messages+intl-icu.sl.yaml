@@ -244,6 +244,20 @@ show:
     archive: Arhiviraj to predstavo
     is_archived: "Ta predstava je arhivirana od {date}."
     whole_show: Celotna predstava
+event:
+    add: Dodaj dogodek
+    add_another: Shrani in dodaj naslednjega
+    edit: Uredi dogodek
+    tag: Enkraten dogodek
+    about: Za nekaj, kar se zgodi enkrat in ni vaša predstava, na primer gostujoči koncert v vaši hiši. Je v koledarju in pri prizorišču, med predstavami pa ne.
+    not_a_show: Ni vaša predstava, samo enkraten dogodek?
+    title: Kaj bo
+    title_help: Na primer Koncert pihalnega orkestra.
+    company: Organizator
+    everyone_help: "Druge ekipe potem vidijo dogodek, če vidijo tudi prizorišče. Kontakti in datoteke imajo svojo nastavitev."
+    no_venue_help: Za vrt, trg ali oder, ki stoji en večer. Kraj ostane samo pri tem dogodku in ne pride med prizorišča.
+    problems_help: Pokaže se tudi pri prizorišču, da se naslednjič ne ponovi. Vidi, kdor vidi dogodek.
+    cancelled_help: Tega dogodka ne bo.
 performance:
     coming: Prihodnje
     past: Pretekle
@@ -412,6 +426,7 @@ incoming:
     is_new: novo
     is_guess: edino v tem kraju
     is_once: samo za enkrat
+    is_one_off: enkraten dogodek
     unknown: Ni jasno
     which_venue: Katero prizorišče?
     choose_in: "{town}: {count, plural, one {# prizorišče} two {# prizorišči} few {# prizorišča} other {# prizorišč}}"
@@ -441,6 +456,8 @@ incoming:
     show_new: Nova predstava
     new_show: Naslov nove predstave
     new_show_help: Samo če je ni na seznamu.
+    one_off: Enkraten dogodek, ne predstava
+    one_off_help: Ostane samo v koledarju in pri prizorišču. Ime je v polju zgoraj.
     new_venue: Ime novega prizorišča
     new_venue_help: Samo če ga ni na seznamu.
     new_venue_city: Kraj novega prizorišča
@@ -1258,6 +1275,7 @@ delete:
     about_seating: Sedežni red se izbriše. Če ga želiš samo skriti, ga raje arhiviraj.
     about_show: "S predstavo se izbrišejo tudi njene izvedbe ({performances}), datoteke ({files}) in povezave s kontakti, tudi tisto, kar so dodale druge ekipe. Če jo želiš samo skriti, jo raje arhiviraj."
     about_performance: Izvedba se izbriše z zapiski in datotekami. Predstava in prizorišče ostaneta. Če jo želiš samo skriti, jo raje arhiviraj.
+    about_event: Dogodek se izbriše z zapiski, datotekami in razporejenimi ljudmi. Prizorišče ostane. Če ga želiš samo skriti, ga raje arhiviraj.
     about_app_release: Datoteka se izbriše. Če je najnovejša, bo za prenos spet na voljo prejšnja. Nameščene aplikacije ostanejo.
     type_name: "Za potrditev vpiši ime: {name}"
     name_differs: Vpisano ime se ne ujema.

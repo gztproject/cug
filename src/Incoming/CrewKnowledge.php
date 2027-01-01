@@ -29,11 +29,13 @@ final class CrewKnowledge
     private array $spaceOf = [];
     /** @var array<string, Show> by the title that it was confirmed for */
     private array $showOf = [];
+    /** @var array<string, bool> whether what was confirmed for a title happens only once, and so has no show */
+    private array $isOneOff = [];
     /** @var array<string, array<string, true>> the performances that a calendar already has an event for, by the id of the calendar */
     private array $taken = [];
 
     /**
-     * @param list<Show>          $shows        of the crew
+     * @param list<Show>          $shows        of the crew, without what happens only once
      * @param list<Venue>         $venues       that everybody in the crew can see
      * @param list<Performance>   $performances of the crew, from today on
      * @param list<IncomingEvent> $confirmed    the latest decision first
@@ -58,8 +60,10 @@ final class CrewKnowledge
             if ('' !== $location && null !== $space && !$space->isArchived() && \in_array($space->getVenue(), $venues, true)) {
                 $this->spaceOf[$location] ??= $space;
             }
+            $title = SimilarVenues::plain($event->getConfirmed('title') ?? '');
+            $this->isOneOff[$title] ??= $performance->getShow()->isOneOff();
             if (\in_array($performance->getShow(), $shows, true)) {
-                $this->showOf[SimilarVenues::plain($event->getConfirmed('title') ?? '')] ??= $performance->getShow();
+                $this->showOf[$title] ??= $performance->getShow();
             }
         }
     }
@@ -73,7 +77,10 @@ final class CrewKnowledge
         [$show, $newShow] = $this->findShow($event, $place, $space);
         $newVenue = null === $space && null !== $place->name ? new NewVenue(mb_substr($place->name, 0, 160), self::cut($place->address, 255), $place->postalCode, self::cut($place->city, 120), $place->country) : null;
 
-        return new Proposal($show, $newShow, $space, $isGuess, $town, $nearby, $newVenue, null === $show ? null : $this->findPerformance($event, $show, $space));
+        // The calendar of a show is about that show, even before it is known here.
+        $performance = null === $show && $event->getCalendar()->isOfOneShow() ? null : $this->findPerformance($event, $show, $newShow, $space);
+
+        return new Proposal($show ?? $performance?->getShow(), $newShow, $space, $isGuess, $town, $nearby, $newVenue, $performance, null === $show && null === $performance && $this->happensOnce($event));
     }
 
     /** @return array{?Space, bool, list<Space>} which one, whether that is only a guess, and what else there is in that town */
@@ -155,7 +162,13 @@ final class CrewKnowledge
         }
         $new = $this->withoutPlace($event->getTitle(), $place, $space);
 
-        return [$this->showOf[SimilarVenues::plain($event->getTitle())] ?? $this->showCalled($event->getTitle()), mb_substr($new, 0, 160)];
+        return [$this->happensOnce($event) ? null : $this->showOf[SimilarVenues::plain($event->getTitle())] ?? $this->showCalled($event->getTitle()), mb_substr($new, 0, 160)];
+    }
+
+    /** Somebody said so about the last one with this title: the choir that sings here every year. */
+    private function happensOnce(IncomingEvent $event): bool
+    {
+        return !$event->getCalendar()->isOfOneShow() && ($this->isOneOff[SimilarVenues::plain($event->getTitle())] ?? false);
     }
 
     /** The one whose title is in this text, the longest if there are several. */
@@ -200,13 +213,22 @@ final class CrewKnowledge
         return [] === $said || [] === $kept ? $title : implode(', ', $kept);
     }
 
-    /** One that somebody has entered already, so that it doesn't get in twice. A show may play twice a day. */
-    private function findPerformance(IncomingEvent $event, Show $show, ?Space $space): ?Performance
+    /**
+     * One that somebody has entered already, so that it doesn't get in twice. A show may play twice a day.
+     *
+     * @param ?Show  $show  the one that it is about. Without one, only what happens once is looked at
+     * @param string $title what such an event would be called
+     */
+    private function findPerformance(IncomingEvent $event, ?Show $show, string $title, ?Space $space): ?Performance
     {
+        $titles = [SimilarVenues::plain($title), SimilarVenues::plain($event->getTitle())];
         $taken = $this->taken[$event->getCalendar()->getId()->toRfc4122()] ?? [];
         foreach ($this->performances as $performance) {
             $time = $event->getCalendar()->isStartsWithCall() ? $performance->getCallTime() : $performance->getStartTime();
-            if ($performance->getShow() === $show
+            $isIt = null === $show
+                ? $performance->getShow()->isOneOff() && \in_array(SimilarVenues::plain($performance->getShow()->getTitle()), $titles, true)
+                : $performance->getShow() === $show;
+            if ($isIt
                 && $performance->getStartsOn()?->format('Y-m-d') === $event->getStartsOn()->format('Y-m-d')
                 && (null === $space || $performance->getVenue() === $space->getVenue())
                 && (null === $time || null === $event->getStartTime() || $time->format('H:i') === $event->getStartTime()->format('H:i'))

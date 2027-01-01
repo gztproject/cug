@@ -12,7 +12,9 @@ This version changes the tables: the site does it by itself when it starts. Noth
 
 - The page for many dates takes such places too. Type where it is in the column for the venue and choose *samo za enkrat* (just this once) at the end of the list; the address can go below it. A typing mistake in a venue's name is still only pointed out, and never becomes a place by itself.
 
-- An event from a shared calendar can be confirmed the same way, with *Samo za enkrat* (Just this once) under *Uredi in potrdi* (Edit and confirm). Changes that come later keep it without a venue.
+- What others do in your house can be on the calendar without a show. *Dodaj dogodek* (Add an event), in the calendar and where a venue asks which show it is, takes a name, who organises it, where and when. The event has the same page as a performance, with riders and other files, contacts, notes and the people who work on it, and is in the calendar, at the venue, in other calendars and in the search. It is never among the shows. An event from a shared calendar can be confirmed as one too, and the next one with the same name is then proposed as one.
+
+- An event from a shared calendar can be confirmed without a venue as well, with *Samo za enkrat* (Just this once) under *Uredi in potrdi* (Edit and confirm). Changes that come later keep it that way.
 
 - Claude can work with CUG, if the installation turns it on with `MCP_ENABLED`. It reads what the person who connected it can see: venues with their spaces, bars and equipment, shows, performances and patches. Contacts and files stay out. It can also hand in a venue that it looked up, a new one or additions to one that is already here, with the pages it read. That then waits on the site, and nothing is added or changed until the person has looked at it and ticked what they want. README.md says [how to connect it](README.md#claude).
 
@@ -23,6 +25,8 @@ This version changes the tables: the site does it by itself when it starts. Noth
 - The equipment on a venue's page starts folded away. One line says how much there is for sound, light and video and whether something is faulty, and opens the list. It opens by itself for whoever comes from the search or from the links on top of the page.
 
 - In the API the answer about a show has the performances without a venue too, with a new field `place`. For them `venue` and `space_id` are null, which neither could be before. The answer about a venue only gets the new field, which is null there. No version of the Unbound 512 app reads shows, so none of them is affected.
+
+- In the API a performance's show has the new field `one_off`, and so has the answer about a show. It is true for an event that isn't a show; those aren't in the list of shows.
 
 - The description of the exchange file says for each field what it means and in which unit, and has the field `angle` of a bar, which the site wrote and read already.
 

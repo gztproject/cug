@@ -33,7 +33,7 @@ final readonly class ShowTools
     #[McpTool(
         name: 'search_shows',
         title: 'Search shows',
-        description: 'Finds shows that the person can see, by words of the title, the company or the description. Without a query it lists all of them, 50 at a time. An archived show is over.',
+        description: 'Finds shows that the person can see, by words of the title, the company or the description. Without a query it lists all of them, 50 at a time. An archived show is over. Events that happen once and have no show are only in list_performances.',
         annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false),
     )]
     public function search(
@@ -73,7 +73,7 @@ final readonly class ShowTools
     #[McpTool(
         name: 'list_performances',
         title: 'List performances',
-        description: 'Performances of all shows that the person can see, between two days, soonest first, at most 100. One that isn\'t at a venue, such as in a garden, has a "place" instead. Ask about a venue with an early "from" to read what went wrong there before.',
+        description: 'Performances of all shows that the person can see, between two days, soonest first, at most 100. One that isn\'t at a venue, such as in a garden, has a "place" instead. Where "one_off" is true, it is an event that happens once, mostly of others, and not a show. Ask about a venue with an early "from" to read what went wrong there before.',
         annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false),
     )]
     public function performances(

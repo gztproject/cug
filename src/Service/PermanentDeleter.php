@@ -17,6 +17,7 @@ use App\Entity\Space;
 use App\Entity\Venue;
 use App\Repository\AttachmentRepository;
 use App\Repository\PatchRepository;
+use App\Repository\PerformanceRepository;
 use App\Storage\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -31,6 +32,7 @@ final readonly class PermanentDeleter
         private EntityManagerInterface $entityManager,
         private AttachmentRepository $attachments,
         private PatchRepository $patches,
+        private PerformanceRepository $performances,
         private FileStorage $storage,
     ) {
     }
@@ -51,11 +53,29 @@ final readonly class PermanentDeleter
             }
         }
 
+        foreach ($this->onlyThere($record) as $show) {
+            $this->entityManager->remove($show);
+        }
         $this->entityManager->remove($record);
         $this->entityManager->flush();
 
         foreach ($keys as $key) {
             $this->storage->remove($key);
+        }
+    }
+
+    /** @return iterable<Show> what happens only once, and would be left without its date */
+    private function onlyThere(Venue|Space|EquipmentItem|Contact|Attachment|Patch|SeatingPlan|Show|Performance $record): iterable
+    {
+        $performances = match (true) {
+            $record instanceof Performance => [$record],
+            $record instanceof Venue, $record instanceof Space => $this->performances->findAllAt($record),
+            default => [],
+        };
+        foreach ($performances as $performance) {
+            if ($performance->getShow()->isOneOff()) {
+                yield $performance->getShow();
+            }
         }
     }
 }

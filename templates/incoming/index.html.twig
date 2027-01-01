@@ -66,7 +66,7 @@
                             {%- elseif review.show -%}
                                 <a href="{{ path('app_show_show', {id: review.show.id}) }}">{{ review.show.title }}</a>
                             {%- elseif review.newShow -%}
-                                {{ review.newShow }} <span class="tag">{{ 'incoming.is_new'|trans }}</span>
+                                {{ review.newShow }} <span class="tag">{{ (review.oneOff ? 'incoming.is_one_off' : 'incoming.is_new')|trans }}</span>
                             {%- else -%}
                                 {{ 'incoming.unknown'|trans }}
                             {%- endif -%}

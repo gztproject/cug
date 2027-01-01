@@ -244,6 +244,20 @@ show:
     archive: Archive this show
     is_archived: "This show was archived on {date}."
     whole_show: The whole show
+event:
+    add: Add an event
+    add_another: Save and add another
+    edit: Edit the event
+    tag: One-off event
+    about: For something that happens once and isn't your show, such as a visiting concert in your house. It is on the calendar and at the venue, but not among the shows.
+    not_a_show: Not your show, only a one-off event?
+    title: What it is
+    title_help: For example Brass band concert.
+    company: Organiser
+    everyone_help: "Other crews then see the event, if they can also see the venue. Contacts and files have their own setting."
+    no_venue_help: For a garden, a square or a stage that stands for one evening. The place stays with this event and isn't added to the venues.
+    problems_help: Also shown at the venue, so that it doesn't happen again. Seen by whoever sees the event.
+    cancelled_help: This event won't happen.
 performance:
     coming: To come
     past: Past
@@ -412,6 +426,7 @@ incoming:
     is_new: new
     is_guess: the only one in this town
     is_once: just this once
+    is_one_off: one-off event
     unknown: Not clear
     which_venue: Which venue?
     choose_in: "{town}: {count, plural, one {# venue} other {# venues}}"
@@ -441,6 +456,8 @@ incoming:
     show_new: A new show
     new_show: Title of the new show
     new_show_help: Only if it isn't in the list.
+    one_off: A one-off event, not a show
+    one_off_help: Only on the calendar and at the venue. Its name is in the field above.
     new_venue: Name of the new venue
     new_venue_help: Only if it isn't in the list.
     new_venue_city: Town of the new venue
@@ -1258,6 +1275,7 @@ delete:
     about_seating: The seating plan is deleted. If you only want to hide it, archive it instead.
     about_show: "This deletes the show with its performances ({performances}), files ({files}) and links to contacts, including anything other crews added here. To only hide it, archive it instead."
     about_performance: This deletes the performance with its notes and files. The show and the venue stay. To only hide it, archive it instead.
+    about_event: This deletes the event with its notes, files and assigned people. The venue stays. To only hide it, archive it instead.
     about_app_release: The file is deleted. If it is the newest, the one before it can be downloaded again. Installed apps stay.
     type_name: "To confirm, type the name: {name}"
     name_differs: The name you typed doesn't match.

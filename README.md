@@ -164,6 +164,8 @@ A module that each crew turns on for itself. Until then, nothing on the site men
 
 **Somewhere that isn't a venue.** For a garden, a square or a stage that stands for one evening, open *Brez prizorišča, samo za enkrat* (Without a venue, just this once) on the performance's form, and write where it is and the address. It works like any other performance, and nothing is added to the venues. Everyone who sees the show sees the place. Among several dates, type the place in the column for the venue and choose *samo za enkrat* (just this once) at the end of the list.
 
+**Something that isn't your show.** For what others do in your house, such as a visiting concert, choose *Dodaj dogodek* (Add an event) in the calendar. It needs only a name, a place and a day. Its page takes riders and other files, contacts and the people who work on it, like that of a performance. It is on the calendar and at the venue, but not among the shows.
+
 **Say who works.** Whoever leads the crew right-clicks a performance in the calendar, or clicks the names in it, and ticks people. Each tick is saved at once. *Razporedi ljudi* (Assign people) on the performance's page does the same and also has a task for each. Only members of the crew see who works, also when the show itself is shared with everyone.
 
 **They answer.** Whoever is ticked is asked whether they can come, and answers on the first page or on the performance: *Pridem* (I'm coming) or *Ne morem* (I can't), with a reason if they like. Until then the calendar says *čaka* (waiting) beside their name. Whoever leads the crew reads on the first page who hasn't answered and who can't come, can enter an answer after a phone call, in the same menu or on the performance's page, and can ask again. Moving a performance to another day asks everybody again.
@@ -199,7 +201,7 @@ Then say whether it is the calendar of one show or of the crew's work, and wheth
 
 **What CUG makes of an event.** In the calendar of a show, every event is a performance of it. In one of the crew's work, the show is looked for in the title. The venue is looked for in the place and the title, by name and town. If there is only a town, its only venue is proposed, or you choose among several. What isn't known yet can be added with the same click, and is marked as new.
 
-**Review it.** *Potrdi* (Confirm) puts the performance into the crew's calendar, *Uredi in potrdi* (Edit and confirm) lets you change it first or keep the place for that date only, without adding a venue, and *Zavrni* (Reject) puts it away; it can be taken back. Those whose show and venue are both known can be confirmed together.
+**Review it.** *Potrdi* (Confirm) puts the performance into the crew's calendar, *Uredi in potrdi* (Edit and confirm) lets you change it first, keep the place for that date only, without adding a venue, or confirm it as a one-off event that isn't a show, and *Zavrni* (Reject) puts it away; it can be taken back. Those whose show and venue are both known can be confirmed together.
 
 **Later changes** wait for review as well. If the time or place of a confirmed event changes, or it disappears, CUG says what is different and you decide. It never changes or removes a performance by itself.
 
@@ -308,7 +310,7 @@ Your server has to reach `gdtf-share.com` over HTTPS. `GDTF_SHARE_ENABLED=false`
 
 A patch whose file says where its fixtures are is drawn on the stage plan of its space, with the bars you entered for that space, and listed bar by bar. This needs no setting.
 
-`PLOT_EDIT_ENABLED=true` also lets people enter those places in the patch editor, name the bar a fixture is on, and add fixtures that have no address yet. It is off at first for a reason: such a patch is version 2 of the venue file, and an Unbound 512 app from before that version refuses to open it and asks to be updated. Turn it on once the people who use your patches have an app that reads version 2. A patch without places, heights, bars and fixtures without an address stays version 1 either way.
+`PLOT_EDIT_ENABLED=true` also lets people enter those places in the patch editor, name the bar a fixture is on, and add fixtures that have no address yet. It is off at first for a reason: such a patch is version 2 of the venue file, and only Unbound 512 from [v0.1.0-beta.3](https://github.com/gztproject/unbound512/releases/tag/v0.1.0-beta.3) on reads and writes that. An older app refuses to open such a patch, asks to be updated, and can't publish over it. Turn it on once the people who use your patches have that version, on an iPhone with the TestFlight build 52 or newer. A patch without places, heights, bars and fixtures without an address stays version 1 either way.
 
 ## Single sign-on with Authentik
 

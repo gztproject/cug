@@ -8,6 +8,9 @@ invitation.no_web_address: Brez spletnih naslovov. Pismo z njimi hitro konča me
 venue.coordinates_incomplete: Vpiši širino in dolžino ali pa nobene.
 venue.others_have_records: Drugi imajo na tem prizorišču svoje predstave, patche, kontakte ali datoteke in jih potem ne bi več videli. Pusti ga vidnega vsem ali jih prosi, naj svoje vnose najprej premaknejo.
 venue_contact.exists: Ta kontakt je že na prizorišču.
+event.title_missing: Napiši, kako se dogodek imenuje.
+event.others_have_records: Drugi imajo pri tem dogodku svoje kontakte ali datoteke in jih potem ne bi več videli. Pusti ga vidnega vsem ali jih prosi, naj svoje vnose najprej premaknejo.
+event.keeper_misses_venue: Skrbnik tega prizorišča ne vidi, zato bi se dogodek zanj izgubil. Izberi drugega skrbnika ali poskrbi, da bo prizorišče videl.
 show.others_have_records: Drugi imajo pri tej predstavi svoje kontakte ali datoteke in jih potem ne bi več videli. Pusti jo vidno vsem ali jih prosi, naj svoje vnose najprej premaknejo.
 show.keeper_misses_venues: Novi skrbnik ne vidi vseh prizorišč, na katerih je predstava igrala, zato bi se te izvedbe zanj izgubile. Najprej poskrbi, da bo prizorišča videl.
 show_contact.exists: Ta kontakt je že pri predstavi.

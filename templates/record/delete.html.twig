@@ -5,7 +5,7 @@
 
 {% block body %}
     <h1>{{ 'delete.title'|trans({name: name}) }}</h1>
-    <p>{{ ('delete.about_' ~ type)|trans({files: file_count, patches: patch_count, performances: performance_count}) }}</p>
+    <p>{{ ('delete.about_' ~ (type == 'performance' and record.show.oneOff ? 'event' : type))|trans({files: file_count, patches: patch_count, performances: performance_count}) }}</p>
     <p><strong>{{ 'delete.no_undo'|trans }}</strong></p>
     <form method="post">
         <input type="hidden" name="_token" value="{{ csrf_token('delete') }}">

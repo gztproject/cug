@@ -817,6 +817,8 @@ section.usual > :is(p, form) { max-width: none; }
 .calendar-entry > a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .calendar-entry.is-mine { border-color: var(--lamp-line); }
 /* Not solid yet, or not there any more: neither is a filled block like a date that is agreed. */
+/* What others do in the house is good to know, but it isn't ours. */
+.calendar-entry.is-event > a > strong { font-weight: 500; }
 .calendar-entry.is-option { border-style: dashed; border-color: var(--quiet); background: none; }
 .calendar-entry.is-option.is-mine { border-color: var(--lamp-line); }
 .calendar-entry.is-cancelled { background: none; border-color: var(--line); }

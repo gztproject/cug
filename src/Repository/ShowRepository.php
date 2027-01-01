@@ -15,7 +15,11 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
-/** @extends ServiceEntityRepository<Show> */
+/**
+ * What happens only once isn't among the shows. Only the archive has it, because nothing else leads to it there.
+ *
+ * @extends ServiceEntityRepository<Show>
+ */
 class ShowRepository extends ServiceEntityRepository
 {
     public const PAGE_SIZE = 50;
@@ -71,7 +75,7 @@ class ShowRepository extends ServiceEntityRepository
         $query = $this->createQueryBuilder('sh')
             ->addSelect('crew')
             ->leftJoin('sh.crew', 'crew')
-            ->where($archived ? 'sh.archivedAt IS NOT NULL' : 'sh.archivedAt IS NULL')
+            ->where($archived ? 'sh.archivedAt IS NOT NULL' : 'sh.archivedAt IS NULL AND sh.oneOff = false')
             ->orderBy('sh.title', 'ASC')
             ->addOrderBy('sh.id', 'ASC');
 
@@ -81,6 +85,6 @@ class ShowRepository extends ServiceEntityRepository
     /** @return list<Show> by title, those that this crew keeps */
     public function findOfCrew(Crew $crew): array
     {
-        return $this->findBy(['crew' => $crew, 'archivedAt' => null], ['title' => 'ASC', 'id' => 'ASC']);
+        return $this->findBy(['crew' => $crew, 'archivedAt' => null, 'oneOff' => false], ['title' => 'ASC', 'id' => 'ASC']);
     }
 }

@@ -88,10 +88,14 @@ final class IncomingController extends AppController
             // The one it has stays possible, also after it was archived.
             array_unshift($spaces, $review->space);
         }
+        $known = $shows->findOfCrew($crew);
+        // An event that somebody has entered already isn't among the shows, but this one is about it.
+        $isKnownEvent = true === $review->show?->isOneOff();
         $form = $this->createForm(EventReviewType::class, $review, [
-            'shows' => $shows->findOfCrew($crew),
+            'shows' => $isKnownEvent ? [$review->show, ...$known] : $known,
             'spaces' => $spaces,
             'choose_show' => null === $event->getPerformance(),
+            'one_off' => null === $event->getPerformance() && !$isKnownEvent && !$event->getCalendar()->isOfOneShow(),
         ])->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             return $this->decisions->confirm($event, $request->request->getString('seen'), $this->currentUser(), $review)

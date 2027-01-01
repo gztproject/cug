@@ -8,6 +8,9 @@ invitation.no_web_address: No web addresses. A letter with them easily ends up i
 venue.coordinates_incomplete: Give both latitude and longitude, or neither.
 venue.others_have_records: Others keep shows, contacts or files of their own at this venue and would lose sight of them. Leave it visible to everyone, or ask them to move those first.
 venue_contact.exists: This contact is already at the venue.
+event.title_missing: Write what the event is called.
+event.others_have_records: Others keep contacts or files of their own at this event and would lose sight of them. Leave it visible to everyone, or ask them to move those first.
+event.keeper_misses_venue: The keeper can't see this venue and would lose sight of the event. Choose another keeper, or let them see the venue first.
 show.others_have_records: Others keep contacts or files of their own at this show and would lose sight of them. Leave it visible to everyone, or ask them to move those first.
 show.keeper_misses_venues: The new keeper can't see every venue where the show played, and would lose sight of those performances. Let them see the venues first.
 show_contact.exists: This contact is already in the show.

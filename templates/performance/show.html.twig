@@ -17,14 +17,24 @@
     {% set show = performance.show %}
     {% set venue = performance.venue %}
     {% set can_edit = is_granted('EDIT', performance) %}
-    <p class="crumb"><a href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ show.title }}</a></p>
+    {# What happens only once has no page of a show. This is the only one it has, so its name comes first. #}
+    {% set once = show.oneOff %}
+    {% if not once %}
+        <p class="crumb"><a href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ show.title }}</a></p>
+    {% elseif app.user.calendarCrews is not empty %}
+        <p class="crumb"><a href="{{ path('app_calendar', {month: performance.startsOn|date('Y-m', 'UTC')}) }}">{{ 'calendar.title'|trans }}</a></p>
+    {% elseif venue %}
+        <p class="crumb"><a href="{{ path('app_venue_show', {id: venue.id, _fragment: 'shows'}) }}">{{ venue.name }}</a></p>
+    {% endif %}
     <div class="title-row">
-        <h1>{{ performance.placeLabel }}, <span class="together">{{ performance|dates }}</span></h1>
+        <h1>{% if once %}{{ show.title }}{% else %}{{ performance.placeLabel }}, <span class="together">{{ performance|dates }}</span>{% endif %}</h1>
         {% if can_edit %}{{ ui.quiet(path('app_performance_edit', {id: performance.id}), 'record.edit'|trans, 'edit') }}{% endif %}
     </div>
+    {% if once %}<p class="lead">{{ performance.placeLabel }}, <span class="together">{{ performance|dates }}</span></p>{% endif %}
     {% if venue and venue.hasSeveralSpaces %}<p class="lead">{{ performance.space.name }}</p>{% endif %}
     {% if performance.placeAddress %}<p class="lead">{{ performance.placeAddress }}</p>{% endif %}
-    {% if performance.status.value != 'confirmed' %}<p class="status-line">{{ ui.status(performance) }} {{ ('performance.status_' ~ performance.status.value ~ '_help')|trans }}</p>{% endif %}
+    {% if performance.status.value != 'confirmed' %}<p class="status-line">{{ ui.status(performance) }} {{ (once and performance.cancelled ? 'event.cancelled_help' : 'performance.status_' ~ performance.status.value ~ '_help')|trans }}</p>{% endif %}
+    {% if once %}<p class="hint">{{ ['event.tag'|trans, show.company]|filter(v => v)|join(', ') }}</p>{% endif %}
     <p class="reach-row">
         {% if venue %}
             <a href="{{ path('app_venue_show', {id: venue.id}) }}">{{ ui.icon('venue') }}{{ 'performance.to_venue'|trans }}</a>
@@ -114,8 +124,10 @@
     {% endif %}
 
     {% set can_add = is_granted('CONTRIBUTE', performance) %}
+    {% if once %}{{ include('_contacts.html.twig', {type: 'show', place: show}) }}{% endif %}
     {{ include('_files.html.twig', {type: 'performance', place: performance}) }}
     {% set missing = [
+        not once or contacts is not empty ? null : {title: 'nav.contacts'|trans, add: 'contact.add'|trans, url: can_add ? path('app_show_contact_new', {id: show.id}) : null},
         attachments|filter(a => not a.photo) is not empty ? null : {title: 'attachment.show_files_title'|trans, add: 'attachment.add'|trans, url: can_add ? path('app_performance_attachment_new', {id: performance.id}) : null},
         attachments|filter(a => a.photo) is not empty ? null : {title: 'attachment.photos_title'|trans, add: 'attachment.add_photos'|trans, camera: can_add, url: can_add ? path('app_performance_attachment_new', {id: performance.id, kind: 'photo'}) : null},
     ]|filter(one => one) %}
@@ -125,6 +137,7 @@
         <p>{{ ui.scope(show) }}</p>
         <p>{{ 'record.updated'|trans({date: performance.updatedAt|date, name: performance.updatedBy ? performance.updatedBy.name : 'record.somebody'|trans}) }}</p>
         <div class="actions">
+            {% if once and can_edit %}<a class="button-plain" href="{{ path('app_show_archived', {id: show.id}) }}">{{ 'record.archived_items'|trans }}</a>{% endif %}
             {% if can_edit and not performance.archived %}{{ ui.action(path('app_record_archive', {type: 'performance', id: performance.id}), 'record.archive'|trans, 'button-plain') }}{% endif %}
             {{ ui.delete_link('performance', performance) }}
         </div>

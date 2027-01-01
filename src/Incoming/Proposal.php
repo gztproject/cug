@@ -22,6 +22,7 @@ final readonly class Proposal
      * @param list<Space>  $nearby      everything else in that town
      * @param ?NewVenue    $newVenue    when the calendar names one that isn't known
      * @param ?Performance $performance that somebody has entered already
+     * @param bool         $oneOff      whether it was an event without a show the last time that something was called like this
      */
     public function __construct(
         public ?Show $show,
@@ -32,6 +33,7 @@ final readonly class Proposal
         public array $nearby,
         public ?NewVenue $newVenue,
         public ?Performance $performance,
+        public bool $oneOff = false,
     ) {
     }
 

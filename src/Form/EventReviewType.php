@@ -39,6 +39,9 @@ final class EventReviewType extends AbstractType
                 ])
                 ->add('newShow', TextType::class, ['label' => 'incoming.new_show', 'help' => 'incoming.new_show_help', 'required' => false]);
         }
+        if (true === $options['one_off']) {
+            $builder->add('oneOff', CheckboxType::class, ['label' => 'incoming.one_off', 'help' => 'incoming.one_off_help', 'required' => false]);
+        }
         $builder
             ->add('space', SpaceChoiceType::class, ['choices' => $options['spaces'], 'required' => false])
             ->add('newVenue', TextType::class, ['label' => 'incoming.new_venue', 'help' => 'incoming.new_venue_help', 'required' => false])
@@ -54,10 +57,11 @@ final class EventReviewType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => EventReview::class, 'shows' => [], 'choose_show' => true]);
+        $resolver->setDefaults(['data_class' => EventReview::class, 'shows' => [], 'choose_show' => true, 'one_off' => false]);
         $resolver->setRequired('spaces');
         $resolver->setAllowedTypes('spaces', 'array');
         $resolver->setAllowedTypes('shows', 'array');
         $resolver->setAllowedTypes('choose_show', 'bool');
+        $resolver->setAllowedTypes('one_off', 'bool');
     }
 }

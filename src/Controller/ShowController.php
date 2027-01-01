@@ -69,6 +69,9 @@ final class ShowController extends AppController
     #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
     public function show(Show $show, PerformanceRepository $performances, ContactRepository $contacts, AttachmentRepository $attachments, SiteTime $time): Response
     {
+        if ($show->isOneOff()) {
+            return $this->toItsOnlyDate($show, $performances, 'app_performance_show');
+        }
         $visible = $performances->findOfShow($show, $this->currentUser());
 
         return $this->render('show/show.html.twig', [
@@ -81,8 +84,11 @@ final class ShowController extends AppController
 
     #[Route('/shows/{id:show}/edit', name: 'app_show_edit', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
     #[IsGranted(Permission::EDIT, subject: 'show')]
-    public function edit(Request $request, Show $show, ScopeGuard $scopeGuard, TranslatorInterface $translator): Response
+    public function edit(Request $request, Show $show, ScopeGuard $scopeGuard, TranslatorInterface $translator, PerformanceRepository $performances): Response
     {
+        if ($show->isOneOff()) {
+            return $this->toItsOnlyDate($show, $performances, 'app_performance_edit');
+        }
         $scope = $show->getScope();
         $form = $this->createForm(ShowType::class, $show)->handleRequest($request);
         if ($form->isSubmitted() && !$scopeGuard->allows($show, $scope)) {
@@ -114,5 +120,13 @@ final class ShowController extends AppController
                 ['title' => 'attachment.files_title', 'type' => 'file', 'items' => $attachments->findOfShow($show, $performances->findOfShow($show, $user, archived: null), $user, archived: true)],
             ],
         ]);
+    }
+
+    /** What happens only once is seen and changed there. Links to the show itself come from the search and from contacts. */
+    private function toItsOnlyDate(Show $show, PerformanceRepository $performances, string $route): Response
+    {
+        $performance = $performances->findOfShow($show, $this->currentUser(), archived: null)[0] ?? throw $this->createNotFoundException();
+
+        return $this->redirectToRoute($route, ['id' => $performance->getId()]);
     }
 }

@@ -47,6 +47,7 @@ final class PermissionTest extends AppTestCase
         'app_patch_new' => 'the same for patches',
         'app_device_disconnect' => 'only for one\'s own devices, see AppSignInTest',
         'app_show_new' => 'the same for shows',
+        'app_event_new' => 'the same for what happens only once, at a venue that they can see',
         'app_show_contact_new' => 'as at a venue, see testNobodyPutsAnythingAtAShowTheyCannotSee',
         'app_show_contact_add' => 'as at a venue',
         'app_show_attachment_new' => 'as at a venue',

@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** @extends AbstractType<Performance> */
@@ -28,6 +30,16 @@ final class PerformanceType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $performance = $builder->getData();
+        \assert($performance instanceof Performance);
+        $show = $performance->getShow();
+        // What happens only once has no page of its show, so this is the place for those fields too.
+        if ($show->isOneOff()) {
+            $builder
+                ->add('title', TextType::class, ['label' => 'event.title', 'help' => 'event.title_help', 'property_path' => 'show.title', 'empty_data' => '', 'constraints' => [new NotBlank(), new Length(max: 160)]])
+                ->add('company', TextType::class, ['label' => 'event.company', 'property_path' => 'show.company', 'required' => false, 'constraints' => [new Length(max: 160)]])
+                ->add('scope', ScopeType::class, ['record' => $show, 'property_path' => 'show.scope', 'everyone_help' => 'event.everyone_help']);
+        }
         $builder
             // Either this or the two after it. The server says so, because a browser can't.
             ->add('space', SpaceChoiceType::class, ['help' => 'performance.space_help', 'choices' => $options['spaces'], 'required' => false])

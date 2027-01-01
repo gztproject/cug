@@ -139,6 +139,7 @@ final readonly class Presenter
     {
         return [
             ...$this->showInList($show),
+            'one_off' => $show->isOneOff(),
             'description' => $show->getDescription(),
             'remarks' => $show->getRemarks(),
             'contacts' => array_map($this->contact(...), $contacts),
@@ -206,7 +207,7 @@ final readonly class Presenter
 
         return [
             'id' => $performance->getId()->toRfc4122(),
-            'show' => ['id' => $show->getId()->toRfc4122(), 'title' => $show->getTitle()],
+            'show' => ['id' => $show->getId()->toRfc4122(), 'title' => $show->getTitle(), 'one_off' => $show->isOneOff()],
             'venue' => null === $venue ? null : ['id' => $venue->getId()->toRfc4122(), 'name' => $venue->getName(), 'city' => $venue->getCity()],
             'space_id' => $performance->getSpace()?->getId()->toRfc4122(),
             'place' => null === $venue ? ['name' => $performance->getPlaceName(), 'address' => $performance->getPlaceAddress()] : null,

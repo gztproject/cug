@@ -25,7 +25,7 @@ parameters:
     env(MAP_ATTRIBUTION): ''
     env(GEOCODER_URL): ''
     env(GDTF_SHARE_ENABLED): 'true'
-    # Off until an Unbound 512 app that reads version 2 of the venue file is released.
+    # Writes version 2 of the venue file, which Unbound 512 from before its v0.1.0-beta.3 doesn't open.
     env(PLOT_EDIT_ENABLED): 'false'
     env(CALENDARS_ON_LOCAL_NETWORK): 'false'
     env(MCP_ENABLED): 'false'

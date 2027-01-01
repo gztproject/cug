@@ -31,7 +31,10 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\Index(name: 'idx_performance_starts_on', fields: ['startsOn'])]
 class Performance implements Tracked, Archivable
 {
-    use ArchivableTrait;
+    use ArchivableTrait {
+        archive as private archiveItself;
+        restore as private restoreItself;
+    }
     use TrackedTrait;
 
     #[ORM\Id]
@@ -299,6 +302,23 @@ class Performance implements Tracked, Archivable
         $this->problems = $problems;
 
         return $this;
+    }
+
+    /** What happens only once goes as a whole. Otherwise its title would stay behind without a date. */
+    public function archive(\DateTimeImmutable $at): void
+    {
+        $this->archiveItself($at);
+        if ($this->show->isOneOff()) {
+            $this->show->archive($at);
+        }
+    }
+
+    public function restore(): void
+    {
+        $this->restoreItself();
+        if ($this->show->isOneOff()) {
+            $this->show->restore();
+        }
     }
 
     /** Without the venue: that may be hidden from people who can see the show. */

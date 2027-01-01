@@ -1,24 +1,36 @@
 {% extends 'base.html.twig' %}
 
 {% set show = performance.show %}
-{% set heading = (is_new ? 'performance.add' : 'performance.edit')|trans %}
-{% set back = is_new ? path('app_show_show', {id: show.id, _fragment: 'performances'}) : path('app_performance_show', {id: performance.id}) %}
-{% block title %}{{ heading }}, {{ show.title }}{% endblock %}
+{% set once = show.oneOff %}
+{% set kind = once ? 'event' : 'performance' %}
+{% set heading = (is_new ? kind ~ '.add' : kind ~ '.edit')|trans %}
+{% set calendar = app.user.calendarCrews is not empty %}
+{% set back = not is_new ? path('app_performance_show', {id: performance.id}) : (not once ? path('app_show_show', {id: show.id, _fragment: 'performances'}) : path(calendar ? 'app_calendar' : 'app_home')) %}
+{% block title %}{{ [heading, show.title]|filter(v => v)|join(', ') }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 
 {% block body %}
-    <p class="crumb"><a href="{{ path('app_show_show', {id: show.id}) }}">{{ show.title }}</a></p>
+    {% if once and is_new %}
+        {% if calendar %}<p class="crumb"><a href="{{ path('app_calendar') }}">{{ 'calendar.title'|trans }}</a></p>{% endif %}
+    {% else %}
+        <p class="crumb"><a href="{{ path('app_show_show', {id: show.id}) }}">{{ show.title }}</a></p>
+    {% endif %}
     <h1>{{ heading }}</h1>
-    {% if is_new %}<p class="aside-link"><a href="{{ path('app_performance_bulk', {id: show.id}) }}">{{ 'performance.add_many'|trans }}</a></p>{% endif %}
+    {% if once and is_new %}<p>{{ 'event.about'|trans }}</p>{% endif %}
+    {% if is_new and not once %}<p class="aside-link"><a href="{{ path('app_performance_bulk', {id: show.id}) }}">{{ 'performance.add_many'|trans }}</a></p>{% endif %}
     {% if venue_hidden %}<p class="notice">{{ 'performance.venue_hidden'|trans }}</p>{% endif %}
     {{ form_start(form, {attr: form.patchRevision is defined ? {'data-controller': 'patch-choice'} : {}}) }}
         {{ form_errors(form) }}
-        {{ form_row(form.space, {attr: {'data-patch-choice-target': 'space', 'data-action': 'patch-choice#filter'}}) }}
+        {% if once %}
+            {{ form_row(form.title) }}
+            {{ form_row(form.company) }}
+        {% endif %}
+        {{ form_row(form.space, {help: once ? '' : 'performance.space_help', attr: {'data-patch-choice-target': 'space', 'data-action': 'patch-choice#filter'}}) }}
         <p class="hint aside-link">{{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a></p>
         {% set elsewhere = [form.placeName, form.placeAddress]|filter(field => field.vars.value or field.vars.errors|length) is not empty %}
         <details class="more-fields"{% if elsewhere %} open{% endif %}>
             <summary>{{ 'performance.no_venue'|trans }}</summary>
-            <p class="help-text">{{ 'performance.no_venue_help'|trans }}</p>
+            <p class="help-text">{{ (kind ~ '.no_venue_help')|trans }}</p>
             {{ form_row(form.placeName) }}
             {{ form_row(form.placeAddress) }}
         </details>
@@ -35,11 +47,12 @@
             </div>
         {% endif %}
         {% if form.patchRevision is defined %}{{ form_row(form.patchRevision, {row_attr: {'data-patch-choice-target': 'field'}}) }}{% endif %}
-        {{ form_row(form.problems) }}
+        {{ form_row(form.problems, {help: kind ~ '.problems_help'}) }}
         {{ form_row(form.notes) }}
+        {% if once %}{{ form_row(form.scope) }}{% endif %}
         <div class="form-actions">
-            <button type="submit" class="button button-primary">{{ (is_new ? 'performance.add' : 'form.save')|trans }}</button>
-            {% if is_new %}<button type="submit" name="save_and_add" value="1" class="button button-secondary">{{ 'performance.add_another'|trans }}</button>{% endif %}
+            <button type="submit" class="button button-primary">{{ is_new ? heading : 'form.save'|trans }}</button>
+            {% if is_new %}<button type="submit" name="save_and_add" value="1" class="button button-secondary">{{ (kind ~ '.add_another')|trans }}</button>{% endif %}
             <a class="button-plain" href="{{ back }}">{{ 'form.cancel'|trans }}</a>
         </div>
     {{ form_end(form) }}

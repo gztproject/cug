@@ -9,6 +9,7 @@
         <h1>{{ 'performance.pick_title'|trans }}</h1>
         <a class="button {{ shows is empty ? 'button-primary' : 'button-secondary' }}" href="{{ path('app_show_new', {calendar: 1}) }}">{{ 'show.add'|trans }}</a>
     </div>
+    <p class="aside-link">{{ 'event.not_a_show'|trans }} <a href="{{ path('app_event_new') }}">{{ 'event.add'|trans }}</a></p>
     {% if shows is empty %}
         <p class="empty">{{ 'calendar.pick_empty'|trans }}</p>
     {% else %}

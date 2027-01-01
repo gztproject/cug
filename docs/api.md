@@ -50,6 +50,8 @@ Something the user may not see is a 404, the same as something that doesn't exis
 
 A show can have performances that aren't at a venue, such as in a garden or on a square. Those have a `place` with a name and maybe an address, and `venue`, `space_id` and `patch` are null. Only the answer about a show has them: what is in the answer about a venue is at that venue.
 
+Not every performance is of a show. What others do in the house, such as a concert, has a `show` with a title like any other, and `one_off` is true in it. It isn't in the list of shows.
+
 The list only knows about the venue's own details. For a saved patch, ask `GET /api/v1/patches/{id}` and compare `newest_revision`.
 
 ## Publishing

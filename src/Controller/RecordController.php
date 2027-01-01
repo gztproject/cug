@@ -165,8 +165,21 @@ final class RecordController extends AppController
             $record instanceof Contact => $this->redirectToRoute('app_contact_index', status: Response::HTTP_SEE_OTHER),
             $record instanceof Show => $this->redirectToRoute('app_show_index', status: Response::HTTP_SEE_OTHER),
             $record instanceof Attachment => $this->backTo($record->getTarget()),
-            $record instanceof Performance => $this->backTo($record->getShow()),
+            $record instanceof Performance => $this->afterDeletingDate($record),
             default => $this->backTo($record->getVenue()),
+        };
+    }
+
+    /** Its show stays, unless it was the only thing in it. */
+    private function afterDeletingDate(Performance $performance): Response
+    {
+        $venue = $performance->getVenue();
+
+        return match (true) {
+            !$performance->getShow()->isOneOff() => $this->backTo($performance->getShow()),
+            [] !== $this->currentUser()->getCalendarCrews() => $this->redirectToRoute('app_calendar', ['month' => $performance->getStartsOn()?->format('Y-m')], Response::HTTP_SEE_OTHER),
+            null !== $venue => $this->backTo($venue),
+            default => $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER),
         };
     }
 }

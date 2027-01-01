@@ -54,9 +54,11 @@
                     app.user.calendarCrews is empty ? null : ['app_calendar', 'calendar', 'calendar.title', ['app_calendar']],
                     ['app_contact_index', 'contact', 'nav.contacts', ['app_contact']],
                 ]|filter(entry => entry) %}
+                {# What happens only once isn't among the shows, so its pages belong to the calendar. #}
+                {% set is_event = route == 'app_event_new' or performance.show.oneOff|default(false) %}
                 <nav class="site-nav" aria-label="{{ 'nav.main'|trans }}">
                     {% for entry in entries %}
-                        <a href="{{ path(entry[0]) }}"{% if entry[3]|filter(start => route starts with start) is not empty %} aria-current="true"{% endif %}>{{ ui.icon(entry[1]) }}<span>{{ entry[2]|trans }}</span></a>
+                        <a href="{{ path(entry[0]) }}"{% if is_event ? entry[1] == 'calendar' : entry[3]|filter(start => route starts with start) is not empty %} aria-current="true"{% endif %}>{{ ui.icon(entry[1]) }}<span>{{ entry[2]|trans }}</span></a>
                     {% endfor %}
                 </nav>
                 <a class="site-account" href="{{ path('app_account') }}" title="{{ 'nav.account'|trans }}"{% if route == 'app_account' or route starts with 'app_crew_' or route starts with 'app_invitation_' or route starts with 'app_membership_' %} aria-current="true"{% endif %}>{{ ui.person(app.user) }}<span class="visually-hidden">{{ 'nav.account'|trans }}: {{ app.user.name }}</span></a>

@@ -192,6 +192,23 @@ final class ApiTest extends AppTestCase
         }
     }
 
+    /** A concert of others in the house. The app lists it at the venue by its title, like any performance. */
+    public function testAnEventHasATitleAndIsNoShow(): void
+    {
+        $event = new Show($this->editor, $this->venue->getScope(), oneOff: true)->setTitle('Koncert godbe');
+        $this->em()->persist($event);
+        $this->performance($event, $this->venue);
+        $tokens = $this->connect($this->editor);
+
+        self::assertSame(200, $this->api($tokens, '/shows'));
+        self::assertSame([], $this->value('items'));
+        self::assertSame(200, $this->api($tokens, '/venues/'.$this->venue->getId()));
+        self::assertSame(['id' => $event->getId()->toRfc4122(), 'title' => 'Koncert godbe', 'one_off' => true], $this->value('performances.0.show'));
+        self::assertSame('2026-03-12', $this->value('performances.0.starts_on'));
+        self::assertSame(200, $this->api($tokens, '/shows/'.$event->getId()));
+        self::assertTrue($this->value('one_off'));
+    }
+
     public function testListsGoOnWhereThePageBeforeEnded(): void
     {
         for ($i = 1; $i <= 101; ++$i) {

@@ -17,6 +17,7 @@
         {% if form.show is defined %}
             {{ form_row(form.show) }}
             {{ form_row(form.newShow) }}
+            {% if form.oneOff is defined %}{{ form_row(form.oneOff) }}{% endif %}
         {% else %}
             <p><strong>{{ event.performance.show.title }}</strong></p>
         {% endif %}

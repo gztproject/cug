@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\Performance;
+use App\Entity\Show;
 use App\Entity\User;
 use App\Enum\CrewRole;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -134,6 +135,19 @@ final class McpToolsTest extends AppTestCase
         self::assertSame('Grajski trg', self::in($answer, 'performances.1.place.name'));
         self::assertSame([$there->getId()->toRfc4122()], self::in($this->tool($tokens, 'list_performances', [...$year, 'venue_id' => $venue->getId()->toRfc4122()]), 'performances.*.id'));
         self::assertEqualsCanonicalizing([$there->getId()->toRfc4122(), $elsewhere->getId()->toRfc4122()], self::in($this->tool($tokens, 'get_show', ['id' => $show->getId()->toRfc4122()]), 'performances.*.id'));
+    }
+
+    public function testAnEventIsOnlyAmongThePerformances(): void
+    {
+        $venue = $this->venue($this->editor, 'sever', false);
+        $event = new Show($this->editor, $venue->getScope(), oneOff: true)->setTitle('Koncert godbe');
+        $this->em()->persist($event);
+        $this->performance($event, $venue, '2027-03-12');
+        $tokens = $this->connectClaude($this->editor);
+
+        self::assertSame([], self::in($this->tool($tokens, 'search_shows'), 'items'));
+        $answer = $this->tool($tokens, 'list_performances', ['from' => '2027-01-01', 'to' => '2027-12-31']);
+        self::assertSame(['Koncert godbe', true], [self::in($answer, 'performances.0.show.title'), self::in($answer, 'performances.0.show.one_off')]);
     }
 
     /** They never agreed to that, and no tool needs them. */

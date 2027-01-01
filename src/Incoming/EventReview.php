@@ -24,6 +24,9 @@ final class EventReview
     #[Assert\Length(max: 160)]
     public ?string $newShow = null;
 
+    /** Whether the new one is an event that happens once, mostly of others, and isn't added to the shows. */
+    public bool $oneOff = false;
+
     public ?Space $space = null;
 
     #[Assert\Length(max: 160)]
@@ -61,6 +64,7 @@ final class EventReview
         $review->performance = $own ?? $proposal->performance;
         $review->show = $review->performance?->getShow() ?? $proposal->show;
         $review->newShow = null === $review->show && '' !== $proposal->newShow ? $proposal->newShow : null;
+        $review->oneOff = null !== $review->newShow && $proposal->oneOff;
         // One that isn't at a venue stays so, whatever the town suggests.
         $review->space = null === $review->performance ? $proposal->space : $review->performance->getSpace();
         if (null !== $review->performance) {
@@ -116,7 +120,9 @@ final class EventReview
     #[Assert\Callback]
     public function validateWhatAndWhere(ExecutionContextInterface $context): void
     {
-        if (null === $this->show && null === $this->newShow) {
+        if ($this->oneOff && null === $this->newShow) {
+            $context->buildViolation('event.title_missing')->atPath('newShow')->addViolation();
+        } elseif (null === $this->show && null === $this->newShow) {
             $context->buildViolation('incoming.show_missing')->atPath('show')->addViolation();
         }
         if (null === $this->space && ($this->once ? '' === $this->placeName() : null === $this->newVenue)) {

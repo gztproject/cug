@@ -28,7 +28,7 @@
             <h2>{{ 'nav.shows'|trans }}</h2>
             <ul class="rows">
                 {% for show in results.shows %}
-                    <li><a class="row-link" href="{{ path('app_show_show', {id: show.id}) }}"><span class="row-title">{{ show.title }}</span><span class="row-detail">{{ show.company }}</span><span class="row-side">{% if show.archived_at %}<span class="tag">{{ 'show.archived_tag'|trans }}</span>{% endif %}</span>{{ found.why(show) }}</a></li>
+                    <li><a class="row-link" href="{{ path('app_show_show', {id: show.id}) }}"><span class="row-title">{{ show.title }}</span><span class="row-detail">{{ [show.one_off ? 'event.tag'|trans : null, show.company]|filter(v => v)|join(', ') }}</span><span class="row-side">{% if show.archived_at %}<span class="tag">{{ 'show.archived_tag'|trans }}</span>{% endif %}</span>{{ found.why(show) }}</a></li>
                 {% endfor %}
             </ul>
         </section>

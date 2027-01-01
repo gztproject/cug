@@ -273,7 +273,8 @@ final class AttachmentController extends AppController
     {
         $current = $attachment->getTarget();
         $home = $attachment->getHomes()[0];
-        $targets = [$home, ...$home instanceof Show ? $this->performances->findOfShow($home, $this->currentUser()) : ($home->hasSeveralSpaces() ? $home->getActiveSpaces() : [])];
+        // What happens only once has its files at its one date.
+        $targets = [...($home instanceof Show && $home->isOneOff() ? [] : [$home]), ...$home instanceof Show ? $this->performances->findOfShow($home, $this->currentUser()) : ($home->hasSeveralSpaces() ? $home->getActiveSpaces() : [])];
 
         // The one it has stays possible, also after it was archived.
         return \in_array($current, $targets, true) ? $targets : [...$targets, $current];

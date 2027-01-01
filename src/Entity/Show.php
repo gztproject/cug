@@ -19,7 +19,12 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/** A production. Where and when it played are its performances. */
+/**
+ * A production. Where and when it played are its performances.
+ *
+ * Or something that happens once, mostly of others: a concert in the house that the crew works at. Nobody thinks of
+ * that as a show, so it is in no list of shows. It has one performance, and that one's page is all there is to see.
+ */
 #[ORM\Entity(repositoryClass: ShowRepository::class)]
 #[ORM\Index(name: 'idx_show_title', fields: ['title'])]
 class Show implements Scoped, Tracked, Archivable
@@ -53,8 +58,13 @@ class Show implements Scoped, Tracked, Archivable
     #[Assert\Length(max: 20000)]
     private ?string $remarks = null;
 
-    public function __construct(User $owner, Scope $scope)
-    {
+    public function __construct(
+        User $owner,
+        Scope $scope,
+        /** Whether it is an event with one date, and not a show. */
+        #[ORM\Column(options: ['default' => false])]
+        private bool $oneOff = false,
+    ) {
         $this->id = Uuid::v7();
         $this->owner = $owner;
         $this->setScope($scope);
@@ -63,6 +73,11 @@ class Show implements Scoped, Tracked, Archivable
     public function getId(): Uuid
     {
         return $this->id;
+    }
+
+    public function isOneOff(): bool
+    {
+        return $this->oneOff;
     }
 
     public function getTitle(): string

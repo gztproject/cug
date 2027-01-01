@@ -45,7 +45,7 @@ final readonly class EventDecisions
         return hash('xxh128', json_encode([
             $event->getState(), $event->getTitle(), $event->getLocation(), $event->getDescription(),
             $event->getStartsOn()->format('Y-m-d'), $event->getEndsOn()?->format('Y-m-d'), $event->getStartTime()?->format('H:i'), $event->getEndTime()?->format('H:i'),
-            $review->performance?->getId(), $review->show?->getId(), $review->newShow, $review->space?->getId(), $review->newVenue, $review->newVenueCity, $review->once,
+            $review->performance?->getId(), $review->show?->getId(), $review->newShow, $review->space?->getId(), $review->newVenue, $review->newVenueCity, $review->once, $review->oneOff,
         ], \JSON_THROW_ON_ERROR | \JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
@@ -178,14 +178,14 @@ final readonly class EventDecisions
         $calendar = $event->getCalendar();
         $crew = $calendar->getCrew();
         $performance = $review->performance;
-        if (null !== $performance && $performance !== $event->getPerformance() && $performance->getShow() !== $review->show) {
-            // Somebody chose another show than that of the performance it was taken for.
+        if (null !== $performance && $performance !== $event->getPerformance() && ($review->oneOff || $performance->getShow() !== $review->show)) {
+            // Somebody chose another show than that of the performance it was taken for, or none.
             $performance = null;
         }
-        $show = $performance?->getShow() ?? $review->show;
+        $show = $performance?->getShow() ?? ($review->oneOff ? null : $review->show);
         if (null === $show) {
             // Only for the crew. Whoever edits it can share it.
-            $show = new Show($by, new Scope($crew, false))->setTitle((string) $review->newShow);
+            $show = new Show($by, new Scope($crew, false), $review->oneOff)->setTitle((string) $review->newShow);
             $this->entityManager->persist($show);
         }
         if ($calendar->isOfOneShow() && null === $calendar->getShow()) {

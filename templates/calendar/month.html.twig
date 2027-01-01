@@ -8,7 +8,12 @@
 {% block body %}
     <div class="title-row">
         <h1>{{ title }}</h1>
-        {% if can_add %}<a class="button button-primary" href="{{ path('app_calendar_pick') }}">{{ 'performance.add'|trans }}</a>{% endif %}
+        {% if can_add %}
+            <div class="actions">
+                <a class="button button-primary" href="{{ path('app_calendar_pick') }}">{{ 'performance.add'|trans }}</a>
+                <a class="button button-secondary" href="{{ path('app_event_new') }}">{{ 'event.add'|trans }}</a>
+            </div>
+        {% endif %}
     </div>
     {% if incoming is not null %}
         <p class="{{ incoming > 0 ? 'flash' : 'aside-link' }}"><a href="{{ path('app_calendar_incoming') }}">{{ (incoming > 0 ? 'incoming.waiting' : 'source.plural')|trans({count: incoming}) }}</a></p>
@@ -53,7 +58,7 @@
                     {% set own = people|filter(a => a.isFor(app.user))|first %}
                     {% set is_mine = own and not own.declined %}
                     {% set page = path('app_performance_show', {id: performance.id}) %}
-                    {% set state = (is_mine ? ' is-mine' : '') ~ (performance.status.value != 'confirmed' ? ' is-' ~ performance.status.value : '') %}
+                    {% set state = (is_mine ? ' is-mine' : '') ~ (performance.status.value != 'confirmed' ? ' is-' ~ performance.status.value : '') ~ (performance.show.oneOff ? ' is-event' : '') %}
                     {% set run_day = performance.startsOn.diff(day.day).days + 1 %}
                     {# A run is told once, where it begins, where the page begins and today. The other days only say that it goes on. #}
                     {% if run_day > 1 and not loop.parent.loop.first and not day.isToday %}
@@ -71,6 +76,7 @@
                             {% if performance.status.value != 'confirmed' %}<span class="calendar-status">{{ performance.status.label|trans }}</span>{% endif %}
                             {% if own and own.answer.value == 'asked' and not performance.cancelled and not day.isPast %}<span class="calendar-status">{{ 'answer.mine_asked'|trans }}</span>{% endif %}
                             {% if performance.run %}<span>{{ 'calendar.run_day'|trans({day: run_day, days: performance.startsOn.diff(performance.endsOn).days + 1}) }}</span>{% endif %}
+                            {% if performance.show.oneOff %}<span>{{ ['event.tag'|trans, performance.show.company]|filter(v => v)|join(', ') }}</span>{% endif %}
                             <span>{{ performance|where }}</span>
                             {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
                             {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}

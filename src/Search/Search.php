@@ -59,6 +59,8 @@ final readonly class Search
             $sees('sh2'),
         );
         $spaces = "(SELECT string_agg(concat_ws(' ', s.name, s.power, s.dmx_points, s.rigging, s.remarks), ' ') FROM space s WHERE s.venue_id = v.id AND s.archived_at IS NULL)";
+        // What happens only once has nothing to show to somebody who can't see where it is.
+        $isSeen = \sprintf('(NOT sh.one_off OR EXISTS (SELECT 1 FROM performance p3 LEFT JOIN space s3 ON s3.id = p3.space_id LEFT JOIN venue v3 ON v3.id = s3.venue_id WHERE p3.show_id = sh.id AND (v3.id IS NULL OR %s)))', $sees('v3'));
         $latest = static fn (string $column): string => \sprintf('(SELECT r.%s FROM attachment_revision r WHERE r.attachment_id = a.id ORDER BY r.number DESC LIMIT 1)', $column);
 
         return new SearchResults(
@@ -82,9 +84,9 @@ final readonly class Search
             ), $words, $user, $limit),
             // An archived show is over, not gone, and an old one is what people look for.
             $this->select(new Source(
-                'sh.id, sh.title, sh.company, sh.archived_at',
+                'sh.id, sh.title, sh.company, sh.archived_at, sh.one_off',
                 'show sh',
-                'TRUE',
+                $isSeen,
                 self::SHOW_TEXT,
                 'sh.title', 'sh.title', ['sh'],
                 ['show.description' => 'sh.description', 'show.remarks' => 'sh.remarks'],
@@ -136,7 +138,7 @@ final readonly class Search
      * Venues or shows for an app, by name. An empty query finds all of them.
      *
      * Archived shows are included, as in find(). Archived venues only are when somebody asks for changes:
-     * an app that keeps a copy has to hear that they are gone.
+     * an app that keeps a copy has to hear that they are gone. What happens only once is no show, and never included.
      *
      * @param self::VENUES|self::SHOWS $what
      * @param ?\DateTimeImmutable      $since of the last change to the record itself
@@ -155,6 +157,9 @@ final readonly class Search
             $values['since'] = $since->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s');
         } elseif (self::VENUES === $what) {
             $conditions[] = 'v.archived_at IS NULL';
+        }
+        if (self::SHOWS === $what) {
+            $conditions[] = 'NOT sh.one_off';
         }
         if (null !== $after) {
             $conditions[] = \sprintf('(%s, %s.id) > (:after_name, :after_id)', $name, $alias);

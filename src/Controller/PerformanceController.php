@@ -12,26 +12,33 @@ use App\Calendar\SiteTime;
 use App\Entity\Assignment;
 use App\Entity\Contact;
 use App\Entity\Contract\Scoped;
+use App\Entity\Crew;
 use App\Entity\PatchRevision;
 use App\Entity\Performance;
+use App\Entity\Scope;
 use App\Entity\Show;
 use App\Entity\Space;
 use App\Entity\User;
 use App\Entity\Venue;
 use App\Enum\Answer;
+use App\Enum\CrewRole;
 use App\Enum\PerformanceStatus;
 use App\Form\PerformanceBatchType;
 use App\Form\PerformanceType;
 use App\Repository\AssignmentRepository;
 use App\Repository\AttachmentRepository;
+use App\Repository\ContactRepository;
 use App\Repository\PatchRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\ShowRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
 use App\Security\ScopePolicy;
+use App\Service\ScopeGuard;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -56,6 +63,8 @@ final class PerformanceController extends AppController
         private readonly ScopePolicy $policy,
         private readonly AssignmentRepository $assignments,
         private readonly ClockInterface $clock,
+        private readonly ScopeGuard $scopeGuard,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -74,11 +83,20 @@ final class PerformanceController extends AppController
     #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
     public function new(Request $request, Show $show, #[MapQueryParameter] ?string $venue = null): Response
     {
-        $performance = new Performance($show);
-        $spaces = $this->spacesFor($performance);
-        $performance->setSpace(array_find($spaces, static fn (Space $space): bool => $space->getVenue()->getId()->toRfc4122() === $venue));
+        $this->refuseOneOff($show);
 
-        return $this->handle($request, $performance, $spaces, true, null !== $venue && null === $performance->getSpace());
+        return $this->handleNew($request, new Performance($show), $venue);
+    }
+
+    /** What others do in the house, or anything else that happens once: entered like a performance, without a show to choose first. */
+    #[Route('/events/new', name: 'app_event_new', methods: ['GET', 'POST'])]
+    public function newEvent(Request $request, #[MapQueryParameter] ?string $venue = null): Response
+    {
+        // It is there for the calendar, so a crew that has one comes first.
+        $crew = array_find($this->currentUser()->getCrews(CrewRole::Editor), static fn (Crew $crew): bool => $crew->isCalendarEnabled());
+        $show = new Show($this->currentUser(), null === $crew ? $this->defaultScope(everyone: false) : new Scope($crew, false), oneOff: true);
+
+        return $this->handleNew($request, new Performance($show), $venue);
     }
 
     /** A whole list of dates at once, with the people for each when whoever leads the crew enters it. */
@@ -86,8 +104,9 @@ final class PerformanceController extends AppController
     #[IsGranted(Permission::VIEW, subject: 'show', statusCode: 404)]
     #[IsGranted(Permission::EDIT, subject: 'show')]
     #[IsGranted(Permission::CONTRIBUTE, subject: 'show')]
-    public function bulk(Request $request, Show $show, Roster $roster, TranslatorInterface $translator): Response
+    public function bulk(Request $request, Show $show, Roster $roster): Response
     {
+        $this->refuseOneOff($show);
         $crew = $show->getCrew();
         $hasCalendar = true === $crew?->isCalendarEnabled();
         $form = $this->createForm(PerformanceBatchType::class, ['rows' => array_map(static fn (): Performance => new Performance($show), range(1, self::EMPTY_ROWS))], [
@@ -119,7 +138,7 @@ final class PerformanceController extends AppController
                 }
             }
             $this->entityManager->flush();
-            $this->addFlash('success', $translator->trans('performance.added_many', ['count' => \count($rows)]));
+            $this->addFlash('success', $this->translator->trans('performance.added_many', ['count' => \count($rows)]));
 
             return $hasCalendar
                 ? $this->redirectToRoute('app_calendar', ['month' => $first?->format('Y-m')], Response::HTTP_SEE_OTHER)
@@ -131,17 +150,20 @@ final class PerformanceController extends AppController
 
     #[Route('/performances/{id:performance}', name: 'app_performance_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(Permission::VIEW, subject: 'performance', statusCode: 404)]
-    public function show(Performance $performance, PerformanceRepository $performances, SiteTime $time): Response
+    public function show(Performance $performance, PerformanceRepository $performances, ContactRepository $contacts, SiteTime $time): Response
     {
+        $show = $performance->getShow();
         $day = $performance->getStartsOn() ?? $time->today();
         $venue = $performance->getVenue();
-        $crew = $performance->getShow()->getCrew();
+        $crew = $show->getCrew();
         $canAssign = true === $crew?->isCalendarEnabled() && $this->isGranted(Permission::MANAGE, $crew);
         $isOwnCalendar = $canAssign || (null !== $crew && \in_array($crew, $this->currentUser()->getCalendarCrews(), true));
 
         return $this->render('performance/show.html.twig', [
             'performance' => $performance,
-            'attachments' => $this->attachments->findOfPerformance($performance, $this->currentUser()),
+            // What happens only once has no page of a show, so here is everything.
+            'attachments' => $show->isOneOff() ? $this->attachments->findOfShow($show, [$performance], $this->currentUser()) : $this->attachments->findOfPerformance($performance, $this->currentUser()),
+            'contacts' => $show->isOneOff() ? $contacts->findAt($show, $this->currentUser()) : [],
             // Who works is for the crew alone, also when everyone sees the show.
             'has_people' => $isOwnCalendar,
             'people' => $people = $isOwnCalendar ? $this->assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] : [],
@@ -174,6 +196,22 @@ final class PerformanceController extends AppController
         return $this->handle($request, $performance, $this->spacesFor($performance), false);
     }
 
+    private function handleNew(Request $request, Performance $performance, ?string $venue): Response
+    {
+        $spaces = $this->spacesFor($performance);
+        $performance->setSpace(array_find($spaces, static fn (Space $space): bool => $space->getVenue()->getId()->toRfc4122() === $venue));
+
+        return $this->handle($request, $performance, $spaces, true, null !== $venue && null === $performance->getSpace());
+    }
+
+    /** It has its one date. */
+    private function refuseOneOff(Show $show): void
+    {
+        if ($show->isOneOff()) {
+            throw $this->createNotFoundException();
+        }
+    }
+
     /**
      * @param list<Space> $spaces
      * @param bool        $venueHidden the venue asked for is not among them
@@ -181,8 +219,19 @@ final class PerformanceController extends AppController
     private function handle(Request $request, Performance $performance, array $spaces, bool $new, bool $venueHidden = false): Response
     {
         $days = [$performance->getStartsOn(), $performance->getEndsOn()];
-        $form = $this->createForm(PerformanceType::class, $performance, ['spaces' => $spaces, 'patches' => $this->patchesFor($performance, $spaces), 'times' => true === $performance->getShow()->getCrew()?->isCalendarEnabled()])->handleRequest($request);
+        $show = $performance->getShow();
+        $scope = $show->getScope();
+        $form = $this->createForm(PerformanceType::class, $performance, [
+            'spaces' => $spaces,
+            'patches' => $this->patchesFor($performance, $spaces),
+            // Who keeps an event is chosen in the same form.
+            'times' => true === $show->getCrew()?->isCalendarEnabled() || ($show->isOneOff() && [] !== $this->currentUser()->getCalendarCrews()),
+        ])->handleRequest($request);
+        if ($form->isSubmitted() && $show->isOneOff()) {
+            $this->checkKeeper($form, $performance, $scope);
+        }
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->persist($show);
             $this->entityManager->persist($performance);
             // App\EventListener\TellWorkersListener asks them, here it is only said.
             $askedAgain = !$new && $days != [$performance->getStartsOn(), $performance->getEndsOn()] && $this->hasOthersOn($performance);
@@ -190,12 +239,33 @@ final class PerformanceController extends AppController
             $this->addFlash('success', $askedAgain ? 'answer.asked_again' : 'flash.saved');
 
             // A tour is entered faster when the empty form comes straight back.
-            return $new && $request->request->has('save_and_add')
-                ? $this->redirectToRoute('app_performance_new', ['id' => $performance->getShow()->getId()], Response::HTTP_SEE_OTHER)
-                : $this->redirectToRoute('app_performance_show', ['id' => $performance->getId()], Response::HTTP_SEE_OTHER);
+            return match (true) {
+                !$new || !$request->request->has('save_and_add') => $this->redirectToRoute('app_performance_show', ['id' => $performance->getId()], Response::HTTP_SEE_OTHER),
+                // The next one is mostly in the same house.
+                $show->isOneOff() => $this->redirectToRoute('app_event_new', ['venue' => $performance->getVenue()?->getId()], Response::HTTP_SEE_OTHER),
+                default => $this->redirectToRoute('app_performance_new', ['id' => $show->getId()], Response::HTTP_SEE_OTHER),
+            };
         }
 
         return $this->render('performance/form.html.twig', ['form' => $form, 'performance' => $performance, 'is_new' => $new, 'venue_hidden' => $venueHidden]);
+    }
+
+    /**
+     * Whoever keeps an event has to see where it is, and nobody may lose what they keep at it.
+     *
+     * @param FormInterface<Performance> $form
+     * @param Scope                      $before what it was until now
+     */
+    private function checkKeeper(FormInterface $form, Performance $performance, Scope $before): void
+    {
+        $show = $performance->getShow();
+        $venue = $performance->getVenue();
+        if (!$this->scopeGuard->allows($show, $before)) {
+            $form->get('scope')->addError(new FormError($this->translator->trans('event.others_have_records', domain: 'validators')));
+        }
+        if (null !== $venue && !$this->policy->keeperSees($show, $venue->getScope(), $venue->getOwner())) {
+            $form->get('scope')->addError(new FormError($this->translator->trans('event.keeper_misses_venue', domain: 'validators')));
+        }
     }
 
     /** Whether anybody but the person at the keyboard works on it. */
@@ -209,14 +279,14 @@ final class PerformanceController extends AppController
 
     /**
      * Only venues that everybody sees who keeps the show or a file of this performance. Elsewhere they
-     * would lose sight of it.
+     * would lose sight of it. Who keeps an event is only known once the form is sent, see checkKeeper().
      *
      * @return list<Space>
      */
     private function spacesFor(Performance $performance): array
     {
         /** @var list<Scoped> $records */
-        $records = [$performance->getShow(), ...$this->attachments->findAllUnder($performance)];
+        $records = [...($performance->getShow()->isOneOff() ? [] : [$performance->getShow()]), ...$this->attachments->findAllUnder($performance)];
         $spaces = [];
         foreach ($this->venues->findAllVisibleTo($this->currentUser()) as $venue) {
             if (array_all($records, fn (Scoped $record): bool => $this->policy->keeperSees($record, $venue->getScope(), $venue->getOwner()))) {
