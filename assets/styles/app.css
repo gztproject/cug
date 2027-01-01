@@ -302,9 +302,12 @@ a.row-link:hover .row-title { text-decoration: underline; text-underline-offset:
 
 /* Two levels: sound, light and so on, and what there is of each. */
 .tree-group { font-size: 1.1875rem; font-weight: 700; color: var(--text); }
-section > .tree-group:not(.title-row + *) { margin-top: 2.25rem; }
-section > .tree-group + * { margin-top: .625rem; }
-section > h4 + .rows { margin-top: .375rem; }
+/* Folded away as a whole, with the same distances as in a section. */
+section > :where(.fold) > * + * { margin-top: 1rem; }
+section > .fold > .tree-group { margin-top: 2.25rem; }
+section > .fold > summary + .tree-group { margin-top: .75rem; }
+section > .fold > .tree-group + * { margin-top: .625rem; }
+section > .fold > h4 + .rows { margin-top: .375rem; }
 .equipment .row-link { grid-template-columns: 3rem minmax(0, 1fr) auto; }
 .equipment .quantity { grid-column: 1; grid-row: 1 / span 2; font-size: 1.25rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .equipment .row-link > .row-title, .equipment .row-link > .row-detail { grid-column: 2; }

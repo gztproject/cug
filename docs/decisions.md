@@ -21,6 +21,7 @@ What a page is for comes first on it, and everything else is quieter:
 - What is still to come and what is over are two lists. The first leads with the day, soonest first.
 - Beside a heading there is a quiet link with a sign. A framed button is for what somebody came to do, and amber only for one thing on a page.
 - A form for something rare, such as a new version of a file, is folded away. It opens by itself when it has a message to show.
+- **A venue's equipment starts folded away,** because it is the longest part of the page and isn't needed on every visit. The line that opens it says how much there is of what, and whether something is faulty. A link that leads there opens it, and it stays open for whoever goes to a form from there and back.
 - A sign always stands beside a word, or has a name that a screen reader says.
 - **A form that comes back with a mistake opens at the first one,** with the cursor in that field. Otherwise the page stands at its top and looks as if nothing were wrong.
 - **Leaving a form asks only about what was typed.** A tick or a choice is quickly made again, and a question on every page would soon be answered without reading. The patch editor keeps a draft by itself and doesn't ask.

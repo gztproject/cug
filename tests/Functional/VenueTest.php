@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\EquipmentItem;
 use App\Entity\Venue;
 use App\Enum\CrewRole;
+use App\Enum\EquipmentCondition;
 use App\Tests\Support\SampleFiles;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -142,6 +144,12 @@ final class VenueTest extends AppTestCase
             ['Zvok', 'Mikrofoni', 'SM58', 'Luč', 'Reflektorji in druga svetila', 'ETC Source Four 26°', 'Še nerazvrščeno', 'ETC Stara luč'],
             $page->filter('#equipment h3, #equipment h4, #equipment .row-title')->each(static fn (Crawler $part): string => $part->text()),
         );
+        // Folded away, and the line that opens it says what there is.
+        self::assertCount(1, $page->filter('#equipment details:not([open]) .equipment .row-title:contains("SM58")'));
+        self::assertSame('Zvok (1), Luč (1), Še nerazvrščeno (1)', $page->filter('#equipment summary')->text());
+        $this->em()->getRepository(EquipmentItem::class)->findOneBy(['model' => 'SM58'])?->setCondition(EquipmentCondition::Faulty);
+        $this->em()->flush();
+        self::assertSame('V okvari (1)', $this->get('/venues/'.$venue->getId())->filter('#equipment summary .tag-faulty')->text());
 
         // What has no category gets one in the list itself, one after another without opening each.
         $pickers = $page->filter('#equipment form[action$="/kind"]');

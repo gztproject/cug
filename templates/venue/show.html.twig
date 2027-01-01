@@ -154,22 +154,29 @@
                     <h2>{{ 'equipment.title'|trans }}</h2>
                     {% if can_edit %}{{ ui.quiet(path('app_equipment_new', {id: venue.id}), 'equipment.add'|trans) }}{% endif %}
                 </div>
-                {% for group, kinds in equipment.groups %}
-                    <h3 class="tree-group">{{ ('equipment.group_' ~ group)|trans }}</h3>
-                    {% for kind, items in kinds %}
-                        <h4>{{ ('equipment.kind_' ~ kind)|trans }}</h4>
-                        {{ include('equipment/_rows.html.twig') }}
+                {# A long list that isn't needed on every visit. What there is, and what is broken, can be seen without opening it. #}
+                {% set counts = equipment.groups|map((kinds, group) => ('equipment.group_' ~ group)|trans ~ ' (' ~ kinds|reduce((sum, items) => sum + items|length, 0) ~ ')') %}
+                {% if equipment.unsorted is not empty %}{% set counts = counts|merge([('equipment.unsorted'|trans) ~ ' (' ~ equipment.unsorted|length ~ ')']) %}{% endif %}
+                {% set faulty = equipment.items|filter(item => item.condition.value == 'faulty')|length %}
+                <details class="more-fields fold" {{ stimulus_controller('fold') }} data-action="toggle->fold#remember click@window->fold#follow hashchange@window->fold#look">
+                    <summary>{{ counts|join(', ') }}{% if faulty %} <span class="tag tag-faulty">{{ 'equipment.condition_faulty'|trans }} ({{ faulty }})</span>{% endif %}</summary>
+                    {% for group, kinds in equipment.groups %}
+                        <h3 class="tree-group">{{ ('equipment.group_' ~ group)|trans }}</h3>
+                        {% for kind, items in kinds %}
+                            <h4>{{ ('equipment.kind_' ~ kind)|trans }}</h4>
+                            {{ include('equipment/_rows.html.twig') }}
+                        {% endfor %}
                     {% endfor %}
-                {% endfor %}
-                {% if equipment.unsorted is not empty %}
-                    <h3 class="tree-group">{{ 'equipment.unsorted'|trans }}</h3>
-                    {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
-                    {{ include('equipment/_rows.html.twig', {items: equipment.unsorted, sortable: true}) }}
-                {% endif %}
-                <div class="actions">
-                    <a class="button-plain" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a>
-                    {% if can_edit %}<a class="button-plain" href="{{ path('app_equipment_import', {id: venue.id}) }}">{{ 'equipment.table_import'|trans }}</a>{% endif %}
-                </div>
+                    {% if equipment.unsorted is not empty %}
+                        <h3 class="tree-group">{{ 'equipment.unsorted'|trans }}</h3>
+                        {% if can_edit %}<p class="hint">{{ 'equipment.unsorted_help'|trans }}</p>{% endif %}
+                        {{ include('equipment/_rows.html.twig', {items: equipment.unsorted, sortable: true}) }}
+                    {% endif %}
+                    <div class="actions">
+                        <a class="button-plain" href="{{ path('app_equipment_export', {id: venue.id}) }}" data-turbo="false">{{ 'equipment.table_export'|trans }}</a>
+                        {% if can_edit %}<a class="button-plain" href="{{ path('app_equipment_import', {id: venue.id}) }}">{{ 'equipment.table_import'|trans }}</a>{% endif %}
+                    </div>
+                </details>
             </section>
         {% endif %}
 

@@ -20,6 +20,8 @@ This version changes the tables: the site does it by itself when it starts. Noth
 
 ### Changed
 
+- The equipment on a venue's page starts folded away. One line says how much there is for sound, light and video and whether something is faulty, and opens the list. It opens by itself for whoever comes from the search or from the links on top of the page.
+
 - In the API the answer about a show has the performances without a venue too, with a new field `place`. For them `venue` and `space_id` are null, which neither could be before. The answer about a venue only gets the new field, which is null there. No version of the Unbound 512 app reads shows, so none of them is affected.
 
 - The description of the exchange file says for each field what it means and in which unit, and has the field `angle` of a bar, which the site wrote and read already.
