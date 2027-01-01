@@ -2,9 +2,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2027-01-01
 
-This version changes the tables: the site does it by itself when it starts. Nothing in `.env` has to change. Whoever wants Claude to work with CUG sets `MCP_ENABLED=true`.
+The code of 1.2.0-beta.2. This version changes the tables: the site does it by itself when it starts, so back up first. Nothing in `.env` has to change. Whoever wants Claude to work with CUG sets `MCP_ENABLED=true`, which needs the new `compose.yaml`.
 
 ### Added
 
