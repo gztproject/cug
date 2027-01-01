@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Mcp\Endpoint;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** Everything that goes wrong under /api/ is answered the same way, wherever it went wrong. */
+/** Everything that goes wrong under /api/ is answered the same way, wherever it went wrong. So is a call to /mcp that got no further than the door. */
 final readonly class ProblemListener
 {
     private const array TYPES = [
@@ -60,6 +61,10 @@ final readonly class ProblemListener
     public function onResponse(ResponseEvent $event): void
     {
         $response = $event->getResponse();
+        // Once inside, the protocol has errors of its own.
+        if (Endpoint::isAsked($event->getRequest()) && 'application/json' === $response->headers->get('Content-Type')) {
+            return;
+        }
         if (self::isApi($event->getRequest()) && $response->getStatusCode() >= 400 && 'application/problem+json' !== $response->headers->get('Content-Type')) {
             $headers = $response->headers->has('WWW-Authenticate') ? ['WWW-Authenticate' => $response->headers->get('WWW-Authenticate')] : [];
             $event->setResponse($this->standard($response->getStatusCode(), $headers));
@@ -68,7 +73,7 @@ final readonly class ProblemListener
 
     private static function isApi(Request $request): bool
     {
-        return str_starts_with($request->getPathInfo(), '/api/') || '/.well-known/cug' === $request->getPathInfo();
+        return str_starts_with($request->getPathInfo(), '/api/') || '/.well-known/cug' === $request->getPathInfo() || Endpoint::isAsked($request);
     }
 
     /** @param array<string, mixed> $headers */

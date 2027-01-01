@@ -6,6 +6,22 @@
 {% block body %}
     <p class="crumb"><a href="{{ path('app_venue_index') }}">{{ 'nav.venues'|trans }}</a></p>
     <h1>{{ 'import.title'|trans }}</h1>
+    {% if waiting is not empty %}
+        <section id="handed-in">
+            <h2>{{ 'import.waiting_title'|trans }}</h2>
+            <p class="help-text">{{ 'import.waiting_help'|trans }}</p>
+            <ul class="rows">
+                {% for import in waiting %}
+                    <li><a class="row-link" href="{{ path('app_venue_import_preview', {id: import.id}) }}">
+                        <span class="row-title">{{ import.venueName }}</span>
+                        <span class="row-detail">{{ import.handedInBy }}, {{ import.createdAt|date }}</span>
+                        <span class="row-side">{{ 'import.waiting_until'|trans({date: import.waitsUntil|date}) }}</span>
+                    </a></li>
+                {% endfor %}
+            </ul>
+        </section>
+        <h2>{{ 'import.from_file'|trans }}</h2>
+    {% endif %}
     <p>{{ 'import.help'|trans }}</p>
     {{ form_start(form) }}
         {{ form_widget(form) }}

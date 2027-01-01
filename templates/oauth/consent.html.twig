@@ -16,6 +16,7 @@
     <ul class="prose">
         {% for scope in scopes %}<li>{{ ('oauth.scope.' ~ scope|replace({'library.': ''}))|trans }}</li>{% endfor %}
     </ul>
+    {% if 'mcp' in scopes %}<p>{{ 'oauth.reads_elsewhere'|trans({app: app_name}) }}</p>{% endif %}
     <p>{{ 'oauth.explain'|trans }}</p>
     <form method="post" data-turbo="false">
         <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">

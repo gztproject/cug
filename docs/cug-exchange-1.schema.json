@@ -23,10 +23,10 @@
     "provenance": {
       "type": ["object", "null"],
       "properties": {
-        "confidence": { "enum": ["high", "medium", "low", null] },
-        "checked_on": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-        "notes": { "$ref": "#/$defs/text" },
-        "sources": { "type": ["array", "null"], "maxItems": 50, "items": { "$ref": "#/$defs/url" } }
+        "confidence": { "description": "How sure the source is: high when the house itself says so and it isn't old, medium when somebody else says so or it may have changed, low when it is doubtful or the sources contradict each other", "enum": ["high", "medium", "low", null] },
+        "checked_on": { "description": "The day the sources were read, as YYYY-MM-DD. It says nothing about anybody having been there", "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "notes": { "description": "What was unclear, missing or contradictory", "$ref": "#/$defs/text" },
+        "sources": { "description": "The addresses of the pages and documents that it was read from", "type": ["array", "null"], "maxItems": 50, "items": { "$ref": "#/$defs/url" } }
       }
     },
     "venue": {
@@ -34,25 +34,25 @@
       "required": ["id", "name", "spaces"],
       "dependentRequired": { "latitude": ["longitude"], "longitude": ["latitude"] },
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
+        "id": { "description": "The same in every file from this source", "$ref": "#/$defs/id" },
         "updated_at": { "type": ["string", "null"], "format": "date-time" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
-        "address": { "type": ["string", "null"], "maxLength": 255 },
+        "name": { "description": "What the house calls itself", "type": "string", "minLength": 1, "maxLength": 160 },
+        "address": { "description": "Street and number, without the postal code and the town", "type": ["string", "null"], "maxLength": 255 },
         "postal_code": { "type": ["string", "null"], "maxLength": 16 },
         "city": { "type": ["string", "null"], "maxLength": 120 },
-        "country": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
-        "latitude": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
-        "longitude": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "country": { "description": "Two letters, ISO 3166-1 alpha-2, such as SI", "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+        "latitude": { "description": "Degrees, WGS 84. Only together with longitude", "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "longitude": { "description": "Degrees, WGS 84. Only together with latitude", "type": ["number", "null"], "minimum": -180, "maximum": 180 },
         "website": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/url", "maxLength": 255 }] },
-        "phone": { "type": ["string", "null"], "maxLength": 120 },
-        "email": { "type": ["string", "null"], "maxLength": 180 },
-        "access": { "$ref": "#/$defs/text" },
-        "remarks": { "$ref": "#/$defs/text" },
-        "spaces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/space" } },
-        "equipment": { "type": ["array", "null"], "items": { "$ref": "#/$defs/equipment" } },
-        "links": { "type": ["array", "null"], "items": { "$ref": "#/$defs/link" } },
-        "provenance": { "$ref": "#/$defs/provenance" },
-        "origins": { "type": ["array", "null"], "maxItems": 20, "items": { "$ref": "#/$defs/origin" } }
+        "phone": { "description": "The general number of the house, such as the box office. Never that of a person", "type": ["string", "null"], "maxLength": 120 },
+        "email": { "description": "The general address of the house. Never that of a person", "type": ["string", "null"], "maxLength": 180 },
+        "access": { "description": "Markdown. Getting there and loading in: entrance, gate, parking, lifts and stairs, with their sizes", "$ref": "#/$defs/text" },
+        "remarks": { "description": "Markdown. What else a visiting crew should know about the house", "$ref": "#/$defs/text" },
+        "spaces": { "description": "The stages and halls of the house, at least one", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/space" } },
+        "equipment": { "description": "What the house has for sound, light, video and the stage: one entry for each model, or for each place where it is", "type": ["array", "null"], "items": { "$ref": "#/$defs/equipment" } },
+        "links": { "description": "Pages and documents elsewhere on the web, such as plans and lists of equipment. Only the address is kept", "type": ["array", "null"], "items": { "$ref": "#/$defs/link" } },
+        "provenance": { "description": "How the source knows what it says", "$ref": "#/$defs/provenance" },
+        "origins": { "description": "Where the venue was before this source, the oldest first", "type": ["array", "null"], "maxItems": 20, "items": { "$ref": "#/$defs/origin" } }
       }
     },
     "space": {
@@ -60,30 +60,36 @@
       "required": ["id"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "name": { "type": ["string", "null"], "maxLength": 120 },
-        "stage_width": { "$ref": "#/$defs/metres" },
-        "stage_depth": { "$ref": "#/$defs/metres" },
-        "stage_height": { "$ref": "#/$defs/metres" },
-        "capacity": { "type": ["integer", "null"], "minimum": 0, "maximum": 1000000 },
-        "power": { "$ref": "#/$defs/text" },
-        "dmx_points": { "$ref": "#/$defs/text" },
-        "rigging": { "$ref": "#/$defs/text" },
-        "remarks": { "$ref": "#/$defs/text" },
-        "seating": { "type": ["array", "null"], "items": { "$ref": "#/$defs/seating" } },
-        "bars": { "type": ["array", "null"], "maxItems": 150, "items": { "$ref": "#/$defs/bar" } }
+        "name": { "description": "Such as Main stage", "type": ["string", "null"], "maxLength": 120 },
+        "stage_width": { "description": "Metres, from side to side", "$ref": "#/$defs/metres" },
+        "stage_depth": { "description": "Metres, from the front edge to the back", "$ref": "#/$defs/metres" },
+        "stage_height": { "description": "Metres of free height above the stage floor", "$ref": "#/$defs/metres" },
+        "capacity": { "description": "Places for the audience", "type": ["integer", "null"], "minimum": 0, "maximum": 1000000 },
+        "power": { "description": "The electrical supply for a visiting crew: which connections, how many amperes, and where", "$ref": "#/$defs/text" },
+        "dmx_points": { "description": "Where lines for lighting control come out, and how many", "$ref": "#/$defs/text" },
+        "rigging": { "description": "What can be hung and how: fly system, motors, pipes, load limits", "$ref": "#/$defs/text" },
+        "remarks": { "description": "Markdown. What else there is to know about this space", "$ref": "#/$defs/text" },
+        "seating": { "description": "Plans of the seats. Each is compared as a whole", "type": ["array", "null"], "items": { "$ref": "#/$defs/seating" } },
+        "bars": { "description": "What lights hang or stand on. Compared as a whole, so a list with a change has all of them", "type": ["array", "null"], "maxItems": 150, "items": { "$ref": "#/$defs/bar" } }
       }
     },
     "bar": {
       "type": "object",
       "required": ["name"],
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "kind": { "type": ["string", "null"], "maxLength": 20 },
-        "distance": { "type": ["number", "null"], "minimum": -1000, "maximum": 1000 },
-        "offset": { "type": ["number", "null"], "minimum": -1000, "maximum": 1000 },
-        "length": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1000 },
-        "height": { "type": ["number", "null"], "minimum": -100, "maximum": 100 },
-        "load": { "type": ["integer", "null"], "minimum": 0, "maximum": 100000 }
+        "name": { "description": "Each name once in a space", "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": {
+          "$comment": "The examples are all there are now. A reader takes a value that it does not know as fly_bar.",
+          "type": ["string", "null"],
+          "maxLength": 20,
+          "examples": ["fly_bar", "truss", "bridge", "boom", "stand", "floor"]
+        },
+        "distance": { "description": "Metres from the front edge of the stage back to the middle of the bar, negative in front of the edge", "type": ["number", "null"], "minimum": -1000, "maximum": 1000 },
+        "offset": { "description": "Metres from the middle of the stage to the middle of the bar, positive to the right as the audience sees it", "type": ["number", "null"], "minimum": -1000, "maximum": 1000 },
+        "length": { "description": "Metres", "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1000 },
+        "height": { "description": "Metres above the stage floor", "type": ["number", "null"], "minimum": -100, "maximum": 100 },
+        "angle": { "description": "How the bar is turned, in degrees: 0 across the stage, 90 along it. A positive angle takes the end at the audience's right towards the back wall", "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "load": { "description": "Kilograms it may carry", "type": ["integer", "null"], "minimum": 0, "maximum": 100000 }
       }
     },
     "seating": {
@@ -91,9 +97,9 @@
       "required": ["id", "name"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": { "description": "Such as With orchestra pit", "type": "string", "minLength": 1, "maxLength": 120 },
         "remarks": { "$ref": "#/$defs/text" },
-        "sections": { "type": ["array", "null"], "maxItems": 60, "items": { "$ref": "#/$defs/section" } }
+        "sections": { "description": "Parts such as the stalls or a balcony", "type": ["array", "null"], "maxItems": 60, "items": { "$ref": "#/$defs/section" } }
       }
     },
     "section": {
@@ -102,10 +108,10 @@
       "required": ["name", "rows"],
       "properties": {
         "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "side": { "type": ["string", "null"], "maxLength": 20, "examples": ["centre", "left", "right"] },
-        "rows": { "type": "string", "minLength": 1, "maxLength": 20000 },
-        "accessible": { "$ref": "#/$defs/text" },
-        "restricted": { "$ref": "#/$defs/text" }
+        "side": { "description": "Where it is for somebody who looks at the stage", "type": ["string", "null"], "maxLength": 20, "examples": ["centre", "left", "right"] },
+        "rows": { "description": "Each line is a row, or several that are alike: the rows, a colon and the seats from left to right as the audience sees them. \"1-10: 1-12 | 13-24\" is ten rows with an aisle, \"11: 1-5 _ _ 8-24\" has a gap of two places, \"A-F: 1-16\" are rows with letters, an empty line is a cross-aisle", "type": "string", "minLength": 1, "maxLength": 20000 },
+        "accessible": { "description": "Places for wheelchairs, written like rows", "$ref": "#/$defs/text" },
+        "restricted": { "description": "Seats with a restricted view, written like rows", "$ref": "#/$defs/text" }
       }
     },
     "equipment": {
@@ -113,8 +119,9 @@
       "required": ["id", "category", "model", "quantity"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "space_id": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] },
+        "space_id": { "description": "The id of the space it belongs to, if it belongs to one", "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] },
         "kind": {
+          "description": "Where it belongs: sound, light, video or other",
           "$comment": "The examples are all there are now. The list can grow, and a reader takes a value that it does not know as missing.",
           "type": ["string", "null"],
           "maxLength": 40,
@@ -125,13 +132,13 @@
             "other_rigging", "other_stage", "other_power", "other_intercom", "other_other"
           ]
         },
-        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "description": "What it is in your own words, such as Profile spots. When there is nothing to add, the value of kind", "type": "string", "minLength": 1, "maxLength": 80 },
         "manufacturer": { "type": ["string", "null"], "maxLength": 120 },
-        "model": { "type": "string", "minLength": 1, "maxLength": 160 },
-        "quantity": { "type": "integer", "minimum": 0, "maximum": 100000 },
-        "location": { "type": ["string", "null"], "maxLength": 160 },
+        "model": { "description": "Without the manufacturer. With what tells it apart, such as the beam angle", "type": "string", "minLength": 1, "maxLength": 160 },
+        "quantity": { "description": "How many there are", "type": "integer", "minimum": 0, "maximum": 100000 },
+        "location": { "description": "Where it is kept or hangs", "type": ["string", "null"], "maxLength": 160 },
         "condition": { "enum": ["unknown", "good", "worn", "faulty", null] },
-        "remarks": { "$ref": "#/$defs/text" }
+        "remarks": { "description": "Markdown. Such as lamps, lenses and accessories", "$ref": "#/$defs/text" }
       }
     },
     "link": {
@@ -141,7 +148,7 @@
         "title": { "type": "string", "minLength": 1, "maxLength": 200 },
         "url": { "$ref": "#/$defs/url" },
         "kind": { "enum": ["plan", "seating", "technical", "equipment", "3d", "rental", "photo", "other"] },
-        "format": { "type": ["string", "null"], "maxLength": 20 }
+        "format": { "description": "Such as PDF or DWG", "type": ["string", "null"], "maxLength": 20 }
       }
     },
     "origin": {

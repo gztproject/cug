@@ -198,7 +198,7 @@ final readonly class Presenter
     }
 
     /** @return array<string, mixed> */
-    private function performance(Performance $performance): array
+    public function performance(Performance $performance): array
     {
         $venue = $performance->getVenue();
         $show = $performance->getShow();

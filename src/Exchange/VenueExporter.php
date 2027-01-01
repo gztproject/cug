@@ -62,7 +62,7 @@ final readonly class VenueExporter
         $seats = 0;
         foreach ($venues as $venue) {
             $id = $venue->getId()->toRfc4122();
-            $one = $this->venue($complete[$id] ?? $venue, array_values(array_filter($equipment[$id] ?? [], static fn (EquipmentItem $item): bool => !$item->isArchived())), $plans = array_values(array_filter($seating[$id] ?? [], static fn (SeatingPlan $plan): bool => !$plan->isArchived())));
+            $one = $this->venue($complete[$id] ?? $venue, self::active($equipment[$id] ?? []), $plans = self::active($seating[$id] ?? []));
             $parts += \count($one['spaces']) + \count($one['equipment']) + \count($one['links']) + \count($plans);
             $seats += array_sum(array_map(static fn (SeatingPlan $plan): int => $plan->getLayout()->count(), $plans));
             $data['venues'][] = $one;
@@ -79,6 +79,30 @@ final readonly class VenueExporter
         }
 
         return $json;
+    }
+
+    /** @return array<string, mixed> one venue, the way it would be in a file */
+    public function describe(Venue $venue): array
+    {
+        $id = $venue->getId()->toRfc4122();
+
+        return $this->venue(
+            $this->venues->findComplete([$id])[$id] ?? $venue,
+            self::active($this->equipment->findOfVenues([$venue])[$id] ?? []),
+            self::active($this->seating->findOfVenues([$venue])[$id] ?? []),
+        );
+    }
+
+    /**
+     * @template T of EquipmentItem|SeatingPlan
+     *
+     * @param list<T> $items
+     *
+     * @return list<T>
+     */
+    private static function active(array $items): array
+    {
+        return array_values(array_filter($items, static fn (EquipmentItem|SeatingPlan $item): bool => !$item->isArchived()));
     }
 
     /**

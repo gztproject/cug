@@ -9,6 +9,7 @@ namespace App\Controller;
 use App\Form\AvatarType;
 use App\Form\ChangePasswordType;
 use App\Form\ProfileType;
+use App\Mcp\Endpoint;
 use App\OAuth\DeviceRegistry;
 use App\Repository\ContactRepository;
 use App\Repository\UserRepository;
@@ -31,7 +32,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class AccountController extends AppController
 {
     #[Route('/account', name: 'app_account', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $entityManager, OidcSettings $oidc, LocalLoginGuard $localLogin, Security $security, DeviceRegistry $devices, ContactRepository $contacts, VenueClaimRepository $claims, Avatars $avatars, TranslatorInterface $translator, UserRepository $users, ForgottenPassword $forgotten): Response
+    public function __invoke(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $entityManager, OidcSettings $oidc, LocalLoginGuard $localLogin, Security $security, DeviceRegistry $devices, Endpoint $claude, ContactRepository $contacts, VenueClaimRepository $claims, Avatars $avatars, TranslatorInterface $translator, UserRepository $users, ForgottenPassword $forgotten): Response
     {
         $user = $this->currentUser();
         $profileForm = $this->createForm(ProfileType::class, ['name' => $user->getName(), 'email' => $user->getEmail(), 'locale' => $user->getLocale() ?? $request->getLocale()], [
@@ -97,6 +98,7 @@ final class AccountController extends AppController
             'picture_form' => $pictureForm,
             'profile_form' => $profileForm,
             'devices' => $devices->devicesOf($user),
+            'claude_address' => $claude->enabled ? $claude->address() : null,
             'contacts' => $contacts->findOf($user, $user),
             'waiting_claims' => $user->isAdmin() ? $claims->countOpen() : 0,
             'oidc' => $oidc,

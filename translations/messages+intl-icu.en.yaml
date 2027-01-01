@@ -1158,6 +1158,21 @@ import:
     done_update: "{count, plural, one {# updated} other {# updated}}"
     done_link: "{count, plural, one {# linked} other {# linked}}"
     done_nothing: Everything was skipped, so nothing has changed.
+    waiting: "{count, plural, one {# venue from Claude is waiting for you to look at it} other {# venues from Claude are waiting for you to look at them}}"
+    waiting_title: From Claude
+    waiting_help: Claude found this for you. Nothing is saved until you look at it and confirm.
+    waiting_until: "until {date}"
+    from_file: From a file
+    handed_in_by: "{by} handed this in on {date}."
+    handed_in_until: "It waits for you until {date}."
+    read_from: "Read from:"
+    no_sources: No address of a source was given.
+    status_improved: about an existing one
+    improves: "This is about"
+    after_handed_in: Suggested
+    everything_handed_in: Everything that was handed in
+    no_changes_any_more: All of this is there already.
+    choose_something: "Choose what should happen with it. If you don't want any of it, drop it with the button below."
     field:
         id: Identifier (id)
     refused:
@@ -1315,6 +1330,11 @@ account:
     device_disconnect: Disconnect
     device_disconnected: The device is disconnected.
     devices_help: "A disconnected device loses access at once. What is already saved on it stays."
+    claude: Claude
+    claude_help: "Claude can read what you see here, look for venues on the web and hand in what it finds. Nothing is saved until you confirm it here."
+    claude_web: "In Claude, add a connector of your own with this address:"
+    claude_client: "Client ID, without a secret:"
+    claude_code: "In Claude Code, run this once and then sign in with /mcp:"
 phone:
     description: Venues and shows for technical crews.
     title: CUG on your phone
@@ -1411,6 +1431,8 @@ oauth:
     scope:
         read: "read everything you can see here: venues, contacts, patches, files and shows"
         publish: "publish patches and add venues in your name, where you have the right to"
+        mcp: "read the venues with their equipment, shows, performances and patches that you can see here, and hand in venues that you then look at and confirm. It doesn't get contacts and files"
+    reads_elsewhere: "What {app} reads leaves this server: it goes to Anthropic, the company that runs it."
     explain: "The app doesn't learn your password. You can end its access at any time in your profile."
     allow: Allow
     deny: Refuse
@@ -1440,6 +1462,18 @@ api:
     no_crew: You can't edit in any crew.
     may_not_share: Your account can't share this with everyone.
     unknown_visibility: This visibility doesn't exist.
+mcp:
+    not_found: "There is nothing with the id {id} that you can see. Look for it again."
+    no_day: "{text} isn't a day. Write it as YYYY-MM-DD."
+    no_revision: "This patch has no revision {number}."
+    too_often: Too many venues in a short time. Wait for a while and go on then.
+    too_many_waiting: "{count} venues are already waiting. Somebody has to look at some of them on the website before there is room for more."
+    venue_archived: "{name} is archived. It has to be restored on the website first."
+    venue_not_yours: "You can see {name} but not change it. Another crew looks after it."
+    nothing_new: "All of this is in CUG already, so nothing was kept. Venue: {name}."
+    not_right: "Nothing was kept, because this isn't right:"
+    waiting_new: "{name} is waiting. It is added once you have looked at it on the website and confirmed."
+    waiting_improved: "The suggestions for {name} are waiting. They are taken over once you have looked at them on the website and ticked the ones you want."
 error:
     title_403: You can't do that
     text_429: Too many attempts in a short time. Wait a few minutes.

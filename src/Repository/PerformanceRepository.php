@@ -86,6 +86,29 @@ class PerformanceRepository extends ServiceEntityRepository
         return $this->list($this->policy->restrict($query, 'sh', $user));
     }
 
+    /**
+     * Of every show and at every venue that the user can see, not only those of their crews.
+     *
+     * @return list<Performance> soonest first
+     */
+    public function findBetween(User $user, \DateTimeImmutable $from, \DateTimeImmutable $to, ?Venue $venue, int $limit): array
+    {
+        $query = $this->withShowAndVenue()
+            ->where('p.archivedAt IS NULL')
+            ->andWhere('p.startsOn >= :from OR p.endsOn >= :from')
+            ->andWhere('p.startsOn <= :to')
+            ->orderBy('p.startsOn', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->setParameter('from', $from, 'date_immutable')
+            ->setParameter('to', $to, 'date_immutable')
+            ->setMaxResults($limit);
+        if (null !== $venue) {
+            $query->andWhere('v = :venue')->setParameter('venue', $venue);
+        }
+
+        return $this->list($this->policy->restrict($this->policy->restrict($query, 'sh', $user), 'v', $user));
+    }
+
     /** @return list<Performance> every one, whoever keeps the show */
     public function findAllAt(Venue|Space $place): array
     {

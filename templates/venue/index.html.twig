@@ -14,6 +14,8 @@
         {% endif %}
     </div>
 
+    {% if handed_in > 0 %}<p class="flash"><a href="{{ path('app_venue_import') }}">{{ 'import.waiting'|trans({count: handed_in}) }}</a></p>{% endif %}
+
     {% if not archived and (venues is not empty or part) %}
         <nav class="list-filter" aria-label="{{ 'venue.filter'|trans }}">
             <a href="{{ path('app_venue_index') }}"{% if not part %} aria-current="true"{% endif %}>{{ 'venue.filter_all'|trans }}</a>

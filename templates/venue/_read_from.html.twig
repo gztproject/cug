@@ -1,0 +1,14 @@
+{# What Claude read and how sure it was, so that whoever decides can compare. Needs: origin (an Identity). #}
+<div class="origin">
+    <p>
+        {% if origin.checkedOn %}{{ 'origin.checked'|trans({date: origin.checkedOn|date(timezone: false)}) }}{% endif %}
+        {% if origin.confidence %}<span class="tag{{ origin.confidence.value == 'low' ? ' tag-uncertain' }}">{{ ('origin.confidence_' ~ origin.confidence.value)|trans }}</span>{% endif %}
+    </p>
+    {% if origin.notes %}<div class="prose">{{ origin.notes|remarks }}</div>{% endif %}
+    {% if origin.sources is not empty %}
+        <p>{{ 'import.read_from'|trans }}</p>
+        <ul>{% for source in origin.sources %}<li><a href="{{ source }}" target="_blank" rel="noopener noreferrer">{{ source }}</a></li>{% endfor %}</ul>
+    {% else %}
+        <p class="hint">{{ 'import.no_sources'|trans }}</p>
+    {% endif %}
+</div>

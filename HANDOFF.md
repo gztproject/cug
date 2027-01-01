@@ -66,6 +66,8 @@ The owner added these after writing it:
     - Since then: changes, removals, reminders and missing answers are told too, and everybody chooses for each kind of news whether it comes as a notification or by mail. Done, waits for review. [Why it is this way](docs/decisions.md#notifications).
     - Left out until somebody misses it: Nextcloud calendars that need a sign-in.
     - Kinds of news that were thought of and not built: a reported change to a venue the crew keeps, a new file or version on a show one works on, a summary of the week, and a new member of the crew.
+15. **Claude.** The first part is done and waits for review: [it reads and hands in venues](README.md#claude), if `MCP_ENABLED` is on. [Why it is this way](docs/decisions.md#claude).
+    - Next, when the owner wants it: patches proposed by Claude. They need a state in which they wait, and exact modes and numbers of channels, which the equipment of a house doesn't have.
 
 ## Notes for the next steps
 
@@ -127,6 +129,13 @@ The owner added these after writing it:
 - Test a changed file by opening it in the real program.
 - Real show files stay out of this public repository. The tests use invented ones.
 
+**Claude:**
+
+- It is on in `compose.dev.yaml`. To try it: `claude mcp add --transport http --client-id claude-code --callback-port 8512 cug http://localhost:8081/mcp`, then `/mcp` in Claude Code.
+- A tool is a method with the attribute `McpTool` in `src/Mcp`. It gets at records through `Records` only, which asks the voters. Its refusals are texts under `mcp` in the translations, because Claude reads them.
+- A new field of the exchange file reaches Claude by itself, through `docs/cug-exchange-1.schema.json`. Its `description` there is what Claude knows about it.
+- `symfony/mcp-bundle` and `mcp/sdk` are young. Read their changelogs before raising the minor version; `McpToolsTest` speaks the protocol in both its forms.
+
 **Fixture library:**
 
 - `assets/gdtf.js` counts channels as `gdtf.dart` in the app does, and `LibraryHead` writes the type as the app shares it. If either changes there, change it here too.
@@ -142,6 +151,7 @@ The owner added these after writing it:
 
 ## Not verified
 
+- **Claude was tried with Claude Code 2.1.358 only,** on 1 January 2027, against the development site over HTTP and with invented data. It found the sign-in by itself, signed in through the browser, read a venue, handed in additions to it and a new venue, and left out a person's name and number that were in the question. Nobody has connected Claude on the web or on a phone, which needs a CUG that is reachable from the internet, nor tried any of it behind an HTTPS proxy. That the address and the client of Claude on the web are right comes from Anthropic's documentation. Nor has Claude looked anything up on the web for it yet: the facts were in the question.
 - **No shared calendar from a real Google, Nextcloud or iCloud account was read.** The tests and a running site used invented files in the same format, and the addresses are converted after what those services document.
 - **Notifications were tried in Chromium on a computer only,** where one test notification went through Google's push service and arrived. No phone, iPhone, Firefox or Safari was at hand.
 - **The offer to install was tried in a desktop browser that said it was a phone,** and nothing was installed.

@@ -1,4 +1,4 @@
-# Sign-in for the phone app. README.md describes it for operators, docs/api.md for the app.
+# Sign-in for the phone app and for Claude. README.md describes it for operators, docs/api.md for the app.
 league_oauth2_server:
     authorization_server:
         private_key: '%app.oauth_dir%/private.pem'
@@ -16,7 +16,8 @@ league_oauth2_server:
     resource_server:
         public_key: '%app.oauth_dir%/public.pem'
     scopes:
-        available: [library.read, library.publish]
+        # The last one opens /mcp and nothing else, see App\Mcp\Endpoint. Each client may only have its own.
+        available: [library.read, library.publish, mcp]
         default: [library.read]
     persistence:
         doctrine: ~

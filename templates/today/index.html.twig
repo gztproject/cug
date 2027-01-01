@@ -14,6 +14,7 @@
     <p class="flash" {{ stimulus_controller('waiting-note') }} hidden><a href="{{ path('app_waiting') }}">{{ 'waiting.title'|trans }}</a>: <span data-waiting-note-target="count"></span></p>
     {{ include('patch/_drafts.html.twig') }}
     {% if incoming > 0 %}<p class="flash"><a href="{{ path('app_calendar_incoming') }}">{{ 'incoming.waiting'|trans({count: incoming}) }}</a></p>{% endif %}
+    {% if handed_in > 0 %}<p class="flash"><a href="{{ path('app_venue_import') }}">{{ 'import.waiting'|trans({count: handed_in}) }}</a></p>{% endif %}
     {# Somebody the crew entered before they had an account. #}
     {% for contact in likely %}
         <div class="flash offer">

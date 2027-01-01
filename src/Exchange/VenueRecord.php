@@ -46,6 +46,16 @@ final readonly class VenueRecord
         return $this->identities[array_key_last($this->identities)];
     }
 
+    /** @return list<string> of its spaces, equipment and seating plans */
+    public function partIds(): array
+    {
+        return [
+            ...array_column($this->spaces, 'id'),
+            ...array_column($this->equipment, 'id'),
+            ...array_merge(...array_map(static fn (SpaceRecord $space): array => array_column($space->seating, 'id'), $this->spaces)),
+        ];
+    }
+
     /** Somebody along the way wasn't sure of it. */
     public function isUncertain(): bool
     {

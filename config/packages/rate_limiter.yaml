@@ -18,5 +18,7 @@ framework:
         library: { policy: sliding_window, limit: 8, interval: '15 minutes' }
         # Comparing a big file takes a while.
         import: { policy: sliding_window, limit: 40, interval: '1 hour' }
+        # Venues that Claude hands in. It corrects its mistakes and tries again, so a little more.
+        hand_in: { policy: sliding_window, limit: 60, interval: '1 hour' }
         # For the whole site: the public geocoder allows one request a second.
         geocoder: { policy: token_bucket, limit: 1, rate: { interval: '1 second' } }

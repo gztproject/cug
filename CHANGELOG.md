@@ -4,6 +4,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+This version changes the tables: the site does it by itself when it starts. Nothing in `.env` has to change. Whoever wants Claude to work with CUG sets `MCP_ENABLED=true`.
+
+### Added
+
+- Claude can work with CUG, if the installation turns it on with `MCP_ENABLED`. It reads what the person who connected it can see: venues with their spaces, bars and equipment, shows, performances and patches. Contacts and files stay out. It can also hand in a venue that it looked up, a new one or additions to one that is already here, with the pages it read. That then waits on the site, and nothing is added or changed until the person has looked at it and ticked what they want. README.md says [how to connect it](README.md#claude).
+
+- What Claude handed in waits for 30 days, several venues side by side, under *Uvozi prizorišča*. The first page and the list of venues say when something is waiting. A file that somebody uploads themselves is kept as before: one at a time, for a day.
+
+### Changed
+
+- The description of the exchange file says for each field what it means and in which unit, and has the field `angle` of a bar, which the site wrote and read already.
+
 ## [1.1.0] - 2026-12-30
 
 The code of 1.1.0-beta.3. Nothing changes in the compose file, the settings or the tables since 1.0.0.

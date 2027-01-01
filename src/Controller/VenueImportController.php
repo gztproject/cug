@@ -19,8 +19,8 @@ use App\Exchange\InvalidExchangeFile;
 use App\Exchange\VenueImporter;
 use App\Form\ImportFileType;
 use App\Form\ImportKeeperType;
+use App\Repository\VenueImportRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -34,14 +34,14 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** Venues from a file of another installation: upload, look at it, then decide. */
+/** Venues from a file of another installation, or from Claude: look at it, then decide. */
 final class VenueImportController extends AppController
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ExchangeReader $reader,
         private readonly TranslatorInterface $translator,
-        private readonly ClockInterface $clock,
+        private readonly VenueImportRepository $imports,
     ) {
     }
 
@@ -59,13 +59,13 @@ final class VenueImportController extends AppController
                 $content = $file->getContent();
                 $this->reader->read($content);
 
-                return $this->redirectToRoute('app_venue_import_preview', ['id' => $this->keep($content)->getId()], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_venue_import_preview', ['id' => $this->imports->keepUpload($this->currentUser(), $content)->getId()], Response::HTTP_SEE_OTHER);
             } catch (InvalidExchangeFile $problem) {
                 $form->get('file')->addError(new FormError($this->translator->trans($problem->reason, $problem->parameters)));
             }
         }
 
-        return $this->render('venue/import.html.twig', ['form' => $form]);
+        return $this->render('venue/import.html.twig', ['form' => $form, 'waiting' => $this->imports->findHandedIn($this->currentUser())]);
     }
 
     #[Route('/venues/import/{id:import}', name: 'app_venue_import_preview', requirements: ['id' => Requirement::UUID], methods: ['GET', 'POST'])]
@@ -84,6 +84,13 @@ final class VenueImportController extends AppController
         // The last field of the form. PHP drops what is over its limit without a word.
         if (!$request->request->has('complete')) {
             $form->addError(new FormError($this->translator->trans('import.incomplete')));
+
+            return $this->page($import, $form, $planner->plan($file, $user, $scope), $this->decisions($request));
+        }
+
+        // Of a file, what nobody chose is skipped. What Claude handed in would be gone, and nothing would have come of it.
+        if (null !== $import->getHandedInBy() && [] === array_filter($this->decisions($request), static fn (Decision $decision): bool => Action::Skip !== $decision->action)) {
+            $form->addError(new FormError($this->translator->trans('import.choose_something')));
 
             return $this->page($import, $form, $planner->plan($file, $user, $scope), $this->decisions($request));
         }
@@ -112,7 +119,7 @@ final class VenueImportController extends AppController
         $this->entityManager->flush();
         $this->addFlash('success', 'import.cancelled');
 
-        return $this->redirectToRoute('app_venue_index', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute($this->imports->countHandedIn($this->currentUser()) > 0 ? 'app_venue_import' : 'app_venue_index', status: Response::HTTP_SEE_OTHER);
     }
 
     private function onlyMine(VenueImport $import): void
@@ -120,19 +127,6 @@ final class VenueImportController extends AppController
         if (!$import->getUser()->getId()->equals($this->currentUser()->getId())) {
             throw $this->createNotFoundException();
         }
-    }
-
-    /** One for each user, and nobody's for longer than a day. */
-    private function keep(string $content): VenueImport
-    {
-        $user = $this->currentUser();
-        $this->entityManager->createQuery('DELETE FROM App\Entity\VenueImport i WHERE i.user = :user OR i.createdAt < :old')
-            ->execute(['user' => $user, 'old' => $this->clock->now()->modify('-1 day')]);
-        $import = new VenueImport($user, $content, $this->clock->now());
-        $this->entityManager->persist($import);
-        $this->entityManager->flush();
-
-        return $import;
     }
 
     private function done(ImportResult $result): Response
