@@ -73,11 +73,15 @@ final class ScopePolicy
         return null === $crew ? $record->getOwner()->isMemberOf($scope->crew) : $crew->getId()->equals($scope->crew->getId());
     }
 
-    /** The same rule as canView(), without the part about where a file or patch hangs. */
-    public function restrict(QueryBuilder $query, string $alias, User $user): QueryBuilder
+    /**
+     * The same rule as canView(), without the part about where a file or patch hangs.
+     *
+     * @param bool $orNone for a record that may be missing, such as the venue of a performance: where there is none, nothing is hidden
+     */
+    public function restrict(QueryBuilder $query, string $alias, User $user, bool $orNone = false): QueryBuilder
     {
         return $query
-            ->andWhere(\sprintf('(%1$s.visibility = :scope_everyone OR %1$s.crew IN (:scope_crews) OR (%1$s.crew IS NULL AND %1$s.owner = :scope_user))', $alias))
+            ->andWhere(\sprintf('('.($orNone ? '%1$s.id IS NULL OR ' : '').'%1$s.visibility = :scope_everyone OR %1$s.crew IN (:scope_crews) OR (%1$s.crew IS NULL AND %1$s.owner = :scope_user))', $alias))
             ->setParameter('scope_everyone', Visibility::Everyone->value)
             ->setParameter('scope_crews', array_map(static fn ($crew) => $crew->getId()->toRfc4122(), $user->getCrews()))
             ->setParameter('scope_user', $user->getId()->toRfc4122());

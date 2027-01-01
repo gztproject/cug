@@ -161,6 +161,8 @@ A module that each crew turns on for itself. Until then, nothing on the site men
 
 **A list of dates at once.** On the show's page choose *Dodaj več datumov* (Add several dates). Type the days one below the other, `14. 3.` is enough, and only what is out of the ordinary. Then enter the usual venue, times and people at the top and press *Izpolni prazna polja* (Fill the empty fields). Nothing is saved until *Dodaj vse* (Add all), and then all of it or, if there is a mistake somewhere, none.
 
+**Somewhere that isn't a venue.** For a garden, a square or a stage that stands for one evening, open *Brez prizorišča, samo za enkrat* (Without a venue, just this once) on the performance's form, and write where it is and the address. It works like any other performance, and nothing is added to the venues. Everyone who sees the show sees the place. Among several dates, type the place in the column for the venue and choose *samo za enkrat* (just this once) at the end of the list.
+
 **Say who works.** Whoever leads the crew right-clicks a performance in the calendar, or clicks the names in it, and ticks people. Each tick is saved at once. *Razporedi ljudi* (Assign people) on the performance's page does the same and also has a task for each. Only members of the crew see who works, also when the show itself is shared with everyone.
 
 **They answer.** Whoever is ticked is asked whether they can come, and answers on the first page or on the performance: *Pridem* (I'm coming) or *Ne morem* (I can't), with a reason if they like. Until then the calendar says *čaka* (waiting) beside their name. Whoever leads the crew reads on the first page who hasn't answered and who can't come, can enter an answer after a phone call, in the same menu or on the performance's page, and can ask again. Moving a performance to another day asks everybody again.
@@ -196,7 +198,7 @@ Then say whether it is the calendar of one show or of the crew's work, and wheth
 
 **What CUG makes of an event.** In the calendar of a show, every event is a performance of it. In one of the crew's work, the show is looked for in the title. The venue is looked for in the place and the title, by name and town. If there is only a town, its only venue is proposed, or you choose among several. What isn't known yet can be added with the same click, and is marked as new.
 
-**Review it.** *Potrdi* (Confirm) puts the performance into the crew's calendar, *Uredi in potrdi* (Edit and confirm) lets you change it first, and *Zavrni* (Reject) puts it away; it can be taken back. Those whose show and venue are both known can be confirmed together.
+**Review it.** *Potrdi* (Confirm) puts the performance into the crew's calendar, *Uredi in potrdi* (Edit and confirm) lets you change it first or keep the place for that date only, without adding a venue, and *Zavrni* (Reject) puts it away; it can be taken back. Those whose show and venue are both known can be confirmed together.
 
 **Later changes** wait for review as well. If the time or place of a confirmed event changes, or it disappears, CUG says what is different and you decide. It never changes or removes a performance by itself.
 

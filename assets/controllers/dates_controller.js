@@ -72,7 +72,8 @@ export default class extends Controller {
         for (const row of this.rowTargets.filter((one) => field(one, 'day').value.trim())) {
             for (const from of usual) {
                 const to = row.querySelector(`[data-cell=${from.dataset.cell}]`);
-                filled += Number(from.dataset.cell === 'people' ? this.copyPeople(from, to) : this.copyText(from, to));
+                const copy = { people: this.copyPeople, space: this.copySpace }[from.dataset.cell] ?? this.copyText;
+                filled += Number(copy.call(this, from, to));
             }
         }
         this.statusTarget.textContent = filled > 0 ? this.textsValue.filled : this.textsValue.nothing;
@@ -80,16 +81,28 @@ export default class extends Controller {
 
     copyText(from, to) {
         const [source, target] = [from, to].map((cell) => cell.querySelector('input'));
-        const [chosen, list] = [from, to].map((cell) => cell.querySelector('select'));
-        // By what is seen: a name that isn't in the list is for the person to put right.
-        if (target.value.trim() || !(list ? chosen.value : source.value.trim())) {
+        if (target.value.trim() || !source.value.trim()) {
             return false;
         }
-        if (list) {
+        target.value = source.value;
+
+        return true;
+    }
+
+    /** The venue, or the place for those who aren't at one. */
+    copySpace(from, to) {
+        const [chosen, list] = [from, to].map((cell) => cell.querySelector('select'));
+        const [source, target] = [from, to].map((cell) => this.application.getControllerForElementAndIdentifier(cell, 'once'));
+        const isPlace = source.place.some(Boolean);
+        // By what is seen: a name that isn't in the list is for the person to put right.
+        if ([...to.querySelectorAll('input')].some((input) => input.value.trim()) || !(chosen.value || isPlace)) {
+            return false;
+        }
+        if (chosen.value) {
             list.value = chosen.value;
             this.application.getControllerForElementAndIdentifier(list.closest('.typeahead'), 'typeahead')?.show();
         } else {
-            target.value = source.value;
+            target.fill(...source.place);
         }
 
         return true;
@@ -157,8 +170,11 @@ export default class extends Controller {
     }
 }
 
+/** The one that is seen: a row without a venue has another one in that column. */
 function field(row, cell) {
-    return row.querySelector(`[data-cell=${cell}] input`);
+    const inputs = [...row.querySelectorAll(`[data-cell=${cell}] input`)];
+
+    return inputs.find((input) => input.checkVisibility()) ?? inputs[0];
 }
 
 function boxes(cell) {

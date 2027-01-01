@@ -6,7 +6,15 @@
 {# The fields of one row. The labels are seen where there is no room for columns. #}
 {% macro cells(row) %}
     {% if row.startsOn is defined %}{{ form_row(row.startsOn, {row_attr: {'data-cell': 'day'}}) }}{% endif %}
-    {{ form_row(row.space, {row_attr: {'data-cell': 'space'}}) }}
+    {% set at_place = [row.placeName, row.placeAddress]|filter(field => field.vars.value or field.vars.errors|length) is not empty %}
+    <div class="field once{{ at_place ? ' is-once' }}" data-cell="space" data-controller="once" data-action="typeahead:other->once#take change->once#show">
+        {{ form_row(row.space, {once: true, row_attr: {'data-once-target': 'venue'}}) }}
+        <div class="once-place" data-once-target="place">
+            {{ form_row(row.placeName) }}
+            {{ form_row(row.placeAddress) }}
+            <button type="button" class="button-plain" data-once-target="back" data-action="once#back" hidden>{{ 'performance.choose_space'|trans }}</button>
+        </div>
+    </div>
     {% if row.callTime is defined %}
         {{ form_row(row.callTime, {row_attr: {'data-cell': 'call'}}) }}
         {{ form_row(row.startTime, {row_attr: {'data-cell': 'start'}}) }}
@@ -75,7 +83,7 @@
             <template data-dates-target="template">{{ _self.row(form.rows.vars.prototype) }}</template>
             {% do form.rows.setRendered %}
         </section>
-        <p class="hint aside-link">{{ 'performance.space_help'|trans }} {{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a></p>
+        <p class="hint aside-link">{{ 'performance.space_help'|trans }} {{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a>. {{ 'performance.once_help'|trans }}</p>
         <div class="form-actions">
             <button type="submit" class="button button-primary">{{ 'performance.add_all'|trans }}</button>
             <a class="button-plain" href="{{ path('app_show_show', {id: show.id, _fragment: 'performances'}) }}">{{ 'form.cancel'|trans }}</a>

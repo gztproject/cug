@@ -62,9 +62,11 @@ final class RecordVoter extends Voter
                 && $this->decide($attribute, $contact, $user);
         }
 
-        // A performance is part of its show, but it also says something about the venue.
+        // A performance is part of its show, but it also says something about the venue, if it is at one.
         if ($subject instanceof Performance) {
-            return $this->policy->canView($subject->getVenue(), $user)
+            $venue = $subject->getVenue();
+
+            return (null === $venue || $this->policy->canView($venue, $user))
                 && $this->decide($attribute, $subject->getShow(), $user)
                 && !(Permission::CONTRIBUTE === $attribute && $subject->isArchived());
         }

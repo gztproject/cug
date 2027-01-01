@@ -5,10 +5,13 @@ import { Controller } from '@hotwired/stimulus';
  * Finds something in a long list by typing any part of it, in any order and without accents:
  * "loka gled" finds "Gledališče, Škofja Loka". The list stays in the form and is what gets sent, so
  * without JavaScript it works as it is. Arrows choose, Enter and Tab take, Escape closes.
+ *
+ * With "other" the list ends with what was typed, for whoever means something that isn't in it. That is
+ * never taken by itself, only when somebody chooses it: otherwise a typing mistake would be one.
  */
 export default class extends Controller {
     static targets = ['select', 'input', 'list'];
-    static values = { missing: String };
+    static values = { missing: String, other: String };
 
     connect() {
         // The label belongs to whichever of the two is seen.
@@ -34,7 +37,7 @@ export default class extends Controller {
     search() {
         this.inputTarget.setCustomValidity('');
         this.fill(this.inputTarget.value);
-        this.activate(this.inputTarget.value.trim() ? 0 : -1);
+        this.activate(this.inputTarget.value.trim() && !this.items[0]?.dataset.other ? 0 : -1);
     }
 
     /** All of them, because somebody who clicks on a chosen one wants to see what else there is. */
@@ -81,7 +84,7 @@ export default class extends Controller {
         if (!typed) {
             this.set('');
         } else if (!this.listTarget.hidden && this.active >= 0) {
-            this.set(this.items[this.active].dataset.value);
+            this.take(this.items[this.active]);
         } else if (typed !== this.selectTarget.selectedOptions[0]?.text) {
             // What isn't in the list can't be sent. It stays readable, and the browser says what is wrong.
             const found = this.find(typed);
@@ -92,7 +95,11 @@ export default class extends Controller {
     }
 
     take(item) {
-        if (item) {
+        if (item?.dataset.other) {
+            this.set('');
+            this.close();
+            this.dispatch('other', { detail: { text: item.dataset.other } });
+        } else if (item) {
             this.set(item.dataset.value);
             this.close();
         }
@@ -132,6 +139,15 @@ export default class extends Controller {
             nothing.className = 'typeahead-nothing';
             nothing.textContent = this.missingValue;
             this.listTarget.append(nothing);
+        }
+        if (this.otherValue && typed.trim()) {
+            const other = document.createElement('li');
+            other.id = `${this.listTarget.id}_other`;
+            other.className = 'typeahead-other';
+            other.setAttribute('role', 'option');
+            other.dataset.other = typed.trim();
+            other.textContent = this.otherValue.replace('%s', () => typed.trim());
+            this.listTarget.append(other);
         }
         this.listTarget.hidden = false;
         this.listTarget.scrollIntoView({ block: 'nearest' });

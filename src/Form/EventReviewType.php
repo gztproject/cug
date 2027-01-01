@@ -9,6 +9,7 @@ namespace App\Form;
 use App\Entity\Show;
 use App\Incoming\EventReview;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -42,6 +43,7 @@ final class EventReviewType extends AbstractType
             ->add('space', SpaceChoiceType::class, ['choices' => $options['spaces'], 'required' => false])
             ->add('newVenue', TextType::class, ['label' => 'incoming.new_venue', 'help' => 'incoming.new_venue_help', 'required' => false])
             ->add('newVenueCity', TextType::class, ['label' => 'incoming.new_venue_city', 'required' => false])
+            ->add('once', CheckboxType::class, ['label' => 'incoming.once', 'help' => 'incoming.once_help', 'required' => false])
             ->add('startsOn', DayType::class, ['label' => 'performance.starts_on'])
             ->add('endsOn', DayType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'required' => false])
             ->add('callTime', TimeOfDayType::class, ['label' => 'performance.call_time', 'required' => false])

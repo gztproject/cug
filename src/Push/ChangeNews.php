@@ -182,12 +182,12 @@ final readonly class ChangeNews
 
     private function where(Performance $performance): string
     {
-        return $this->presenter->dates($performance).', '.$this->presenter->nameAndTown($performance->getVenue());
+        return $this->presenter->dates($performance).', '.$this->presenter->where($performance);
     }
 
     private function line(Performance $performance): string
     {
-        return \sprintf('%s: %s, %s', $this->presenter->dates($performance), $performance->getShow()->getTitle(), $this->presenter->nameAndTown($performance->getVenue()));
+        return \sprintf('%s: %s, %s', $this->presenter->dates($performance), $performance->getShow()->getTitle(), $this->presenter->where($performance));
     }
 
     /** @param list<string> $lines */

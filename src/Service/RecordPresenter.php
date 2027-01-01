@@ -63,7 +63,7 @@ final readonly class RecordPresenter
     #[AsTwigFilter('where_and_when')]
     public function whereAndWhen(Performance $performance): string
     {
-        return \sprintf('%s, %s', $performance->getVenue()->getName(), $this->dates($performance));
+        return \sprintf('%s, %s', $performance->getPlaceLabel(), $this->dates($performance));
     }
 
     /** "zbor 14:00, začetek 19:30, konec 22:00", as far as it is known. */
@@ -133,6 +133,15 @@ final readonly class RecordPresenter
         $town = $venue->getCity();
 
         return null === $town || false !== mb_stripos($venue->getName(), $town) ? null : $town;
+    }
+
+    /** Where a performance is, for a list: its venue as nameAndTown() says it, or the place of one that isn't at a venue. */
+    #[AsTwigFilter('where')]
+    public function where(Performance $performance): string
+    {
+        $venue = $performance->getVenue();
+
+        return null === $venue ? $performance->getPlaceLabel() : $this->nameAndTown($venue);
     }
 
     #[AsTwigFilter('dates')]

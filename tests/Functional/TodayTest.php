@@ -180,9 +180,9 @@ final class TodayTest extends AppTestCase
         $coming = self::getContainer()->get(PerformanceRepository::class)->findComing($member, self::getContainer()->get(SiteTime::class)->today(), 6);
         self::assertCount(2, $coming);
         foreach ($coming as $performance) {
-            $spaces = $performance->getVenue()->getSpaces();
+            $spaces = $performance->getVenue()?->getSpaces();
             self::assertInstanceOf(PersistentCollection::class, $spaces);
-            self::assertTrue($spaces->isInitialized(), $performance->getVenue()->getName());
+            self::assertTrue($spaces->isInitialized(), $performance->getPlaceLabel());
         }
     }
 

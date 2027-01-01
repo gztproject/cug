@@ -74,6 +74,11 @@
     <a{% if class %} class="{{ class }}"{% endif %} href="https://www.openstreetmap.org/directions?to={{ place.latitude }}%2C{{ place.longitude }}" rel="noreferrer" {{ stimulus_controller('directions', {latitude: place.latitude, longitude: place.longitude, name: name}) }}>{{ _self.icon('route') }}{{ 'map.directions'|trans }}</a>
 {%- endmacro %}
 
+{# The same to an address, for a place that nobody put on the map. #}
+{% macro directions_to(address, class = '') -%}
+    <a{% if class %} class="{{ class }}"{% endif %} href="https://www.openstreetmap.org/directions?to={{ address|url_encode }}" rel="noreferrer" {{ stimulus_controller('directions', {address: address}) }}>{{ _self.icon('route') }}{{ 'map.directions'|trans }}</a>
+{%- endmacro %}
+
 {% macro date(value) %}<time datetime="{{ value|date('c') }}">{{ value|date }}</time>{% endmacro %}
 
 {% macro metres(value) %}{{ value|format_number({max_fraction_digit: 2}) }} m{% endmacro %}

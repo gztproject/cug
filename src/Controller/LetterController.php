@@ -63,7 +63,7 @@ final class LetterController extends AppController
         $to = null;
         foreach ($visible as $performance) {
             $place = $performance->getVenue();
-            if (null !== $place->getEmail()) {
+            if (null !== $place?->getEmail()) {
                 $addresses[$place->getEmail()] = $place->getName();
                 $to = $place->getId()->toRfc4122() === $venue ? $place->getEmail() : $to;
             }

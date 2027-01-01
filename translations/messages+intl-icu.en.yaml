@@ -272,6 +272,14 @@ performance:
     choose_space: Choose a venue
     venue_missing: The venue isn't listed?
     venue_hidden: Not everyone who keeps the show can see this venue, so it can't be chosen. Edit the venue so that the same crew or everyone can see it.
+    no_venue: Without a venue, just this once
+    no_venue_help: For a garden, a square or a stage that stands for one evening. The place stays with this performance and isn't added to the venues. Everyone who sees the show sees it.
+    place_name: Where
+    place_name_help: Such as Castle Square, Ptuj.
+    place_address: Address
+    place_address_help: For the directions.
+    once_help: "If it isn't at a venue, type the name of the place and choose “just this once” at the end of the list."
+    once_option: "“{name}”, just this once"
     to_venue: Venue page
     to_calendar: Add to my calendar
     starts_on: Day
@@ -403,6 +411,7 @@ incoming:
     venue: Venue
     is_new: new
     is_guess: the only one in this town
+    is_once: just this once
     unknown: Not clear
     which_venue: Which venue?
     choose_in: "{town}: {count, plural, one {# venue} other {# venues}}"
@@ -435,6 +444,8 @@ incoming:
     new_venue: Name of the new venue
     new_venue_help: Only if it isn't in the list.
     new_venue_city: Town of the new venue
+    once: Just this once
+    once_help: The name and town stay with this performance, and no new venue is added.
     confirmed: Confirmed. The performance is in the crew's calendar.
     confirmed_many: "{count, plural, =0 {Nothing was confirmed, because something has changed in the meantime. Check again.} one {# event is confirmed.} other {# events are confirmed.}}"
     rejected: Rejected. You find it below, among the rejected ones.

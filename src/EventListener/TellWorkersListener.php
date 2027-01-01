@@ -31,7 +31,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 final readonly class TellWorkersListener
 {
     private const array DAYS = ['startsOn', 'endsOn'];
-    private const array REST = ['callTime', 'startTime', 'endTime', 'space'];
+    private const array REST = ['callTime', 'startTime', 'endTime', 'space', 'placeName', 'placeAddress'];
     private const array WHETHER = ['status', 'archivedAt'];
 
     public function __construct(

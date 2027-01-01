@@ -61,8 +61,9 @@ final class RigController extends AppController
         $user = $this->currentUser();
         $venues = match (true) {
             $target instanceof Venue => [$target],
-            $target instanceof Space, $target instanceof Performance => [$target->getVenue()],
-            $target instanceof Show => array_map(static fn (Performance $performance): Venue => $performance->getVenue(), $this->performances->findOfShow($target, $user)),
+            $target instanceof Space => [$target->getVenue()],
+            $target instanceof Performance => array_filter([$target->getVenue()]),
+            $target instanceof Show => array_filter(array_map(static fn (Performance $performance): ?Venue => $performance->getVenue(), $this->performances->findOfShow($target, $user))),
         };
         $patches = [];
         foreach ($venues as $venue) {

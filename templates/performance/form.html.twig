@@ -15,6 +15,13 @@
         {{ form_errors(form) }}
         {{ form_row(form.space, {attr: {'data-patch-choice-target': 'space', 'data-action': 'patch-choice#filter'}}) }}
         <p class="hint aside-link">{{ 'performance.venue_missing'|trans }} <a href="{{ path('app_venue_new') }}">{{ 'venue.add'|trans }}</a></p>
+        {% set elsewhere = [form.placeName, form.placeAddress]|filter(field => field.vars.value or field.vars.errors|length) is not empty %}
+        <details class="more-fields"{% if elsewhere %} open{% endif %}>
+            <summary>{{ 'performance.no_venue'|trans }}</summary>
+            <p class="help-text">{{ 'performance.no_venue_help'|trans }}</p>
+            {{ form_row(form.placeName) }}
+            {{ form_row(form.placeAddress) }}
+        </details>
         <div class="field-pair">
             {{ form_row(form.startsOn) }}
             {{ form_row(form.endsOn) }}

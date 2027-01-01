@@ -18,7 +18,7 @@
                     <span class="row-title">{{ show.title }}</span>
                     <span class="row-detail">{{ [show.company, show.crew ? show.crew.name : (show.visibleToEveryone ? null : 'scope.only_me'|trans)]|filter(v => v)|join(', ') }}</span>
                     <span class="row-side">{% if not archived %}<span class="tag">{{ ('show.status_' ~ show.status.value)|trans }}</span>{% endif %}</span>
-                    {% if coming %}<span class="row-note">{{ 'show.next'|trans({when: coming|dates, where: coming.venue|name_and_town}) }}</span>{% endif %}
+                    {% if coming %}<span class="row-note">{{ 'show.next'|trans({when: coming|dates, where: coming|where}) }}</span>{% endif %}
                 </a></li>
             {% endfor %}
         </ul>

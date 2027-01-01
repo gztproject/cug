@@ -61,8 +61,8 @@
                     {% for performance in performances.past %}
                         {% set venue = performance.venue %}
                         <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
-                            <span class="row-title">{{ venue.name }}</span>
-                            <span class="row-detail">{{ [venue|town_beside, venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
+                            <span class="row-title">{{ performance.placeLabel }}</span>
+                            <span class="row-detail">{{ [venue ? venue|town_beside : performance.placeAddress, venue and venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') }}</span>
                             <span class="row-side">{{ performance|dates }}</span>
                             {% if performance.problems %}<span class="row-note clamp">{{ 'performance.problems_short'|trans({text: performance.problems}) }}</span>{% endif %}
                         </a></li>

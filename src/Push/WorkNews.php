@@ -117,7 +117,7 @@ final readonly class WorkNews
                     default => 'push.work_title',
                 }, ['show' => $first->getShow()->getTitle()]),
                 implode("\n", array_filter([
-                    $this->presenter->dates($first).', '.$this->presenter->nameAndTown($first->getVenue()),
+                    $this->presenter->dates($first).', '.$this->presenter->where($first),
                     null === $movedFrom ? '' : $this->translator->trans('push.moved_from', ['date' => $movedFrom->format(DateFormat::DAY)]),
                     mb_ucfirst($this->presenter->times($first)),
                     null === $task ? '' : $this->translator->trans('calendar.your_task', ['task' => $task]),
@@ -127,7 +127,7 @@ final readonly class WorkNews
             );
         }
 
-        $lines = array_map(fn (array $one): string => \sprintf('%s: %s, %s', $this->presenter->dates($one[0]), $one[0]->getShow()->getTitle(), $this->presenter->nameAndTown($one[0]->getVenue())), $work);
+        $lines = array_map(fn (array $one): string => \sprintf('%s: %s, %s', $this->presenter->dates($one[0]), $one[0]->getShow()->getTitle(), $this->presenter->where($one[0])), $work);
         if (\count($lines) > self::LINES + 1) {
             $lines = [...\array_slice($lines, 0, self::LINES), $this->translator->trans('push.work_more', ['count' => \count($lines) - self::LINES])];
         }

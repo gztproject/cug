@@ -106,6 +106,40 @@ final class BulkDatesTest extends AppTestCase
         self::assertSelectorTextContains('.form-error', 'Naenkrat gre največ 200 datumov.');
     }
 
+    /** A garden or a square among the venues of a tour. */
+    public function testSomeOfThemAreNotAtAVenue(): void
+    {
+        $this->signIn($this->leader);
+        $page = $this->get($this->path);
+        self::assertCount(0, $page->filter('.date-row .is-once'), 'Most are at a venue.');
+        self::assertStringContainsString('»%s«, samo za enkrat', (string) $page->filter('.date-rows .typeahead')->attr('data-typeahead-other-value'));
+        $page = $this->submit('performance_batch', ['rows' => [
+            ['startsOn' => '14. 3. 2031', 'space' => $this->space($this->venue)],
+            ['startsOn' => '15. 3. 2031', 'placeAddress' => 'Izmišljena pot 3, 2250 Ptuj'],
+            ['startsOn' => '16. 3. 2031', 'space' => $this->space($this->venue), 'placeName' => 'Grajski trg'],
+            // Without a day it isn't left out, because somebody meant it.
+            ['placeName' => 'Grajski trg'],
+        ]]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([[], ['Izberi prizorišče.'], ['Izbrano je tudi prizorišče. Počisti eno ali drugo.'], ['Vpiši dan.']], $page->filter('.date-rows > li')->each(
+            static fn ($row): array => $row->filter('.form-error')->each(static fn ($error): string => $error->text()),
+        ));
+        self::assertSame([0, 1, 1, 1], $page->filter('.date-rows > li')->each(static fn ($row): int => $row->filter('.is-once')->count()));
+        self::assertSame(0, $this->rows('performance'));
+
+        $this->get($this->path);
+        $this->submit('performance_batch', ['rows' => [
+            ['startsOn' => '14. 3. 2031', 'space' => $this->space($this->venue)],
+            ['startsOn' => '15. 3. 2031', 'placeName' => 'Vrt pri Primerovih', 'placeAddress' => 'Izmišljena pot 3, 2250 Ptuj', 'people' => [$this->id($this->member)]],
+            ['startsOn' => '16. 3. 2031', 'space' => '', 'placeName' => 'Grajski trg', 'placeAddress' => ''],
+        ]]);
+        self::assertResponseStatusCodeSame(303);
+        self::assertSame(['2031-03-14|venue', '2031-03-15|Vrt pri Primerovih|Izmišljena pot 3, 2250 Ptuj', '2031-03-16|Grajski trg'], $this->column(
+            "SELECT concat_ws('|', starts_on, CASE WHEN space_id IS NULL THEN NULL ELSE 'venue' END, place_name, place_address) FROM performance ORDER BY starts_on",
+        ));
+        self::assertSame([1, 1], [$this->rows('venue'), $this->rows('assignment')]);
+    }
+
     /** Editors plan the performances, and whoever leads the crew says who works. */
     public function testAnEditorEntersDatesWithoutPeople(): void
     {

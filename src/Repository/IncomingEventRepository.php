@@ -76,7 +76,7 @@ class IncomingEventRepository extends ServiceEntityRepository
         return $this->list($this->of([$crew])
             ->addSelect('p', 's')
             ->join('e.performance', 'p')
-            ->join('p.space', 's')
+            ->leftJoin('p.space', 's')
             ->andWhere('e.decidedAt IS NOT NULL')
             ->orderBy('e.decidedAt', 'DESC')
             ->setMaxResults(500));

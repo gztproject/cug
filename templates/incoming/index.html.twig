@@ -36,7 +36,7 @@
             {% set review = row.review %}
             {% set state = event.state.value %}
             {% set choices = row.proposal.nearby|filter(space => space != review.space) %}
-            {% set choose = state == 'new' and review.space is null and choices is not empty %}
+            {% set choose = state == 'new' and review.space is null and not review.once and choices is not empty %}
             <li id="event-{{ event.id }}">
                 {{ include('incoming/_facts.html.twig') }}
                 <p class="row-note">{{ 'incoming.from'|trans({name: event.calendar.name}) }}{% if crews|length > 1 %}, {{ event.calendar.crew.name }}{% endif %}</p>
@@ -79,6 +79,8 @@
                                 {%- if review.space -%}
                                     <a href="{{ path('app_venue_show', {id: review.space.venue.id}) }}">{{ review.space.venue|name_and_town }}</a>{% if review.space.venue.hasSeveralSpaces %}, {{ review.space.name }}{% endif %}
                                     {% if row.proposal.isGuess and row.proposal.space == review.space and not row.proposal.performance %} <span class="tag">{{ 'incoming.is_guess'|trans }}</span>{% endif %}
+                                {%- elseif review.once and review.placeName -%}
+                                    {{ review.placeName }} <span class="tag">{{ 'incoming.is_once'|trans }}</span>
                                 {%- elseif choose -%}
                                     <label class="visually-hidden" for="space-{{ event.id }}">{{ 'incoming.which_venue'|trans }}</label>
                                     <select id="space-{{ event.id }}" name="space" form="confirm-{{ event.id }}" required>

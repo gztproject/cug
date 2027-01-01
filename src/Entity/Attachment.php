@@ -149,7 +149,7 @@ class Attachment implements Attached, Tracked, Archivable
 
         return match (true) {
             $target instanceof Space => [$target->getVenue()],
-            $target instanceof Performance => [$target->getShow(), $target->getVenue()],
+            $target instanceof Performance => array_filter([$target->getShow(), $target->getVenue()]),
             default => [$target],
         };
     }

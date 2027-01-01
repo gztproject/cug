@@ -16,6 +16,7 @@ letter.too_big: "Izbrane datoteke so skupaj večje od {{ limit }} MB. Kakšno iz
 letter.nothing_chosen: Izberi, kaj naj gre v pismo.
 incoming.show_missing: Izberi predstavo ali vpiši naslov nove.
 performance.space_missing: Izberi prizorišče.
+performance.two_places: Izbrano je tudi prizorišče. Počisti eno ali drugo.
 form.day_invalid: Vpiši dan kot 27. 12. 2026.
 form.time_invalid: "Vpiši čas kot 14:30."
 performance.date_missing: Vpiši dan.

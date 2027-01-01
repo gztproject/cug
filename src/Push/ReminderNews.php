@@ -171,7 +171,7 @@ final readonly class ReminderNews
             return new News(
                 $this->translator->trans('push.reminder_title', ['show' => $first->getShow()->getTitle()]),
                 implode("\n", array_filter([
-                    $this->presenter->nameAndTown($first->getVenue()),
+                    $this->presenter->where($first),
                     mb_ucfirst($this->presenter->times($first)),
                     null === $task ? '' : $this->translator->trans('calendar.your_task', ['task' => $task]),
                     Answer::Asked === $assignments[0]->getAnswer() ? $this->translator->trans('push.reminder_unanswered') : '',
@@ -185,7 +185,7 @@ final readonly class ReminderNews
             $this->translator->trans('push.reminder_title_many', ['count' => \count($assignments)]),
             $this->lines(array_map(fn (Assignment $assignment): string => implode(', ', array_filter([
                 $assignment->getPerformance()->getShow()->getTitle(),
-                $this->presenter->nameAndTown($assignment->getPerformance()->getVenue()),
+                $this->presenter->where($assignment->getPerformance()),
                 $this->presenter->times($assignment->getPerformance()),
             ], static fn (string $part): bool => '' !== $part)), $assignments)),
             $this->urls->generate('app_home'),
@@ -200,7 +200,7 @@ final readonly class ReminderNews
         if (1 === \count($assignments)) {
             return new News(
                 $this->translator->trans('push.nudge_title', ['show' => $first->getShow()->getTitle()]),
-                $this->presenter->dates($first).', '.$this->presenter->nameAndTown($first->getVenue()),
+                $this->presenter->dates($first).', '.$this->presenter->where($first),
                 $this->presenter->url($first),
                 'nudge-'.$first->getId()->toRfc4122(),
             );
@@ -238,7 +238,7 @@ final readonly class ReminderNews
     {
         $performance = $assignment->getPerformance();
 
-        return \sprintf('%s: %s, %s', $this->presenter->dates($performance), $performance->getShow()->getTitle(), $this->presenter->nameAndTown($performance->getVenue()));
+        return \sprintf('%s: %s, %s', $this->presenter->dates($performance), $performance->getShow()->getTitle(), $this->presenter->where($performance));
     }
 
     /** @param list<string> $lines */

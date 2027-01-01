@@ -13,12 +13,12 @@
         {% endif %}
         <form action="{{ performance ? path('app_performance_sheet', {id: performance.id}) : path('app_venue_sheet', {id: venue.id}) }}" data-sheet-target="form" data-action="change->sheet#refresh">
             <input type="hidden" name="chosen" value="1">
-            <fieldset>
+            {% if parts is not empty %}<fieldset>
                 <legend>{{ 'venue.sheet_parts'|trans }}</legend>
                 {% for part, chosen in parts %}
                     <label class="choice"><input type="checkbox" name="parts[]" value="{{ part }}"{{ chosen ? ' checked' }}> {{ {people: 'calendar.people', contacts: 'nav.contacts', equipment: 'equipment.title', patches: 'venue.sheet_patches', photos: 'attachment.photos_title'}[part]|trans }}</label>
                 {% endfor %}
-            </fieldset>
+            </fieldset>{% endif %}
             <p class="hint">{{ (performance ? 'performance.sheet_help' : 'venue.sheet_help')|trans }}</p>
             <div class="form-actions">
                 <button type="button" class="button button-primary" data-sheet-target="print" data-action="sheet#print" hidden>{{ 'venue.sheet_print'|trans }}</button>
@@ -74,6 +74,7 @@
             {% endif %}
         {% endif %}
 
+        {% if venue %}
         <header>
             <{{ performance ? 'h2' : 'h1' }}{% if performance %} class="sheet-venue"{% endif %}>{{ venue.name }}{% if performance and venue.hasSeveralSpaces %}, {{ performance.space.name }}{% endif %}</{{ performance ? 'h2' : 'h1' }}>
             {% if venue.address or venue.postalTown or venue.country %}<address>{{ [venue.address, ui.place(venue.postalTown, venue.country)|trim]|filter(v => v)|join(', ') }}</address>{% endif %}
@@ -84,6 +85,12 @@
                 {% if venue.uncertain %}{{ 'origin.uncertain_help'|trans }}{% endif %}
             </p>
         </header>
+        {% else %}
+        <header>
+            <h2 class="sheet-venue">{{ performance.placeName }}</h2>
+            {% if performance.placeAddress %}<address>{{ performance.placeAddress }}</address>{% endif %}
+        </header>
+        {% endif %}
 
         {% if contacts is not empty %}
             <section>
@@ -103,10 +110,10 @@
             </section>
         {% endif %}
 
-        {% if venue.access %}<section><h2>{{ 'venue.access'|trans }}</h2><div class="prose">{{ venue.access|remarks }}</div></section>{% endif %}
-        {% if venue.remarks %}<section><h2>{{ 'venue.remarks'|trans }}</h2><div class="prose">{{ venue.remarks|remarks }}</div></section>{% endif %}
+        {% if venue and venue.access %}<section><h2>{{ 'venue.access'|trans }}</h2><div class="prose">{{ venue.access|remarks }}</div></section>{% endif %}
+        {% if venue and venue.remarks %}<section><h2>{{ 'venue.remarks'|trans }}</h2><div class="prose">{{ venue.remarks|remarks }}</div></section>{% endif %}
 
-        {% for space in performance ? [performance.space] : venue.activeSpaces %}
+        {% for space in performance ? [performance.space]|filter(one => one) : venue.activeSpaces %}
             <section>
                 <h2>{{ venue.hasSeveralSpaces ? space.name : 'space.title'|trans }}</h2>
                 {{ include('venue/_space.html.twig') }}

@@ -3,7 +3,7 @@
 <ul class="rows agenda">
     {% for performance in performances %}
         {% set venue = performance.venue %}
-        {% set place = [here|default ? performance.show.company : (by == 'show' ? venue|name_and_town : venue|town_beside), venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') %}
+        {% set place = [here|default ? performance.show.company : (by == 'show' ? performance|where : (venue ? venue|town_beside : performance.placeAddress)), venue and venue.hasSeveralSpaces ? performance.space.name : null]|filter(v => v)|join(', ') %}
         <li{% if performance.cancelled %} class="is-cancelled"{% endif %}><a class="row-link" href="{{ path('app_performance_show', {id: performance.id}) }}">
             <span class="row-day">
                 {% if performance.run -%}
@@ -12,7 +12,7 @@
                     <b>{{ performance.startsOn|date('j. n.', 'UTC') }}</b> <span>{{ performance.startsOn|format_date(pattern: 'EEEE', timezone: 'UTC') }}</span>
                 {%- endif %}
             </span>
-            <span class="row-title"><span class="named">{{ by == 'show' ? performance.show.title : venue.name }}</span> {{ ui.status(performance) }}</span>
+            <span class="row-title"><span class="named">{{ by == 'show' ? performance.show.title : performance.placeLabel }}</span> {{ ui.status(performance) }}</span>
             <span class="row-detail">{{ place }}</span>
         </a></li>
     {% endfor %}

@@ -16,6 +16,7 @@ letter.too_big: "The chosen files are larger than {{ limit }} MB together. Leave
 letter.nothing_chosen: Choose what goes into the letter.
 incoming.show_missing: Choose a show, or enter the title of a new one.
 performance.space_missing: Choose a venue.
+performance.two_places: A venue is chosen as well. Clear one of the two.
 form.day_invalid: Enter the day as 27. 12. 2026.
 form.time_invalid: "Enter the time as 14:30."
 performance.date_missing: Enter the day.

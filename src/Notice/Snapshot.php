@@ -29,7 +29,7 @@ final class Snapshot
     /** @return array<string, string|null> */
     public static function of(Performance $performance): array
     {
-        return self::from($performance->getStatus(), $performance->isArchived(), $performance->getSpace(), $performance->getCallTime(), $performance->getStartTime(), $performance->getEndTime());
+        return self::from($performance->getStatus(), $performance->isArchived(), self::place($performance->getSpace(), $performance->getPlaceName(), $performance->getPlaceAddress()), $performance->getCallTime(), $performance->getStartTime(), $performance->getEndTime());
     }
 
     /**
@@ -46,12 +46,13 @@ final class Snapshot
         // As it came from the database, which is the word and not the case.
         $status = \is_string($status) ? PerformanceStatus::tryFrom($status) : $status;
         $space = $old('space', $performance->getSpace());
+        $text = static fn (string $field, ?string $now): ?string => \is_string($value = $old($field, $now)) ? $value : null;
         $time = static fn (string $field, ?\DateTimeImmutable $now): ?\DateTimeImmutable => ($value = $old($field, $now)) instanceof \DateTimeImmutable ? $value : null;
 
         return self::from(
             $status instanceof PerformanceStatus ? $status : $performance->getStatus(),
             null !== $old('archivedAt', $performance->isArchived() ? true : null),
-            $space instanceof Space ? $space : null,
+            self::place($space instanceof Space ? $space : null, $text('placeName', $performance->getPlaceName()), $text('placeAddress', $performance->getPlaceAddress())),
             $time('callTime', $performance->getCallTime()),
             $time('startTime', $performance->getStartTime()),
             $time('endTime', $performance->getEndTime()),
@@ -87,13 +88,19 @@ final class Snapshot
         return $what;
     }
 
+    /** The space, or where it is instead. */
+    private static function place(?Space $space, ?string $name, ?string $address): ?string
+    {
+        return null === $space ? implode(', ', array_filter([$name, $address])) ?: null : $space->getId()->toRfc4122();
+    }
+
     /** @return array<string, string|null> */
-    private static function from(PerformanceStatus $status, bool $gone, ?Space $space, ?\DateTimeImmutable ...$times): array
+    private static function from(PerformanceStatus $status, bool $gone, ?string $place, ?\DateTimeImmutable ...$times): array
     {
         return [
             'status' => $status->value,
             'gone' => $gone ? '1' : null,
-            'space' => $space?->getId()->toRfc4122(),
+            'space' => $place,
             'times' => implode('|', array_map(static fn (?\DateTimeImmutable $time): string => $time?->format(DateFormat::TIME) ?? '', $times)),
         ];
     }

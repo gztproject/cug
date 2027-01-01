@@ -710,6 +710,7 @@ input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), select, te
 .typeahead-list [role=option]:hover { background: var(--ground); }
 .typeahead-list [aria-selected=true] { background: var(--ground); box-shadow: inset 3px 0 var(--lamp-line); }
 .typeahead-nothing { color: var(--quiet); }
+.typeahead-list * + .typeahead-other { border-top: 1px solid var(--line); border-radius: 0 0 4px 4px; }
 textarea { min-height: 8rem; resize: vertical; field-sizing: content; }
 input[type=file] { width: 100%; margin-top: .375rem; padding: .75rem; border: 1px dashed var(--quiet); border-radius: 6px; font: inherit; color: var(--quiet); }
 input[type=file]::file-selector-button { min-height: 2.75rem; margin-right: 1rem; padding-inline: 1rem; border: 1px solid var(--edge); border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-weight: 650; }
@@ -724,6 +725,7 @@ form > h2 + .field, form > h2 + .field-pair > .field { margin-top: .75rem; }
 .more-fields { margin-top: 1.25rem; }
 .more-fields > summary { min-height: 2.75rem; padding-block: .5rem; color: var(--cue); cursor: pointer; }
 .more-fields .field { margin-top: .25rem; }
+.more-fields > .field + .field { margin-top: 1.25rem; }
 section > .more-fields { margin-top: 0; }
 section > .more-fields > summary { font-weight: 600; }
 /* A date in a heading moves to the next line as a whole. */
@@ -747,6 +749,11 @@ section > .more-fields > summary { font-weight: 600; }
 /* Many dates at once: a card for each on a phone, and lines of a table where there is room */
 
 .date-rows { list-style: none; margin: 0; padding: 0; }
+/* A place instead of a venue. Hidden before the script runs too, so that the rows don't jump. */
+.once-place { display: none; }
+.is-once > .once-place { display: grid; gap: .5rem; }
+@media (scripting: none) { .once-place { display: grid; gap: .5rem; } }
+.once .button-plain { justify-self: start; }
 .date-row { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; align-items: start; }
 .date-row > .field { grid-column: 1 / -1; min-width: 0; }
 .date-row > [data-cell=call], .date-row > [data-cell=start], .date-row > [data-cell=end] { grid-column: span 2; }

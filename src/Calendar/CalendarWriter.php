@@ -143,7 +143,7 @@ final readonly class CalendarWriter
     {
         $venue = $performance->getVenue();
 
-        return implode(', ', array_filter([
+        return implode(', ', array_filter(null === $venue ? [$performance->getPlaceName(), $performance->getPlaceAddress()] : [
             $venue->getName(),
             $venue->hasSeveralSpaces() ? $performance->getSpace()?->getName() : null,
             $venue->getAddress(),

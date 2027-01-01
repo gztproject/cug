@@ -63,15 +63,17 @@ final class VenueSheetController extends AppController
         $crew = $performance->getShow()->getCrew();
         // Who works is for the crew alone, as on the page of the performance.
         $seesPeople = null !== $crew && \in_array($crew, $this->currentUser()->getCalendarCrews(), true);
-        $parts = self::chosen($request, array_filter(self::PARTS_OF_A_PERFORMANCE, static fn (string $part): bool => 'people' !== $part || $seesPeople, \ARRAY_FILTER_USE_KEY));
+        $venue = $performance->getVenue();
+        // All but the people comes from the venue.
+        $parts = self::chosen($request, array_filter(self::PARTS_OF_A_PERFORMANCE, static fn (string $part): bool => 'people' === $part ? $seesPeople : null !== $venue, \ARRAY_FILTER_USE_KEY));
         $day = $performance->getStartsOn() ?? $time->today();
 
         return $this->render('venue/sheet.html.twig', [
-            ...$this->sheet($performance->getVenue(), $parts),
+            ...$this->sheet($venue, $parts),
             'performance' => $performance,
             'has_times' => true === $crew?->isCalendarEnabled(),
             'people' => ($parts['people'] ?? false) ? $assignments->findAt([$performance])[$performance->getId()->toRfc4122()] ?? [] : [],
-            'last_time' => $performances->findLastTroubleAt($performance->getVenue(), $this->currentUser(), $day),
+            'last_time' => null === $venue ? null : $performances->findLastTroubleAt($venue, $this->currentUser(), $day),
         ]);
     }
 
@@ -80,10 +82,13 @@ final class VenueSheetController extends AppController
      *
      * @return array<string, mixed>
      */
-    private function sheet(Venue $venue, array $parts): array
+    private function sheet(?Venue $venue, array $parts): array
     {
         $user = $this->currentUser();
         $wants = static fn (string $part): bool => $parts[$part] ?? false;
+        if (null === $venue) {
+            return ['venue' => null, 'parts' => $parts, 'contacts' => [], 'equipment' => EquipmentTree::of([]), 'patches' => [], 'photos' => []];
+        }
 
         return [
             'venue' => $venue,

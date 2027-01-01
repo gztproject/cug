@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+### Added
+
+- A performance doesn't need a venue. *Brez prizorišča, samo za enkrat* (Without a venue, just this once) on its form takes the name of a place and an address instead, for a garden, a square or a stage that stands for one evening. It is in the calendar, on the first page, on the sheet, in other calendars, in notifications and in the search like any other, and the address gives the directions. Nothing is added to the venues, and a venue can be chosen later.
+
+- The page for many dates takes such places too. Type where it is in the column for the venue and choose *samo za enkrat* (just this once) at the end of the list; the address can go below it. A typing mistake in a venue's name is still only pointed out, and never becomes a place by itself.
+
+- An event from a shared calendar can be confirmed the same way, with *Samo za enkrat* (Just this once) under *Uredi in potrdi* (Edit and confirm). Changes that come later keep it without a venue.
+
+### Changed
+
+- The database gets two columns for such places when the new version starts.
+
+- In the API the answer about a show has these performances too, with a new field `place`. For them `venue` and `space_id` are null, which neither could be before. The answer about a venue only gets the new field, which is null there. No version of the Unbound 512 app reads shows, so none of them is affected.
+
 ## [1.1.0] - 2026-12-30
 
 The code of 1.1.0-beta.3. Nothing changes in the compose file, the settings or the tables since 1.0.0.

@@ -61,7 +61,7 @@ class PerformanceRepository extends ServiceEntityRepository
         return $this->list($this->policy->restrict($query, 'sh', $user))[0] ?? null;
     }
 
-    /** @return list<Performance> newest first, at the venues that the user can see */
+    /** @return list<Performance> newest first, at the venues that the user can see or at none */
     public function findOfShow(Show $show, User $user, ?bool $archived = false): array
     {
         $query = $this->withShowAndVenue()
@@ -71,7 +71,7 @@ class PerformanceRepository extends ServiceEntityRepository
             $query->andWhere($archived ? 'p.archivedAt IS NOT NULL' : 'p.archivedAt IS NULL');
         }
 
-        return $this->list($this->policy->restrict($query, 'v', $user));
+        return $this->list($this->policy->restrict($query, 'v', $user, orNone: true));
     }
 
     /** @return list<Performance> newest first, those that used any revision of this patch, of the shows that the user can see */
@@ -101,7 +101,7 @@ class PerformanceRepository extends ServiceEntityRepository
      * @param list<Crew> $crews        of the user
      * @param bool       $onlyAssigned only where the user works
      *
-     * @return list<Performance> at the venues that the user can see
+     * @return list<Performance> at the venues that the user can see or at none
      */
     public function findInCalendar(User $user, array $crews, \DateTimeImmutable $today, \DateTimeImmutable $from, ?\DateTimeImmutable $to = null, bool $onlyAssigned = false): array
     {
@@ -127,13 +127,13 @@ class PerformanceRepository extends ServiceEntityRepository
                 ->setParameter('no', Answer::Declined->value);
         }
 
-        return $this->list($this->policy->restrict($query, 'v', $user));
+        return $this->list($this->policy->restrict($query, 'v', $user, orNone: true));
     }
 
     /**
      * Where this person was put and hasn't said yet whether they can come.
      *
-     * @return list<Performance> soonest first, from today on, at the venues that the user can see
+     * @return list<Performance> soonest first, from today on, at the venues that the user can see or at none
      */
     public function findWaitingForAnswerOf(User $user, \DateTimeImmutable $today, int $limit): array
     {
@@ -159,13 +159,13 @@ class PerformanceRepository extends ServiceEntityRepository
             ->setParameter('today', $today, 'date_immutable')
             ->setMaxResults($limit);
 
-        return $this->list($this->policy->restrict($query, 'v', $user));
+        return $this->list($this->policy->restrict($query, 'v', $user, orNone: true));
     }
 
     /**
      * What the user's own crews and the user have on from today, also with the calendar turned off. What others only share isn't theirs to go to.
      *
-     * @return list<Performance> soonest first, at the venues that the user can see
+     * @return list<Performance> soonest first, at the venues that the user can see or at none
      */
     public function findComing(User $user, \DateTimeImmutable $today, int $limit): array
     {
@@ -183,13 +183,13 @@ class PerformanceRepository extends ServiceEntityRepository
             ->setParameter('today', $today, 'date_immutable')
             ->setMaxResults($limit);
 
-        return $this->list($this->policy->restrict($query, 'v', $user));
+        return $this->list($this->policy->restrict($query, 'v', $user, orNone: true));
     }
 
     /**
      * Where this person works next, or works now. A date that is off isn't one to go to.
      *
-     * @return ?Performance at a venue that the user can see
+     * @return ?Performance at a venue that the user can see or at none
      */
     public function findNextCallOf(User $user, \DateTimeImmutable $today): ?Performance
     {
@@ -215,7 +215,7 @@ class PerformanceRepository extends ServiceEntityRepository
             ->setParameter('today', $today, 'date_immutable')
             ->setMaxResults(1);
 
-        return $this->list($this->policy->restrict($query, 'v', $user))[0] ?? null;
+        return $this->list($this->policy->restrict($query, 'v', $user, orNone: true))[0] ?? null;
     }
 
     /**
@@ -223,7 +223,7 @@ class PerformanceRepository extends ServiceEntityRepository
      *
      * @param list<Show> $shows
      *
-     * @return array<string, Performance> by the id of the show, at the venues that the user can see
+     * @return array<string, Performance> by the id of the show, at the venues that the user can see or at none
      */
     public function findNextOf(array $shows, User $user, \DateTimeImmutable $today): array
     {
@@ -235,7 +235,7 @@ class PerformanceRepository extends ServiceEntityRepository
             ->addOrderBy('p.id', 'DESC')
             ->setParameter('shows', array_map(static fn (Show $show): string => $show->getId()->toRfc4122(), $shows))
             ->setParameter('today', $today, 'date_immutable');
-        $performances = $this->list($this->policy->restrict($query, 'v', $user));
+        $performances = $this->list($this->policy->restrict($query, 'v', $user, orNone: true));
 
         $next = [];
         foreach ($performances as $performance) {
@@ -275,8 +275,9 @@ class PerformanceRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('p')
             ->addSelect('sh', 's', 'v')
             ->join('p.show', 'sh')
-            ->join('p.space', 's')
-            ->join('s.venue', 'v')
+            // Not every performance is at a venue.
+            ->leftJoin('p.space', 's')
+            ->leftJoin('s.venue', 'v')
             ->orderBy('p.startsOn', 'DESC')
             ->addOrderBy('p.id', 'DESC');
     }

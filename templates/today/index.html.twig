@@ -56,7 +56,7 @@
                         <li>
                             <a class="answer-what" href="{{ path('app_performance_show', {id: performance.id}) }}">
                                 <span class="row-title">{{ performance|dates }}, {{ performance.show.title }}</span>
-                                <span class="row-detail">{{ [performance.venue|name_and_town, performance|times]|filter(v => v)|join(', ') }}</span>
+                                <span class="row-detail">{{ [performance|where, performance|times]|filter(v => v)|join(', ') }}</span>
                             </a>
                             {{ include('performance/_answer.html.twig', {assignment: mine, back: 'home'}) }}
                         </li>
@@ -83,7 +83,11 @@
             </p>
             <h2 id="next-title"><a href="{{ path('app_performance_show', {id: next.id}) }}" data-keep>{{ show.title }}</a></h2>
             {% if next.status.value != 'confirmed' %}<p>{{ ui.status(next) }} {{ ('performance.status_' ~ next.status.value ~ '_help')|trans }}</p>{% endif %}
-            <p class="next-where"><a href="{{ path('app_venue_show', {id: venue.id}) }}" data-keep>{{ venue.name }}</a>{% if venue|town_beside %}, {{ venue.city }}{% endif %}{% if venue.hasSeveralSpaces %}, {{ next.space.name }}{% endif %}</p>
+            {% if venue %}
+                <p class="next-where"><a href="{{ path('app_venue_show', {id: venue.id}) }}" data-keep>{{ venue.name }}</a>{% if venue|town_beside %}, {{ venue.city }}{% endif %}{% if venue.hasSeveralSpaces %}, {{ next.space.name }}{% endif %}</p>
+            {% else %}
+                <p class="next-where">{{ [next.placeName, next.placeAddress]|filter(v => v)|join(', ') }}</p>
+            {% endif %}
             {% if times is not empty %}
                 <dl class="next-times">
                     {% for what, time in times %}<div><dt>{{ ('performance.' ~ what)|trans }}</dt><dd>{{ time|date('H:i', 'UTC') }}</dd></div>{% endfor %}
@@ -94,8 +98,10 @@
             {% if own and own.answer.value == 'asked' %}{{ include('performance/_answer.html.twig', {assignment: own, back: 'home'}) }}{% endif %}
             {{ include('performance/_last_time.html.twig') }}
             <div class="actions">
-                {% if venue.latitude is not null and venue.longitude is not null %}
+                {% if venue and venue.latitude is not null and venue.longitude is not null %}
                     {{ ui.directions(venue, venue.name, 'button button-primary') }}
+                {% elseif next.placeAddress %}
+                    {{ ui.directions_to(next.placeAddress, 'button button-primary') }}
                 {% endif %}
                 {% if reachable %}<a class="button button-secondary" href="tel:{{ reachable.contact.phone|tel }}">{{ ui.icon('call') }}{{ 'today.call'|trans({name: reachable.contact.name}) }}</a>{% endif %}
                 <a class="button button-secondary" href="{{ path('app_performance_sheet', {id: next.id}) }}">{{ ui.icon('print') }}{{ 'performance.sheet'|trans }}</a>
@@ -142,7 +148,7 @@
                     {% set performance = assignment.performance %}
                     <li><a class="row-link" href="{{ path('app_performance_show', {id: performance.id, _fragment: 'people'}) }}">
                         <span class="row-title">{{ assignment.person.name }} <span class="tag tag-{{ assignment.answer.value }}">{{ assignment.answer.label|trans }}</span></span>
-                        <span class="row-detail">{{ performance.show.title }}, {{ performance.venue|name_and_town }}</span>
+                        <span class="row-detail">{{ performance.show.title }}, {{ performance|where }}</span>
                         <span class="row-side">{{ performance|dates }}</span>
                         {% if assignment.reason %}<span class="row-note clamp">{{ 'answer.reason_given'|trans({reason: assignment.reason}) }}</span>{% endif %}
                     </a></li>

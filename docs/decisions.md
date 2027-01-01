@@ -175,6 +175,7 @@ Crews get their dates in calendars that others keep, one for each show or one fo
 - **Only whoever leads the crew sees the events.** A shared calendar can hold what isn't meant for everybody, and the crew sees a performance once it is confirmed.
 - **Venues are compared by name and town, without accents.** A town with one known venue proposes that one and says that it is a guess. What was decided once for a text such as "KD" counts the next time.
 - **A confirmed performance is the crew's own.** If the event changes or disappears, CUG shows what is different and asks. Otherwise a mistake in somebody else's calendar would move the crew's.
+- **A place can be taken from an event for that date only.** From then on a change of the event keeps it that way: a new time never makes a venue of it, and a new place is again only a place, unless it is a venue that CUG knows.
 - Repeated events are read one by one, up to 18 months ahead and at most 1000. Decisions about past events are forgotten after a year.
 - It only reads. Nothing about the crew goes back into the shared calendar.
 
@@ -201,6 +202,11 @@ A performance is one show in one space, on a day or a run of days. It is the lin
 - **A performance belongs to its show.** Whoever may change the show may change it. To see it, you have to see the show *and* the venue. On a shared venue, other crews don't learn that a private show played there; on a shared show, they don't learn about a private venue.
 - That includes *what went wrong*. If other crews should know something about the venue itself, it belongs in the venue's remarks, or in the answer to "Is this still current?".
 - **A show can only play where everybody who keeps it sees the venue.** Otherwise part of a crew would miss some of its own performances. For the same reason, a show can't move to a crew that can't see every venue where it played.
+- **A performance can be without a venue,** as the owner asked, for what happens once and leaves nothing to look up: a garden, a square, a stage for one evening. It then has the name of a place and an address as plain text. A venue for each would fill the list, the map and the search with places that nobody goes to again, and a venue that is hidden from all lists would be a second kind of venue that every page has to know.
+- It has one or the other, never both, and the database checks that. So nobody has to ask which of the two counts. Who changes their mind chooses a venue and clears the place; the form says so and clears nothing by itself.
+- **There is nothing that could hide such a place.** Whoever sees the show sees it, also on a show that is shared with everyone, and the form says that. A letter to somebody outside has its name without the address, as it has for venues.
+- **Among many dates a place is never taken from a typing mistake.** The list for a venue ends with what was typed, "samo za enkrat", but only a click or the arrow keys choose it. Leaving the field with something that is no venue says so, as before.
+- It has no map, contacts, equipment or patch of its own. What needs those is a venue.
 - A new show starts with the crew, not shared. A new venue starts shared.
 - The brief's three states are *planned*, *playing* and *archived*. The last one is the same archive that every record has, so it also has a date and can be undone. An archived show stays in the venue's list and in the search, marked, because old shows are what people look up.
 - **Many dates are entered on one page.** What is usual fills the empty fields only when somebody presses the button, so that they see what will be saved and can still empty a field. It isn't stored anywhere. The rows are saved together or not at all, otherwise somebody who corrects a mistake would enter the rest twice.
@@ -257,6 +263,7 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 
 - **`league/oauth2-server-bundle` for the sign-in.** It is maintained, supports Symfony 7.4 and has the MIT licence. Only the code with PKCE and the refresh token are switched on. The app's client is added by a migration, because it has no secret.
 - **Plain controllers, not API Platform.** There are a dozen requests, most of them read-only, and publishing has rules of its own. The OpenAPI document is written by hand, and the tests compare every answer with it.
+- **A performance without a venue made two fields of version 1 nullable,** `venue` and `space_id` in the answer about a show. Strictly that loosens a promise. Agreed with the app's side on 1 January 2027, because its app is the only one that can sign in, no version of it asks for shows, and its reader passes over the new field `place`. The other ways were to leave such performances out, which makes a show look shorter than it is, or to put them into a second list that every later app has to join again. What the app does rely on stays: in the answer about a venue every performance has its show's title and its first day.
 - **The consent page asks every time.** Any app on a phone can claim the callback address, so an earlier yes proves nothing.
 - **Refresh tokens change with every use, with one exception.** If the answer with the new one got lost, the old one works again until the new one has been used. Without that, bad reception would sign phones out. A copied token still shows, because two devices then use tokens from the same place, and that signs the device out.
 - **The database has no usable token,** only their numbers. The tokens themselves are signed or encrypted.

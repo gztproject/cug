@@ -45,7 +45,7 @@ final readonly class EventDecisions
         return hash('xxh128', json_encode([
             $event->getState(), $event->getTitle(), $event->getLocation(), $event->getDescription(),
             $event->getStartsOn()->format('Y-m-d'), $event->getEndsOn()?->format('Y-m-d'), $event->getStartTime()?->format('H:i'), $event->getEndTime()?->format('H:i'),
-            $review->performance?->getId(), $review->show?->getId(), $review->newShow, $review->space?->getId(), $review->newVenue, $review->newVenueCity,
+            $review->performance?->getId(), $review->show?->getId(), $review->newShow, $review->space?->getId(), $review->newVenue, $review->newVenueCity, $review->once,
         ], \JSON_THROW_ON_ERROR | \JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
@@ -192,7 +192,7 @@ final readonly class EventDecisions
             $calendar->setShow($show);
         }
         $space = $review->space;
-        if (null === $space) {
+        if (null === $space && !$review->once) {
             // Everybody sees it, as when somebody adds a venue by hand.
             $venue = new Venue($by, new Scope($crew, true))->setName((string) $review->newVenue)->setCity($review->newVenueCity);
             $details = $review->venueDetails;
@@ -203,6 +203,12 @@ final readonly class EventDecisions
             $space = $venue->getActiveSpaces()[0];
         }
         $performance ??= new Performance($show, $space);
+        if (null !== $space) {
+            $performance->setPlaceName(null)->setPlaceAddress(null);
+        } elseif ($performance->getPlaceName() !== $review->placeName()) {
+            $details = $review->venueDetails;
+            $performance->setPlaceName($review->placeName())->setPlaceAddress($details?->name === $review->newVenue && $details?->city === $review->newVenueCity ? $details?->addressLine() : null);
+        }
         $performance->setSpace($space)
             ->setStartsOn($review->startsOn)
             ->setEndsOn($review->endsOn)

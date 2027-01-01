@@ -270,7 +270,7 @@ paths:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: The show, with the performances at venues that the user can see.
+          description: The show, with the performances at venues that the user can see, and those that aren't at a venue.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Show' }
@@ -562,19 +562,28 @@ components:
         revision: { type: integer }
     Performance:
       type: object
-      description: One show in one space, on one or more days.
-      required: [id, show, venue, space_id, starts_on, ends_on, status, notes, problems, patch]
+      description: One show in one space, or at a place that is no venue, on one or more days. It has either a venue with a space_id, or a place.
+      required: [id, show, venue, space_id, place, starts_on, ends_on, status, notes, problems, patch]
       properties:
         id: { type: string, format: uuid }
         show: { $ref: '#/components/schemas/ShowTitle' }
-        venue: { $ref: '#/components/schemas/Place' }
-        space_id: { type: string, format: uuid }
+        venue: { nullable: true, description: "Null when it isn't at a venue. That only happens in the answer about a show.", allOf: [{ $ref: '#/components/schemas/Place' }] }
+        space_id: { type: string, format: uuid, nullable: true, description: "Null when it isn't at a venue." }
+        place: { $ref: '#/components/schemas/OneOffPlace' }
         starts_on: { type: string, format: date }
         ends_on: { type: string, format: date, nullable: true, description: "Null when it was a single day." }
         status: { type: string, enum: [option, confirmed, cancelled], description: "An option is held for the show but not agreed yet. Treat a value that you don't know as confirmed." }
         notes: { type: string, nullable: true, description: "Markdown." }
         problems: { type: string, nullable: true, description: "What went wrong." }
         patch: { $ref: '#/components/schemas/PatchUse' }
+    OneOffPlace:
+      type: object
+      nullable: true
+      description: Where it is when it isn't at a venue, such as a garden or a square. Null at a venue.
+      required: [name, address]
+      properties:
+        name: { type: string }
+        address: { type: string, nullable: true, description: "In one line, as somebody typed it." }
     ShowTitle:
       type: object
       required: [id, title]

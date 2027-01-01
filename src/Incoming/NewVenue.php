@@ -17,4 +17,10 @@ final readonly class NewVenue
         public ?string $country,
     ) {
     }
+
+    /** In one line, for the way there. A town alone isn't an address. */
+    public function addressLine(): ?string
+    {
+        return null === $this->address ? null : mb_substr(implode(', ', array_filter([$this->address, trim($this->postalCode.' '.$this->city)])), 0, 255);
+    }
 }

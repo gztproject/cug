@@ -13,6 +13,7 @@ use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\ChoiceList\ChoiceList;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -30,7 +31,11 @@ final class PerformanceRowType extends AbstractType
         if (true === $options['with_day']) {
             $builder->add('startsOn', DayType::class, ['label' => 'performance.starts_on', 'required' => false]);
         }
-        $builder->add('space', SpaceChoiceType::class, ['choices' => $options['spaces'], 'required' => false]);
+        $builder
+            ->add('space', SpaceChoiceType::class, ['choices' => $options['spaces'], 'required' => false])
+            // Instead of it, for what isn't at a venue. The columns of the page have no heading for these two.
+            ->add('placeName', TextType::class, ['label' => 'performance.place_name', 'required' => false, 'attr' => ['placeholder' => 'performance.place_name', 'autocomplete' => 'off']])
+            ->add('placeAddress', TextType::class, ['label' => 'performance.place_address', 'required' => false, 'attr' => ['placeholder' => 'performance.place_address', 'autocomplete' => 'off']]);
         if (true === $options['times']) {
             $builder
                 ->add('callTime', TimeOfDayType::class, ['label' => 'performance.call_time', 'required' => false])

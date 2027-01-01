@@ -71,7 +71,7 @@
                             {% if performance.status.value != 'confirmed' %}<span class="calendar-status">{{ performance.status.label|trans }}</span>{% endif %}
                             {% if own and own.answer.value == 'asked' and not performance.cancelled and not day.isPast %}<span class="calendar-status">{{ 'answer.mine_asked'|trans }}</span>{% endif %}
                             {% if performance.run %}<span>{{ 'calendar.run_day'|trans({day: run_day, days: performance.startsOn.diff(performance.endsOn).days + 1}) }}</span>{% endif %}
-                            <span>{{ performance.venue|name_and_town }}</span>
+                            <span>{{ performance|where }}</span>
                             {% if performance|times %}<span>{{ performance|times }}</span>{% endif %}
                             {% if crews|length > 1 and not crew %}<span>{{ performance.show.crew.name }}</span>{% endif %}
                             {% if not can_assign and (people is not empty or not day.isPast) %}<span class="calendar-people">{{ people|who_works }}</span>{% endif %}

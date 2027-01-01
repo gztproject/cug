@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\User;
 use App\Entity\Venue;
@@ -124,6 +125,33 @@ final class ApiTest extends AppTestCase
 
         self::assertSame(200, $this->api($tokens, '/attachments/'.$file->getId().'/file'));
         self::assertSame(SampleFiles::pdf('različica A'), $this->client->getInternalResponse()->getContent());
+    }
+
+    public function testAPerformanceWithoutAVenueHasAPlace(): void
+    {
+        $show = $this->show($this->editor, 'sever', true);
+        $there = $this->performance($show, $this->venue);
+        $elsewhere = new Performance($show)->setPlaceName('Grajski trg')->setPlaceAddress('Izmišljena pot 3, 2250 Ptuj')->setStartsOn(new \DateTimeImmutable('2031-03-15'));
+        $this->em()->persist($elsewhere);
+        $this->em()->flush();
+        $tokens = $this->connect($this->editor);
+
+        self::assertSame(200, $this->api($tokens, '/shows/'.$show->getId()));
+        $of = fn (string $number, string ...$fields): array => array_map(fn (string $field): mixed => $this->value("performances.$number.$field"), $fields);
+        $numbers = [$this->text('performances.0.id') => '0', $this->text('performances.1.id') => '1'];
+        self::assertSame(
+            [null, null, null, 'Grajski trg', 'Izmišljena pot 3, 2250 Ptuj'],
+            $of($numbers[$elsewhere->getId()->toRfc4122()], 'venue', 'space_id', 'patch', 'place.name', 'place.address'),
+        );
+        self::assertSame(
+            [$this->venue->getId()->toRfc4122(), $there->getSpace()?->getId()->toRfc4122(), null],
+            $of($numbers[$there->getId()->toRfc4122()], 'venue.id', 'space_id', 'place'),
+        );
+
+        // The app reads these, and can't open the venue when one has no title or no first day.
+        self::assertSame(200, $this->api($tokens, '/venues/'.$this->venue->getId()));
+        self::assertSame([$there->getId()->toRfc4122()], $this->value('performances.*.id'));
+        self::assertSame([$show->getTitle(), $there->getStartsOn()?->format('Y-m-d')], [$this->value('performances.0.show.title'), $this->value('performances.0.starts_on')]);
     }
 
     public function testAPatchFileIsNotSentTwice(): void

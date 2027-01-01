@@ -95,6 +95,13 @@ The owner added these after writing it:
 - A new kind of news is a case in `NoticeKind` with its usual choices, two texts under `notice.kind_…`, and a sender that calls `Notifier::tell()`. The table on the profile page and the saving follow by themselves.
 - What happens in a request and is told later goes through `PendingNews`, with how things were before. What depends on the time is a mark on the `Assignment`, set before sending, so a failure can't repeat it every minute.
 
+**Performances without a venue:**
+
+- `Performance::getVenue()` is null for one that isn't at a venue, and `getPlaceName()` says where it is. Use `getPlaceLabel()`, or the filter `where` with the town, wherever a page only names the place. A query over performances joins the space and venue with `leftJoin`, and `ScopePolicy::restrict()` takes `orNone: true` for the venue.
+- On the page for many dates the column for the venue takes one too: `typeahead_controller.js` offers what was typed as the last thing in the list, and `once_controller.js` puts it into the field for a place. Without JavaScript all three fields are there.
+- In the API only the answer about a show has them, with `place` instead of `venue`, as [agreed with the app's side](docs/decisions.md#the-app-and-the-api). The app doesn't read shows yet.
+- »Brez prizorišča, samo za enkrat« is a first wording that the owner hasn't confirmed.
+
 **Who works, and their answers:**
 
 - An `Assignment` is for a user or for a contact, never both; the database checks it. `getPerson()` gives whichever it is, and `Roster` lists whom a crew can put on a date.
@@ -162,7 +169,7 @@ The owner added these after writing it:
 - "Near me" was tried with a made-up position in a desktop browser, not on a phone.
 - **No phone has opened a navigation app from here.** The links were checked in a desktop browser that said it was an Android phone, an iPhone and an iPad.
 - **The page for Unbound 512 was tried with an invented file of 60 MB,** not with the real app, and nothing was installed on a phone from it.
-- No released version of the Unbound 512 app talks to the API yet. The sample script and the tests did, and a real browser showed the sign-in page.
+- The Unbound 512 app has its part for CUG since its `v0.1.0-beta.2`. From here it wasn't tried against a server; the sample script and the tests were, and a real browser showed the sign-in page.
 - The venue files in the tests are invented after the app's source. One file that the app itself saved was tried on the owner's machine, with dimmers only: it was read and changed, and everything else in it stayed the same. No real file with moving heads was at hand.
 - The publish workflow has run on GitHub for beta tags and for the release 1.0.0. No release candidate and no development version has been tagged; those channels were only rehearsed with a local registry.
 - The Slovenian texts were not written by a stage technician. Terms such as *prizorišče*, *obešanje*, *patch* and *naprave* (heads), and the names in the equipment tree, need the owner's eye. The owner has settled two: a DMX universe is *univerza*, and moving heads stay *moving-head*.

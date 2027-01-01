@@ -24,7 +24,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * One show in one space, on a day or a run of days. It is what connects shows and venues.
  *
  * Part of its show, so whoever may change the show may change it. It is seen by
- * whoever can see both the show and the venue.
+ * whoever can see both the show and the venue. One that isn't at a venue says itself where it is,
+ * and is seen by whoever can see the show.
  */
 #[ORM\Entity(repositoryClass: PerformanceRepository::class)]
 #[ORM\Index(name: 'idx_performance_starts_on', fields: ['startsOn'])]
@@ -41,10 +42,20 @@ class Performance implements Tracked, Archivable
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Show $show;
 
+    /** None for one that isn't at a venue. Then it has the name of a place instead, and never both. */
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    #[Assert\NotNull(message: 'performance.space_missing')]
-    private ?Space $space; // @phpstan-ignore doctrine.associationType (only null while the form is open)
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?Space $space;
+
+    /** Somebody's garden, or a stage that stands for one evening: nothing to keep among the venues. */
+    #[ORM\Column(length: 160, nullable: true)]
+    #[Assert\Length(max: 160)]
+    private ?string $placeName = null;
+
+    /** Of that place, for the way there. */
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $placeAddress = null;
 
     #[ORM\Column(type: 'date_immutable')]
     #[Assert\NotNull(message: 'performance.date_missing')]
@@ -117,9 +128,50 @@ class Performance implements Tracked, Archivable
         return $this;
     }
 
-    public function getVenue(): Venue
+    /** None for one that isn't at a venue, see getPlaceName(). */
+    public function getVenue(): ?Venue
     {
-        return $this->space?->getVenue() ?? throw new \LogicException('A saved performance always has a space.');
+        return $this->space?->getVenue();
+    }
+
+    public function getPlaceName(): ?string
+    {
+        return $this->placeName;
+    }
+
+    public function setPlaceName(?string $placeName): static
+    {
+        $this->placeName = $placeName;
+
+        return $this;
+    }
+
+    public function getPlaceAddress(): ?string
+    {
+        return $this->placeAddress;
+    }
+
+    public function setPlaceAddress(?string $placeAddress): static
+    {
+        $this->placeAddress = $placeAddress;
+
+        return $this;
+    }
+
+    /** What the place is called, a venue or not. */
+    public function getPlaceLabel(): string
+    {
+        return $this->space?->getVenue()->getName() ?? $this->placeName ?? '';
+    }
+
+    #[Assert\Callback]
+    public function validatePlace(ExecutionContextInterface $context): void
+    {
+        if (null === $this->space && null === $this->placeName) {
+            $context->buildViolation('performance.space_missing')->atPath('space')->addViolation();
+        } elseif (null !== $this->space && (null !== $this->placeName || null !== $this->placeAddress)) {
+            $context->buildViolation('performance.two_places')->atPath('placeName')->addViolation();
+        }
     }
 
     public function getPatchRevision(): ?PatchRevision

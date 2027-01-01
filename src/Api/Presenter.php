@@ -207,8 +207,9 @@ final readonly class Presenter
         return [
             'id' => $performance->getId()->toRfc4122(),
             'show' => ['id' => $show->getId()->toRfc4122(), 'title' => $show->getTitle()],
-            'venue' => ['id' => $venue->getId()->toRfc4122(), 'name' => $venue->getName(), 'city' => $venue->getCity()],
+            'venue' => null === $venue ? null : ['id' => $venue->getId()->toRfc4122(), 'name' => $venue->getName(), 'city' => $venue->getCity()],
             'space_id' => $performance->getSpace()?->getId()->toRfc4122(),
+            'place' => null === $venue ? ['name' => $performance->getPlaceName(), 'address' => $performance->getPlaceAddress()] : null,
             'starts_on' => $performance->getStartsOn()?->format('Y-m-d'),
             'ends_on' => $performance->getEndsOn()?->format('Y-m-d'),
             'status' => $performance->getStatus()->value,

@@ -134,6 +134,7 @@ final class PerformanceController extends AppController
     public function show(Performance $performance, PerformanceRepository $performances, SiteTime $time): Response
     {
         $day = $performance->getStartsOn() ?? $time->today();
+        $venue = $performance->getVenue();
         $crew = $performance->getShow()->getCrew();
         $canAssign = true === $crew?->isCalendarEnabled() && $this->isGranted(Permission::MANAGE, $crew);
         $isOwnCalendar = $canAssign || (null !== $crew && \in_array($crew, $this->currentUser()->getCalendarCrews(), true));
@@ -148,7 +149,7 @@ final class PerformanceController extends AppController
             'own' => array_find($people, fn (Assignment $assignment): bool => $assignment->isFor($this->currentUser())),
             'can_assign' => $canAssign,
             // For whoever is still to go there. Afterwards it has its own "what went wrong".
-            'last_time' => ($performance->getEndsOn() ?? $day) >= $time->today() ? $performances->findLastTroubleAt($performance->getVenue(), $this->currentUser(), $day) : null,
+            'last_time' => null !== $venue && ($performance->getEndsOn() ?? $day) >= $time->today() ? $performances->findLastTroubleAt($venue, $this->currentUser(), $day) : null,
         ]);
     }
 

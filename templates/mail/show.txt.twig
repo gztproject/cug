@@ -12,7 +12,7 @@
 
 {{ 'performance.coming'|trans|upper }}
 {% for performance in performances %}
-- {{ performance|dates }}: {{ performance.venue|name_and_town }}{{ performance.venue.hasSeveralSpaces ? ', ' ~ performance.space.name }}
+- {{ performance|dates }}: {{ performance|where }}{{ performance.venue and performance.venue.hasSeveralSpaces ? ', ' ~ performance.space.name }}
 {% endfor %}
 {% endif %}
 {% if 'remarks' in letter.parts %}

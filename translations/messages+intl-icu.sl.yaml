@@ -272,6 +272,14 @@ performance:
     choose_space: Izberi prizorišče
     venue_missing: Prizorišča ni na seznamu?
     venue_hidden: Tega prizorišča ne vidijo vsi, ki vodijo predstavo, zato ga ni mogoče izbrati. Pri prizorišču nastavi, da ga vidi ista ekipa ali vsi.
+    no_venue: Brez prizorišča, samo za enkrat
+    no_venue_help: Za vrt, trg ali oder, ki stoji en večer. Kraj ostane samo pri tej izvedbi in ne pride med prizorišča. Vidi ga vsak, ki vidi predstavo.
+    place_name: Kje
+    place_name_help: Na primer Grajski trg, Ptuj.
+    place_address: Naslov
+    place_address_help: Za pot do tja.
+    once_help: "Če kraj ni prizorišče, napiši njegovo ime in na koncu seznama izberi »samo za enkrat«."
+    once_option: "»{name}«, samo za enkrat"
     to_venue: Stran prizorišča
     to_calendar: V moj koledar
     starts_on: Dan
@@ -403,6 +411,7 @@ incoming:
     venue: Prizorišče
     is_new: novo
     is_guess: edino v tem kraju
+    is_once: samo za enkrat
     unknown: Ni jasno
     which_venue: Katero prizorišče?
     choose_in: "{town}: {count, plural, one {# prizorišče} two {# prizorišči} few {# prizorišča} other {# prizorišč}}"
@@ -435,6 +444,8 @@ incoming:
     new_venue: Ime novega prizorišča
     new_venue_help: Samo če ga ni na seznamu.
     new_venue_city: Kraj novega prizorišča
+    once: Samo za enkrat
+    once_help: Ime in kraj ostaneta pri tej izvedbi, novo prizorišče ne nastane.
     confirmed: Potrjeno. Izvedba je v koledarju ekipe.
     confirmed_many: "{count, plural, =0 {Nič ni bilo potrjeno, ker se je medtem nekaj spremenilo. Preveri še enkrat.} one {Potrjen je # dogodek.} two {Potrjena sta # dogodka.} few {Potrjeni so # dogodki.} other {Potrjenih je # dogodkov.}}"
     rejected: Zavrnjeno. Najdeš ga spodaj med zavrnjenimi.

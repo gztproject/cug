@@ -52,7 +52,7 @@ final readonly class ScopeGuard
         return array_all($this->performances->findBy(['show' => $show]), function (Performance $performance) use ($show): bool {
             $venue = $performance->getVenue();
 
-            return $this->policy->keeperSees($show, $venue->getScope(), $venue->getOwner());
+            return null === $venue || $this->policy->keeperSees($show, $venue->getScope(), $venue->getOwner());
         });
     }
 

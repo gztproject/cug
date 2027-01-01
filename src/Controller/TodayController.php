@@ -54,7 +54,7 @@ final class TodayController extends AppController
             'has_people' => $hasPeople,
             'people' => null !== $next && $hasPeople ? $assignments->findAt([$next])[$next->getId()->toRfc4122()] ?? [] : [],
             'contacts' => null === $venue ? [] : $contacts->findAt($venue, $user),
-            'last_time' => null === $next ? null : $performances->findLastTroubleAt($next->getVenue(), $user, $next->getStartsOn() ?? $time->today()),
+            'last_time' => null === $next || null === $venue ? null : $performances->findLastTroubleAt($venue, $user, $next->getStartsOn() ?? $time->today()),
             // Where this person was put and hasn't said yet whether they can come.
             'asked' => $asked = $performances->findWaitingForAnswerOf($user, $time->today(), self::SHOWN),
             'asked_as' => $this->own($assignments->findAt($asked), $user),

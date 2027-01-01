@@ -81,7 +81,7 @@ final readonly class AnswerNews
         return new News(
             $this->translator->trans($assignment->isDeclined() ? 'push.declined_title' : 'push.accepted_title', ['name' => $name, 'show' => $performance->getShow()->getTitle()]),
             implode("\n", array_filter([
-                $this->presenter->dates($performance).', '.$this->presenter->nameAndTown($performance->getVenue()),
+                $this->presenter->dates($performance).', '.$this->presenter->where($performance),
                 $assignment->getReason(),
             ], static fn (?string $line): bool => null !== $line && '' !== $line)),
             $this->urls->generate('app_performance_people', ['id' => $performance->getId()]),

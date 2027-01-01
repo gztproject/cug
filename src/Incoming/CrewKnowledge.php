@@ -50,12 +50,12 @@ final class CrewKnowledge
         foreach ($confirmed as $event) {
             $performance = $event->getPerformance();
             $space = $performance?->getSpace();
-            if (null === $performance || null === $space) {
+            if (null === $performance) {
                 continue;
             }
             $this->taken[$event->getCalendar()->getId()->toRfc4122()][$performance->getId()->toRfc4122()] = true;
             $location = SimilarVenues::plain($event->getConfirmed('location') ?? '');
-            if ('' !== $location && !$space->isArchived() && \in_array($space->getVenue(), $venues, true)) {
+            if ('' !== $location && null !== $space && !$space->isArchived() && \in_array($space->getVenue(), $venues, true)) {
                 $this->spaceOf[$location] ??= $space;
             }
             if (\in_array($performance->getShow(), $shows, true)) {

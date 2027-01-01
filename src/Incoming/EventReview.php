@@ -32,6 +32,9 @@ final class EventReview
     #[Assert\Length(max: 120)]
     public ?string $newVenueCity = null;
 
+    /** Whether the new one is only the place of this performance, and isn't added to the venues. */
+    public bool $once = false;
+
     /** The rest of what the calendar says about a new venue. Not asked for. */
     public ?NewVenue $venueDetails = null;
 
@@ -58,7 +61,8 @@ final class EventReview
         $review->performance = $own ?? $proposal->performance;
         $review->show = $review->performance?->getShow() ?? $proposal->show;
         $review->newShow = null === $review->show && '' !== $proposal->newShow ? $proposal->newShow : null;
-        $review->space = $review->performance?->getSpace() ?? $proposal->space;
+        // One that isn't at a venue stays so, whatever the town suggests.
+        $review->space = null === $review->performance ? $proposal->space : $review->performance->getSpace();
         if (null !== $review->performance) {
             $review->copy($review->performance);
         }
@@ -74,16 +78,22 @@ final class EventReview
                 };
             }
         }
-        if (null !== $own && \in_array('location', $event->getChanges(), true)) {
+        $moved = null !== $own && \in_array('location', $event->getChanges(), true);
+        if ($moved) {
             $review->space = $proposal->space;
         }
         if (null === $own) {
             $review->notes ??= $event->getDescription();
         }
         if (null === $review->space) {
+            // What isn't at a venue doesn't make one by moving either.
+            $review->once = null !== $review->performance?->getPlaceName();
             $review->venueDetails = $proposal->newVenue;
             $review->newVenue = $proposal->newVenue?->name;
             $review->newVenueCity = $proposal->newVenue->city ?? $proposal->town;
+            if ($review->once && !$moved) {
+                [$review->newVenue, $review->newVenueCity] = [$review->performance?->getPlaceName(), null];
+            }
         }
 
         return $review;
@@ -92,7 +102,15 @@ final class EventReview
     /** Whether it says where, at least as well as an address on a letter. "Krško" alone isn't enough for a new venue. */
     public function saysWhere(): bool
     {
-        return null !== $this->space || (null !== $this->newVenue && null !== $this->newVenueCity);
+        return null !== $this->space || ($this->once ? '' !== $this->placeName() : null !== $this->newVenue && null !== $this->newVenueCity);
+    }
+
+    /** The place of a performance that isn't at a venue: "Grajski trg, Ptuj". */
+    public function placeName(): string
+    {
+        $town = $this->newVenueCity;
+
+        return mb_substr(implode(', ', array_filter([$this->newVenue, null !== $town && false !== mb_stripos($this->newVenue ?? '', $town) ? null : $town])), 0, 160);
     }
 
     #[Assert\Callback]
@@ -101,7 +119,7 @@ final class EventReview
         if (null === $this->show && null === $this->newShow) {
             $context->buildViolation('incoming.show_missing')->atPath('show')->addViolation();
         }
-        if (null === $this->space && null === $this->newVenue) {
+        if (null === $this->space && ($this->once ? '' === $this->placeName() : null === $this->newVenue)) {
             $context->buildViolation('performance.space_missing')->atPath('space')->addViolation();
         }
     }

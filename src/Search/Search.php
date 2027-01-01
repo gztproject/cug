@@ -108,25 +108,26 @@ final readonly class Search
             ), $words, $user, $limit),
             // A file hangs on a venue, a space, a show or a performance, and is only seen where that is.
             $this->select(new Source(
-                'a.id, a.title, a.kind, v.name AS venue_name, sh.title AS show_title',
+                'a.id, a.title, a.kind, COALESCE(v.name, p.place_name) AS venue_name, sh.title AS show_title',
                 'attachment a LEFT JOIN space s ON s.id = a.space_id LEFT JOIN performance p ON p.id = a.performance_id LEFT JOIN space ps ON ps.id = p.space_id
                     LEFT JOIN venue v ON v.id = COALESCE(a.venue_id, s.venue_id, ps.venue_id) LEFT JOIN show sh ON sh.id = COALESCE(a.show_id, p.show_id)',
                 \sprintf('a.archived_at IS NULL AND (p.id IS NULL OR p.archived_at IS NULL) AND (v.id IS NULL OR (v.archived_at IS NULL AND %s)) AND (sh.id IS NULL OR %s)', $sees('v'), $sees('sh')),
-                \sprintf("concat_ws(' ', a.title, %s, v.name, sh.title, %s, %s)", $this->kindName('a.kind', AttachmentKind::cases(), 'attachment.kind_'), $latest('original_filename'), $latest('note')),
+                \sprintf("concat_ws(' ', a.title, %s, v.name, p.place_name, sh.title, %s, %s)", $this->kindName('a.kind', AttachmentKind::cases(), 'attachment.kind_'), $latest('original_filename'), $latest('note')),
                 'a.title', 'a.title, a.id', ['a'],
                 ['attachment.file_name' => $latest('original_filename'), 'attachment.note' => $latest('note')],
                 ['title', 'venue_name', 'show_title'],
             ), $words, $user, $limit),
             // What was written down about a date. The show and the venue only narrow it: they have results of their own.
+            // A place that is no venue has none, so it is found here.
             self::LIMIT !== $limit ? [] : $this->select(new Source(
-                'p.id, p.starts_on, p.ends_on, sh.title, v.name AS venue_name, v.city',
-                'performance p JOIN show sh ON sh.id = p.show_id JOIN space s ON s.id = p.space_id JOIN venue v ON v.id = s.venue_id',
-                'p.archived_at IS NULL AND v.archived_at IS NULL',
-                "concat_ws(' ', p.problems, p.notes, sh.title, v.name, v.city)",
-                'sh.title', 'p.starts_on DESC, p.id', ['sh', 'v'],
-                ['performance.problems' => 'p.problems', 'performance.notes' => 'p.notes'],
+                'p.id, p.starts_on, p.ends_on, sh.title, COALESCE(v.name, p.place_name) AS venue_name, v.city',
+                'performance p JOIN show sh ON sh.id = p.show_id LEFT JOIN space s ON s.id = p.space_id LEFT JOIN venue v ON v.id = s.venue_id',
+                \sprintf('p.archived_at IS NULL AND (v.id IS NULL OR (v.archived_at IS NULL AND %s))', $sees('v')),
+                "concat_ws(' ', p.problems, p.notes, sh.title, v.name, v.city, p.place_name, p.place_address)",
+                'sh.title', 'p.starts_on DESC, p.id', ['sh'],
+                ['performance.problems' => 'p.problems', 'performance.notes' => 'p.notes', 'performance.place_address' => 'p.place_address'],
                 [],
-                "concat_ws(' ', p.problems, p.notes)",
+                "concat_ws(' ', p.problems, p.notes, p.place_name, p.place_address)",
             ), $words, $user, $limit),
         );
     }

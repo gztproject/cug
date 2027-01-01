@@ -168,7 +168,7 @@ final class IncomingTest extends AppTestCase
         $this->client->request('POST', $form->getUri(), [...$form->getPhpValues(), 'space' => $second->getActiveSpaces()[0]->getId()->toRfc4122()]);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash', 'Potrjeno');
-        self::assertSame($second->getName(), $this->only(Performance::class)->getVenue()->getName());
+        self::assertSame($second->getName(), $this->only(Performance::class)->getVenue()?->getName());
         self::assertSelectorTextContains('.incoming-result', $second->getName());
         self::assertCount(0, $this->client->getCrawler()->filter('.incoming select'), 'What was chosen once is known from then on.');
     }
@@ -191,7 +191,7 @@ final class IncomingTest extends AppTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('.flash', 'Potrjeno');
         $performance = $this->only(Performance::class);
-        self::assertSame(['Vaja z orkestrom', 'Dvorana Celje', 'Celje', '15:00', '20:00'], [$performance->getShow()->getTitle(), $performance->getVenue()->getName(), $performance->getVenue()->getCity(), $performance->getCallTime()?->format('H:i'), $performance->getStartTime()?->format('H:i')]);
+        self::assertSame(['Vaja z orkestrom', 'Dvorana Celje', 'Celje', '15:00', '20:00'], [$performance->getShow()->getTitle(), $performance->getVenue()?->getName(), $performance->getVenue()?->getCity(), $performance->getCallTime()?->format('H:i'), $performance->getStartTime()?->format('H:i')]);
         self::assertSame(['sever', false], [$performance->getShow()->getCrew()?->getSlug(), $performance->getShow()->isVisibleToEveryone()]);
 
         $this->read();
@@ -275,7 +275,7 @@ final class IncomingTest extends AppTestCase
         self::assertSame(['Dan: 14. 3. 2031 → 21. 3. 2031', 'Od: 19:30 → 20:00'], $page->filter('.incoming-changes li')->each(static fn (Crawler $change): string => $change->text()));
         $this->press($page, 'Prevzemi spremembo');
         $performance = $this->again($performance);
-        self::assertSame(['2031-03-21', '20:00', 'Naš zapisek', $venue->getName()], [$performance->getStartsOn()?->format('Y-m-d'), $performance->getStartTime()?->format('H:i'), $performance->getNotes(), $performance->getVenue()->getName()]);
+        self::assertSame(['2031-03-21', '20:00', 'Naš zapisek', $venue->getName()], [$performance->getStartsOn()?->format('Y-m-d'), $performance->getStartTime()?->format('H:i'), $performance->getNotes(), $performance->getVenue()?->getName()]);
 
         FakeCalendars::put('gostovanja', $this->event('a', '20310322T200000', 'Nevihta', 'Krško'));
         $this->read();

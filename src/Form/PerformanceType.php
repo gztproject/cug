@@ -14,6 +14,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,7 +29,10 @@ final class PerformanceType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('space', SpaceChoiceType::class, ['help' => 'performance.space_help', 'choices' => $options['spaces']])
+            // Either this or the two after it. The server says so, because a browser can't.
+            ->add('space', SpaceChoiceType::class, ['help' => 'performance.space_help', 'choices' => $options['spaces'], 'required' => false])
+            ->add('placeName', TextType::class, ['label' => 'performance.place_name', 'help' => 'performance.place_name_help', 'required' => false])
+            ->add('placeAddress', TextType::class, ['label' => 'performance.place_address', 'help' => 'performance.place_address_help', 'required' => false, 'attr' => ['autocomplete' => 'off']])
             ->add('startsOn', DayType::class, ['label' => 'performance.starts_on'])
             ->add('endsOn', DayType::class, ['label' => 'performance.ends_on', 'help' => 'performance.ends_on_help', 'required' => false])
             ->add('status', EnumType::class, [

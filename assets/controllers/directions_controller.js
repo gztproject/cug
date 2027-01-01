@@ -6,11 +6,18 @@ import { Controller } from '@hotwired/stimulus';
  * Everywhere else, and without JavaScript, the link leads to the map on the web.
  */
 export default class extends Controller {
-    static values = { latitude: Number, longitude: Number, name: String };
+    static values = { latitude: Number, longitude: Number, name: String, address: String };
 
     connect() {
-        const place = `${this.latitudeValue},${this.longitudeValue}`;
+        // Of a place that isn't on the map there is only the address, and the app looks it up.
+        const address = encodeURIComponent(this.addressValue);
+        const place = address || `${this.latitudeValue},${this.longitudeValue}`;
         if (/Android/i.test(navigator.userAgent)) {
+            if (address) {
+                this.element.href = `geo:0,0?q=${address}`;
+
+                return;
+            }
             // Whichever app they have chosen for this, or Android asks. The name is what the pin is called.
             const name = this.nameValue.replace(/[()]/g, ' ').trim();
             this.element.href = `geo:${place}?q=${place}${name ? `(${encodeURIComponent(name)})` : ''}`;
