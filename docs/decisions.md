@@ -263,7 +263,7 @@ A patch belongs to a space, and is a venue file of Unbound 512 with all its vers
 
 - **`league/oauth2-server-bundle` for the sign-in.** It is maintained, supports Symfony 7.4 and has the MIT licence. Only the code with PKCE and the refresh token are switched on. The app's client is added by a migration, because it has no secret.
 - **Plain controllers, not API Platform.** There are a dozen requests, most of them read-only, and publishing has rules of its own. The OpenAPI document is written by hand, and the tests compare every answer with it.
-- **A performance without a venue made two fields of version 1 nullable,** `venue` and `space_id` in the answer about a show. Strictly that loosens a promise. Agreed with the app's side on 1 January 2027, because its app is the only one that can sign in, no version of it asks for shows, and its reader passes over the new field `place`. The other ways were to leave such performances out, which makes a show look shorter than it is, or to put them into a second list that every later app has to join again. What the app does rely on stays: in the answer about a venue every performance has its show's title and its first day.
+- **A performance without a venue made two fields of version 1 nullable,** `venue` and `space_id` in the answer about a show. Strictly that loosens a promise. Agreed with the app's side on 1 January 2027, because its app is the only one with access to the API, no version of it asks for shows, and its reader passes over the new field `place`. The other ways were to leave such performances out, which makes a show look shorter than it is, or to put them into a second list that every later app has to join again. What the app does rely on stays: in the answer about a venue every performance has its show's title and its first day.
 - **The consent page asks every time.** Any app on a phone can claim the callback address, so an earlier yes proves nothing.
 - **Refresh tokens change with every use, with one exception.** If the answer with the new one got lost, the old one works again until the new one has been used. Without that, bad reception would sign phones out. A copied token still shows, because two devices then use tokens from the same place, and that signs the device out.
 - **The database has no usable token,** only their numbers. The tokens themselves are signed or encrypted.
@@ -287,10 +287,28 @@ Many installations write down the same houses, so venues can go from one to anot
 - **Provenance stays with the origin and is shown on the venue's page:** the source's name, how sure it is, its notes and the pages it read. It can't be edited there. When a venue is only linked, none of its data is taken over, so neither is this.
 - **No separate credits for now.** The owner decided this on 27 December 2026: the data comes from the houses' own websites and from shows, and little of it from OpenStreetMap. A file that has a field `attribution` can be imported, but the field is ignored. The map keeps its own notice. Look at this again before importing a larger list from OpenStreetMap, because its licence asks for a credit.
 - **Imported isn't checked.** *Last checked* stays empty. "Uncertain data" shows on a venue with low confidence until somebody says "Yes, still current".
-- **The file is untrusted.** Size, depth and number are limited, everything is checked by type and then by the same rules as a form, and only http and https links are accepted. It waits in the database for its preview, for one user, at most one at a time, and is deleted after the import. One that is left behind goes with the next upload after a day.
+- **The file is untrusted.** Size, depth and number are limited, everything is checked by type and then by the same rules as a form, and only http and https links are accepted. It waits in the database for its preview, for one user, at most one at a time, and is deleted after the import. One that is left behind goes with the next upload after a day. What [Claude](#claude) hands in waits longer.
 - An archived space or piece of equipment isn't brought back by an import. Somebody put it away on purpose.
 
 Known limits: an existing venue can be chosen only when CUG finds it similar, and the API doesn't have the new fields yet.
+
+## Claude
+
+Research about a venue ended up in CUG by copying and pasting. Now Claude can hand it in, over the Model Context Protocol (MCP), at `/mcp`. The code is in `src/Mcp`.
+
+- **Off unless the installation turns it on** (`MCP_ENABLED`). What Claude reads leaves the server, and that is a decision for whoever runs it. Without it the addresses don't exist.
+- **Claude hands in, a person decides.** It reads pages that anybody may have written, and some may be written to mislead it. So its one tool that leaves anything behind puts a venue into the preview of the import, and no tool confirms, deletes, publishes, sends or changes. A new tool has to be added to a list in `McpToolsTest` on purpose.
+- **The format is that of the exchange file,** and so are the reader, the plan, the preview and the search for similar venues. `VenueSchema` makes the tool's form out of `docs/cug-exchange-1.schema.json`, which is why that file is in the image. The form is stricter than the file: an unknown field is a mistake and not something from a newer CUG, and where the facts come from has to be said. `HandInFile` adds the ids.
+- **Claude is a source of its own,** with an id made from this installation's. So a venue's page says what came from it, and the next hand-in for the same venue is recognised. It isn't this CUG's own knowledge, and *Last checked* stays empty.
+- **For a venue that is here already, it says which one,** by its id. CUG believes that only for a venue the person may change. Filling gaps is ticked already in the preview, replacing isn't, and nothing is removed because Claude left it out.
+- **A hand-in waits for 30 days, and up to 50 wait side by side.** Research goes on while nobody is looking, and several venues may come of one question. An upload by hand is different: somebody sits in front of it, so it stays at one, for a day.
+- **No contacts and no files in any answer.** People agreed to be in CUG, not to be sent to a provider of AI.
+- **A scope of its own.** A token for `/mcp` doesn't open the API and one of the phone app doesn't open `/mcp`. Each call goes through the same voters and searches as the site, as the person who signed in.
+- **Two fixed clients instead of registration.** `claude` is for Claude's own apps and `claude-code` for Claude Code, each with its one callback address and without a secret. Open registration would let anybody put a name of their choice on the consent page. Claude Code listens on a port of its own computer, and the sign-in server compares addresses exactly, so the port is fixed at 8512.
+- **The request to sign in has to name this server** (`resource`, RFC 8707). Otherwise another server could send somebody here to sign in and get a token for this one. Claude always names it.
+- **`symfony/mcp-bundle` with `mcp/sdk`.** They are made by the Symfony and PHP projects, have the MIT licence and speak both the older protocol with sessions and the one from 2026 without. They are below version 1, so the version is pinned to the minor one, and nothing outside `src/Mcp` knows them. Their check of the host name is off, because the app behind a proxy gets any name that leads to it and every call needs a token; their check of the `Origin` stays.
+
+Later, patches proposed by Claude: they need a state of their own, because a patch has no preview that waits. And the equipment of a house is free text, while a patch needs an exact mode and number of channels.
 
 ## Sorting equipment
 

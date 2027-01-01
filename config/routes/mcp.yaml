@@ -1,0 +1,7 @@
+# The bundle's own route would be there on every installation, and its name begins with "_", which
+# App\EventListener\RequireCrewListener lets pass.
+app_mcp:
+    path: /mcp
+    controller: ['mcp.server.cug.controller', 'handle']
+    methods: [GET, POST, DELETE]
+    condition: "env('bool:MCP_ENABLED')"

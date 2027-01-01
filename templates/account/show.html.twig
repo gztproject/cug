@@ -111,6 +111,14 @@
             </ul>
             <p class="hint">{{ 'account.devices_help'|trans }}</p>
         {% endif %}
+        {% if claude_address %}
+            <h3>{{ 'account.claude'|trans }}</h3>
+            <p>{{ 'account.claude_help'|trans }}</p>
+            <ul>
+                <li>{{ 'account.claude_web'|trans }}<br><code>{{ claude_address }}</code><br>{{ 'account.claude_client'|trans }} <code>claude</code></li>
+                <li>{{ 'account.claude_code'|trans }}<br><code>claude mcp add --transport http --client-id claude-code --callback-port 8512 cug {{ claude_address }}</code></li>
+            </ul>
+        {% endif %}
     </section>
 
     <section id="phone" class="half on-the-web" {{ stimulus_controller('install') }}>

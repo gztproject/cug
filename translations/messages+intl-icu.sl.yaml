@@ -1169,6 +1169,21 @@ import:
     done_update: "{count, plural, one {# posodobljeno} two {# posodobljeni} few {# posodobljena} other {# posodobljenih}}"
     done_link: "{count, plural, one {# povezano} two {# povezani} few {# povezana} other {# povezanih}}"
     done_nothing: Vse je preskočeno, zato ni spremenjeno nič.
+    waiting: "{count, plural, one {# prizorišče od Clauda čaka na tvoj pregled} two {# prizorišči od Clauda čakata na tvoj pregled} few {# prizorišča od Clauda čakajo na tvoj pregled} other {# prizorišč od Clauda čaka na tvoj pregled}}"
+    waiting_title: Od Clauda
+    waiting_help: To je zate poiskal Claude. Nič ni shranjeno, dokler ne pregledaš in potrdiš.
+    waiting_until: "do {date}"
+    from_file: Iz datoteke
+    handed_in_by: "Oddano {date}, oddal je {by}."
+    handed_in_until: "Nate čaka do {date}."
+    read_from: "Prebrano na:"
+    no_sources: Naslov vira ni naveden.
+    status_improved: o obstoječem
+    improves: "Gre za"
+    after_handed_in: Predlog
+    everything_handed_in: Vse, kar je oddano
+    no_changes_any_more: Vse to je že vpisano.
+    choose_something: "Izberi, kaj naj se zgodi. Če ne želiš ničesar od tega, opusti uvoz z gumbom spodaj."
     field:
         id: Oznaka (id)
     refused:
@@ -1326,6 +1341,11 @@ account:
     device_disconnect: Odklopi
     device_disconnected: Naprava je odklopljena.
     devices_help: "Odklopljena naprava takoj izgubi dostop. Kar je že shranjeno na njej, ostane."
+    claude: Claude
+    claude_help: "Claude lahko bere, kar vidiš tu, na spletu išče podatke o prizoriščih in odda, kar najde. Nič se ne shrani, dokler tega ne potrdiš tukaj."
+    claude_web: "V Claudu dodaj svoj konektor s tem naslovom:"
+    claude_client: "Client ID, brez skrivnosti:"
+    claude_code: "V Claude Code enkrat zaženi spodnji ukaz in se nato prijavi z /mcp:"
 phone:
     description: Prizorišča in predstave za tehnične ekipe.
     title: CUG na telefonu
@@ -1422,6 +1442,8 @@ oauth:
     scope:
         read: "brala vse, kar vidiš tudi tu: prizorišča, kontakte, patche, datoteke in predstave"
         publish: "v tvojem imenu objavljala patche in dodajala prizorišča, kjer imaš to pravico"
+        mcp: "brala prizorišča z opremo, predstave, izvedbe in patche, ki jih vidiš tu, in oddajala prizorišča, ki jih nato pregledaš in potrdiš. Kontaktov in datotek ne dobi"
+    reads_elsewhere: "Kar prebere {app}, zapusti ta strežnik: prejme ga Anthropic, podjetje, pri katerem teče."
     explain: "Aplikacija ne izve tvojega gesla. Dostop lahko kadar koli prekineš v svojem profilu."
     allow: Dovoli
     deny: Zavrni
@@ -1451,6 +1473,18 @@ api:
     no_crew: V nobeni ekipi nimaš pravice urejanja.
     may_not_share: Tega ne moreš deliti z vsemi.
     unknown_visibility: Ta vidnost ne obstaja.
+mcp:
+    not_found: "Z oznako {id} ni ničesar, kar bi bilo zate vidno. Poišči znova."
+    no_day: "{text} ni datum. Zapiši ga kot LLLL-MM-DD."
+    no_revision: "Ta patch nima različice {number}."
+    too_often: Preveč prizorišč v kratkem času. Počakaj nekaj časa in nato nadaljuj.
+    too_many_waiting: "Na pregled čaka že {count} prizorišč. Nekaj jih je treba najprej pregledati na spletni strani, da bo prostor za nova."
+    venue_archived: "Prizorišče {name} je arhivirano. Najprej ga je treba obnoviti na spletni strani."
+    venue_not_yours: "Prizorišče {name} lahko vidiš, ne moreš pa ga spreminjati. Zanj skrbi druga ekipa."
+    nothing_new: "Vse to je v CUG-u že zapisano, zato ni oddano nič. Prizorišče: {name}."
+    not_right: "Nič ni oddano, ker to ni v redu:"
+    waiting_new: "{name} čaka na pregled. Dodano bo, ko ga pregledaš in potrdiš na spletni strani."
+    waiting_improved: "Predlogi za {name} čakajo na pregled. Prevzeti bodo, ko jih pregledaš na spletni strani in označiš, katere želiš."
 error:
     title_403: Tega ne moreš narediti
     text_429: V kratkem času je bilo preveč poskusov. Počakaj nekaj minut.

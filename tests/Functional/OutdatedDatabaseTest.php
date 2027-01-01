@@ -29,9 +29,9 @@ final class OutdatedDatabaseTest extends AppTestCase
 
     /**
      * The calendar and the import of venues, as when 0.1.0-beta.4 met the tables of beta.3. And notifications
-     * and answers, which add to a table of the calendar.
+     * and answers, which add to a table of the calendar, and what Claude hands in, which adds to one of the import.
      */
-    private const array STEPS = ['DoctrineMigrations\Version20261227203936', 'DoctrineMigrations\Version20261227211500', 'DoctrineMigrations\Version20261229100000', 'DoctrineMigrations\Version20261229140000', 'DoctrineMigrations\Version20261229150000'];
+    private const array STEPS = ['DoctrineMigrations\Version20261227203936', 'DoctrineMigrations\Version20261227211500', 'DoctrineMigrations\Version20261229100000', 'DoctrineMigrations\Version20261229140000', 'DoctrineMigrations\Version20261229150000', 'DoctrineMigrations\Version20270101150000'];
 
     private User $ana;
 
@@ -88,7 +88,7 @@ final class OutdatedDatabaseTest extends AppTestCase
         $this->goBack();
         $command = $this->update();
 
-        self::assertSame("The database was updated, 5 steps.\n", $command->getDisplay(true));
+        self::assertSame("The database was updated, 6 steps.\n", $command->getDisplay(true));
         self::assertSame(0, $command->getStatusCode());
         self::assertStringContainsString('Gledališče Primer', $this->get('/venues')->text());
         self::assertResponseIsSuccessful();

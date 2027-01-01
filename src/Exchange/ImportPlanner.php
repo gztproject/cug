@@ -117,6 +117,15 @@ final readonly class ImportPlanner
             foreach ([...$venue->getSpaces(), ...$equipment, ...$seating] as $part) {
                 $parts[$part->getId()->toRfc4122()] = $part->getId()->toRfc4122();
             }
+        } elseif (array_any($record->identities, static fn (Identity $identity): bool => $identity->sourceId === $here && $identity->recordId === $venue->getId()->toRfc4122())) {
+            // It was read here, and some of its parts may still have our ids. Only those: the others may go by their name.
+            $theirs = array_flip($record->partIds());
+            foreach ([...$venue->getSpaces(), ...$equipment, ...$seating] as $part) {
+                $id = $part->getId()->toRfc4122();
+                if (isset($theirs[$id])) {
+                    $parts[$id] = $id;
+                }
+            }
         }
         $comparison = $this->comparer->compare($record, $venue, $equipment, $seating, $parts);
         $comparison->add($this->provenance($record, $venue));

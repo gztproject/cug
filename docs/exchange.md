@@ -5,6 +5,8 @@ A venue can go from one CUG to another as a file. This page describes that file,
 - [cug-exchange-1.schema.json](cug-exchange-1.schema.json) is the exact form. A test compares it with the reader.
 - [example.cug.json](example.cug.json) is an invented example with every kind of field.
 
+Claude hands venues in in the same form, see the [README](../README.md#claude). The descriptions in the schema are written for it too.
+
 ## Rules
 
 - One JSON file in UTF-8, named `something.cug.json`. `format` is `cug-exchange` and `version` is `1`. A reader refuses a higher version. It ignores fields that it doesn't know.

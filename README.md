@@ -25,6 +25,7 @@ Patches are the venue files of Unbound 512, an app for lighting over DMX. You ca
 - [When nobody can sign in](#when-nobody-can-sign-in)
 - [Phones](#phones)
 - [Notifications](#notifications)
+- [Claude](#claude)
 - [Update](#update)
 - [Backup and restore](#backup-and-restore)
 - [Development](#development)
@@ -434,6 +435,30 @@ An app such as Unbound 512 signs in through the browser, with the same account a
 - **Keep `APP_SECRET`.** With a new one, every phone has to sign in again, saved sign-ins for GDTF Share are lost, and the addresses of shared calendars have to be entered again.
 
 [docs/api.md](docs/api.md) is for whoever writes an app. To try the API without one, use [scripts/api-client.py](scripts/api-client.py); how to set it up is at its top.
+
+### Claude
+
+[Claude](https://claude.ai) can look up a venue on the web and hand it in to CUG, so that nobody has to copy anything. It can also read what you see here, for example to find out what is missing in a venue's equipment. It is off until you turn it on in `.env`, and then recreate the container with `docker compose up -d`:
+
+```bash
+MCP_ENABLED=true
+```
+
+Everybody then connects their own Claude, with their own account. The steps are also on the account page, under the connected devices, with the right address in them.
+
+- **Claude on the web, on the computer or on the phone:** add a custom connector with the address `https://cug.example.org/mcp` and the client ID `claude`, without a secret. Anthropic's servers open that address, so CUG has to be reachable from the internet.
+- **Claude Code:** run the command below once, then sign in with `/mcp`. It connects from your own computer, so a CUG in a local network works too.
+
+```bash
+claude mcp add --transport http --client-id claude-code --callback-port 8512 cug https://cug.example.org/mcp
+```
+
+Then ask, for example: *Find out what equipment the house of culture in Izmislek has and hand it in to CUG.* Claude answers with a link. Behind it is the same preview as for a file, with the pages that Claude read, and you choose what to take over. Until then it waits under *Uvozi prizorišča* (Import venues), for 30 days at most.
+
+- **Claude sees what you see and no more,** and can't delete, publish, send or change anything. It gets no contacts and no files.
+- **What it reads goes to Anthropic.** The page for signing in says so too. If that isn't all right for your data, leave it off.
+- **What it hands in may be wrong.** It comes from web pages that anybody may have written. So look at it before you confirm.
+- It is among the connected devices on the account page and can be disconnected there. Like a phone, it has to sign in again after 90 days.
 
 ## Update
 

@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+This version changes the tables: the site does it by itself when it starts. Nothing in `.env` has to change. Whoever wants Claude to work with CUG sets `MCP_ENABLED=true`.
+
 ### Added
 
 - A performance doesn't need a venue. *Brez prizorišča, samo za enkrat* (Without a venue, just this once) on its form takes the name of a place and an address instead, for a garden, a square or a stage that stands for one evening. It is in the calendar, on the first page, on the sheet, in other calendars, in notifications and in the search like any other, and the address gives the directions. Nothing is added to the venues, and a venue can be chosen later.
@@ -12,11 +14,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - An event from a shared calendar can be confirmed the same way, with *Samo za enkrat* (Just this once) under *Uredi in potrdi* (Edit and confirm). Changes that come later keep it without a venue.
 
+- Claude can work with CUG, if the installation turns it on with `MCP_ENABLED`. It reads what the person who connected it can see: venues with their spaces, bars and equipment, shows, performances and patches. Contacts and files stay out. It can also hand in a venue that it looked up, a new one or additions to one that is already here, with the pages it read. That then waits on the site, and nothing is added or changed until the person has looked at it and ticked what they want. README.md says [how to connect it](README.md#claude).
+
+- What Claude handed in waits for 30 days, several venues side by side, under *Uvozi prizorišča*. The first page and the list of venues say when something is waiting. A file that somebody uploads themselves is kept as before: one at a time, for a day.
+
 ### Changed
 
-- The database gets two columns for such places when the new version starts.
+- In the API the answer about a show has the performances without a venue too, with a new field `place`. For them `venue` and `space_id` are null, which neither could be before. The answer about a venue only gets the new field, which is null there. No version of the Unbound 512 app reads shows, so none of them is affected.
 
-- In the API the answer about a show has these performances too, with a new field `place`. For them `venue` and `space_id` are null, which neither could be before. The answer about a venue only gets the new field, which is null there. No version of the Unbound 512 app reads shows, so none of them is affected.
+- The description of the exchange file says for each field what it means and in which unit, and has the field `angle` of a bar, which the site wrote and read already.
 
 ## [1.1.0] - 2026-12-30
 

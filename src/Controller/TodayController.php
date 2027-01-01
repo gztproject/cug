@@ -15,6 +15,7 @@ use App\Repository\ContactRepository;
 use App\Repository\IncomingEventRepository;
 use App\Repository\PerformanceRepository;
 use App\Repository\VenueFeedbackRepository;
+use App\Repository\VenueImportRepository;
 use App\Repository\VenueRepository;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +35,7 @@ final class TodayController extends AppController
         VenueFeedbackRepository $feedback,
         VenueRepository $venues,
         IncomingEventRepository $incoming,
+        VenueImportRepository $imports,
         SiteTime $time,
         ClockInterface $clock,
     ): Response {
@@ -63,6 +65,7 @@ final class TodayController extends AppController
             // Somebody the crew entered before they had an account.
             'likely' => $contacts->findLikely($user),
             'incoming' => $incoming->countWaiting($user->getLedCalendarCrews(), $time->today()),
+            'handed_in' => $imports->countHandedIn($user),
             'reports' => $feedback->findOpenFor($user),
             'places' => $venues->findPlaces($user, $clock->now()),
         ]);

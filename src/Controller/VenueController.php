@@ -22,6 +22,7 @@ use App\Repository\PerformanceRepository;
 use App\Repository\SeatingPlanRepository;
 use App\Repository\VenueClaimRepository;
 use App\Repository\VenueFeedbackRepository;
+use App\Repository\VenueImportRepository;
 use App\Repository\VenueOriginRepository;
 use App\Repository\VenueRepository;
 use App\Security\Permission;
@@ -47,7 +48,7 @@ final class VenueController extends AppController
     }
 
     #[Route('/venues', name: 'app_venue_index', methods: ['GET'])]
-    public function index(VenueRepository $venues, VenueOriginRepository $origins, ClockInterface $clock, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false, #[MapQueryParameter] string $only = ''): Response
+    public function index(VenueRepository $venues, VenueOriginRepository $origins, VenueImportRepository $imports, ClockInterface $clock, #[MapQueryParameter] int $page = 1, #[MapQueryParameter] bool $archived = false, #[MapQueryParameter] string $only = ''): Response
     {
         $page = max(1, min($page, 10000));
         // The archive is short, and has no parts.
@@ -62,6 +63,7 @@ final class VenueController extends AppController
             'archived' => $archived,
             'part' => $part,
             'parts' => VenueRepository::PARTS,
+            'handed_in' => $archived ? 0 : $imports->countHandedIn($this->currentUser()),
         ]);
     }
 

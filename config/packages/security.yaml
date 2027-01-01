@@ -19,7 +19,7 @@ security:
             pattern: ^/calendar/feed/
             security: false
         api:
-            pattern: ^/(api/|\.well-known/cug$)
+            pattern: ^/(api/|mcp$|\.well-known/(cug$|oauth-))
             stateless: true
             provider: users
             user_checker: App\Security\ActiveUserChecker
@@ -70,7 +70,11 @@ security:
     # What a user may do with a record is decided by voters, see src/Security/Voter.
     access_control:
         - { path: ^/(\.well-known/cug|api/openapi\.json)$, roles: PUBLIC_ACCESS }
-        - { path: ^/api/v1/me(/|$), roles: ROLE_USER }
+        - { path: ^/\.well-known/oauth-, roles: PUBLIC_ACCESS }
+        # A scope of its own, so that the token of the phone app doesn't open this and Claude's doesn't open the API.
+        - { path: ^/mcp$, roles: ROLE_OAUTH2_MCP }
+        # Either of the two is enough.
+        - { path: ^/api/v1/me(/|$), roles: [ROLE_OAUTH2_LIBRARY.READ, ROLE_OAUTH2_LIBRARY.PUBLISH] }
         - { path: ^/api/, methods: [GET, HEAD], roles: ROLE_OAUTH2_LIBRARY.READ }
         - { path: ^/api/, roles: ROLE_OAUTH2_LIBRARY.PUBLISH }
         - { path: ^/login, roles: PUBLIC_ACCESS }

@@ -8,6 +8,7 @@ namespace App\EventListener;
 
 use App\Api\Problem;
 use App\Entity\User;
+use App\Mcp\Endpoint;
 use App\Security\AdminView;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -49,7 +50,7 @@ final readonly class RequireCrewListener
             return;
         }
 
-        if (str_starts_with($request->getPathInfo(), '/api/')) {
+        if (str_starts_with($request->getPathInfo(), '/api/') || Endpoint::isAsked($request)) {
             throw new Problem(403, 'no-crew', 'api.without_crew');
         }
         $event->setResponse(new Response($this->twig->render('account/no_crew.html.twig'), Response::HTTP_FORBIDDEN));

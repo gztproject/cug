@@ -61,6 +61,7 @@ final class PermissionTest extends AppTestCase
         'app_library_close' => 'the same',
         'app_venue_export' => 'changes nothing, and only offers what they see, see ExchangeTest',
         'app_venue_import' => 'the same as a new venue, see ExchangeTest',
+        'app_mcp' => 'nobody without a token of its own, see McpSignInTest, and it changes nothing by itself, see HandInTest',
         'app_calendar_link_new' => 'only one\'s own, see CalendarTest',
         'app_calendar_link_remove' => 'only one\'s own, see CalendarTest',
         'app_push_on' => 'only for one\'s own browser, see NotificationTest',

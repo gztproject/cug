@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 #[AsEventListener(priority: 40)]
 final readonly class RequireHttpsListener
 {
-    public const string ADDRESSES = '~^/(?:(?:api|oauth)/|\.well-known/cug$)~';
+    public const string ADDRESSES = '~^/(?:(?:api|oauth)/|mcp$|\.well-known/(?:cug$|oauth-))~';
 
     public function __invoke(RequestEvent $event): void
     {

@@ -1,6 +1,6 @@
 # Handoff
 
-State on 30 December 2026: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The first release is `v1.0.0`, the same code as the last beta, `v0.1.0-beta.13`; the owner chose that number. It has all of this, the first part of the redesign, and what a review of the whole app led to: answers to being put on a performance, a choice of what one is told and how, staying signed in through the provider, a status page, and a backup that is tried for real. It also has the bars of a space and the lighting plot of a patch; putting places into a patch is behind `PLOT_EDIT_ENABLED`, which stays off until an Unbound 512 app that reads version 2 of the venue file is released. The page about Unbound 512 says how to get the app on an iPhone through TestFlight. The second release is `v1.1.0`, the same code as its last beta, `v1.1.0-beta.3`: a bar of a space can be turned, so that a truss can run along a side wall, the page for the bars draws what is typed, and its empty rows no longer keep it from being saved. Opening the address `/logout` as a page leads to the button that signs out and not to an error. Signing in through the identity provider with the tick for staying signed in works in Chrome and its relatives, where the button did nothing; a server on 1.0.0 should not get `offline_access` in `OIDC_SCOPES` before it is updated.
+State on 1 January 2027: **milestones 1 to 3, 5 to 7, 10 to 12 and 14, the round after them, crews and maps, the calendar, venue import and export, and the equipment tree are built and wait for review.** The code is public at [github.com/gztproject/cug](https://github.com/gztproject/cug). The first release is `v1.0.0`, the same code as the last beta, `v0.1.0-beta.13`; the owner chose that number. It has all of this, the first part of the redesign, and what a review of the whole app led to: answers to being put on a performance, a choice of what one is told and how, staying signed in through the provider, a status page, and a backup that is tried for real. It also has the bars of a space and the lighting plot of a patch; putting places into a patch is behind `PLOT_EDIT_ENABLED`, which stays off until an Unbound 512 app that reads version 2 of the venue file is released. The page about Unbound 512 says how to get the app on an iPhone through TestFlight. The second release is `v1.1.0`, the same code as its last beta, `v1.1.0-beta.3`: a bar of a space can be turned, so that a truss can run along a side wall, the page for the bars draws what is typed, and its empty rows no longer keep it from being saved. Opening the address `/logout` as a page leads to the button that signs out and not to an error. Signing in through the identity provider with the tick for staying signed in works in Chrome and its relatives, where the button did nothing; a server on 1.0.0 should not get `offline_access` in `OIDC_SCOPES` before it is updated.
 
 The [brief](docs/brief.md) is where this started, [docs/decisions.md](docs/decisions.md) says why things are the way they are.
 
@@ -22,7 +22,7 @@ The owner added these after writing it:
 - **Modules** that each crew turns on for itself: the calendar, and perhaps a board.
 - **This is a sketch.** Once the first version has all its functions, there will be a general redesign and review of the interface. A first part of it is built, see milestone 13.
 - **Equipment is sorted into a [tree](docs/decisions.md#sorting-equipment):** sound, light, video and other, with kinds in each and free text beside them. Which kinds there are is a first proposal.
-- **Releases by tag:** a version tag builds the image and moves release channels. From 1.0.0 on, a change goes out as a beta first, is tried on a testing version, and is released after that, see [docs/releasing.md](docs/releasing.md#try-a-version-on-a-testing-version-first). The newest release is `v1.1.0`. The next beta is `v1.1.1-beta.1` for a fix, or `v1.2.0-beta.1` for something new.
+- **Releases by tag:** a version tag builds the image and moves release channels. From 1.0.0 on, a change goes out as a beta first, is tried on a testing version, and is released after that, see [docs/releasing.md](docs/releasing.md#try-a-version-on-a-testing-version-first). The newest release is `v1.1.0`. The beta that is out is `v1.2.0-beta.1`, with [Claude](README.md#claude) and with performances that aren't at a venue. The next one is `v1.2.0-beta.2`, and `v1.2.0` when it has held on the testing version.
 - **Dates as 27. 12. 2026 and times as 14:30** everywhere, whatever the language.
 - **The Unbound 512 app can be downloaded here,** with a warning that it is a beta, until it is in a store. [How to add a version](README.md#the-unbound-512-app).
 - **Badges with initials or a picture** stand for people, and *Račun* is now *Moj profil*.
@@ -66,6 +66,8 @@ The owner added these after writing it:
     - Since then: changes, removals, reminders and missing answers are told too, and everybody chooses for each kind of news whether it comes as a notification or by mail. Done, waits for review. [Why it is this way](docs/decisions.md#notifications).
     - Left out until somebody misses it: Nextcloud calendars that need a sign-in.
     - Kinds of news that were thought of and not built: a reported change to a venue the crew keeps, a new file or version on a show one works on, a summary of the week, and a new member of the crew.
+15. **Claude.** The first part is done and waits for review: [it reads and hands in venues](README.md#claude), if `MCP_ENABLED` is on. [Why it is this way](docs/decisions.md#claude).
+    - Next, when the owner wants it: patches proposed by Claude. They need a state in which they wait, and exact modes and numbers of channels, which the equipment of a house doesn't have.
 
 ## Notes for the next steps
 
@@ -134,6 +136,13 @@ The owner added these after writing it:
 - Test a changed file by opening it in the real program.
 - Real show files stay out of this public repository. The tests use invented ones.
 
+**Claude:**
+
+- It is on in `compose.dev.yaml`. To try it: `claude mcp add --transport http --client-id claude-code --callback-port 8512 cug http://localhost:8081/mcp`, then `/mcp` in Claude Code.
+- A tool is a method with the attribute `McpTool` in `src/Mcp`. It gets at records through `Records` only, which asks the voters. Its refusals are texts under `mcp` in the translations, because Claude reads them.
+- A new field of the exchange file reaches Claude by itself, through `docs/cug-exchange-1.schema.json`. Its `description` there is what Claude knows about it.
+- `symfony/mcp-bundle` and `mcp/sdk` are young. Read their changelogs before raising the minor version; `McpToolsTest` speaks the protocol in both its forms.
+
 **Fixture library:**
 
 - `assets/gdtf.js` counts channels as `gdtf.dart` in the app does, and `LibraryHead` writes the type as the app shares it. If either changes there, change it here too.
@@ -149,6 +158,7 @@ The owner added these after writing it:
 
 ## Not verified
 
+- **Claude was tried with Claude Code 2.1.358 only,** on 1 January 2027, against the development site over HTTP and with invented data. It found the sign-in by itself, signed in through the browser, read a venue, handed in additions to it and a new venue, and left out a person's name and number that were in the question. Nobody has connected Claude on the web or on a phone, which needs a CUG that is reachable from the internet, nor tried any of it behind an HTTPS proxy. That the address and the client of Claude on the web are right comes from Anthropic's documentation. Nor has Claude looked anything up on the web for it yet: the facts were in the question.
 - **No shared calendar from a real Google, Nextcloud or iCloud account was read.** The tests and a running site used invented files in the same format, and the addresses are converted after what those services document.
 - **Notifications were tried in Chromium on a computer only,** where one test notification went through Google's push service and arrived. No phone, iPhone, Firefox or Safari was at hand.
 - **The offer to install was tried in a desktop browser that said it was a phone,** and nothing was installed.

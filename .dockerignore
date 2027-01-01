@@ -7,7 +7,9 @@ backups
 var
 vendor
 tests
-docs
+docs/*
+# What Claude gets to know about the form of a venue, see src/Mcp/VenueSchema.php.
+!docs/cug-exchange-1.schema.json
 public/assets
 public/bundles
 .php-cs-fixer.cache

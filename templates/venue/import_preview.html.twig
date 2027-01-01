@@ -1,18 +1,24 @@
 {% extends 'base.html.twig' %}
 {% import '_macros.html.twig' as ui %}
 
+{# Claude hands in one venue at a time. It was no file, and for one that is here already it says which. #}
+{% set handed_in = import.handedInBy is not null %}
 {% block title %}{{ 'import.preview_title'|trans }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 
 {% block body %}
     <p class="crumb"><a href="{{ path('app_venue_import') }}">{{ 'import.title'|trans }}</a></p>
     <h1>{{ 'import.preview_title'|trans }}</h1>
+    {% if handed_in %}
+        <p>{{ 'import.handed_in_by'|trans({by: import.handedInBy, date: import.createdAt|date}) }} {{ 'import.handed_in_until'|trans({date: import.waitsUntil|date}) }}</p>
+    {% else %}
     <p>{{ 'import.from'|trans({name: plan.file.sourceName}) }}</p>
     <p>
         {%- for status in ['new', 'imported', 'similar', 'invalid']|filter(s => plan.count(s) > 0) -%}
             {{ ('import.count_' ~ status)|trans({count: plan.count(status)}) }}{{ ' ' }}
         {%- endfor -%}
     </p>
+    {% endif %}
     <p class="hint">{{ 'import.unverified'|trans }}</p>
 
     {{ form_start(form, {attr: {id: 'import'}}) }}
@@ -26,14 +32,14 @@
                 {% set number = record.number %}
                 {% set status = planned.status %}
                 {% set decision = number in rejected ? null : decisions[number]|default(null) %}
-                {% set choice = decision ? decision.action.value ~ (decision.venueId ? ':' ~ decision.venueId) : (status == 'new' ? 'create' : 'skip') %}
+                {% set choice = decision ? decision.action.value ~ (decision.venueId ? ':' ~ decision.venueId) : (status == 'new' ? 'create' : (not handed_in ? 'skip' : (status == 'imported' and planned.candidates[0].changes ? 'update:' ~ planned.candidates[0].id))) %}
                 {% set name = 'decisions[' ~ number ~ ']' %}
                 <li>
                     <fieldset class="import-venue{{ number in rejected ? ' field-invalid' }}">
                         <legend>{{ record.name ?: 'import.nameless'|trans({number: number}) }}</legend>
                         <p class="import-about">
                             {% if record.city %}<span>{{ record.city }}</span>{% endif %}
-                            <span class="tag">{{ ('import.status_' ~ status)|trans }}</span>
+                            <span class="tag">{{ (handed_in and status == 'imported' ? 'import.status_improved' : 'import.status_' ~ status)|trans }}</span>
                             {% if record.uncertain %}<span class="tag tag-uncertain">{{ 'origin.uncertain'|trans }}</span>{% endif %}
                         </p>
                         {% if number in rejected %}<p class="form-error" role="alert">{{ 'import.choose_again'|trans }}</p>{% endif %}
@@ -44,13 +50,14 @@
                                 {% endfor %}
                             </ul>
                         {% else %}
+                            {% if handed_in %}{{ include('venue/_read_from.html.twig', {origin: record.own}, with_context = false) }}{% endif %}
                             <input type="hidden" name="{{ name }}[seen]" value="{{ planned.fingerprint }}">
                             {% for candidate in planned.candidates %}
                                 {% set venue = candidate.venue %}
                                 {% set changes = candidate.changes %}
                                 <div class="import-candidate">
                                     <p>
-                                        {{ (candidate.known ? 'import.already_here' : 'import.looks_like')|trans }}
+                                        {{ (candidate.known ? (handed_in ? 'import.improves' : 'import.already_here') : 'import.looks_like')|trans }}
                                         <a href="{{ path('app_venue_show', {id: venue.id}) }}" target="_blank">{{ venue.name }}</a>{% if venue.city %}, {{ venue.city }}{% endif %}.
                                         {{ ui.scope(venue) }}
                                         {% if venue.archived %}<span class="tag">{{ 'show.archived_tag'|trans }}</span>{% endif %}
@@ -58,10 +65,10 @@
                                     {% if candidate.comparison is null %}
                                         <p class="hint">{{ 'import.not_yours'|trans }}</p>
                                     {% elseif changes is empty %}
-                                        <p class="hint">{{ 'import.no_changes'|trans }}</p>
+                                        <p class="hint">{{ (handed_in ? 'import.no_changes_any_more' : 'import.no_changes')|trans }}</p>
                                     {% else %}
                                         <label class="choice"><input type="radio" name="{{ name }}[choice]" value="update:{{ candidate.id }}"{{ choice == 'update:' ~ candidate.id ? ' checked' }}> {{ 'import.update'|trans({name: venue.name}) }}</label>
-                                        {{ include('venue/_changes.html.twig', {name: name ~ '[keys][' ~ candidate.id ~ '][]', chosen: decision and decision.venueId == candidate.id ? decision.keys : changes|filter(change => change.fills)|keys}) }}
+                                        {{ include('venue/_changes.html.twig', {name: name ~ '[keys][' ~ candidate.id ~ '][]', chosen: decision and decision.venueId == candidate.id ? decision.keys : changes|filter(change => change.fills)|keys, after: handed_in ? 'import.after_handed_in' : 'import.after'}) }}
                                     {% endif %}
                                     {% if candidate.comparison is not null and not candidate.known %}
                                         <label class="choice"><input type="radio" name="{{ name }}[choice]" value="link:{{ candidate.id }}"{{ choice == 'link:' ~ candidate.id ? ' checked' }}> {{ 'import.link'|trans({name: venue.name}) }}</label>
@@ -69,9 +76,10 @@
                                 </div>
                             {% endfor %}
                             <label class="choice"><input type="radio" name="{{ name }}[choice]" value="create"{{ choice == 'create' ? ' checked' }}> {{ (status == 'new' ? 'import.create' : 'import.create_another')|trans }}</label>
-                            <label class="choice"><input type="radio" name="{{ name }}[choice]" value="skip"{{ choice == 'skip' ? ' checked' }}> {{ 'import.skip'|trans }}</label>
+                            {# There is only the one, and whoever doesn't want it drops it with the button at the end. #}
+                            {% if not handed_in %}<label class="choice"><input type="radio" name="{{ name }}[choice]" value="skip"{{ choice == 'skip' ? ' checked' }}> {{ 'import.skip'|trans }}</label>{% endif %}
                             <details>
-                                <summary>{{ 'import.everything'|trans }}</summary>
+                                <summary>{{ (handed_in ? 'import.everything_handed_in' : 'import.everything')|trans }}</summary>
                                 <dl class="import-facts">
                                     {% for change in planned.facts.changes %}
                                         <div><dt>{{ change.label|trans }}{% if change.context %} ({{ change.context }}){% endif %}</dt><dd>

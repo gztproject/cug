@@ -20,6 +20,7 @@
         <env name="GEOCODER_URL" value="" force="true" />
         <env name="CALENDARS_ON_LOCAL_NETWORK" value="false" force="true" />
         <env name="PLOT_EDIT_ENABLED" value="false" force="true" />
+        <env name="MCP_ENABLED" value="false" force="true" />
         <env name="TEST_SITE" value="false" force="true" />
         <env name="TEST_SITE_TEXT" value="" force="true" />
         <env name="REAL_SITE_URL" value="" force="true" />
