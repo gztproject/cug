@@ -20,7 +20,7 @@ jobs:
     name: Tests, analysis and style
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The app in the container has user 1000, the checkout belongs to somebody else.
       - name: Let the container write to the checkout
@@ -39,7 +39,7 @@ jobs:
     name: Production image
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Build, start and look at it
         run: |
